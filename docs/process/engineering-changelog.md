@@ -2151,3 +2151,8 @@ Reorganised only; no behaviour change intended. One commit per file.
 - **Guarded by** `TestSelfCheck_*` (`apps/desktop/wails`), `TestDesktopBuildsCarryTheVersionAndTheSmokeChecksIt`; the smoke test's bash syntax test skips the PowerShell job.
 - **Not proved:** the macOS and Windows smoke jobs and the version in the three signed builds run for the first time after the next release; a failure turns that release run red, it cannot stop the release. A headless runner cannot show that the window draws.
 - **Behaviour change:** none for users; the desktop program has one more start-up argument.
+
+## 2026-12-11: proposal for signing the Linux downloads
+
+- **Why:** the `.deb`, `.tar.gz` and Linux binaries have only `.sha256` files, which prove no damage but not who built them (CS-GAP-022). `docs/enhancements/2026-12-11-linux-signing.md`: Sigstore keyless signing from the release workflow (a `sign-linux` job, one `.sigstore.json` bundle per file, verified by the smoke), with a signed APT repository as a later phase.
+- **Not done:** nothing is built; waiting for the owner to answer four open decisions (the pipeline tool, the public log entry, per file or one checksum file, cosign or `gh attestation`).
