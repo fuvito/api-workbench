@@ -2132,3 +2132,8 @@ Reorganised only; no behaviour change intended. One commit per file.
 
 - **Changed:** `what-we-check.md` section 3 gains CS-GAP-020 (a spec of several files is refused), CS-GAP-021 (GraphQL, WebSocket and gRPC are not covered; OpenAPI 3.0 and 3.1 only) and CS-GAP-022 (unsigned Linux packages); the README says which APIs it is for. The other 14 gaps were checked against their tests and stand.
 - **Not done:** pagination and Swagger 2.0 coverage are not stated anywhere and were left out on purpose; the three new gaps have no test (they are not checks), so they cite "no check exists".
+
+## 2026-12-11: proposal for macOS tests and a desktop smoke test (criterion 9)
+
+- **Why:** the core and CLI tests have never run on macOS, and nothing tests the installed desktop app. `docs/enhancements/2026-12-11-macos-tests-and-desktop-smoke.md`: part A, a `macos-tests.yml` called by the release (not on every push, because macOS runners queue); part B, a `--self-check` start-up mode of the desktop app and smoke jobs on three systems.
+- **Not done:** nothing is built; waiting for the owner to answer three open decisions.
