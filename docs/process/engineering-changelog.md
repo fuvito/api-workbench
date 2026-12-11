@@ -2144,3 +2144,10 @@ Reorganised only; no behaviour change intended. One commit per file.
 - **Guarded by** `TestTheReleaseWaitsForTheMacOSTests` (also: `ci.yml` must not call it).
 - **Risk:** a release now waits for a macOS runner for one more job (it already waited for the macOS build); a failing macOS test blocks publishing.
 - **Not done:** part B (`--self-check` and the smoke jobs).
+
+## 2026-12-11: smoke test of the installed desktop app (criterion 9, part B)
+
+- **Changed:** the desktop program answers `--self-check [file]` before it opens a window: the interface is inside the program (`frontend/dist/index.html`), the HTTP engine sends a request to a listener on `127.0.0.1` (random port, closed afterwards) and reads the answer, the history database can be created in a temporary folder; it prints `self-check ok <version>` (and writes it to the file, for Windows) and exits 0, or says which step failed and exits 1. Nothing of the user's is read or written. Every desktop build (`release.yml` Linux, `macos-sign.yml`, `windows-sign.yml`) gets the tag with `-ldflags "-X main.version=..."`. `smoke.yml` gains `desktop-macos` (checksum, Gatekeeper, stapled ticket, self-check) and `desktop-windows` (checksum, installer signature with timestamp, silent install, app signature, self-check), and the Linux `.deb` step runs the self-check. `ci.yml` builds the app and runs the self-check on Linux on every push, so that system is proved now.
+- **Guarded by** `TestSelfCheck_*` (`apps/desktop/wails`), `TestDesktopBuildsCarryTheVersionAndTheSmokeChecksIt`; the smoke test's bash syntax test skips the PowerShell job.
+- **Not proved:** the macOS and Windows smoke jobs and the version in the three signed builds run for the first time after the next release; a failure turns that release run red, it cannot stop the release. A headless runner cannot show that the window draws.
+- **Behaviour change:** none for users; the desktop program has one more start-up argument.

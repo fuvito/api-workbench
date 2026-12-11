@@ -148,6 +148,8 @@ Watch the run at `github.com/fuvito/api-workbench/actions` (or `gh run watch <id
 
 ## 4. After — verify each channel
 
+The post-release smoke (`smoke.yml`) installs the published desktop app on Linux (`.deb`), macOS (zip) and Windows (installer) and runs `clear-signal --self-check`, which proves that the interface is inside the program, the HTTP engine works and the history database can be created, without opening a window. It prints `self-check ok <tag>`. You can run it yourself on an installed app: `clear-signal --self-check` (on Windows, `clrsig.exe --self-check result.txt`, since that program has no console). It is a support tool, not a promised interface. It does not show that the window draws: look at the app once per release.
+
 ### GitHub Releases
 
 Go to `github.com/fuvito/api-workbench/releases` and confirm:

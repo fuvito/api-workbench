@@ -51,7 +51,12 @@ func TestBrewTapGivesTheRepositoryAddress(t *testing.T) {
 type workflowFile struct {
 	On   map[string]any `yaml:"on"`
 	Jobs map[string]struct {
-		If    string            `yaml:"if"`
+		If       string `yaml:"if"`
+		Defaults struct {
+			Run struct {
+				Shell string `yaml:"shell"`
+			} `yaml:"run"`
+		} `yaml:"defaults"`
 		Needs any               `yaml:"needs"`
 		Uses  string            `yaml:"uses"`
 		With  map[string]string `yaml:"with"`
@@ -140,6 +145,9 @@ func TestTheReleaseRunsTheSmokeChecksAfterPublishing(t *testing.T) {
 		t.Skip("bash is not available to check the scripts")
 	}
 	for id, j := range smoke.Jobs {
+		if j.Defaults.Run.Shell == "pwsh" {
+			continue // PowerShell on Windows; not checked here
+		}
 		for _, step := range j.Steps {
 			// A value from outside must reach a script through env:, never be pasted into it.
 			if strings.Contains(step.Run, "${{") {
@@ -284,6 +292,26 @@ func TestTheReleaseWaitsForTheMacOSTests(t *testing.T) {
 	}
 	if ci := repoFile(t, ".github", "workflows", "ci.yml"); strings.Contains(ci, "macos-tests.yml") {
 		t.Error("ci.yml must not call the macOS tests: a queued macOS runner would turn a green change red")
+	}
+}
+
+// The desktop app reports the release it is (clear-signal --self-check), so every desktop build is given
+// the tag, and the post-release smoke checks that answer on each system.
+func TestDesktopBuildsCarryTheVersionAndTheSmokeChecksIt(t *testing.T) {
+	for _, f := range []string{"release.yml", "macos-sign.yml", "windows-sign.yml"} {
+		text := repoFile(t, ".github", "workflows", f)
+		if n := strings.Count(text, "wails build"); n == 0 || strings.Count(text, "-ldflags") < n {
+			t.Errorf("%s: every `wails build` needs -ldflags \"-X main.version=...\" (%d builds, %d ldflags)", f, n, strings.Count(text, "-ldflags"))
+		}
+	}
+	smoke := workflow(t, "smoke.yml")
+	for _, job := range []string{"desktop-macos", "desktop-windows", "linux-packages"} {
+		if _, ok := smoke.Jobs[job]; !ok {
+			t.Errorf("smoke.yml has no job %q", job)
+		}
+	}
+	if got := strings.Count(repoFile(t, ".github", "workflows", "smoke.yml"), "--self-check"); got < 3 {
+		t.Errorf("smoke.yml runs --self-check %d times, want it on Linux, macOS and Windows", got)
 	}
 }
 

@@ -40,7 +40,9 @@ jobs:
         working-directory: apps/desktop/frontend
 
       - name: Build the desktop app
-        run: wails build -platform windows/amd64
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: wails build -platform windows/amd64 -ldflags "-X main.version=$env:VERSION"
         working-directory: apps/desktop/wails
 
       - name: Build the CLI

@@ -68,9 +68,11 @@ jobs:
         working-directory: apps/desktop/frontend
 
       - name: Build the desktop apps
+        env:
+          VERSION: ${{ github.ref_name }}
         run: |
           for arch in arm64 amd64; do
-            (cd apps/desktop/wails && wails build -platform "darwin/$arch")
+            (cd apps/desktop/wails && wails build -platform "darwin/$arch" -ldflags "-X main.version=$VERSION")
             mkdir -p "stage/$arch"
             mv "apps/desktop/wails/build/bin/Clear Signal.app" "stage/$arch/"
           done

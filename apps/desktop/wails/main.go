@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"log"
+	"os"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -13,6 +14,9 @@ import (
 var assets embed.FS
 
 func main() {
+	if selfCheckRequested(os.Args) {
+		os.Exit(runSelfCheckCommand(os.Args, os.Stdout))
+	}
 	app := NewApp()
 
 	width, height := 1280, 800

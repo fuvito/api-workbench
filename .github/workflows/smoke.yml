@@ -107,6 +107,9 @@ jobs:
             [ "$got" = "clrsig version ${TAG}" ] || { echo "::error::The package installed clrsig as \"${got}\", not ${TAG}."; exit 1; }
             missing="$(ldd /opt/clear-signal/clear-signal | grep "not found" || true)"
             [ -z "$missing" ] || { echo "::error::Missing libraries: $missing"; exit 1; }
+            got="$(/opt/clear-signal/clear-signal --self-check)"
+            echo "$got"
+            [ "$got" = "self-check ok ${TAG}" ] || { echo "::error::The installed app says \"${got}\", not \"self-check ok ${TAG}\"."; exit 1; }
             status=0
             xvfb-run -a timeout 10 clear-signal >/tmp/app.log 2>&1 || status=$?
             [ "$status" = 124 ] || { echo "::error::The app did not stay up for 10 seconds (exit $status)."; tail -20 /tmp/app.log; exit 1; }
@@ -132,6 +135,62 @@ jobs:
             sh x/clear-signal-*/uninstall.sh
             [ "$(find "$HOME" \( -type f -o -type l \) | wc -l)" = 0 ] || { echo "::error::uninstall.sh left files."; find "$HOME" -type f; exit 1; }
           '
+
+  # The installed desktop app, on the two systems whose downloads are signed: the file is the one the
+  # README names, matches its .sha256, carries the signature the release promised, and starts its core
+  # (--self-check: no window, nothing written to the user's folders). A headless runner cannot show that
+  # the window draws; the browser tests and the owner's check keep that.
+  desktop-macos:
+    name: Smoke — desktop app (macOS)
+    runs-on: macos-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: The app is notarized, matches its checksum, and checks itself
+        run: |
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          curl -fsSL -o app.zip "$base/clrsig-darwin-arm64.zip"
+          curl -fsSL -o app.zip.sha256 "$base/clrsig-darwin-arm64.zip.sha256"
+          read -r expected < app.zip.sha256
+          [ "$(shasum -a 256 app.zip | cut -d" " -f1)" = "$expected" ] || { echo "::error::The app zip does not match its .sha256 file."; exit 1; }
+          ditto -x -k app.zip app
+          app="app/Clear Signal.app"
+          spctl --assess --type execute --verbose=2 "$app" || { echo "::error::Gatekeeper does not accept the app."; exit 1; }
+          xcrun stapler validate "$app" || { echo "::error::The notarization ticket is not stapled to the app."; exit 1; }
+          got="$("$app/Contents/MacOS/clrsig" --self-check)"
+          echo "$got"
+          [ "$got" = "self-check ok ${TAG}" ] || { echo "::error::The app says \"${got}\", not \"self-check ok ${TAG}\"."; exit 1; }
+
+  desktop-windows:
+    name: Smoke — desktop app (Windows)
+    runs-on: windows-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: The installer is signed, matches its checksum, installs, and the app checks itself
+        run: |
+          $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG"
+          Invoke-WebRequest "$base/clrsig-windows-amd64-setup.exe" -OutFile setup.exe
+          Invoke-WebRequest "$base/clrsig-windows-amd64-setup.exe.sha256" -OutFile setup.exe.sha256
+          $expected = (Get-Content setup.exe.sha256 -Raw).Trim().Split()[0]
+          if ((Get-FileHash setup.exe -Algorithm SHA256).Hash -ne $expected.ToUpper()) { throw "The installer does not match its .sha256 file." }
+          $sig = Get-AuthenticodeSignature setup.exe
+          if ($sig.Status -ne 'Valid' -or -not $sig.TimeStamperCertificate) { throw "The installer signature is $($sig.Status), or has no timestamp." }
+          $dir = Join-Path $env:RUNNER_TEMP 'clear-signal'
+          $p = Start-Process .\setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The installer exited with $($p.ExitCode)." }
+          $exe = Join-Path $dir 'clrsig.exe'
+          $app = Get-AuthenticodeSignature $exe
+          if ($app.Status -ne 'Valid') { throw "The installed app signature is $($app.Status)." }
+          # The app has no console, so it writes its answer to a file as well.
+          $out = Join-Path $env:RUNNER_TEMP 'self-check.txt'
+          $run = Start-Process $exe -ArgumentList '--self-check', $out -Wait -PassThru
+          $got = (Get-Content $out -Raw).Trim()
+          Write-Host $got
+          if ($run.ExitCode -ne 0 -or $got -ne "self-check ok $env:TAG") { throw "The app says '$got' (exit $($run.ExitCode)), not 'self-check ok $env:TAG'." }
 
   homebrew:
     name: Smoke — Homebrew (macOS)

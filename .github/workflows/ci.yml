@@ -170,6 +170,14 @@ jobs:
         run: go build ./...
         working-directory: apps/desktop/wails
 
+      - name: The built app checks itself, without a window
+        run: |
+          go build -ldflags "-X main.version=ci" -o "$RUNNER_TEMP/clear-signal" .
+          got="$("$RUNNER_TEMP/clear-signal" --self-check)"
+          echo "$got"
+          [ "$got" = "self-check ok ci" ]
+        working-directory: apps/desktop/wails
+
       - name: Vet desktop Go
         run: go vet ./...
         working-directory: apps/desktop/wails
