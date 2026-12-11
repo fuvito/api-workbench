@@ -266,6 +266,27 @@ func TestWindowsDownloadsComeOnlyFromTheSigningWorkflow(t *testing.T) {
 	}
 }
 
+// The core and CLI tests run on macOS before anything is published: publish waits for them, and the
+// workflow runs both modules without the test cache.
+func TestTheReleaseWaitsForTheMacOSTests(t *testing.T) {
+	release := workflow(t, "release.yml")
+	if got := release.Jobs["macos-tests"].Uses; got != "./.github/workflows/macos-tests.yml" {
+		t.Errorf("release job macos-tests must use macos-tests.yml, it uses %q", got)
+	}
+	if !strings.Contains(repoFile(t, ".github", "workflows", "release.yml"), "package-linux, docker, macos-tests]") {
+		t.Error("publish must wait for macos-tests")
+	}
+	text := repoFile(t, ".github", "workflows", "macos-tests.yml")
+	for _, want := range []string{"runs-on: macos-latest", "working-directory: packages/core", "working-directory: apps/cli", "go test -count=1 ./..."} {
+		if !strings.Contains(text, want) {
+			t.Errorf("macos-tests.yml must contain %q", want)
+		}
+	}
+	if ci := repoFile(t, ".github", "workflows", "ci.yml"); strings.Contains(ci, "macos-tests.yml") {
+		t.Error("ci.yml must not call the macOS tests: a queued macOS runner would turn a green change red")
+	}
+}
+
 // Only the signing job may request a signature, the installer holds the signed app, every signature is
 // timestamped (the certificates live a few days), and the actions with signing rights are pinned.
 func TestTheWindowsSigningWorkflowIsInTheRightOrder(t *testing.T) {

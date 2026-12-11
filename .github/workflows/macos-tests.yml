@@ -1,0 +1,32 @@
+name: macOS tests
+
+# The core and CLI Go tests on macOS. macOS runners are scarce (a job has waited 15 minutes and been
+# cancelled, which turned a green change red), so this is not part of ci.yml: the release calls it, and
+# it can be started by hand on the release commit:  gh workflow run "macOS tests" --ref main
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: macOS — core and CLI tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26'
+          cache: true
+          cache-dependency-path: "**/go.sum"
+
+      - name: Test core
+        run: go test -count=1 ./...
+        working-directory: packages/core
+
+      - name: Test CLI
+        run: go test -count=1 ./...
+        working-directory: apps/cli

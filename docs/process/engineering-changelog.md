@@ -2137,3 +2137,10 @@ Reorganised only; no behaviour change intended. One commit per file.
 
 - **Why:** the core and CLI tests have never run on macOS, and nothing tests the installed desktop app. `docs/enhancements/2026-12-11-macos-tests-and-desktop-smoke.md`: part A, a `macos-tests.yml` called by the release (not on every push, because macOS runners queue); part B, a `--self-check` start-up mode of the desktop app and smoke jobs on three systems.
 - **Not done:** nothing is built; waiting for the owner to answer three open decisions.
+
+## 2026-12-11: the core and CLI tests run on macOS before a release (criterion 9, part A)
+
+- **Changed:** `macos-tests.yml` (by hand or called) runs `go test -count=1 ./...` in `packages/core` and `apps/cli` on `macos-latest`; `release.yml` job `macos-tests` runs it after `check-notes` and `publish` waits for it; `release-process.md` has the checklist line. Not in `ci.yml`, so a queued macOS runner cannot turn a normal push red.
+- **Guarded by** `TestTheReleaseWaitsForTheMacOSTests` (also: `ci.yml` must not call it).
+- **Risk:** a release now waits for a macOS runner for one more job (it already waited for the macOS build); a failing macOS test blocks publishing.
+- **Not done:** part B (`--self-check` and the smoke jobs).

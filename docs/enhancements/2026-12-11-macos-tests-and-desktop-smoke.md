@@ -1,6 +1,6 @@
 # Core and CLI tests on macOS, and a smoke test of the installed desktop app (1.0 criterion 9)
 
-**Status:** Proposed (2026-12-11). Backlog: B-037, `docs/process/path-to-1.0.md` criterion 9.
+**Status:** In progress (2026-12-11): part A built; part B (the self-check and the smoke jobs) not started. Backlog: B-037, `docs/process/path-to-1.0.md` criterion 9.
 
 ## 1. Summary
 
@@ -72,3 +72,5 @@ Part A is itself a test job; its first run is the check. For part B, the Go test
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-11 | Proposed | Claude, for the owner |
+| 2026-12-11 | Accepted: the macOS tests block a release; a `--self-check` flag on the desktop app is acceptable; build part A first | Owner |
+| 2026-12-11 | Part A built: `macos-tests.yml`, `release.yml` job `macos-tests` that `publish` needs, `TestTheReleaseWaitsForTheMacOSTests`, a checklist line | Claude |
