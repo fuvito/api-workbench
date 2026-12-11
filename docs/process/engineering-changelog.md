@@ -2156,3 +2156,10 @@ Reorganised only; no behaviour change intended. One commit per file.
 
 - **Why:** the `.deb`, `.tar.gz` and Linux binaries have only `.sha256` files, which prove no damage but not who built them (CS-GAP-022). `docs/enhancements/2026-12-11-linux-signing.md`: Sigstore keyless signing from the release workflow (a `sign-linux` job, one `.sigstore.json` bundle per file, verified by the smoke), with a signed APT repository as a later phase.
 - **Not done:** nothing is built; waiting for the owner to answer four open decisions (the pipeline tool, the public log entry, per file or one checksum file, cosign or `gh attestation`).
+
+## 2026-12-11: the Linux downloads are signed with Sigstore (built, not yet proved)
+
+- **Changed:** `release.yml` job `sign-linux` (after the Linux build jobs; `contents: read` and `id-token: write` only) signs the `.deb`, the `.tar.gz`, `clrsig` and `clrsig-linux-amd64` with `cosign sign-blob --bundle` (cosign v3.1.6 from `sigstore/cosign-installer`, pinned by commit hash); `publish` waits for it and attaches the `.sigstore.json` bundles. `smoke.yml` job `linux-signatures` verifies each file with the command in `release-process.md` and checks that a changed copy fails. The proposal's four decisions were accepted as recommended.
+- **Guarded by** `TestTheLinuxDownloadsAreSignedAndVerified`; `TestWindowsDownloadsComeOnlyFromTheSigningWorkflow` now expects exactly two jobs with `id-token: write` (`release-windows` and `sign-linux`).
+- **Risk:** signing goes through Sigstore's public service (an outage fails the release; the job can be re-run); each signature is a public, permanent entry in Sigstore's transparency log with the repository and workflow name; renaming `release.yml` breaks users' verify commands.
+- **Not done:** the README, user guide, getting-started and CS-GAP-022 still say the Linux files are unsigned, on purpose, until a release carries the signatures; the first run is a pre-release tag (a tag run cannot be started by hand); the APT repository (a later proposal).

@@ -158,6 +158,41 @@ jobs:
           name: clrsig-linux-packages
           path: out/*
 
+  # The Linux downloads carry a signature the user can check (Sigstore keyless: the proof is that this
+  # workflow, on a version tag of this repository, made the file; there is no key to keep). One bundle per
+  # file; `publish` attaches them. Only this job and the Windows signing job may ask for an identity token.
+  sign-linux:
+    name: Linux — sign the downloads
+    needs: [release-linux, cli-binaries, package-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: dist/
+          pattern: clrsig-*linux*
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Sign each Linux file
+        run: |
+          mkdir bundles
+          for f in dist/clrsig-linux-amd64/clrsig dist/clrsig-cli-linux-amd64/clrsig-linux-amd64 dist/clrsig-linux-packages/*.deb dist/clrsig-linux-packages/*.tar.gz; do
+            [ -f "$f" ] || { echo "::error::$f is missing"; exit 1; }
+            cosign sign-blob --yes --bundle "bundles/$(basename "$f").sigstore.json" "$f"
+          done
+          ls -l bundles
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: clrsig-linux-signatures
+          path: bundles/*.sigstore.json
+          if-no-files-found: error
+
   docker:
     name: Docker — CLI image
     needs: [check-notes]
@@ -199,7 +234,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     runs-on: ubuntu-latest
-    needs: [release-windows, release-macos, release-linux, cli-binaries, package-linux, docker, macos-tests]
+    needs: [release-windows, release-macos, release-linux, cli-binaries, package-linux, docker, macos-tests, sign-linux]
     steps:
       - uses: actions/checkout@v7
 
@@ -244,6 +279,7 @@ jobs:
             dist/clrsig-cli-windows-amd64/clrsig-windows-amd64.exe.sha256
             dist/clrsig-linux-packages/*.deb.sha256
             dist/clrsig-linux-packages/*.tar.gz.sha256
+            dist/clrsig-linux-signatures/*.sigstore.json
 
   # Homebrew and Scoop follow stable releases only: a pre-release must not reach people who upgrade.
   update-tap:

@@ -263,14 +263,60 @@ func TestWindowsDownloadsComeOnlyFromTheSigningWorkflow(t *testing.T) {
 			t.Errorf("release.yml must not build for Windows itself, it contains %q", bad)
 		}
 	}
-	if n := strings.Count(text, "id-token: write"); n != 1 {
-		t.Errorf("only the release-windows job may have id-token: write, found %d", n)
+	if n := strings.Count(text, "id-token: write"); n != 2 {
+		t.Errorf("only release-windows and sign-linux may have id-token: write, found %d", n)
+	}
+	for _, name := range []string{"release-windows", "sign-linux"} {
+		if !strings.Contains(jobBlock(t, text, name), "id-token: write") {
+			t.Errorf("the job %s must be one of the two with id-token: write", name)
+		}
 	}
 	if !strings.Contains(text, "secrets: inherit") {
 		t.Error("release-windows needs secrets: inherit, the environment secrets are read by the called workflow")
 	}
 	if !strings.Contains(text, "needs: [release-windows, release-macos,") {
 		t.Error("publish must wait for release-windows")
+	}
+}
+
+// jobBlock is the text of one job of a workflow, up to the next job.
+func jobBlock(t *testing.T, text, name string) string {
+	t.Helper()
+	start := strings.Index(text, "\n  "+name+":\n")
+	if start < 0 {
+		t.Fatalf("no job %q", name)
+	}
+	rest := text[start+1:]
+	if m := regexp.MustCompile(`\n  [a-z][a-z-]*:\n`).FindStringIndex(rest[1:]); m != nil {
+		return rest[:m[0]+1]
+	}
+	return rest
+}
+
+// The Linux downloads are signed (Sigstore keyless) by sign-linux, which publish waits for and whose
+// bundles it attaches; the smoke verifies them, and a changed file must not verify.
+func TestTheLinuxDownloadsAreSignedAndVerified(t *testing.T) {
+	text := repoFile(t, ".github", "workflows", "release.yml")
+	sign := jobBlock(t, text, "sign-linux")
+	if !strings.Contains(jobBlock(t, text, "publish"), "sign-linux") || !strings.Contains(text, "dist/clrsig-linux-signatures/*.sigstore.json") {
+		t.Error("publish must wait for sign-linux and attach its bundles")
+	}
+	if !regexp.MustCompile(`uses: sigstore/cosign-installer@[0-9a-f]{40}`).MatchString(sign) {
+		t.Error("the cosign installer must be pinned by commit hash")
+	}
+	for _, f := range []string{"dist/clrsig-linux-amd64/clrsig", "dist/clrsig-cli-linux-amd64/clrsig-linux-amd64", "*.deb", "*.tar.gz"} {
+		if !strings.Contains(sign, f) {
+			t.Errorf("sign-linux does not sign %s", f)
+		}
+	}
+	if strings.Contains(sign, "contents: write") {
+		t.Error("sign-linux needs no write access to the repository")
+	}
+	smoke := repoFile(t, ".github", "workflows", "smoke.yml")
+	for _, want := range []string{"linux-signatures:", "cosign verify-blob", "release\\.yml@refs/tags/v", "token.actions.githubusercontent.com", "A changed file still verifies"} {
+		if !strings.Contains(smoke, want) {
+			t.Errorf("smoke.yml must contain %q", want)
+		}
 	}
 }
 
@@ -281,7 +327,7 @@ func TestTheReleaseWaitsForTheMacOSTests(t *testing.T) {
 	if got := release.Jobs["macos-tests"].Uses; got != "./.github/workflows/macos-tests.yml" {
 		t.Errorf("release job macos-tests must use macos-tests.yml, it uses %q", got)
 	}
-	if !strings.Contains(repoFile(t, ".github", "workflows", "release.yml"), "package-linux, docker, macos-tests]") {
+	if !strings.Contains(jobBlock(t, repoFile(t, ".github", "workflows", "release.yml"), "publish"), "macos-tests") {
 		t.Error("publish must wait for macos-tests")
 	}
 	text := repoFile(t, ".github", "workflows", "macos-tests.yml")

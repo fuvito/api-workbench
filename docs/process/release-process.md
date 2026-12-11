@@ -148,6 +148,16 @@ Watch the run at `github.com/fuvito/api-workbench/actions` (or `gh run watch <id
 
 ## 4. After — verify each channel
 
+**Linux signatures** (from the first release that has them). `sign-linux` signs the `.deb`, the `.tar.gz`, `clrsig` and `clrsig-linux-amd64` with Sigstore (no key to keep) and the release holds a `.sigstore.json` beside each; the smoke job `linux-signatures` verifies them. A user checks one with:
+
+```
+cosign verify-blob --bundle FILE.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/fuvito/api-workbench/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com FILE
+```
+
+Renaming `release.yml` or changing the tag pattern breaks every user's command: say so in the release notes. In the **first release that carries signatures**, also change `README.md`, `docs/guides/cli/getting-started.md`, the user guide's install section and CS-GAP-022 in `what-we-check.md` from "the packages are not signed" to the command above (and "no APT repository"), after the pre-release has proved it.
+
 The post-release smoke (`smoke.yml`) installs the published desktop app on Linux (`.deb`), macOS (zip) and Windows (installer) and runs `clear-signal --self-check`, which proves that the interface is inside the program, the HTTP engine works and the history database can be created, without opening a window. It prints `self-check ok <tag>`. You can run it yourself on an installed app: `clear-signal --self-check` (on Windows, `clrsig.exe --self-check result.txt`, since that program has no console). It is a support tool, not a promised interface. It does not show that the window draws: look at the app once per release.
 
 ### GitHub Releases

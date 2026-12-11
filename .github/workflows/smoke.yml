@@ -136,6 +136,38 @@ jobs:
             [ "$(find "$HOME" \( -type f -o -type l \) | wc -l)" = 0 ] || { echo "::error::uninstall.sh left files."; find "$HOME" -type f; exit 1; }
           '
 
+  # The Linux files are signed by the release workflow: each bundle verifies, with the command the
+  # documents give a user, and a changed file does not.
+  linux-signatures:
+    name: Smoke — Linux signatures
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Every Linux file verifies, and a changed copy does not
+        run: |
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          version="${TAG#v}"
+          identity="^https://github.com/${GITHUB_REPOSITORY}/\.github/workflows/release\.yml@refs/tags/v"
+          for f in "clear-signal_${version}_amd64.deb" clear-signal-linux-amd64.tar.gz clrsig clrsig-linux-amd64; do
+            curl -fsSL -o "$f" "$base/$f"
+            curl -fsSL -o "$f.sigstore.json" "$base/$f.sigstore.json"
+            cosign verify-blob --bundle "$f.sigstore.json" \
+              --certificate-identity-regexp "$identity" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com "$f" \
+              || { echo "::error::$f does not verify against its signature bundle."; exit 1; }
+          done
+          printf 'x' >> clrsig-linux-amd64
+          if cosign verify-blob --bundle clrsig-linux-amd64.sigstore.json \
+              --certificate-identity-regexp "$identity" \
+              --certificate-oidc-issuer https://token.actions.githubusercontent.com clrsig-linux-amd64 >/dev/null 2>&1; then
+            echo "::error::A changed file still verifies."; exit 1
+          fi
+
   # The installed desktop app, on the two systems whose downloads are signed: the file is the one the
   # README names, matches its .sha256, carries the signature the release promised, and starts its core
   # (--self-check: no window, nothing written to the user's folders). A headless runner cannot show that

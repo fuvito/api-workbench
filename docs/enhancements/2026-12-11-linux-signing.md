@@ -1,6 +1,6 @@
 # Signing the Linux downloads
 
-**Status:** Proposed (2026-12-11). Backlog: B-035 (signed builds, the Linux part), known gap CS-GAP-022 in `apps/desktop/wails/help/what-we-check.md`, `docs/process/path-to-1.0.md` criterion 6.
+**Status:** Built (2026-12-11), not yet proved: the first pre-release that runs `sign-linux` proves it; the user-facing documents change in that release. Backlog: B-035 (signed builds, the Linux part), known gap CS-GAP-022 in `apps/desktop/wails/help/what-we-check.md`, `docs/process/path-to-1.0.md` criterion 6.
 
 ## 1. Summary
 
@@ -81,3 +81,5 @@ README, `docs/guides/cli/getting-started.md`, the user guide (install), `docs/pr
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-11 | Proposed | Claude, for the owner |
+| 2026-12-11 | Accepted with the recommendations: `cosign` and its installer action in the pipeline only; a public transparency-log entry is acceptable; each file is signed; verify with `cosign` | Owner |
+| 2026-12-11 | Built: job `sign-linux` (cosign v3.1.6, installer action pinned by commit hash), bundles attached by `publish`, smoke job `linux-signatures` (every file verifies, a changed copy does not), guard tests. The README, user guide, getting-started and CS-GAP-022 are **not** changed yet: they say "signed" in the release that has the signatures, so they never point at files that do not exist | Claude |
