@@ -3,6 +3,11 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.28.9-rc.1 — 2026-12-11
+
+- Pre-release, to try three things before a release: the Linux downloads (the .deb, the .tar.gz, clrsig and clrsig-linux-amd64) are signed with Sigstore, with a .sigstore.json file next to each, and `cosign verify-blob` proves that this repository's release workflow made them; the desktop app answers `--self-check` (no window; it checks that its interface, its HTTP engine and its history database work) and reports its version; the release runs the core and CLI tests on macOS before it publishes
+- The command-line commands, flags, exit codes and JSON reports are checked by tests against a stored snapshot, so a script that works keeps working; nothing about them changed
+
 ## 0.28.8 — 2026-12-09
 
 - New, on Windows: the installer, the portable app and clrsig.exe are signed with a publisher certificate (Azure Artifact Signing), so Windows shows the publisher's name and not "Unknown publisher". SmartScreen may still warn about a new, little-downloaded file for a while; More info, then Run anyway, continues
