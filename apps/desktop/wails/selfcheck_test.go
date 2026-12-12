@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -18,6 +19,21 @@ func TestSelfCheck_PassesAndWritesTheFile(t *testing.T) {
 	got, err := os.ReadFile(file)
 	if err != nil || string(got) != want || out.String() != want {
 		t.Errorf("stdout %q, file %q (%v), want %q", out, got, err, want)
+	}
+}
+
+type brokenStdout struct{}
+
+func (brokenStdout) Write([]byte) (int, error) { return 0, errors.New("the handle is invalid") }
+
+func TestSelfCheck_WritesTheFileWhenThereIsNoConsole(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "result.txt")
+	if code := runSelfCheckCommand([]string{"clear-signal", selfCheckFlag, file}, brokenStdout{}); code != 0 {
+		t.Fatalf("exit %d", code)
+	}
+	got, err := os.ReadFile(file)
+	if err != nil || string(got) != "self-check ok "+version+"\n" {
+		t.Errorf("file %q (%v): a Windows build without a console must still write its answer", got, err)
 	}
 }
 

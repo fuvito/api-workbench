@@ -2163,3 +2163,23 @@ Reorganised only; no behaviour change intended. One commit per file.
 - **Guarded by** `TestTheLinuxDownloadsAreSignedAndVerified`; `TestWindowsDownloadsComeOnlyFromTheSigningWorkflow` now expects exactly two jobs with `id-token: write` (`release-windows` and `sign-linux`).
 - **Risk:** signing goes through Sigstore's public service (an outage fails the release; the job can be re-run); each signature is a public, permanent entry in Sigstore's transparency log with the repository and workflow name; renaming `release.yml` breaks users' verify commands.
 - **Not done:** the README, user guide, getting-started and CS-GAP-022 still say the Linux files are unsigned, on purpose, until a release carries the signatures; the first run is a pre-release tag (a tag run cannot be started by hand); the APT repository (a later proposal).
+
+## 2026-12-12 — v0.28.9-rc.1: first run of the new release machinery
+
+What happened: the tag `v0.28.9-rc.1` ran every new job. Proved by it: the macOS tests inside the
+release, the version in the three signed desktop builds, Linux signing (`sign-linux`, and the
+"Smoke — Linux signatures" job that verifies each file), the macOS desktop smoke (Gatekeeper accepts
+the notarized app, the ticket is stapled, `--self-check` prints the tag), and the Linux package smoke
+on two Ubuntu versions (`self-check ok v0.28.9-rc.1`).
+
+Found by it, two things:
+- The desktop smoke asked for `.sha256` files for the macOS zip and the Windows installer. The
+  release does not publish them (the downloads are signed, and the smoke checks the signature, which
+  is the stronger check). Removed from `smoke.yml`; both jobs had stopped at a 404.
+- A real bug in the app: on Windows the build has no console, `os.Stdout` is not a usable handle, and
+  `io.MultiWriter` stops at the first failed write, so `--self-check <file>` left the file empty.
+  Standard output is now best-effort and the file is always written. Guard:
+  `TestSelfCheck_WritesTheFileWhenThereIsNoConsole` (fails without the fix, with the same empty file).
+
+Not done: the Windows smoke is proved only by a release built after the fix (the next pre-release).
+The `v0.28.9-rc.1` assets stay as published; they are a pre-release.

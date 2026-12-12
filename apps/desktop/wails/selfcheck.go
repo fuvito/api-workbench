@@ -30,9 +30,18 @@ func selfCheckRequested(args []string) bool {
 	return len(args) >= 2 && args[1] == selfCheckFlag
 }
 
+// bestEffort never reports a failed write: without a console, standard output is not a usable
+// handle on Windows, and io.MultiWriter would stop at it before the file is written.
+type bestEffort struct{ w io.Writer }
+
+func (b bestEffort) Write(p []byte) (int, error) {
+	_, _ = b.w.Write(p)
+	return len(p), nil
+}
+
 func runSelfCheckCommand(args []string, stdout io.Writer) int {
 	var sinks []io.Writer
-	sinks = append(sinks, stdout)
+	sinks = append(sinks, bestEffort{stdout})
 	if len(args) >= 3 {
 		f, err := os.Create(args[2])
 		if err != nil {

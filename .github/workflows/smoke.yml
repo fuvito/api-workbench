@@ -214,7 +214,7 @@ jobs:
           # The app has no console, so it writes its answer to a file as well.
           $out = Join-Path $env:RUNNER_TEMP 'self-check.txt'
           $run = Start-Process $exe -ArgumentList '--self-check', $out -Wait -PassThru
-          $got = (Get-Content $out -Raw).Trim()
+          $got = "$(Get-Content $out -Raw)".Trim()
           Write-Host $got
           if ($run.ExitCode -ne 0 -or $got -ne "self-check ok $env:TAG") { throw "The app says '$got' (exit $($run.ExitCode)), not 'self-check ok $env:TAG'." }
 
