@@ -2195,3 +2195,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Changed:** `help/changelog.md` has a `0.28.9` entry (Linux Sigstore signatures, desktop `--self-check`, macOS tests in the release, the frozen command-line surface); the user guide and `wails.json` name 0.28.9; every `uses:` reference names `v0.28.9`. The README (Linux paragraph, Signed downloads, and a `cosign verify-blob` command), getting-started, the user guide's install section and README-DEVELOPER no longer say the Linux packages are unsigned. CS-GAP-022 is now "No APT repository for Linux" (same ID; the signing half is done, `apt upgrade` still does not update the app).
 - **Guarded by:** `check_release_notes.py`, `TestDocumentedActionRefsNameThisVersion`, the release guard tests, and the post-release smoke job `linux-signatures`, which verifies each Linux file.
 - **Not done:** the tag. Homebrew and Scoop update only after the tag; the Homebrew smoke runs for the first time on a stable release with the self-check.
+
+## 2026-12-12 — Proposal for pictures in the user guide; script for the outside read of the documents
+
+- **Added:** `docs/enhancements/2026-12-12-pictures-in-the-user-guide.md` (Proposed: ten of the existing `docs/images/` pictures shown in the in-app guide, dark or light by theme, one source, a sync script and guard tests; B-013) and `docs/process/outside-docs-read.md` (the script and form for a reader who has not built the app: install, a first check, check their own API, run it in CI; 1.0 criterion 8).
+- **Guarded by:** the Markdown link test covers the new links.
+- **Not done:** nothing is built; the proposal waits for the owner's answers to its four open decisions, and the outside read waits for a reader.
