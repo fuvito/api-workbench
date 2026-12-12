@@ -2189,3 +2189,9 @@ The `v0.28.9-rc.1` assets stay as published; they are a pre-release.
 Pre-release `v0.28.9-rc.2` (built from the fix of the entry above) ran green end to end: macOS tests, signed builds with the version inside, Linux signing and its verification, and the smoke of the installed desktop app on macOS (notarized, `self-check ok v0.28.9-rc.2`), Windows (signed installer, install, signed app, `self-check ok v0.28.9-rc.2`) and Ubuntu 22.04 and 24.04. Homebrew and Scoop were skipped, as designed for a pre-release. The proposals for macOS tests and desktop smoke and for Linux signing are Done; criterion 9 is closed.
 
 Not done: the documents that say "the packages are not signed" (README, getting-started, user guide, CS-GAP-022) change in the first stable release that carries the signatures; the next stable release must also be the one the docs name.
+
+## 2026-12-12 — v0.28.9 prepared: the Linux signatures reach the documents
+
+- **Changed:** `help/changelog.md` has a `0.28.9` entry (Linux Sigstore signatures, desktop `--self-check`, macOS tests in the release, the frozen command-line surface); the user guide and `wails.json` name 0.28.9; every `uses:` reference names `v0.28.9`. The README (Linux paragraph, Signed downloads, and a `cosign verify-blob` command), getting-started, the user guide's install section and README-DEVELOPER no longer say the Linux packages are unsigned. CS-GAP-022 is now "No APT repository for Linux" (same ID; the signing half is done, `apt upgrade` still does not update the app).
+- **Guarded by:** `check_release_notes.py`, `TestDocumentedActionRefsNameThisVersion`, the release guard tests, and the post-release smoke job `linux-signatures`, which verifies each Linux file.
+- **Not done:** the tag. Homebrew and Scoop update only after the tag; the Homebrew smoke runs for the first time on a stable release with the self-check.

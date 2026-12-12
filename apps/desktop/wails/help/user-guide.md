@@ -1,6 +1,6 @@
 # Clear Signal User Guide
 
-**Version:** 0.28.9-rc.2
+**Version:** 0.28.9
 
 ---
 
@@ -1096,7 +1096,7 @@ The CLI is the natural integration point for pipelines. Build it as part of your
 The quickest route needs no Go toolchain — use the published Action:
 
 ```yaml
-- uses: fuvito/api-workbench@v0.28.8
+- uses: fuvito/api-workbench@v0.28.9
   with:
     command: conform
     spec: openapi.yaml
@@ -1472,7 +1472,7 @@ The Linux downloads are a `.deb` package (Ubuntu 22.04 or newer, Debian), a `.ta
 - **`.deb`:** `sudo apt install ./clear-signal_<version>_amd64.deb` (keep the `./`). The app is **Clear Signal** in the application launcher, or `clear-signal` in a terminal; `clrsig` is the command-line program. `sudo apt remove clear-signal` removes both.
 - **`.tar.gz`:** unpack it and run `sh install.sh`. It installs for you only, under `~/.local`, without `sudo`; `sh uninstall.sh` removes exactly that. It tells you if a library is missing (on Ubuntu or Debian: `sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0`) and if `~/.local/bin` is not on your `PATH`.
 - **Plain executable:** `chmod +x clrsig`, then run it; install the libraries above first.
-- **Check the download** against the `.sha256` file next to it: `echo "$(cat FILE.sha256)  FILE" | sha256sum -c -`. The packages are not signed.
+- **Check the download** against the `.sha256` file next to it: `echo "$(cat FILE.sha256)  FILE" | sha256sum -c -`. From v0.28.9 each file also has a `.sigstore.json` signature next to it: `cosign verify-blob --bundle FILE.sigstore.json --certificate-identity-regexp '^https://github.com/fuvito/api-workbench/\.github/workflows/release\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com FILE` prints `Verified OK` when this project's release workflow built the file. There is no APT repository, so `apt upgrade` does not update the app: download each new `.deb`.
 - Ubuntu 20.04 and older cannot install the `.deb`: they have no WebKitGTK 4.1.
 
 ### The app does not open after `wails dev`

@@ -233,7 +233,7 @@ Like section 2.6, these are not extra checks. In a scenario they are added only 
 | CS-GAP-011 | Only the first problem per response | A response with a header problem and a body problem reports the header problem first. | The validation library stops at the first problem. | `TestResponseChecks` |
 | CS-GAP-020 | A spec made of several files | A `$ref` to another file or a web address is refused (`encountered disallowed external reference`); only one document is read. Nothing is checked until the spec is one file. | Reading other files or addresses would make a run depend on more than the file you gave. | no check exists |
 | CS-GAP-021 | APIs that are not HTTP request and response | GraphQL, WebSocket and gRPC are not checked, and an OpenAPI spec is the only description read (3.0 and 3.1; Swagger 2.0 only to build request bodies). | Out of scope for the product. | no check exists |
-| CS-GAP-022 | Unsigned Linux packages | The `.deb` and `.tar.gz` have no signature and there is no APT repository; check each file against its `.sha256`. The macOS and Windows downloads are signed. | Linux signing is not set up. | no check exists |
+| CS-GAP-022 | No APT repository for Linux | The `.deb`, `.tar.gz` and Linux executables are signed with Sigstore (from v0.28.9; check with `cosign verify-blob`), but they are not in an APT repository: `apt upgrade` does not bring a new version, and you download each new `.deb` yourself. | No APT repository is set up. | no check exists |
 
 ## Adding to this list
 

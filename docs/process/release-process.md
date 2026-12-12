@@ -156,7 +156,7 @@ cosign verify-blob --bundle FILE.sigstore.json \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com FILE
 ```
 
-Renaming `release.yml` or changing the tag pattern breaks every user's command: say so in the release notes. In the **first release that carries signatures**, also change `README.md`, `docs/guides/cli/getting-started.md`, the user guide's install section and CS-GAP-022 in `what-we-check.md` from "the packages are not signed" to the command above (and "no APT repository"), after the pre-release has proved it.
+Renaming `release.yml` or changing the tag pattern breaks every user's command: say so in the release notes. (Done in v0.28.9: the first release that carries signatures changed `README.md`, `docs/guides/cli/getting-started.md`, the user guide's install section and CS-GAP-022 in `what-we-check.md` from "the packages are not signed" to the command above (and "no APT repository"), after the pre-release proved it.)
 
 The post-release smoke (`smoke.yml`) installs the published desktop app on Linux (`.deb`), macOS (zip) and Windows (installer) and runs `clear-signal --self-check`, which proves that the interface is inside the program, the HTTP engine works and the history database can be created, without opening a window. It prints `self-check ok <tag>`. You can run it yourself on an installed app: `clear-signal --self-check` (on Windows, `clrsig.exe --self-check result.txt`, since that program has no console). It is a support tool, not a promised interface. It does not show that the window draws: look at the app once per release.
 
@@ -220,7 +220,7 @@ After the initial listing (see `docs/process/manual-steps.md`), subsequent relea
 
 ```yaml
 # In any test workflow
-- uses: fuvito/api-workbench@v0.28.8
+- uses: fuvito/api-workbench@v0.28.9
   with:
     command: conform
     spec: openapi.yaml

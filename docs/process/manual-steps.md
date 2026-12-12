@@ -91,7 +91,7 @@ clrsig --version
 
 ## Signing (done)
 
-macOS (from v0.28.7) and Windows (from v0.28.8) downloads are signed by the release. What the owner keeps up, outside the repository: the Apple Developer Program membership (yearly), the Developer ID certificate and API key in `~/apple-signing` and as GitHub secrets, and the Azure Artifact Signing account `clrsigsigning` (about $9.99 a month; deleting it stops Windows signing and the release then fails). Design and set-up: `docs/enhancements/2026-12-07-macos-signing.md` and `docs/enhancements/2026-12-08-windows-signing.md`.
+macOS (from v0.28.7) and Windows (from v0.28.8) downloads are signed by the release, and the Linux ones with Sigstore from v0.28.9 (no account or key to keep). What the owner keeps up, outside the repository: the Apple Developer Program membership (yearly), the Developer ID certificate and API key in `~/apple-signing` and as GitHub secrets, and the Azure Artifact Signing account `clrsigsigning` (about $9.99 a month; deleting it stops Windows signing and the release then fails). Design and set-up: `docs/enhancements/2026-12-07-macos-signing.md` and `docs/enhancements/2026-12-08-windows-signing.md`.
 
 - [x] macOS binaries signed and notarized
 - [x] Windows binaries signed

@@ -3,6 +3,13 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.28.9 — 2026-12-12
+
+- New, for Linux: the downloads (the .deb, the .tar.gz, clrsig and clrsig-linux-amd64) are signed with Sigstore. A .sigstore.json file sits next to each, and `cosign verify-blob` prints "Verified OK" only for a file that this repository's release workflow built (the command is in the README and the user guide). There is still no APT repository, so `apt upgrade` does not update the app; download each new .deb
+- The desktop app answers `--self-check` (no window; it checks that its interface, its HTTP engine and its history database work) and reports its version; after each release the installed app is started this way on macOS, Windows and Ubuntu
+- The release runs the core and CLI tests on macOS before it publishes
+- The command-line commands, flags, exit codes and JSON reports are checked by tests against a stored snapshot, so a script that works keeps working; nothing about them changed
+
 ## 0.28.9-rc.2 — 2026-12-12
 
 - Pre-release, a second try of the first one: the Windows app now writes the answer of `--self-check` to its file when it has no console (the first pre-release left the file empty), so the post-release check of the installed Windows app can pass

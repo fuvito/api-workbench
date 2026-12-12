@@ -216,9 +216,19 @@ Download the latest release for your platform from [GitHub Releases](https://git
 | Linux (Ubuntu 22.04 or newer, Debian) | `clear-signal_<version>_amd64.deb` |
 | Linux (other distributions) | `clear-signal-linux-amd64.tar.gz` |
 
-> **Linux:** `sudo apt install ./clear-signal_<version>_amd64.deb` installs the app as `clear-signal` with the libraries it needs, adds it to the application launcher, and installs the command-line program `clrsig`; `sudo apt remove clear-signal` removes it. For other distributions, unpack `clear-signal-linux-amd64.tar.gz` and run `sh install.sh` (for you only, under `~/.local`, no `sudo`; `sh uninstall.sh` removes it). The plain executable is the file named `clrsig` in the release (`clrsig-linux-amd64` is the command-line program, see below): `chmod +x clrsig`, and install `libwebkit2gtk-4.1-0` first. Ubuntu 20.04 and older are not supported. The packages are not signed: check each against its `.sha256` file.
+> **Linux:** `sudo apt install ./clear-signal_<version>_amd64.deb` installs the app as `clear-signal` with the libraries it needs, adds it to the application launcher, and installs the command-line program `clrsig`; `sudo apt remove clear-signal` removes it. For other distributions, unpack `clear-signal-linux-amd64.tar.gz` and run `sh install.sh` (for you only, under `~/.local`, no `sudo`; `sh uninstall.sh` removes it). The plain executable is the file named `clrsig` in the release (`clrsig-linux-amd64` is the command-line program, see below): `chmod +x clrsig`, and install `libwebkit2gtk-4.1-0` first. Ubuntu 20.04 and older are not supported. From v0.28.9 the Linux files are signed too (see *Signed downloads* below); older ones are not.
 
-> **Signed downloads:** from v0.28.7 the macOS app and `clrsig` are signed and notarized by Apple, and from v0.28.8 the Windows installer, the portable app and `clrsig.exe` are signed (publisher *Fuat Yazar*). Older releases are not signed. macOS asks once for confirmation when a `clrsig` downloaded with a browser first starts. Windows SmartScreen may still warn about a file few people have downloaded yet: it shows the publisher, and **More info → Run anyway** continues.
+> **Signed downloads:** from v0.28.7 the macOS app and `clrsig` are signed and notarized by Apple, and from v0.28.8 the Windows installer, the portable app and `clrsig.exe` are signed (publisher *Fuat Yazar*). From v0.28.9 the Linux `.deb`, `.tar.gz`, `clrsig` and `clrsig-linux-amd64` are signed with Sigstore: a `.sigstore.json` file sits next to each, and `cosign verify-blob` proves that this repository's release workflow built the file (command below). There is no APT repository, so `apt upgrade` does not update the app: download each new `.deb`. Older releases are not signed. macOS asks once for confirmation when a `clrsig` downloaded with a browser first starts. Windows SmartScreen may still warn about a file few people have downloaded yet: it shows the publisher, and **More info → Run anyway** continues.
+
+To check a Linux file (install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) first):
+
+```
+cosign verify-blob --bundle FILE.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/fuvito/api-workbench/\.github/workflows/release\.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com FILE
+```
+
+The command prints `Verified OK` for a file that the release workflow built, and fails for a file that was changed. The `.sha256` file next to each download still catches a damaged download.
 
 ### CLI only
 
@@ -241,7 +251,7 @@ docker run --rm -v "$PWD:/workspace" ghcr.io/fuvito/api-workbench:latest \
 ### GitHub Actions
 
 ```yaml
-- uses: fuvito/api-workbench@v0.28.8
+- uses: fuvito/api-workbench@v0.28.9
   with:
     command: conform
     spec: openapi.yaml

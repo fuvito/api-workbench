@@ -1,6 +1,6 @@
 # Signing the Linux downloads
 
-**Status:** Done (2026-12-12), proved by the pre-releases v0.28.9-rc.1 and rc.2: `sign-linux` signed each file, the "Smoke — Linux signatures" job and a by-hand `cosign verify-blob` verified them, and a changed file failed. The user-facing documents (README, getting-started, user guide, CS-GAP-022) change in the first stable release that carries signatures. Backlog: B-035 (signed builds, the Linux part), known gap CS-GAP-022 in `apps/desktop/wails/help/what-we-check.md`, `docs/process/path-to-1.0.md` criterion 6.
+**Status:** Done (2026-12-12), proved by the pre-releases v0.28.9-rc.1 and rc.2: `sign-linux` signed each file, the "Smoke — Linux signatures" job and a by-hand `cosign verify-blob` verified them, and a changed file failed. The user-facing documents (README, getting-started, user guide, CS-GAP-022, now "No APT repository for Linux") changed in v0.28.9, the first stable release that carries signatures. Backlog: B-035 (signed builds, the Linux part), known gap CS-GAP-022 in `apps/desktop/wails/help/what-we-check.md`, `docs/process/path-to-1.0.md` criterion 6.
 
 ## 1. Summary
 
