@@ -2183,3 +2183,9 @@ Found by it, two things:
 
 Not done: the Windows smoke is proved only by a release built after the fix (the next pre-release).
 The `v0.28.9-rc.1` assets stay as published; they are a pre-release.
+
+## 2026-12-12 — v0.28.9-rc.2 proves the release machinery
+
+Pre-release `v0.28.9-rc.2` (built from the fix of the entry above) ran green end to end: macOS tests, signed builds with the version inside, Linux signing and its verification, and the smoke of the installed desktop app on macOS (notarized, `self-check ok v0.28.9-rc.2`), Windows (signed installer, install, signed app, `self-check ok v0.28.9-rc.2`) and Ubuntu 22.04 and 24.04. Homebrew and Scoop were skipped, as designed for a pre-release. The proposals for macOS tests and desktop smoke and for Linux signing are Done; criterion 9 is closed.
+
+Not done: the documents that say "the packages are not signed" (README, getting-started, user guide, CS-GAP-022) change in the first stable release that carries the signatures; the next stable release must also be the one the docs name.

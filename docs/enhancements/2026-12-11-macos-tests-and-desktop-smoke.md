@@ -1,6 +1,6 @@
 # Core and CLI tests on macOS, and a smoke test of the installed desktop app (1.0 criterion 9)
 
-**Status:** Built (2026-12-11), waiting for its first release: part A ran green by hand; part B runs in the post-release smoke of the next release. Backlog: B-037, `docs/process/path-to-1.0.md` criterion 9.
+**Status:** Done (2026-12-12): proved by the pre-release v0.28.9-rc.2 (the macOS tests ran inside the release and it waited for them; the installed desktop app printed `self-check ok <tag>` on macOS, Windows and two Ubuntu versions). Backlog: B-037, `docs/process/path-to-1.0.md` criterion 9.
 
 ## 1. Summary
 
