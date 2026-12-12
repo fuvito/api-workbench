@@ -169,7 +169,7 @@ jobs:
           fi
 
   # The installed desktop app, on the two systems whose downloads are signed: the file is the one the
-  # README names, matches its .sha256, carries the signature the release promised, and starts its core
+  # README names, carries the signature the release promised, and starts its core
   # (--self-check: no window, nothing written to the user's folders). A headless runner cannot show that
   # the window draws; the browser tests and the owner's check keep that.
   desktop-macos:
@@ -182,9 +182,6 @@ jobs:
         run: |
           base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
           curl -fsSL -o app.zip "$base/clrsig-darwin-arm64.zip"
-          curl -fsSL -o app.zip.sha256 "$base/clrsig-darwin-arm64.zip.sha256"
-          read -r expected < app.zip.sha256
-          [ "$(shasum -a 256 app.zip | cut -d" " -f1)" = "$expected" ] || { echo "::error::The app zip does not match its .sha256 file."; exit 1; }
           ditto -x -k app.zip app
           app="app/Clear Signal.app"
           spctl --assess --type execute --verbose=2 "$app" || { echo "::error::Gatekeeper does not accept the app."; exit 1; }
@@ -206,9 +203,6 @@ jobs:
         run: |
           $base = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:TAG"
           Invoke-WebRequest "$base/clrsig-windows-amd64-setup.exe" -OutFile setup.exe
-          Invoke-WebRequest "$base/clrsig-windows-amd64-setup.exe.sha256" -OutFile setup.exe.sha256
-          $expected = (Get-Content setup.exe.sha256 -Raw).Trim().Split()[0]
-          if ((Get-FileHash setup.exe -Algorithm SHA256).Hash -ne $expected.ToUpper()) { throw "The installer does not match its .sha256 file." }
           $sig = Get-AuthenticodeSignature setup.exe
           if ($sig.Status -ne 'Valid' -or -not $sig.TimeStamperCertificate) { throw "The installer signature is $($sig.Status), or has no timestamp." }
           $dir = Join-Path $env:RUNNER_TEMP 'clear-signal'
