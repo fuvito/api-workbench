@@ -566,7 +566,7 @@ export default function App() {
         />
       )}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
-      {showHelp && <HelpPanel onClose={() => setShowHelp(false)} initialTab={helpInitialTab} />}
+      {showHelp && <HelpPanel onClose={() => setShowHelp(false)} initialTab={helpInitialTab} theme={settings.settings.theme} />}
       {showSandbox && <SandboxPanel onClose={() => setShowSandbox(false)} />}
       {showTips && <TipsDialog theme={settings.settings.theme} onClose={() => setShowTips(false)} />}
       {workspace.importReport && (

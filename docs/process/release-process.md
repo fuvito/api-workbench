@@ -88,6 +88,8 @@ cd apps/desktop/e2e && npx playwright test --grep-invert "smoke|@screenshot"
 cd apps/desktop/e2e && npx playwright test --grep "@screenshot"
 ```
 
+When the screens changed, recapture on Windows (see `README-DEVELOPER.md`, "Pictures in the user guide"), then `python scripts/sync_help_images.py` copies the pictures the guide names into the app; `TestGuidePicturesExistInBothThemesAndAreCopiedIntoTheApp` fails when a copy is missing or differs.
+
 - [ ] All commands exit 0
 - [ ] The macOS tests are green on the release commit: `gh workflow run "macOS tests" --ref main` (the release runs them again and `publish` waits for them)
 - [ ] A snapshot changed (`apps/cli/testdata/surface.json`, `apps/cli/testdata/reports/`, or the frozen-fields table in `docs/guides/cli/reference.md`)? An addition is a minor release; a removal, rename or retype is a major one, or a minor one after a deprecation. Read the diff.

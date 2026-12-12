@@ -6,7 +6,7 @@ vi.mock('@/lib/bridge', () => ({
 }))
 
 import * as bridge from '@/lib/bridge'
-import { HelpPanel } from './HelpPanel'
+import { HelpPanel, helpPicture } from './HelpPanel'
 import { extractScenarioYaml } from '@/lib/helpDocs'
 
 const b = vi.mocked(bridge)
@@ -223,5 +223,29 @@ describe('HelpPanel: What We Check tab', () => {
     render(<HelpPanel onClose={vi.fn()} initialTab="check" />)
     fireEvent.click(screen.getByRole('button', { name: 'Full document' }))
     expect(await screen.findByText('Failed to load the list of checks.')).toBeInTheDocument()
+  })
+})
+
+describe('pictures in the guide', () => {
+  const src = '../../../../docs/images/17-workspace-page.png'
+
+  it('maps a docs/images picture to its copy in the chosen theme', () => {
+    expect(helpPicture(src, 'dark')).toBe('/help/17-workspace-page-dark.png')
+    expect(helpPicture(src, 'light')).toBe('/help/17-workspace-page-light.png')
+    expect(helpPicture(src, 'anything-else')).toBe('/help/17-workspace-page-dark.png')
+  })
+
+  it('leaves any other picture as it is', () => {
+    expect(helpPicture('https://example.com/x.png', 'light')).toBe('https://example.com/x.png')
+    expect(helpPicture(undefined, 'light')).toBeUndefined()
+  })
+
+  it('shows the picture with its alt text, in the theme of the app', async () => {
+    b.getUserGuide.mockResolvedValue(`# Guide\n\n![The Workspace page](${src})\n`)
+    const { rerender } = render(<HelpPanel onClose={vi.fn()} theme="light" />)
+    const img = await screen.findByAltText('The Workspace page')
+    expect(img).toHaveAttribute('src', '/help/17-workspace-page-light.png')
+    rerender(<HelpPanel onClose={vi.fn()} theme="dark" />)
+    expect(screen.getByAltText('The Workspace page')).toHaveAttribute('src', '/help/17-workspace-page-dark.png')
   })
 })

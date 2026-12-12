@@ -342,7 +342,7 @@ export function setupMockBridge() {
         ExportConformReport: () => Promise.resolve({ content: '', error: '' }),
       },
       HelpService: {
-        GetUserGuide: () => Promise.resolve('# User guide\n\nA guide.'),
+        GetUserGuide: () => Promise.resolve((bridge['userGuide'] as string | undefined) ?? '# User guide\n\nA guide.'),
         GetFormatSpec: () => Promise.resolve('# Format spec'),
         GetExampleScenario: () => Promise.resolve('# Example scenario'),
         GetAIPromptInstructions: () => Promise.resolve('# AI prompt'),

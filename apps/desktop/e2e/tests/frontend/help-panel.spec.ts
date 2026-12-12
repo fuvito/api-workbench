@@ -47,3 +47,25 @@ test.describe('Help panel width', () => {
     }
   })
 })
+
+test.describe('Pictures in the user guide', () => {
+  const picture = '../../../../docs/images/17-workspace-page.png'
+  for (const theme of ['dark', 'light'] as const) {
+    test(`a picture of the guide loads from the app in the ${theme} theme`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.addInitScript(({ picture, theme }) => {
+        const b = (window as unknown as Record<string, Record<string, unknown>>)['__bridge']
+        b['userGuide'] = `# User guide\n\n![The Workspace page](${picture})\n`
+        ;(b['settings'] as Record<string, unknown>)['theme'] = theme
+      }, { picture, theme })
+      await gotoApp(page)
+      await openHelp(page, 'User Guide')
+      const img = page.getByTestId('help-panel').getByAltText('The Workspace page')
+      await expect(img).toHaveAttribute('src', `/help/17-workspace-page-${theme}.png`)
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBeGreaterThan(300)
+      const box = await img.boundingBox()
+      const panel = await page.getByTestId('help-panel').boundingBox()
+      expect(box && panel && box.x + box.width <= panel.x + panel.width).toBe(true)
+    })
+  }
+})

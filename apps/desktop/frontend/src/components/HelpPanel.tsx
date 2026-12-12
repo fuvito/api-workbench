@@ -9,7 +9,7 @@ import { CheckTable } from '@/components/CheckTable'
 
 export type HelpTab = 'guide' | 'spec' | 'example' | 'prompt' | 'check'
 type Tab = HelpTab
-type Props = { onClose: () => void; initialTab?: Tab }
+type Props = { onClose: () => void; initialTab?: Tab; theme?: string }
 
 function slugify(text: string): string {
   return text
@@ -39,8 +39,16 @@ function Heading({ level, children }: { level: 1 | 2 | 3; children: React.ReactN
   return <Tag id={id} className={cls}>{children}</Tag>
 }
 
-function MarkdownBody({ content, onAnchorClick }: {
+// The guide names a picture by the path that also works on GitHub (.../docs/images/NN-name.png, the dark
+// one); the app shows its copy in public/help/ in the theme the user chose.
+export function helpPicture(src: string | undefined, theme: string): string | undefined {
+  const m = src?.match(/(?:^|\/)docs\/images\/([\w-]+)\.png$/)
+  return m ? `/help/${m[1]}-${theme === 'light' ? 'light' : 'dark'}.png` : src
+}
+
+function MarkdownBody({ content, theme, onAnchorClick }: {
   content: string
+  theme: string
   onAnchorClick: (href: string | undefined, e: React.MouseEvent) => void
 }) {
   return (
@@ -52,6 +60,9 @@ function MarkdownBody({ content, onAnchorClick }: {
         h3: ({ children }) => <Heading level={3}>{children}</Heading>,
         p: ({ children }) => (
           <p className="text-sm leading-relaxed mb-3 text-[var(--color-foreground)]">{children}</p>
+        ),
+        img: ({ src, alt }) => (
+          <img src={helpPicture(src, theme)} alt={alt ?? ''} loading="lazy" className="my-3 max-w-full rounded border border-[var(--color-border)]" />
         ),
         a: ({ href, children }) => (
           <a
@@ -147,7 +158,7 @@ function isCheckId(children: React.ReactNode): boolean {
   return typeof children === 'string' && /^CS-[A-Z]+-\d{3}$/.test(children)
 }
 
-export function HelpPanel({ onClose, initialTab = 'guide' }: Props) {
+export function HelpPanel({ onClose, initialTab = 'guide', theme = 'dark' }: Props) {
   const [tab, setTab] = useState<Tab>(initialTab)
   const [guide, setGuide] = useState<string | null>(null)
   const [spec, setSpec] = useState<string | null>(null)
@@ -401,6 +412,7 @@ export function HelpPanel({ onClose, initialTab = 'guide' }: Props) {
           ) : (
             <MarkdownBody
               content={content}
+              theme={theme}
               onAnchorClick={handleAnchorClick}
             />
           )}

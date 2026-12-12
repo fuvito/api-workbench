@@ -51,6 +51,8 @@ Tick **Don't show tips when the app starts** to stop it. **Help → Tips…** op
 
 Opening a workspace (File → Open or New Workspace, a recent entry, or Help → Dev Servers) opens the **Workspace** page as the leftmost tab, followed by the workspace's first request (if it has one), and leaves the Workspace page active. It is the first item in the Activity Rail, so you can come back to it at any time; the tabs you already had open stay open behind it. Its icon opens the Workspace sidebar (see below).
 
+![The Workspace page: what needs attention, the specs in use and the active environment](../../../../docs/images/17-workspace-page.png)
+
 **The Activity Rail** is the bar on the far left. From the top it holds **Workspace**, set apart as the home page, then **Requests**, **Scenarios**, **Check Conformance** and **Contracts**, and at the bottom **CLI Command Builder**, Settings and Help. It shows names beside the icons; **Collapse** leaves only the icons, and the app remembers your choice.
 
 **Every rail icon works the same way.** Workspace, Requests, Scenarios, Check Conformance, Contracts and CLI Command Builder each have a sidebar on the left and a tab on the right. Clicking an icon shows its sidebar and brings back the tab you last had open under that icon (the last request, the last scenario or Run Results tab, the Workspace page, and so on); if nothing is open under it yet, the sidebar shows and your current tab stays. Clicking the lit icon again collapses the sidebar. Clicking a tab lights its icon and points the sidebar at that icon; it never opens or closes the sidebar, so a collapse you chose is kept. The last tab of each icon is remembered for the session only. **The Workspace sidebar** shows the workspace name, an environment selector (the same choice as in the status bar) with where the choice came from, the **Needs attention** list (one line each; clicking one shows the Workspace page at that item) and the counts of requests, scenarios and specs (clicking a count shows that icon's sidebar). It reads the same snapshot as the Workspace page, so the two always agree. **The Check Conformance sidebar** lists the workspace's spec files and environments (the first row, *Active environment*, means the one chosen in the status bar); clicking one fills the matching field on the page and shows the page, the choice on the page is marked, and after a run a *Last result* card shows Covered, Passing and Failing (click it to go back to the report). **The CLI Builder sidebar** lists the commands (`clrsig run`, `conform`, `validate`, `diff`, `impact`, `coverage list`, `coverage quality`, `coverage reset`, `bundle validate`, `bundle run`, `bundle import`, `bundle export`, `generate`, `request`, `init`, `init github-actions`, `config show`, `import`) under their headings, with their one-line goals; clicking one selects it on the page, and the selected command is marked. Both only pick inputs: every option stays on the page.
@@ -99,6 +101,8 @@ To see the app wait, open **6-misc** in the Demo Server’s workspace: **Slow Re
 ## 2. Working with requests
 
 ### Creating a new request
+
+![The Requests page: the file list on the left, the request editor in the middle and the response panel on the right](../../../../docs/images/01-app-shell.png)
 
 Click the `+` icon in the top toolbar (or press **Ctrl+N**). The editor clears and the header shows **New Request**.
 
@@ -258,6 +262,8 @@ The per-request timeout field (bottom-left of the editor) overrides the global d
 ### Response panel
 
 The right panel shows:
+
+![The response panel after a request: status 200 OK, time, size and the timing breakdown above the JSON body](../../../../docs/images/04-response-viewer.png)
 
 - **Status code** — colour-coded: green (2xx), blue (3xx), amber (4xx), red (5xx). A request with no response shows why in one of three ways: **Network Error** in red (the connection or the answer failed), **Not Sent** (nothing went to the network, for example a `{{name}}` with no value or an address that cannot be used), or **Cancelled** (you stopped it). The message below says what happened. Releases up to 0.15.0 called all three Network Error. For a server name that cannot be looked up, a refused connection, a TLS or certificate problem and a timeout, a short account above the message says what happened and what to check. After a timeout, the server may still have received the request and acted on it.
 - **Duration and size** — total round-trip time and response body size.
@@ -550,6 +556,8 @@ Keep the client secret out of the file: in the environment, give `clientSecret` 
 
 Open a scenario tab and click **Run** in the scenario header bar. While the scenario is running the button changes to **Stop** (amber square icon) — click it at any time to cancel the in-flight run. Steps that have already completed are preserved in the results view; the remaining steps are marked cancelled.
 
+![A scenario that passed, 2 of 2 steps: the steps on the left and, for the selected step, its request, assertions and extractions](../../../../docs/images/07-scenario-result.png)
+
 After a run, select a step to see exactly what happened: a blue **Request** section shows the request as it was sent (the URL with its query parameters, the headers and the body, with variables and dynamic values filled in) and a green **Response** section shows the status, time, headers and body that came back. Credentials are masked in the request: `Authorization`, cookies, API keys, tokens and any value of a secret variable appear as `***`. In the run log, the same two sections appear only for a run whose result is still saved, which is the latest run of that scenario; other rows show a summary and say so. If the environment you chose cannot be read, nothing is sent and the result says which file and why.
 
 **Cookies are not kept between steps** (from 0.28.6; up to 0.28.5 the app, unlike `clrsig`, sent them back by itself). For a session, add an extraction to the login step (source `header`, path `Set-Cookie`, variable `sessionCookie`) and give the later steps a header `Cookie: {{sessionCookie}}`.
@@ -627,6 +635,8 @@ A spec file is one card however its path was written, named by its path from the
 
 At the top, four equal tiles give the totals, each as a count and its share of all operations in the spec:
 
+![The Contracts tab: totals for the spec and every operation with its last result and last run time](../../../../docs/images/10-contracts-overview.png)
+
 - **Covered**: operations that at least one scenario calls.
 - **Not covered**: operations no scenario calls (the same list as the *Not covered* section of the table).
 - **Passing**: covered operations whose most recent result passed.
@@ -651,6 +661,8 @@ Operations are grouped into **Covered** and **Not covered** collapsible sections
 ### Quality signals
 
 Below the operations table, Clear Signal shows four collapsible quality-signal sections that highlight gaps in what you have proven:
+
+![The quality signals: error codes never triggered, operations where only 2xx was seen, and untested authentication](../../../../docs/images/11-contracts-quality-signals.png)
 
 | Signal | Meaning |
 |---|---|
@@ -681,6 +693,8 @@ The tab refreshes automatically whenever you switch to it and after any scenario
 
 Open it from **Check Conformance** (shield icon) in the Activity Rail. Spec Conformance without a terminal: choose a spec, a base URL (it starts as the spec's first server) and an environment, then **Run conformance check**. Every operation is called once and its response is checked against the spec. The Summary panel on the right holds **Export report** and the four totals (Covered, Not covered, Passing, Failing). An operation whose request still has a `{{placeholder}}` with no value is not sent: it shows as **NOT SENT**, is counted under Not covered, never as Passing, the headline says "N could not be checked", and a **Missing values** box lists every name once with a button that adds them to *Variable overrides*.
 
+![Check Conformance: four totals and every operation with its violations](../../../../docs/images/15-conformance-results.png)
+
 The report lists the operations that break the spec first, each with what the spec expected, what the server sent, why that fails and a suggested fix (the validator's own message is under *Technical detail*), then the passing operations, then those that were not run.
 
 By default only read requests (GET, HEAD) are sent; tick **Also send write requests** to include POST, PUT, PATCH and DELETE, and the page tells you how many writes that is first. The spec and the environment must be files inside the open workspace (the page lists only those; to use another spec, copy it into the workspace, for example into `specs/`). A base URL that is not on your computer needs an explicit confirmation. While it runs, a progress bar shows how many operations are done and which one is current.
@@ -702,6 +716,8 @@ The CLI uses the same Go execution engine as the desktop application. Build it o
 ### The CLI Command Builder
 
 You do not have to assemble a command by hand. The **CLI Command Builder** is a screen in the desktop app that builds the command for you, checks it, and explains every part.
+
+![The CLI Command Builder: the clrsig run command it built from the form, and an explanation of every part](../../../../docs/images/13-cli-builder-command.png)
 
 **Open it** from the terminal icon (**CLI Command Builder**) near the bottom of the Activity Rail, or from the terminal button in a scenario's header bar, which opens it with that scenario already chosen.
 
@@ -1169,6 +1185,8 @@ Secrets are injected from environment variables at runtime. No secrets appear in
 ## 12. Settings
 
 Open via the gear icon at the bottom of the Activity Rail (the icon bar on the far left of the window).
+
+![The Settings panel](../../../../docs/images/09-settings.png)
 
 The settings are in five groups, listed on the left: **Appearance**, **Left bar**, **Network**, **Dev servers** and **Privacy**. Choose a group to see its settings; the dialog opens on the group you used last, and a small dot beside a group (or a setting) means it differs from the default. **Save** saves every group and **Cancel** discards every group; moving between groups changes nothing by itself. If Save finds a problem (a proxy address that is not an address, a port that is out of range or in use), it opens the group that has it. The table below follows the groups.
 

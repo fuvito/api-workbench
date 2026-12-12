@@ -1,6 +1,6 @@
 # Pictures in the user guide
 
-**Status:** Proposed (2026-12-12). Backlog: B-013, `docs/process/path-to-1.0.md` criterion 8.
+**Status:** Built (2026-12-12), ships in the next release; the owner accepted the recommendations of section 9 the same day. Backlog: B-013, `docs/process/path-to-1.0.md` criterion 8.
 
 ## 1. Summary
 
@@ -42,9 +42,9 @@ On GitHub (and in an editor) this shows the dark picture. In the app, `HelpPanel
 | 10. CLI usage (The CLI Command Builder) | `13-cli-builder-command` |
 | 12. Settings | `09-settings` |
 
-Ten pictures, twenty files, about 2 MB.
+Ten pictures were planned, twenty files, about 2 MB. Built with nine: `08-scenario-editor` has no light version, and the guide must show both themes (the proposed `07-scenario-result` picture is a scenario that passed, with its steps; it replaces what the editor picture would have shown). Nine pictures, 18 files, 1.7 MB.
 
-**Failure behaviour.** A missing picture shows its alt text (the browser's default); the guide stays readable. The "download the guide" button saves the Markdown text, so a downloaded copy keeps the alt text and relative links that do not resolve; this is stated in the guide's header comment and not "fixed" (a self-contained copy would need the pictures embedded as data, which makes the file several megabytes).
+**Failure behaviour.** A missing picture shows its alt text (the browser's default); the guide stays readable. The "download the guide" button saves the Markdown text, so a downloaded copy keeps the alt text and relative links that do not resolve; this is stated in `README-DEVELOPER.md` and not "fixed" (a self-contained copy would need the pictures embedded as data, which makes the file several megabytes).
 
 **Security.** The pictures are static files of the app; no network request, no user content, no change to the Wails bridge. The Markdown renderer still ignores raw HTML.
 
@@ -85,3 +85,5 @@ Ten pictures, twenty files, about 2 MB.
 | Date | Decision | By |
 |---|---|---|
 | 2026-12-12 | Proposed. | Claude, for the owner |
+| 2026-12-12 | Recommendations of section 9 accepted: ten pictures to start, both themes, sync copy in `public/help/`, no pictures in the downloaded guide. | Owner |
+| 2026-12-12 | Built with nine pictures (no light version of `08-scenario-editor`). The refresh in phase 1 was not committed: a recapture on a Mac showed the same screens with different fonts (the set was captured on Windows), so mixing would look uneven. | Claude |
