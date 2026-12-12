@@ -3,6 +3,10 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.28.10 — 2026-12-12
+
+- New: the user guide (Help → User Guide) shows pictures of the screens it describes: the Requests page, the Workspace page, the response panel, a scenario that passed, the Contracts tab and its quality signals, Check Conformance, the CLI Command Builder and Settings. They follow the theme you chose, dark or light. The guide's Download button still saves the text only
+
 ## 0.28.9 — 2026-12-12
 
 - New, for Linux: the downloads (the .deb, the .tar.gz, clrsig and clrsig-linux-amd64) are signed with Sigstore. A .sigstore.json file sits next to each, and `cosign verify-blob` prints "Verified OK" only for a file that this repository's release workflow built (the command is in the README and the user guide). There is still no APT repository, so `apt upgrade` does not update the app; download each new .deb

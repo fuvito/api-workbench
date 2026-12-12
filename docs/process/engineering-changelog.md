@@ -2208,3 +2208,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Guarded by:** `TestGuidePicturesExistInBothThemesAndAreCopiedIntoTheApp` (alt text, both themes, identical copies, no unused copy), unit tests of `helpPicture` and of the rendered picture in both themes, a browser test that a picture loads in both themes and fits the panel, and the Markdown link test (the path also works on GitHub).
 - **Found:** a recapture of all screenshots on a Mac changed every file but not a single screen: the existing set was captured on Windows and the fonts differ. The recapture was discarded; capture on Windows (`README-DEVELOPER.md`).
 - **Not done:** pictures for other sections (environments, import); the Download button still saves text only; a light version of `08-scenario-editor`. The guide's pictures reach users with the next release (changelog entry at release time, about 1.7 MB more in the app).
+
+## 2026-12-12 — v0.28.10 prepared
+
+- **Changed:** `help/changelog.md` has a `0.28.10` entry (pictures in the user guide); the user guide and `wails.json` name 0.28.10; every `uses:` reference names `v0.28.10`. Nothing else changed since v0.28.9 (the proposal and script documents are not part of the app).
+- **Guarded by:** `check_release_notes.py`, `TestDocumentedActionRefsNameThisVersion`, the guide-pictures test, the release guard tests, and the post-release smoke jobs.
+- **Not done:** the tag.
