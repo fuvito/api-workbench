@@ -238,6 +238,19 @@ After the initial listing (see `docs/process/manual-steps.md`), subsequent relea
 
 - [ ] Action works with the new version tag
 
+### The website (`api-workbench-web`)
+
+The website is a separate repository and goes live only when the fork `clearsignalhq-admin/api-workbench-web` is synced (`gh repo sync clearsignalhq-admin/api-workbench-web --source fuvito/api-workbench-web --branch main`). After a stable release, in that repository (its `CLAUDE.md` has the details):
+
+- [ ] `src/data/release.ts` names the new version (the badge, downloads, Action ref and the links into this repository follow it)
+- [ ] `npm run cli:sync`: copies this repository's CLI guide (`docs/guides/cli/`, `ci-integration.md`, `authed-conform.md`) into the site, and re-points its links to the new tag. Skipping it leaves the published guide behind this repository's
+- [ ] `npm run agent:record -- --bin <the released clrsig> --version <vX.Y.Z>`: re-records the Agent Readiness sample outputs
+- [ ] The Learn outputs and the screenshots are re-recorded as its `CLAUDE.md` says
+- [ ] `npm run build` passes (it runs `agent:check`, `cli:check` and the link check), then commit and push
+- [ ] Sync the fork, then open the live page (home, `/learn/cli/`, `/download/`) and confirm the new version shows
+
+A change to a CLI guide page in this repository between releases reaches the site only the same way: `npm run cli:sync`, build, push, sync the fork.
+
 ---
 
 ## 5. After — announce (optional but high leverage)
