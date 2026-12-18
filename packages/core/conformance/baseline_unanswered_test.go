@@ -13,11 +13,11 @@ import (
 // one operation that got no answer, one that answered but whose probe got none
 func partlyAnswered() (*conformance.ConformResult, *conformance.NegativeResult) {
 	return &conformance.ConformResult{Operations: []conformance.OperationResult{
-			{Method: "GET", Path: "/slow", Error: "timeout"},
-			{Method: "GET", Path: "/ok", StatusCode: 200},
-		}}, &conformance.NegativeResult{Probes: []conformance.NegativeProbeResult{
-			{Method: "GET", Path: "/ok", Kind: openapi.ProbeKind("missing_auth"), Description: "no credentials", Error: "timeout"},
-		}}
+		{Method: "GET", Path: "/slow", Error: "timeout"},
+		{Method: "GET", Path: "/ok", StatusCode: 200},
+	}}, &conformance.NegativeResult{Probes: []conformance.NegativeProbeResult{
+		{Method: "GET", Path: "/ok", Kind: openapi.ProbeKind("missing_auth"), Description: "no credentials", Error: "timeout"},
+	}}
 }
 
 func earlier() []conformance.Violation {

@@ -3,6 +3,15 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.29.0-rc.1 — 2026-12-18
+
+- Pre-release, to try Agent Readiness before 0.29.0. New, experimental: `clrsig agent-readiness` reads an OpenAPI spec and says whether its operations are described well enough to be offered to AI agents as tools, for MCP and other tool-calling. It sends nothing and uses no language model. 22 checks (`CS-AGENT-001` to `022`) ask four questions: can an agent tell the operations apart, build a valid request, read a result and an error, and what can a call change. The verdict is not ready, needs work, or ready as far as a spec can show. Each operation gets a safety class (read-only, changes data, destructive, cannot tell), and those that change or destroy data are marked "a person should confirm". It is not part of the 1.x promise: its checks and report may change
+- New: `agent-readiness` writes text, JSON, Markdown, HTML, JUnit, GitHub annotations and SARIF (`--format`, `--output`), fails the command on a failure or, with `--fail-on warning`, a warning, and takes a baseline (`--write-baseline`, `--baseline`) so an existing API can accept what it has and fail only on new findings
+- New, in the app: an Agent Readiness page, in the left bar below Spec Report and set apart by a line, shows the same report as the command, with downloads as HTML and Markdown
+- Changed, in the app: on the Spec Report page, choosing a spec (in the list or the box) no longer reads it at once; press **Show report**. Agent Readiness works the same way (**Check readiness**)
+- Changed, in the app: the left bar lists Spec Report below Contracts, set apart by a line, and the pages, frame, sidebars and dialogs have a new borderless look in both themes
+- A spec shows how well an API is described. It does not show that the server or an MCP adapter is correct, and "ready as far as a spec can show" is not "safe"
+
 ## 0.28.10 — 2026-12-12
 
 - New: the user guide (Help → User Guide) shows pictures of the screens it describes: the Requests page, the Workspace page, the response panel, a scenario that passed, the Contracts tab and its quality signals, Check Conformance, the CLI Command Builder and Settings. They follow the theme you chose, dark or light. The guide's Download button still saves the text only

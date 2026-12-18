@@ -52,19 +52,6 @@ Then update every `uses:` reference to this Action in the current documents to t
 - [ ] Version bumped in all three files (also the two version tests: `AboutDialog.test.tsx`, `App.test.tsx`)
 - [ ] Release notes entry added in `help/changelog.md`
 
-### Notes waiting for the next release
-
-Lines for `help/changelog.md`, written ahead of time so nothing is forgotten. Paste them under the new `## X.Y.Z — date` heading when the version is chosen, keep the ones that are still true, and delete this block as you do. They are not an entry yet: the first heading of the changelog is the version the app reports, so an entry without a release would make the app name a version that does not exist.
-
-- New, experimental: `clrsig agent-readiness` reads an OpenAPI spec and says whether its operations are described well enough to be offered to AI agents as tools, for MCP and other tool-calling. It sends nothing and uses no language model. 22 checks (`CS-AGENT-001` to `022`) ask four questions: can an agent tell the operations apart, build a valid request, read a result and an error, and what can a call change. The verdict is not ready, needs work, or ready as far as a spec can show. Each operation gets a safety class (read-only, changes data, destructive, cannot tell), and those that change or destroy data are marked "a person should confirm". It is not part of the 1.x promise: its checks and report may change
-- New: `agent-readiness` writes text, JSON, Markdown, HTML, JUnit, GitHub annotations and SARIF (`--format`, `--output`), fails the command on a failure or, with `--fail-on warning`, a warning, and takes a baseline (`--write-baseline`, `--baseline`) so an existing API can accept what it has and fail only on new findings
-- New, in the app: an Agent Readiness page, in the left bar below Spec Report and set apart by a line, shows the same report as the command, with downloads as HTML and Markdown
-- Changed, in the app: on the Spec Report page, choosing a spec (in the list or the box) no longer reads it at once; press **Show report**. Agent Readiness works the same way (**Check readiness**)
-- Changed, in the app: the left bar lists Spec Report below Contracts, set apart by a line, and the pages, frame, sidebars and dialogs have a new borderless look in both themes
-- A spec shows how well an API is described. It does not show that the server or an MCP adapter is correct, and "ready as far as a spec can show" is not "safe"
-
-Also at the release: the user guide names the version (`check_release_notes.py`); the website needs the version, the nav link, the home teaser and re-recorded samples (`api-workbench-web/CLAUDE.md`, "Agent Readiness"); the pages go live when the fork is synced.
-
 ### 2b. Run the pre-release checks
 
 `python scripts/test_changed.py --all` runs the Go, frontend, browser, document, script and package tests in one go (without the screenshot tests and the sandbox check). The list below is what it stands for; the release is always checked in full, never with the changed-files selection.
