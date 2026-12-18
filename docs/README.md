@@ -24,7 +24,7 @@ What a user reads **inside the app** (the Help panel). These files are embedded 
 | [`reports/`](reports/) | Audits and comparisons, written once: `check-YYYY-MM-DD.md` project checks, competitor comparisons |
 | [`guides/`](guides/) | How-to guides for people who run Clear Signal outside the app: [CI/CD integration](guides/ci-integration.md), [authenticated conformance runs](guides/authed-conform.md) |
 | [`process/`](process/) | How the project is run: the [release process](process/release-process.md), the [new-user test script](process/new-user-test.md), the [outside read of the documents](process/outside-docs-read.md), the [engineering changelog](process/engineering-changelog.md), [what separates 0.x from 1.0](process/path-to-1.0.md), manual steps that need an account or a browser |
-| [`product/`](product/) | Why the product exists and where it is going: the founding planning notes, the requirements and roadmap, the presentation |
+| [`product/`](product/) | Why the product exists and where it is going: the founding planning notes, the requirements and roadmap, the presentation, and the [animated product map](product/product-map.html) (one HTML file: open it in a browser; click a bubble or press Next; a learning aid, its text is not yet checked against the code) |
 | [`enterprise/`](enterprise/README.md) | Notes for the commercial enterprise edition (teams that own part of an API, org-wide rollup, identity, audit). Kept apart from the open-source project; nothing there is built |
 | [`archive/`](archive/) | Retired documents kept only so old links still resolve |
 | `images/`, `demo.gif`, `demo.tape` | Assets the README, the demo workflow and the screenshot tests use; the paths are fixed |
