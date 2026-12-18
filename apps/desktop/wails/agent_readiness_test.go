@@ -50,7 +50,7 @@ func TestAgentReadinessInTheApp(t *testing.T) {
 		t.Fatalf("page %d/%d/%d %s, command %d/%d/%d %s", r.Failures, r.Warnings, r.Notes, r.Verdict, f, w, n, want.Verdict)
 	}
 
-	var destructive *AgentReadinessGroup
+	var destructive *AgentGroupIO
 	for i, g := range r.Groups {
 		if g.Title == "" || g.Why == "" || g.Fix == "" || len(g.Items) > maxAgentItems {
 			t.Errorf("%s: %+v", g.Check, g)

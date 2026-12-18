@@ -23,11 +23,11 @@ type AgentReadinessIO struct {
 	Warnings int    `json:"warnings"`
 	Notes    int    `json:"notes"`
 	// Operations is how many operations the spec has.
-	Operations int                   `json:"operations"`
-	Safety     []AgentSafetyIO       `json:"safety"`
-	Confirm    []string              `json:"confirm"`
-	Groups     []AgentReadinessGroup `json:"groups"`
-	Error      string                `json:"error,omitempty"`
+	Operations int             `json:"operations"`
+	Safety     []AgentSafetyIO `json:"safety"`
+	Confirm    []string        `json:"confirm"`
+	Groups     []AgentGroupIO  `json:"groups"`
+	Error      string          `json:"error,omitempty"`
 }
 
 type AgentSafetyIO struct {
@@ -36,19 +36,19 @@ type AgentSafetyIO struct {
 	Count int    `json:"count"`
 }
 
-type AgentReadinessGroup struct {
-	Dimension string               `json:"dimension"`
-	Check     string               `json:"check"`
-	Title     string               `json:"title"`
-	Severity  string               `json:"severity"`
-	Heuristic bool                 `json:"heuristic"`
-	Why       string               `json:"why"`
-	Fix       string               `json:"fix"`
-	Total     int                  `json:"total"`
-	Items     []AgentReadinessItem `json:"items"`
+type AgentGroupIO struct {
+	Dimension string        `json:"dimension"`
+	Check     string        `json:"check"`
+	Title     string        `json:"title"`
+	Severity  string        `json:"severity"`
+	Heuristic bool          `json:"heuristic"`
+	Why       string        `json:"why"`
+	Fix       string        `json:"fix"`
+	Total     int           `json:"total"`
+	Items     []AgentItemIO `json:"items"`
 }
 
-type AgentReadinessItem struct {
+type AgentItemIO struct {
 	Operation string `json:"operation"`
 	Evidence  string `json:"evidence"`
 	Line      int    `json:"line"`
@@ -85,7 +85,7 @@ func (s *ConformanceService) AgentReadiness(source SpecSourceIO) AgentReadinessI
 	s.mu.Lock()
 	s.shownAgent = shownAgent{source: source, name: name, report: report}
 	s.mu.Unlock()
-	empty := AgentReadinessIO{Safety: []AgentSafetyIO{}, Confirm: []string{}, Groups: []AgentReadinessGroup{}}
+	empty := AgentReadinessIO{Safety: []AgentSafetyIO{}, Confirm: []string{}, Groups: []AgentGroupIO{}}
 	if err != nil {
 		empty.Error = redact.Credentials(err.Error())
 		return empty
@@ -109,21 +109,21 @@ func (s *ConformanceService) AgentReadiness(source SpecSourceIO) AgentReadinessI
 		}
 	}
 
-	byCheck := map[string]*AgentReadinessGroup{}
+	byCheck := map[string]*AgentGroupIO{}
 	var order []string
 	for _, f := range report.Findings {
 		g := byCheck[f.ID]
 		if g == nil {
-			g = &AgentReadinessGroup{
+			g = &AgentGroupIO{
 				Dimension: string(f.Dimension), Check: f.ID, Title: f.Title, Severity: string(f.Severity),
-				Heuristic: f.Detection == agentready.Heuristic, Why: f.Why, Fix: f.Fix, Items: []AgentReadinessItem{},
+				Heuristic: f.Detection == agentready.Heuristic, Why: f.Why, Fix: f.Fix, Items: []AgentItemIO{},
 			}
 			byCheck[f.ID] = g
 			order = append(order, f.ID)
 		}
 		g.Total++
 		if len(g.Items) < maxAgentItems {
-			g.Items = append(g.Items, AgentReadinessItem{Operation: f.Operation, Evidence: redact.Credentials(f.Evidence), Line: f.Line})
+			g.Items = append(g.Items, AgentItemIO{Operation: f.Operation, Evidence: redact.Credentials(f.Evidence), Line: f.Line})
 		}
 	}
 	// the page lists the checks in the order of the report: by dimension, then by check
