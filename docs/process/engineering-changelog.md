@@ -2394,3 +2394,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 **Behaviour change.** `impact` can now exit 1 where it exited 0 before, for a project whose scenarios use `requestRef`: that is the fix, not a regression. The workspace `requests/` folder (`run --workspace`) is not searched by `impact`, which has no workspace option. The map footnote now names both verified branches.
 
+## 2026-12-18: product map, Agent Readiness branch checked against the code
+
+**What changed.** The four Agent Readiness bubbles of `docs/product/product-map.html` were read against `packages/core/checks`, `packages/core/agentready`, `packages/core/reporting/agent_report.go` and `apps/cli/agentreadiness.go`, and run with the v0.29.0 binary on a small spec: 22 checks CS-AGENT-001 to 022 (counted in the catalog); verdict words "not ready", "needs work" and "ready as far as a spec can show"; a spec with only warnings exits 0 and exits 1 with `--fail-on warning`; `--write-baseline` records the findings and exits 0 and `--baseline` then shows none of them as new; the report says "The spec was read; nothing was sent". No correction was needed. The footnote of the map now names three verified branches (Spec Conformance, Contract Validation, Agent Readiness).
+
+**Not done.** Interfaces (CLI, desktop app, MCP, GitHub Action), the core packages, the repositories and the docs branch are not checked. The four question names (discoverability, input, output, safety) were confirmed in `agentready.go`, but which check belongs to which question was not compared with the map's wording, which does not state it.
+
