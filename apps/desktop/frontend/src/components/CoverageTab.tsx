@@ -37,7 +37,7 @@ function StatTile({ label, count, total, hint, tone }: {
     <div
       role="group"
       aria-label={label}
-      className={cn('rounded border border-[var(--color-border)] border-l-4 bg-[var(--color-card)] px-4 py-3', active ? t.edge : 'border-l-[var(--color-border)]')}
+      className={cn('rounded border-l-4 bg-[var(--color-section)] px-4 py-3', active ? t.edge : 'border-l-transparent')}
     >
       <div className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">{label}</div>
       <div className="flex items-baseline gap-2 mt-1">
@@ -154,7 +154,7 @@ function SpecDetailPanel({
     <div className="flex-1 overflow-y-auto">
       {/* Totals: four equal tiles. Covered only says an operation was called; passing and failing say
           what happened, so a fully covered spec can still show failures. */}
-      <div className="px-6 py-5 border-b border-[var(--color-border)]">
+      <div className="px-8 py-6">
         {environments.length > 1 && (
           <label className="flex flex-wrap items-center gap-2 mb-3 text-xs">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Environment</span>
@@ -243,7 +243,7 @@ function SpecDetailPanel({
             <button
               type="button"
               onClick={() => setCoveredOpen(o => !o)}
-              className="w-full px-4 py-2 bg-emerald-500/5 border-b border-[var(--color-border)] flex items-center gap-2 hover:bg-emerald-500/10 transition-colors"
+              className="w-full px-4 py-2 bg-emerald-500/5 flex items-center gap-2 hover:bg-emerald-500/10 transition-colors"
             >
               {coveredOpen ? <ChevronDown size={11} className="text-emerald-400 shrink-0" /> : <ChevronRight size={11} className="text-emerald-400 shrink-0" />}
               <span className="text-[10px] font-semibold uppercase tracking-widest text-emerald-400">Covered</span>
@@ -261,7 +261,7 @@ function SpecDetailPanel({
             <button
               type="button"
               onClick={() => setMissedOpen(o => !o)}
-              className="w-full px-4 py-2 bg-amber-500/5 border-b border-[var(--color-border)] flex items-center gap-2 hover:bg-amber-500/10 transition-colors"
+              className="w-full px-4 py-2 bg-amber-500/5 flex items-center gap-2 hover:bg-amber-500/10 transition-colors"
             >
               {missedOpen ? <ChevronDown size={11} className="text-amber-400 shrink-0" /> : <ChevronRight size={11} className="text-amber-400 shrink-0" />}
               <AlertCircle size={11} className="text-amber-400 shrink-0" />
@@ -440,7 +440,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
   return (
     <div className="@container flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="shrink-0 flex items-center gap-3 px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-background)]">
+      <div className="shrink-0 flex items-center gap-3 px-8 pt-6 pb-2">
         <BarChart2 size={15} className="text-emerald-400 shrink-0" />
         {specFile ? (
           <>

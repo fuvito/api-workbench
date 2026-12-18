@@ -114,7 +114,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="shrink-0 flex items-center justify-between px-6 py-3 border-b border-[var(--color-border)] bg-[var(--color-muted)]">
+      <div className="shrink-0 flex items-center justify-between px-8 py-4 bg-[var(--color-section)]">
         <div className="flex items-center gap-4">
           {running ? (
             <>

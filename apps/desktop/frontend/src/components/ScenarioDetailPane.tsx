@@ -30,7 +30,7 @@ type View = 'definition' | 'result'
 
 function RunFromWarning({ text }: { text: string }) {
   return (
-    <p role="note" className="shrink-0 px-3 py-1 text-[11px] text-amber-400 bg-amber-500/10 border-b border-amber-500/20">
+    <p role="note" className="shrink-0 px-3 py-1 text-[11px] text-amber-400 bg-amber-500/10">
       {text}
     </p>
   )
@@ -46,12 +46,12 @@ function StepResultStrip({ result, onRunFrom, running }: {
 
   return (
     <div className={cn(
-      'shrink-0 border-b text-xs',
+      'shrink-0 text-xs',
       result.skipped
-        ? 'bg-[var(--color-muted)]/50 border-[var(--color-border)] text-[var(--color-muted-foreground)]'
+        ? 'bg-[var(--color-muted)]/50 text-[var(--color-muted-foreground)]'
         : result.passed
-          ? 'bg-emerald-500/8 border-emerald-500/20'
-          : 'bg-red-500/8 border-red-500/20',
+          ? 'bg-emerald-500/8'
+          : 'bg-red-500/8',
     )}>
       <div className="flex items-center hover:bg-black/5 transition-colors">
         <button
@@ -142,7 +142,7 @@ function LastRunLine({ result, stale, onOpen, onRunFrom, running }: {
   const v = verdict(result)
   const failed = (result.assertions ?? []).filter(a => !a.passed).length
   return (
-    <div className="shrink-0 flex items-center gap-2 px-3 py-1.5 border-b border-[var(--color-border)] text-xs">
+    <div className="shrink-0 flex items-center gap-2 px-3 py-2 text-xs">
       <span className="text-[var(--color-muted-foreground)]">Last run:</span>
       <span className={cn('font-semibold', v.tone)}>{v.text}</span>
       {result.statusCode > 0 && <span className={cn('font-mono font-bold', statusColor(result.statusCode))}>{result.statusCode}</span>}
@@ -210,7 +210,7 @@ export function StepDetailPane({
 
   return (
     <div className="flex-1 overflow-hidden min-w-0 flex flex-col">
-      <div role="tablist" aria-label="Step views" className="shrink-0 flex items-end gap-1 px-3 pt-1 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+      <div role="tablist" aria-label="Step views" className="shrink-0 flex items-end gap-1 px-3 pt-1 bg-[var(--color-section)]">
         <button type="button" role="tab" aria-selected={effectiveView === 'definition'} onClick={() => setView('definition')} className={tabCls(effectiveView === 'definition', false)}>
           Definition
         </button>

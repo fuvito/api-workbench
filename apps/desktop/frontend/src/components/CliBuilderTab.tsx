@@ -340,7 +340,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
 
   return (
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
-      <div className="shrink-0 px-5 py-3 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+      <div className="shrink-0 px-8 pt-6 pb-2">
         <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
           <Terminal size={15} className="text-sky-400" aria-hidden />
           CLI Command Builder
@@ -352,7 +352,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
 
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">
         {/* Form */}
-        <div className="shrink-0 @3xl:w-[26rem] @3xl:overflow-y-auto border-b @3xl:border-b-0 @3xl:border-r border-[var(--color-border)] p-4 flex flex-col gap-4">
+        <div className="shrink-0 @3xl:w-[26rem] @3xl:overflow-y-auto bg-[var(--color-section)] p-6 flex flex-col gap-5">
           <div role="radiogroup" aria-label="What do you want to do?" className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-[var(--color-foreground)]">What do you want to do?</span>
             {sections.map(sec => (
@@ -394,7 +394,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
               </summary>
               <div className="mt-1.5 flex flex-col gap-2">
                 {notes.map(n => (
-                  <div key={n.name} className="rounded border border-[var(--color-border)] px-3 py-2 text-xs">
+                  <div key={n.name} className="rounded bg-[var(--color-background)] px-3 py-2.5 text-xs">
                     <span className="font-medium">{n.goal}</span>
                     <p className="mt-0.5 text-[11px] text-[var(--color-muted-foreground)]">{n.why}</p>
                     {n.example.map(line => (
@@ -428,7 +428,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
             </details>
           )}
 
-          <div className="flex flex-col gap-1 pt-3 border-t border-[var(--color-border)]">
+          <div className="flex flex-col gap-1 pt-2">
             <label htmlFor="cli-runfrom" className="text-xs font-medium text-[var(--color-foreground)]">Run from folder</label>
             <div className="flex gap-1">
               <input
@@ -458,7 +458,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
         </div>
 
         {/* Result */}
-        <div className="shrink-0 @3xl:shrink @3xl:flex-1 min-w-0 @3xl:overflow-y-auto p-4 flex flex-col gap-4">
+        <div className="shrink-0 @3xl:shrink @3xl:flex-1 min-w-0 @3xl:overflow-y-auto px-8 py-6 flex flex-col gap-6">
           <section aria-label="Command">
             <div className="flex items-center gap-2 mb-2">
               <div role="tablist" aria-label="Shell" className="flex rounded border border-[var(--color-border)] overflow-hidden">
@@ -495,7 +495,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
             <pre
               data-testid="cli-command"
               className={cn(
-                'rounded border border-[var(--color-border)] bg-[var(--color-card)] p-3 text-xs font-mono whitespace-pre-wrap break-all',
+                'rounded bg-[var(--color-section)] p-3 text-xs font-mono whitespace-pre-wrap break-all',
                 result && !result.valid && 'opacity-60',
               )}
             >
@@ -513,7 +513,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
           )}
 
           {result && result.needs.length > 0 && (
-            <section aria-label="Environment variables" className="rounded border border-[var(--color-border)] p-3">
+            <section aria-label="Environment variables" className="rounded bg-[var(--color-section)] p-4">
               <h2 className="text-xs font-semibold text-[var(--color-foreground)] mb-1">Set these where the command runs</h2>
               <p className="text-[11px] text-[var(--color-muted-foreground)] mb-2">
                 Your environment file reads these from the machine&apos;s environment variables. On a CI runner, define them in
@@ -532,7 +532,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
           )}
 
           {result && (
-            <section aria-label="Explanation" className="rounded border border-[var(--color-border)] p-3 flex flex-col gap-3">
+            <section aria-label="Explanation" className="rounded bg-[var(--color-section)] p-4 flex flex-col gap-4">
               <div>
                 <h2 className="text-xs font-semibold text-[var(--color-foreground)]">What this does</h2>
                 <p className="text-xs text-[var(--color-muted-foreground)] mt-0.5">{result.explanation.summary}</p>

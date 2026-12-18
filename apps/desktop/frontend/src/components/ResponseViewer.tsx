@@ -38,7 +38,7 @@ function HeadersTable({ headers }: { headers: Array<{ name: string; value: strin
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-3 py-1 border-b border-[var(--color-border)] shrink-0">
+      <div className="flex items-center justify-between px-3 py-1.5 shrink-0">
         <span className="text-[10px] text-[var(--color-muted-foreground)]">{headers.length} headers</span>
         <button
           type="button"
@@ -184,7 +184,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
   return (
     <div className="flex flex-col h-full border-l border-[var(--color-border)]">
       {/* Status bar */}
-      <div className="flex items-center gap-3 px-3 py-2 border-b border-[var(--color-border)] shrink-0 flex-wrap">
+      <div className="flex items-center gap-3 px-4 py-3 shrink-0 flex-wrap">
         {onCollapse && (
           <button
             type="button"
@@ -318,7 +318,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
 
       {/* Find bar */}
       {showSearch && (
-        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-muted)] shrink-0">
+        <div className="flex items-center gap-2 px-4 py-2 bg-[var(--color-muted)] shrink-0">
           <Search size={11} className="text-[var(--color-muted-foreground)] shrink-0" />
           <input
             ref={searchRef}
@@ -345,7 +345,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
 
       {/* Tabs */}
       {response && !response.error && (
-        <div className="flex border-b border-[var(--color-border)] px-3 shrink-0">
+        <div className="flex px-3 shrink-0">
           {(hasRequest ? ['Body', 'Headers', 'Request'] as const : ['Body', 'Headers'] as const).map(tab => (
             <button key={tab} type="button" onClick={() => setActiveTab(tab)}
               className={cn('px-3 py-1.5 text-xs border-b-2 transition-colors',

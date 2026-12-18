@@ -115,7 +115,7 @@ export function QualityPanel({ quality, compact = false }: Props) {
   if (gapOperations === 0) {
     if (compact) return null
     return (
-      <div className="px-6 py-4 border-t border-[var(--color-border)] flex items-center gap-2 text-xs text-emerald-400">
+      <div className="px-8 py-5 flex items-center gap-2 text-xs text-emerald-400">
         <span className="font-semibold">Quality signals clear</span>
         <span className="text-[var(--color-muted-foreground)]">— all exercised paths have been tested across error and auth cases</span>
       </div>
@@ -135,8 +135,8 @@ export function QualityPanel({ quality, compact = false }: Props) {
   }
 
   return (
-    <div className="border-t border-[var(--color-border)]">
-      <div className="px-4 py-2 bg-[var(--color-background)] border-b border-[var(--color-border)] flex items-center gap-2">
+    <div className="mt-4">
+      <div className="px-4 py-2 bg-[var(--color-section)] flex items-center gap-2">
         <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Quality Signals</span>
         <span className="text-[10px] text-[var(--color-muted-foreground)]">what have you NOT proven?</span>
         <span className="ml-auto text-[10px] font-semibold text-amber-400 tabular-nums">

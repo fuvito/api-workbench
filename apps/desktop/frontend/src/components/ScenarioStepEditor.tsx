@@ -185,7 +185,7 @@ function EditorSection({ title, count, addLabel, onAdd, badge, children }: {
 }) {
   const [open, setOpen] = useState(count > 0)
   return (
-    <div className="px-3 py-2 border-b border-[var(--color-border)]">
+    <div className="px-4 py-3">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -269,9 +269,9 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
   }
 
   return (
-    <div className={cn('rounded border border-[var(--color-border)] bg-[var(--color-muted)] text-xs overflow-hidden', step.disabled && 'opacity-60')}>
+    <div className={cn('rounded bg-[var(--color-section)] text-xs overflow-hidden', step.disabled && 'opacity-60')}>
       {/* Step header */}
-      <div className="px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+      <div className="px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="shrink-0 w-5 h-5 rounded-full bg-[var(--color-border)] text-[var(--color-muted-foreground)] flex items-center justify-center text-[11px] font-bold">
             {index + 1}
@@ -328,7 +328,7 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
       </div>
 
       {/* Request */}
-      <div className="px-3 py-2 border-b border-[var(--color-border)]">
+      <div className="px-4 py-3">
         <div className={sectionLabelCls}>Request</div>
         <div className="flex gap-1.5 items-center mb-1.5">
           <select
@@ -462,7 +462,7 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
       )}
 
       {/* Assertions */}
-      <div className="px-3 py-2 border-b border-[var(--color-border)]">
+      <div className="px-4 py-3">
         <div className={sectionLabelCls}>Assertions</div>
         {step.assertions.map((a, i) => (
           <AssertionRow
@@ -492,7 +492,7 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
       </EditorSection>
 
       {/* Advanced: fail policy, timeout, retry */}
-      <div className="border-t border-[var(--color-border)]">
+      <div className="mt-1">
         <button
           type="button"
           onClick={() => setShowAdvanced(v => !v)}

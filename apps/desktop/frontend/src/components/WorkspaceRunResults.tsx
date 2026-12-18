@@ -9,7 +9,7 @@ export function FolderRunResults({ state, onSelectFile, onDismiss, onCancel }: {
   onCancel?: () => void
 }) {
   return (
-    <div className="mx-2 mt-2 mb-1 rounded border border-[var(--color-border)] bg-[var(--color-muted)] text-xs overflow-hidden">
+    <div className="mx-2 mt-2 mb-1 rounded bg-[var(--color-section)] text-xs overflow-hidden">
       <div className="flex items-center justify-between px-2 py-1.5 border-b border-[var(--color-border)]">
         <span className="font-semibold text-[var(--color-foreground)] truncate flex-1 min-w-0 mr-2" title={state.folderName}>
           {state.running
@@ -56,7 +56,7 @@ export function RunAllResults({ state, onSelectScenario, onDismiss, onCancel }: 
   onCancel?: () => void
 }) {
   return (
-    <div className="mx-2 mt-2 mb-1 rounded border border-[var(--color-border)] bg-[var(--color-muted)] text-xs overflow-hidden">
+    <div className="mx-2 mt-2 mb-1 rounded bg-[var(--color-section)] text-xs overflow-hidden">
       <div className="flex items-center justify-between px-2 py-1.5 border-b border-[var(--color-border)]">
         <span className="font-semibold text-[var(--color-foreground)]">
           {state.running

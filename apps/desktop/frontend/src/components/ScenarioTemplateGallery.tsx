@@ -33,7 +33,7 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
 
   return (
     <div className={cn(
-      'flex flex-col rounded border border-[var(--color-border)] bg-[var(--color-card)] p-3 gap-2',
+      'flex flex-col rounded bg-[var(--color-section)] p-3 gap-2',
       'hover:border-[var(--color-accent)]/40 transition-colors',
     )}>
       <div className="flex items-start justify-between gap-2">

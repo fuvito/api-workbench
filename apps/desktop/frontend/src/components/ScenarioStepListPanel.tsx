@@ -46,10 +46,10 @@ export function StepListPanel({
             else if (e.key === 'ArrowDown' && steps.length > 0) { e.preventDefault(); onSelectStep(0) }
           }}
           className={cn(
-            'shrink-0 flex items-center gap-2 px-3 py-3 cursor-pointer border-l-4 border-b-2 border-b-[var(--color-border)] select-none transition-colors',
+            'shrink-0 flex items-center gap-2 px-3 py-3 mb-1 cursor-pointer border-l-4 select-none transition-colors',
             setupSelected
               ? 'bg-[var(--color-accent)]/15 border-l-[var(--color-accent)]'
-              : 'bg-[var(--color-card)] border-l-[var(--color-muted-foreground)]/40 hover:bg-[var(--color-muted)]',
+              : 'bg-[var(--color-section)] border-l-[var(--color-muted-foreground)]/40 hover:bg-[var(--color-muted)]',
           )}
         >
           <SlidersHorizontal size={14} className={cn('shrink-0', setupSelected ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]')} />
@@ -71,7 +71,7 @@ export function StepListPanel({
         </div>
       )}
 
-      <div className="shrink-0 flex items-center gap-2 px-3 py-1.5 bg-[var(--color-background)] border-b border-[var(--color-border)]">
+      <div className="shrink-0 flex items-center gap-2 px-3 py-2 bg-[var(--color-background)]">
         <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
           Steps
         </span>
@@ -148,7 +148,7 @@ export function StepListPanel({
       </div>
 
       {steps.length > 0 && (
-        <div className="shrink-0 px-3 py-2 border-t border-[var(--color-border)]">
+        <div className="shrink-0 px-3 py-3">
           <button
             type="button"
             onClick={onAddStep}

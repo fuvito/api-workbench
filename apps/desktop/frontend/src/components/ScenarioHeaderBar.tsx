@@ -41,7 +41,7 @@ export function ScenarioHeaderBar({
   const skipped = steps.filter(s => s.skipped).length
 
   return (
-    <div className="shrink-0 flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+    <div className="shrink-0 flex flex-wrap items-center gap-2 px-4 py-3 bg-[var(--color-section)]">
       <input
         value={title}
         onChange={e => onTitleChange(e.target.value)}

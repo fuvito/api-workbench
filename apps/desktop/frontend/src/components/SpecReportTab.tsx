@@ -22,7 +22,7 @@ const DOWNLOADS = [
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-const field = 'rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-1'
+const field = 'rounded bg-[var(--color-section)] px-2 py-1'
 const button = 'rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)] disabled:opacity-50'
 
 export function SpecReportTab({ workspacePath = '', request, onSelectionChange }: Props) {
@@ -86,7 +86,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
 
   return (
     <div data-testid="spec-report-page" className="flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
-      <div className="shrink-0 px-5 py-3 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+      <div className="shrink-0 px-8 pt-6 pb-2">
         <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
           <FileSearch size={15} className="text-amber-400" aria-hidden />
           Spec Report
@@ -97,7 +97,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
         </p>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-4 text-xs">
+      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">
         <div className="shrink-0 flex flex-col gap-3 max-w-3xl">
           <label className="flex flex-col gap-1">
             <span className="font-medium">Spec in this workspace</span>
@@ -149,7 +149,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
             <p className="text-[var(--color-muted-foreground)]">A line number is where the operation, path or component starts.</p>
             {report.possible > 0 && <p className="text-sky-400">Possible problems may or may not be errors: they are often intended, and they change neither the verdict nor an exit code.</p>}
             {report.groups.map(g => (
-              <details key={report.source + g.severity + g.check} open={g.severity === 'error'} className="rounded border border-[var(--color-border)] px-3 py-2">
+              <details key={report.source + g.severity + g.check} open={g.severity === 'error'} className="rounded bg-[var(--color-section)] px-4 py-3">
                 <summary className="cursor-pointer font-medium">
                   <span className={g.severity === 'error' ? 'text-red-400' : g.severity === 'possible' ? 'text-sky-400' : 'text-amber-400'}>{plural(g.total, g.severity === 'possible' ? 'possible problem' : g.severity)}</span>
                   <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}

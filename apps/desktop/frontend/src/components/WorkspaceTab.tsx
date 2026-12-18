@@ -107,7 +107,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
 
   return (
     <div ref={page} className="flex-1 overflow-auto" data-testid="workspace-page">
-      <div className="p-8 flex flex-col gap-8">
+      <div className="p-6 flex flex-col gap-6">
         {showReminder && (
           <div role="status" data-testid="workspace-reminder" className="flex items-center gap-2 rounded bg-[var(--color-section)] px-3 py-2 text-xs">
             <Info size={14} className="shrink-0 text-sky-400" aria-hidden />

@@ -90,7 +90,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
         defaultOpen
       >
         {step.disabled && (
-          <div className="flex items-center gap-1.5 mb-2 px-2 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
+          <div className="flex items-center gap-1.5 mb-2 px-2 py-1 rounded bg-amber-500/10 text-xs text-amber-400">
             <EyeOff size={11} /> This step is disabled and will be skipped during runs.
           </div>
         )}
@@ -118,7 +118,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
             <p className={sectionLabelCls}>Query Params</p>
             <div className="flex flex-wrap gap-1">
               {step.queryParams!.map((q, i) => (
-                <span key={i} className="font-mono text-xs bg-[var(--color-muted)] border border-[var(--color-border)] rounded px-1.5 py-0.5 text-[var(--color-muted-foreground)]">
+                <span key={i} className="font-mono text-xs bg-[var(--color-muted)] rounded px-1.5 py-0.5 text-[var(--color-muted-foreground)]">
                   ?{q.name}={q.value}
                 </span>
               ))}
@@ -129,7 +129,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
         {step.bodyType && step.bodyType !== 'none' && bodyPreview && (
           <div className="mb-2">
             <p className={sectionLabelCls}>Body · {step.bodyType}</p>
-            <pre className="text-xs font-mono text-[var(--color-foreground)] bg-[var(--color-background)] border border-[var(--color-border)] rounded px-2 py-1.5 overflow-auto max-h-32 whitespace-pre-wrap break-all">
+            <pre className="text-xs font-mono text-[var(--color-foreground)] bg-[var(--color-background)] rounded px-3 py-2 overflow-auto max-h-32 whitespace-pre-wrap break-all">
               {bodyPreview}
             </pre>
           </div>
@@ -140,7 +140,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
             <p className={sectionLabelCls}>Assertions</p>
             <div className="flex flex-wrap gap-1">
               {step.assertions.map((a, i) => (
-                <span key={i} className="rounded bg-[var(--color-muted)] border border-[var(--color-border)] px-1.5 py-0.5 text-xs text-[var(--color-muted-foreground)]">
+                <span key={i} className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 text-xs text-[var(--color-muted-foreground)]">
                   {assertionSummary(a)}
                 </span>
               ))}
@@ -153,7 +153,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
             <p className={sectionLabelCls}>Extractions</p>
             <div className="flex flex-wrap gap-1">
               {step.extractions.map((e, i) => (
-                <span key={i} className="rounded bg-violet-500/10 border border-violet-500/20 px-1.5 py-0.5 text-xs text-violet-400">→ {e.name}</span>
+                <span key={i} className="rounded bg-violet-500/10 px-1.5 py-0.5 text-xs text-violet-400">→ {e.name}</span>
               ))}
             </div>
           </div>
@@ -188,7 +188,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
               </div>
             </div>
           )}
-          <pre className="text-xs font-mono text-[var(--color-foreground)] bg-[var(--color-background)] border border-[var(--color-border)] rounded px-2 py-1.5 overflow-auto max-h-72 whitespace-pre-wrap break-all">
+          <pre className="text-xs font-mono text-[var(--color-foreground)] bg-[var(--color-background)] rounded px-3 py-2 overflow-auto max-h-72 whitespace-pre-wrap break-all">
             {responseBodyFormatted}
           </pre>
         </CollapsibleSection>

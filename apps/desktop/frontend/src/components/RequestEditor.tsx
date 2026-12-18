@@ -70,7 +70,7 @@ export function RequestEditor({
   return (
     <div className="flex flex-col h-full">
       {/* URL bar */}
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-muted)]">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-[var(--color-muted)]">
         <select
           value={method}
           onChange={e => onMethodChange(e.target.value as HttpMethod)}
@@ -157,7 +157,7 @@ export function RequestEditor({
 
       {/* Variable resolution bar */}
       {envVarMap && urlVarNames.length > 0 && (
-        <div className="flex items-center gap-3 px-3 py-1 border-b border-[var(--color-border)] bg-[var(--color-muted)] flex-wrap">
+        <div className="flex items-center gap-3 px-4 py-1.5 bg-[var(--color-muted)] flex-wrap">
           {urlVarNames.map(name => {
             const resolved = envVarMap[name]
             const missing = resolved === undefined
@@ -191,7 +191,7 @@ export function RequestEditor({
       )}
 
       {/* Tabs */}
-      <div className="flex overflow-x-auto border-b border-[var(--color-border)] px-3 shrink-0">
+      <div className="flex overflow-x-auto px-3 shrink-0">
         {(['Query Params', 'Headers', 'Body', 'Auth'] as const).map(tab => (
           <button
             key={tab}

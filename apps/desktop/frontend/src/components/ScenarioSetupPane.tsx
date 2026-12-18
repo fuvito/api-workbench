@@ -29,7 +29,7 @@ export function ScenarioSetupPane({
 
   return (
     <div className="flex-1 overflow-hidden min-w-0 flex flex-col">
-      <div role="tablist" aria-label="Setup views" className="shrink-0 flex items-end gap-1 px-3 pt-1 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+      <div role="tablist" aria-label="Setup views" className="shrink-0 flex items-end gap-1 px-3 pt-1 bg-[var(--color-section)]">
         {(['definition', 'result'] as const).map(t => {
           const disabled = t === 'result' && !resultAvailable
           return (
@@ -73,7 +73,7 @@ export function ScenarioSetupPane({
             {result && <ScenarioRunInfo result={result} />}
             {result && <SpecConformance steps={result.steps} specFile={detail.specFile} />}
             {result?.specNote && (
-              <p data-testid="no-spec-note" className="shrink-0 px-4 py-2 text-xs text-[var(--color-muted-foreground)] border-b border-[var(--color-border)]">{result.specNote}</p>
+              <p data-testid="no-spec-note" className="shrink-0 px-4 py-2 text-xs text-[var(--color-muted-foreground)]">{result.specNote}</p>
             )}
             <CoverageBanner
               coverage={result?.coverage}

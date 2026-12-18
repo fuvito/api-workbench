@@ -2235,3 +2235,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Guarded by:** the component tests of `WorkspaceTab` and `WorkspaceSidebarPanel` (hidden when empty, one-line empty sections, no repeated contents) and `workspace.spec.ts`.
 - **Not done:** the other screens (the owner wants the same treatment everywhere, to be done screen by screen); the dark theme not looked at (the card colour is only slightly lighter than its background there); the picture `17-workspace-page` in the user guide shows the old layout until it is recaptured on Windows.
 
+## 2026-12-17 — Borderless, open layout on the pages of the desktop app
+
+- **Changed:** the Check Conformance, CLI Command Builder, Contracts, Spec Report, Runner, Request and Response pages and the scenario editor lose their section borders, header underlines and coloured status borders; sections use the new `--color-section` colour (white in the light theme, a lifted grey in the dark one) and more space; status boxes keep a tint. `FindingView` has no border (it is also used in scenario results). The Workspace page's outer padding is 24px, not 32px: at 32px the Check Conformance button was 2% outside the viewport at 900 x 600, which `workspace.spec.ts` checks (the first Workspace restyle, `1d7e37e`, was pushed with that test failing).
+- **Guarded by:** the Vitest suite (1,822) and every Playwright frontend spec except the screenshot ones (221).
+- **Not done:** dialogs (Settings, Environment editor, Help, API Sandbox, template gallery), the shared frame (sidebars, menu bar, tab bar, activity rail) and the Workspace sidebar lists keep their lines; not looked at on screen in either theme; the in-app guide pictures show the old layout until recaptured on Windows. A Playwright run that matches `screenshots-*.spec.ts` rewrites `docs/images` and `public/tips`: run the specs by name with `$`, and revert any PNG.
+

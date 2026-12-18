@@ -175,7 +175,7 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
       </section>
 
       {example.unavailable ? (
-        <p role="status" className="rounded border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
+        <p role="status" className="rounded bg-amber-500/10 px-3 py-2 text-xs text-amber-400">
           This one cannot be run here: {example.unavailable}.
         </p>
       ) : (
