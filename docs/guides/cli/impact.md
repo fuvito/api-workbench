@@ -71,6 +71,7 @@ Exit code **0**: no scenario is affected; **1**: at least one step is; **2**: a 
 
 - `0 affected` is not "safe to ship": it speaks only for these files.
 - It matches the **method and path** a step calls. A scenario that depends on a changed **field** is listed only if it calls the changed operation.
+- A step that uses `requestRef` is checked after its request file is loaded, looking next to the scenario and then in the `requests/` folder beside its `scenarios/` folder. A file that cannot be loaded gives a warning on stderr, and that step is not checked. Before 0.29.1 such steps were skipped without a word.
 
 ## Related commands and the desktop app
 

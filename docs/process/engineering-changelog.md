@@ -2386,3 +2386,11 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 **Behaviour.** Exit code stays 2; only the message changes. Request-stub generation (`generate`, the desktop import) still reads Swagger 2.0 through its own path and is not affected. Not done: the message names two converters but does not run one.
 
+## 2026-12-18: `impact` no longer skips steps that use requestRef; Contract Validation branch of the map checked
+
+**What changed.** Checking the Contract Validation branch of `docs/product/product-map.html` against the code and the binary found a false "safe" in `clrsig impact`: a scenario step written with `requestRef` (a request file) was skipped without a word, so a scenario made of such steps was reported as not affected (exit 0) even when it called a removed endpoint. `impact` now loads those request files first (next to the scenario, then the `requests/` folder beside `scenarios/`, as `run` does) and checks the steps. A file that cannot be loaded gives a warning on stderr and that step is not checked. The map now says scenarios are YAML or JSON files; the other Contract Validation claims (diff levels, no server needed, no spec required) were right.
+
+**What guards it.** `TestImpact_ChecksStepsThatUseRequestRef` (a ref that resolves is reported with exit 1; one that cannot be loaded is named). `go test ./...` passes in `apps/cli`. The limits section of `docs/guides/cli/impact.md` says it.
+
+**Behaviour change.** `impact` can now exit 1 where it exited 0 before, for a project whose scenarios use `requestRef`: that is the fix, not a regression. The workspace `requests/` folder (`run --workspace`) is not searched by `impact`, which has no workspace option. The map footnote now names both verified branches.
+

@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="label" style="display:flex;justify-content:space-between;text-transform:none;letter-spacing:0;font-size:12.5px"><span id="progress"></span><span id="pct"></span></div>
     <div style="height:4px;border-radius:2px;background:#1c2a44"><div id="bar" style="height:4px;border-radius:2px;transition:width .5s ease"></div></div>
     <div style="display:flex;gap:10px"><button class="btn" id="back" style="flex:1">◀ Back</button><button class="btn primary" id="next" style="flex:2">Next ▶</button><button class="btn" id="restart" style="flex:1">Restart</button></div>
-    <div style="font-size:12px;color:#8e9db5;line-height:1.5">Written 2026-12-18 from the repository docs and a look at <code>packages/core</code>; the Spec Conformance branch was checked against the code on 2026-12-18 (three corrections made); the other branches have not been checked yet. Keys: left and right arrows go back and next.</div>
+    <div style="font-size:12px;color:#8e9db5;line-height:1.5">Written 2026-12-18 from the repository docs and a look at <code>packages/core</code>; the Spec Conformance and Contract Validation branches were checked against the code on 2026-12-18; the other branches have not been checked yet. Keys: left and right arrows go back and next.</div>
   </div>
 </div>
 <script>
@@ -68,7 +68,7 @@ const TREE = {
     { id: 'cv', label: 'Contract Validation', angle: -141.4, color: '#6f98ec',
       text: 'Is the working agreement still kept? Using endpoints: can I still use them as before? Serving endpoints: will my change break a consumer? A spec is not required; without one, only what your scenarios assert is checked.',
       kids: [
-        { id: 'cv-run', kind: 'COMMAND', label: 'Scenarios', text: 'clrsig run: YAML files with a sequence of requests (log in, create, read, delete), the checks you want after each step, and values taken from one response for the next.' },
+        { id: 'cv-run', kind: 'COMMAND', label: 'Scenarios', text: 'clrsig run: YAML or JSON files with a sequence of requests (log in, create, read, delete), the checks you want after each step, and values taken from one response for the next.' },
         { id: 'cv-diff', kind: 'COMMAND', label: 'diff', text: 'clrsig diff old.yaml new.yaml: compares two specs and says which changes break clients (ERR breaking, WARN potentially breaking, INFO). No server is needed.' },
         { id: 'cv-impact', kind: 'COMMAND', label: 'impact', text: 'clrsig impact: which of your scenario steps call something a spec change breaks. It answers "who is hurt by this change?" before the change ships.' } ] },
     { id: 'sc', label: 'Spec Conformance', angle: -90, color: '#4fbd92',

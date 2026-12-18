@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/fuvito/api-workbench/packages/core/openapi"
+	"github.com/fuvito/api-workbench/packages/core/scenario"
 	"github.com/fuvito/api-workbench/packages/core/serialization"
 	"github.com/spf13/cobra"
 )
@@ -78,10 +79,13 @@ Exit codes:
 					continue
 				}
 
+				for _, ref := range scenario.ResolveRequestRefs(sc, requestRefDirs(path)...) {
+					fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s: requestRef %q could not be loaded, so that step was not checked\n", path, ref)
+				}
 				var hits []impactStep
 				for i, step := range sc.Steps {
 					if step.Request == nil {
-						continue // requestRef steps need file resolution — skip
+						continue
 					}
 					var matched []openapi.DiffChange
 					for _, bc := range breaking {
