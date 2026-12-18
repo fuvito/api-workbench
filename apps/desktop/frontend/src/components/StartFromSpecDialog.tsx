@@ -154,8 +154,8 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
-      <div role="dialog" aria-modal="true" aria-label="Start from a spec" className="flex flex-col w-full max-w-2xl max-h-[90vh] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl">
-        <div className="flex items-center gap-3 px-5 py-3 border-b border-[var(--color-border)] shrink-0">
+      <div role="dialog" aria-modal="true" aria-label="Start from a spec" className="flex flex-col w-full max-w-2xl max-h-[90vh] rounded-lg bg-[var(--color-section)] shadow-2xl">
+        <div className="flex items-center gap-3 px-5 py-3 shrink-0">
           <FileCode size={16} className="text-[var(--color-accent)] shrink-0" aria-hidden />
           <h2 className="text-sm font-semibold text-[var(--color-foreground)]">{done ? 'Workspace made' : 'Start from a spec'}</h2>
         </div>
@@ -224,7 +224,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
               )}
 
               {current && (
-                <div role="region" aria-label="Preview" className="flex flex-col gap-2 rounded border border-[var(--color-border)] p-3">
+                <div role="region" aria-label="Preview" className="flex flex-col gap-2 rounded bg-[var(--color-background)] p-3">
                   <p className="text-xs font-semibold">{current.created.length === 0 ? 'Nothing to make: this folder is already set up.' : 'Nothing is written yet. Create will make:'}</p>
                   <Files title="To be made" names={current.created} />
                   <Files title="Kept as they are" names={current.kept} />
@@ -239,7 +239,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-3 border-t border-[var(--color-border)] shrink-0">
+        <div className="flex flex-wrap items-center justify-end gap-2 px-5 py-3 shrink-0">
           {busy && <Loader2 size={13} className="animate-spin text-[var(--color-muted-foreground)]" aria-label="Working" />}
           {done ? (
             <>

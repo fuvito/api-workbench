@@ -18,9 +18,9 @@ export function ScenarioStatsDialog({ result, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       onClick={onClose}>
-      <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-xl w-[540px] max-h-[70vh] flex flex-col overflow-hidden"
+      <div className="bg-[var(--color-section)] rounded-lg shadow-xl w-[540px] max-h-[70vh] flex flex-col overflow-hidden"
         onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
+        <div className="flex items-center justify-between px-4 py-3">
           <h3 className="text-sm font-semibold text-[var(--color-foreground)]">Run Statistics</h3>
           <button type="button" onClick={onClose}
             className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors">
@@ -29,7 +29,7 @@ export function ScenarioStatsDialog({ result, onClose }: Props) {
         </div>
 
         {/* Summary */}
-        <div className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-[var(--color-border)] bg-[var(--color-muted)]/40">
+        <div className="shrink-0 flex items-center gap-3 px-4 py-3 bg-[var(--color-muted)]/40">
           <span className={cn('text-xs font-semibold px-2 py-0.5 rounded',
             result.nothingChecked ? 'bg-amber-500/15 text-amber-400' : result.passed ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400')}>
             {result.nothingChecked ? 'NOTHING CHECKED' : result.passed ? 'PASSED' : 'FAILED'}

@@ -215,11 +215,11 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div className={cn(
-        'w-[560px] max-h-[80vh] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]',
+        'w-[560px] max-h-[80vh] rounded-lg bg-[var(--color-section)]',
         'shadow-2xl flex flex-col',
       )}>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 pt-2 border-b border-[var(--color-border)] shrink-0">
+        <div className="flex items-center justify-between px-4 pt-2 shrink-0">
           <div className="flex items-center">
             <button
               type="button"
@@ -407,7 +407,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
         </div>
 
         {/* Footer */}
-        <div className="flex items-center gap-2 px-4 py-3 border-t border-[var(--color-border)] shrink-0">
+        <div className="flex items-center gap-2 px-4 py-3 shrink-0">
           {!isNew && (
             <button
               type="button"

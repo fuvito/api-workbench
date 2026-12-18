@@ -123,10 +123,10 @@ export function QuickOpen({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-[var(--color-section)] rounded-lg shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 px-3 py-2.5 border-b border-[var(--color-border)]">
+        <div className="flex items-center gap-2 px-3 py-2.5">
           {isCommandMode
             ? <Terminal size={14} className="text-[var(--color-accent)] shrink-0" />
             : <Search size={14} className="text-[var(--color-muted-foreground)] shrink-0" />}
@@ -213,7 +213,7 @@ export function QuickOpen({
           </ul>
         )}
         {!isCommandMode && (
-          <div className="px-3 py-1.5 border-t border-[var(--color-border)] flex items-center justify-end">
+          <div className="px-3 py-2 flex items-center justify-end">
             <span className="text-[10px] text-[var(--color-muted-foreground)]">Type <kbd className="font-mono border border-[var(--color-border)] rounded px-0.5">&gt;</kbd> for commands</span>
           </div>
         )}

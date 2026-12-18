@@ -34,7 +34,7 @@ function Heading({ level, children }: { level: 1 | 2 | 3; children: React.ReactN
     level === 1
       ? 'text-xl font-bold mt-6 mb-3 text-[var(--color-foreground)]'
       : level === 2
-        ? 'text-base font-semibold mt-6 mb-2 text-[var(--color-foreground)] border-b border-[var(--color-border)] pb-1'
+        ? 'text-base font-semibold mt-6 mb-2 text-[var(--color-foreground)]'
         : 'text-sm font-semibold mt-4 mb-1.5 text-[var(--color-foreground)]'
   return <Tag id={id} className={cls}>{children}</Tag>
 }
@@ -270,11 +270,11 @@ export function HelpPanel({ onClose, initialTab = 'guide', theme = 'dark' }: Pro
       {/* The panel takes most of the window, so wide tables (the catalog's) and long guides use the room there is; the cap keeps it from stretching across a very large screen. */}
       <div
         data-testid="help-panel"
-        className="flex flex-col w-[90vw] max-w-[1800px] max-h-[90vh] rounded-xl shadow-2xl bg-[var(--color-background)] border border-[var(--color-border)]"
+        className="flex flex-col w-[90vw] max-w-[1800px] max-h-[90vh] rounded-xl shadow-2xl bg-[var(--color-section)]"
       >
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 pt-2 border-b border-[var(--color-border)] shrink-0">
+        <div className="flex items-center justify-between px-4 pt-2 shrink-0">
           <div className="flex items-center">
             <button type="button" onClick={() => setTab('guide')} className={tabCls(tab === 'guide')}>
               User Guide
@@ -375,7 +375,7 @@ export function HelpPanel({ onClose, initialTab = 'guide', theme = 'dark' }: Pro
 
         {/* Copy hint — shown only on spec tab */}
         {tab === 'spec' && (
-          <div className="shrink-0 px-6 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-muted)]/50">
+          <div className="shrink-0 px-6 py-2.5 bg-[var(--color-muted)]/50">
             <p className="text-xs text-[var(--color-muted-foreground)]">
               <span className="font-medium text-[var(--color-foreground)]">Copy it anywhere:</span>{' '}
               Click <span className="font-medium">Copy Format Spec</span> to copy this whole document to your clipboard — handy for pasting into an AI assistant, a wiki or a code review.

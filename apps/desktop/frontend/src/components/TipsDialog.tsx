@@ -58,8 +58,8 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tips" className="flex h-[34rem] max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl outline-none">
-        <header className="flex items-center gap-2 border-b border-[var(--color-border)] px-4 py-2.5">
+      <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tips" className="flex h-[34rem] max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-[var(--color-section)] shadow-2xl outline-none">
+        <header className="flex items-center gap-2 px-4 py-2.5">
           <Lightbulb size={16} className="shrink-0 text-amber-400" aria-hidden />
           <span className="text-sm font-semibold">Tips</span>
           <span className="ml-auto text-xs tabular-nums text-[var(--color-muted-foreground)]" aria-live="polite">{index + 1} of {order.length}</span>
@@ -72,7 +72,7 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
           {tip.points && (
             <dl className="flex flex-col gap-2">
               {tip.points.map(p => (
-                <div key={p.name} className="rounded border border-[var(--color-border)] px-3 py-2">
+                <div key={p.name} className="rounded bg-[var(--color-background)] px-3 py-2">
                   <dt className="text-sm font-semibold">{p.name}</dt>
                   <dd className="text-sm text-[var(--color-muted-foreground)]">{p.text}</dd>
                 </div>
@@ -93,7 +93,7 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
           )}
         </article>
 
-        <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--color-border)] px-4 py-2.5">
+        <footer className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
           <label className="flex cursor-pointer items-center gap-2 text-xs">
             <input type="checkbox" checked={!atStart} onChange={e => choose(e.target.checked)} />
             Don’t show tips when a workspace opens

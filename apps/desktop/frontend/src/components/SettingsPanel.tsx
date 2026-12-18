@@ -122,11 +122,11 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className={cn(
-        'w-[640px] max-w-[95vw] h-[min(520px,90vh)] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]',
+        'w-[640px] max-w-[95vw] h-[min(520px,90vh)] rounded-lg bg-[var(--color-section)]',
         'shadow-2xl flex flex-col',
       )}>
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">
+        <div className="flex items-center justify-between px-4 py-3">
           <span className="text-sm font-semibold text-[var(--color-foreground)]">Settings</span>
           <button type="button" onClick={onClose} aria-label="Close settings" className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors">
             <X size={15} />
@@ -139,7 +139,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
             role="tablist"
             aria-label="Settings groups"
             aria-orientation="vertical"
-            className="w-40 shrink-0 flex flex-col gap-0.5 p-2 border-r border-[var(--color-border)] overflow-auto"
+            className="w-40 shrink-0 flex flex-col gap-0.5 p-2 overflow-auto"
           >
             {GROUPS.map(({ id, label, keys }, index) => {
               const selected = id === group
@@ -383,7 +383,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--color-border)]">
+        <div className="flex items-center justify-between px-4 py-3">
           <button
             type="button"
             onClick={onReset}

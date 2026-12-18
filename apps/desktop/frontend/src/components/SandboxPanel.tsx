@@ -23,10 +23,10 @@ const EXIT_MEANING: Record<number, string> = {
 const exitMeaning = (code: number) => EXIT_MEANING[code] ?? 'unusual exit code'
 
 const VERDICTS: Record<SandboxVerdict, { label: string; meaning: string; cls: string; icon: typeof Check }> = {
-  expected: { label: 'As expected', meaning: 'The exit code and the expected text match.', cls: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10', icon: CheckCircle2 },
-  unexpected: { label: 'Not as expected', meaning: 'Something differs from what the sandbox expects.', cls: 'text-red-400 border-red-500/40 bg-red-500/10', icon: XCircle },
-  partly: { label: 'Partly checked', meaning: 'What was compared matches; the rest only the sandbox’s own script checks.', cls: 'text-amber-400 border-amber-500/40 bg-amber-500/10', icon: CircleDashed },
-  unchecked: { label: 'Not checked', meaning: 'The app could not compare the result. This is not a pass.', cls: 'text-[var(--color-muted-foreground)] border-[var(--color-border)] bg-[var(--color-muted)]', icon: CircleHelp },
+  expected: { label: 'As expected', meaning: 'The exit code and the expected text match.', cls: 'text-emerald-400 bg-emerald-500/10', icon: CheckCircle2 },
+  unexpected: { label: 'Not as expected', meaning: 'Something differs from what the sandbox expects.', cls: 'text-red-400 bg-red-500/10', icon: XCircle },
+  partly: { label: 'Partly checked', meaning: 'What was compared matches; the rest only the sandbox’s own script checks.', cls: 'text-amber-400 bg-amber-500/10', icon: CircleDashed },
+  unchecked: { label: 'Not checked', meaning: 'The app could not compare the result. This is not a pass.', cls: 'text-[var(--color-muted-foreground)] bg-[var(--color-muted)]', icon: CircleHelp },
 }
 
 const START_STEPS = [
@@ -36,7 +36,7 @@ const START_STEPS = [
 ]
 
 const nameOf = (e: SandboxExample) => e.id.slice(e.id.indexOf('/') + 1)
-const cardCls = 'rounded-lg border border-[var(--color-border)] bg-[var(--color-card)]'
+const cardCls = 'rounded-lg bg-[var(--color-background)]'
 const labelCls = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
 const buttonCls = 'flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:cursor-not-allowed'
 
@@ -60,7 +60,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 function VerdictBadge({ verdict }: { verdict: SandboxVerdict }) {
   const v = VERDICTS[verdict]
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold', v.cls)}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-semibold', v.cls)}>
       <v.icon size={13} aria-hidden /> {v.label}
     </span>
   )
@@ -231,7 +231,7 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
             <h3 className={cn(labelCls, 'flex-1')}>Output, as clrsig printed it</h3>
             <CopyButton text={run.output} label="Copy the output" />
           </div>
-          <pre data-testid="sandbox-output" className="max-h-[28rem] overflow-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-input)] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">{run.output}</pre>
+          <pre data-testid="sandbox-output" className="max-h-[28rem] overflow-auto rounded-lg bg-[var(--color-input)] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">{run.output}</pre>
           {run.cut && <p className="text-[11px] text-amber-400">The output is longer than the page shows; the rest is cut off. Copy the command to a terminal to see all of it.</p>}
         </section>
       )}
@@ -311,20 +311,20 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div role="dialog" aria-modal="true" aria-label="API Sandbox" className="flex h-full w-full max-w-[1800px] flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] shadow-2xl">
-        <header className="flex items-center gap-3 border-b border-[var(--color-border)] bg-[var(--color-card)] px-4 py-2.5">
+      <div role="dialog" aria-modal="true" aria-label="API Sandbox" className="flex h-full w-full max-w-[1800px] flex-col overflow-hidden rounded-xl bg-[var(--color-section)] shadow-2xl">
+        <header className="flex items-center gap-3 px-4 py-3">
           <FlaskConical size={18} className="shrink-0 text-violet-400" aria-hidden />
           <div className="min-w-0 flex-1">
             <h1 className="flex items-center gap-2 text-sm font-semibold">
               API Sandbox
-              <span className="rounded border border-violet-500/40 bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-violet-400">development only</span>
+              <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-violet-400">development only</span>
             </h1>
             <p className="truncate text-xs text-[var(--color-muted-foreground)]">Run the sandbox’s command examples with the real clrsig, and read what happens.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded p-1 text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] hover:text-[var(--color-foreground)]"><X size={16} aria-hidden /></button>
         </header>
 
-        <div className="flex flex-col gap-2 border-b border-[var(--color-border)] px-4 py-2.5">
+        <div className="flex flex-col gap-2 px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs">
             <div role="status" aria-label="Sandbox server" className="flex items-center gap-2">
               <span className={cn('h-2 w-2 rounded-full', server === null ? 'bg-[var(--color-muted-foreground)] animate-pulse' : server.running ? 'bg-emerald-400' : 'bg-amber-400')} aria-hidden />
@@ -359,8 +359,8 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <nav aria-label="Examples" className="flex w-72 shrink-0 flex-col border-r border-[var(--color-border)] bg-[var(--color-card)]">
-            <label className="flex items-center gap-1.5 border-b border-[var(--color-border)] px-3 py-2">
+          <nav aria-label="Examples" className="flex w-72 shrink-0 flex-col bg-[var(--color-background)]">
+            <label className="flex items-center gap-1.5 px-3 py-2">
               <Search size={12} className="shrink-0 text-[var(--color-muted-foreground)]" aria-hidden />
               <input value={query} onChange={e => setQuery(e.target.value)} aria-label="Search examples" placeholder="Search: name, flag, check ID…" className="min-w-0 flex-1 bg-transparent text-xs outline-none" />
             </label>

@@ -11,9 +11,9 @@ type Props = {
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
-  'Conformance': 'text-violet-400 bg-violet-400/10 border-violet-400/20',
-  'Public APIs': 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20',
-  'Other':       'text-[var(--color-muted-foreground)] bg-[var(--color-muted)] border-[var(--color-border)]',
+  'Conformance': 'text-violet-400 bg-violet-400/10',
+  'Public APIs': 'text-emerald-400 bg-emerald-400/10',
+  'Other':       'text-[var(--color-muted-foreground)] bg-[var(--color-muted)]',
 }
 
 function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name: string) => void }) {
@@ -41,7 +41,7 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
           {t.title}
         </span>
         <span className={cn(
-          'shrink-0 text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded border',
+          'shrink-0 text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded',
           CATEGORY_COLORS[t.category] ?? CATEGORY_COLORS['Other'],
         )}>
           {t.category}
@@ -64,7 +64,7 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
       </div>
 
       {t.note && (
-        <p className="text-[10px] text-amber-400/80 bg-amber-400/5 border border-amber-400/20 rounded px-2 py-1 leading-relaxed">
+        <p className="text-[10px] text-amber-400/80 bg-amber-400/5 rounded px-2 py-1 leading-relaxed">
           {t.note}
         </p>
       )}
@@ -137,9 +137,9 @@ export function ScenarioTemplateGallery({ templates, loading, onUse, onClose }: 
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
       onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="relative flex flex-col w-[720px] max-w-[95vw] max-h-[82vh] rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] shadow-2xl overflow-hidden">
+      <div className="relative flex flex-col w-[720px] max-w-[95vw] max-h-[82vh] rounded-lg bg-[var(--color-section)] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--color-border)] shrink-0">
+        <div className="flex items-center gap-3 px-4 py-3 shrink-0">
           <BookOpen size={15} className="text-[var(--color-accent)] shrink-0" />
           <span className="font-semibold text-sm text-[var(--color-foreground)]">Scenario templates</span>
           <div className="flex-1" />
@@ -153,7 +153,7 @@ export function ScenarioTemplateGallery({ templates, loading, onUse, onClose }: 
         </div>
 
         {/* Search + category filter */}
-        <div className="flex items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)] shrink-0">
+        <div className="flex items-center gap-2 px-4 py-2.5 shrink-0">
           <div className="flex items-center gap-1.5 flex-1 bg-[var(--color-muted)] rounded px-2 py-1.5">
             <Search size={11} className="shrink-0 text-[var(--color-muted-foreground)]" />
             <input

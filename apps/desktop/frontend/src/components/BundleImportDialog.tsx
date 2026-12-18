@@ -109,9 +109,9 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
-      <div className="flex flex-col w-full max-w-3xl max-h-[90vh] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl">
+      <div className="flex flex-col w-full max-w-3xl max-h-[90vh] rounded-lg bg-[var(--color-section)] shadow-2xl">
 
-        <div className="flex items-center gap-3 px-5 py-3 border-b border-[var(--color-border)] shrink-0">
+        <div className="flex items-center gap-3 px-5 py-3 shrink-0">
           <FileUp size={16} className="text-[var(--color-accent)] shrink-0" />
           <span className="text-sm font-semibold text-[var(--color-foreground)]">
             {result && !result.error ? 'Import complete' : 'Import Bundle'}
@@ -194,7 +194,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
                 )}
 
                 {current?.parseError && (
-                  <div className="flex items-start gap-2 text-red-400 text-xs rounded border border-red-500/30 bg-red-500/5 px-3 py-2">
+                  <div className="flex items-start gap-2 text-red-400 text-xs rounded bg-red-500/5 px-3 py-2">
                     <XCircle size={13} className="shrink-0 mt-0.5" />
                     <span className="whitespace-pre-wrap">{current.parseError}</span>
                   </div>
@@ -251,7 +251,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
         )}
 
         {copied && !result && (
-          <div className="px-5 py-2 border-t border-[var(--color-border)] text-xs" role="status">
+          <div className="px-5 py-2 text-xs" role="status">
             {copied.error ? <span className="text-red-400">{copied.error}</span> : (
               <>
                 <code className="block font-mono break-all select-text text-[var(--color-foreground)]">{copied.command}</code>
@@ -261,7 +261,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-[var(--color-border)] shrink-0">
+        <div className="flex items-center justify-end gap-2 px-5 py-3 shrink-0">
           {result ? (
             <button
               type="button"
@@ -310,7 +310,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
 function IssueList({ title, tone, issues }: { title: string; tone: 'error' | 'warning'; issues: BundlePreview['issues'] }) {
   const isError = tone === 'error'
   return (
-    <div className={cn('rounded border px-3 py-2 text-xs', isError ? 'border-red-500/30 bg-red-500/5' : 'border-amber-500/30 bg-amber-500/5')}>
+    <div className={cn('rounded px-3 py-2 text-xs', isError ? 'bg-red-500/5' : 'bg-amber-500/5')}>
       <div className={cn('flex items-center gap-1.5 font-semibold mb-1', isError ? 'text-red-400' : 'text-amber-400')}>
         {isError ? <XCircle size={13} /> : <AlertTriangle size={13} />}
         {title}

@@ -44,7 +44,7 @@ export function ActivityRail({
   const listed = (tab: RailTab) => !hidden.includes(tab) || activeTab === tab
   return (
     <div
-      className="shrink-0 flex flex-col bg-[var(--color-chrome)] overflow-hidden"
+      className="shrink-0 flex flex-col bg-[var(--color-rail)] overflow-hidden"
       // expanded: as wide as the longest name needs, whatever the font and the font size setting, but not
       // narrower than the look we designed (184), and not more than 40% of the window, so that an
       // extreme font cannot take the whole screen (a fixed 320 cut a name at 24 px in a wide font)
@@ -65,7 +65,7 @@ export function ActivityRail({
                 'relative flex items-center h-9 transition-colors',
                 expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
                 active
-                  ? 'text-sky-400 bg-[var(--color-muted)]'
+                  ? 'text-sky-400 bg-[var(--color-chrome)]'
                   : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
               )}
             >
@@ -92,7 +92,7 @@ export function ActivityRail({
                 'relative flex items-center h-9 transition-colors',
                 expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
                 active
-                  ? cn(activeColor, 'bg-[var(--color-muted)]')
+                  ? cn(activeColor, 'bg-[var(--color-chrome)]')
                   : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
               )}
             >
@@ -142,7 +142,7 @@ export function ActivityRail({
               'relative flex items-center h-9 transition-colors',
               expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
               active
-                ? 'text-sky-400 bg-[var(--color-muted)]'
+                ? 'text-sky-400 bg-[var(--color-chrome)]'
                 : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
             )}
           >

@@ -18,7 +18,7 @@ export function DeleteRequestDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -67,7 +67,7 @@ export function DeleteFolderDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -122,7 +122,7 @@ export function NewFolderDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -187,7 +187,7 @@ export function ImportFromURLDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-96 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-96 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -248,7 +248,7 @@ export function DiscardChangesDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -293,7 +293,7 @@ export function DeleteScenarioDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -339,7 +339,7 @@ export function ExportSecretsWarningDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>
@@ -396,7 +396,7 @@ export function NewScenarioFromResponseDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <h3 className="text-sm font-semibold text-[var(--color-foreground)]">Add to scenario</h3>
@@ -501,7 +501,7 @@ export function CloseDirtyTabDialog({
       onClick={onCancel}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
         onClick={e => e.stopPropagation()}
       >
         <div>

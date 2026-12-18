@@ -2247,3 +2247,10 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Guarded by:** the Vitest suite (1,822) and every Playwright frontend spec except the screenshot ones (221).
 - **Not done:** dialogs keep their borders; not looked at on screen in either theme (the dark `--color-chrome` is the value to change if the frame blends into the page); the in-app guide pictures show the old frame until recaptured on Windows.
 
+## 2026-12-17 — Borderless dialogs; the activity rail has its own shade
+
+- **Changed:** the dialogs (Confirm, About, Tips, Start from a spec, Bundle and Workspace import, Import report, Scenario YAML, Scenario stats, Template gallery, Settings, Environment editor, Help, API Sandbox, Quick open, Response timing) lose their outer border and the lines under headers and above footers; they use `--color-section` and a shadow. Inner boxes, chips and notices lose their borders (tint or page colour instead). The activity rail has its own shade (`--color-rail`), darker than the sidebar (`--color-chrome`, lifted from 0.165 to 0.19 in the dark theme), because the two could not be told apart once the line between them was gone; the selected rail icon takes the sidebar colour.
+- **Kept:** borders on controls (buttons, inputs, selects), dropdown menus and popups, table lines and picture borders in Help text.
+- **Guarded by:** the Vitest suite (1,822) and every Playwright frontend spec except the screenshot ones (221).
+- **Not done:** not looked at on screen in either theme (`--color-rail` and `--color-chrome` in `index.css` are the values to tune); the in-app guide pictures show the old dialogs until recaptured on Windows.
+

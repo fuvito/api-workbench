@@ -43,11 +43,11 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl shadow-2xl flex flex-col w-[520px] max-h-[90vh]"
+        className="bg-[var(--color-section)] rounded-xl shadow-2xl flex flex-col w-[520px] max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header band with icon */}
-        <div className="flex flex-col items-center gap-4 px-8 pt-8 pb-6 border-b border-[var(--color-border)] shrink-0">
+        <div className="flex flex-col items-center gap-4 px-8 pt-8 pb-6 shrink-0">
           <img
             src="/appicon.png"
             alt="Clear Signal icon"
@@ -65,7 +65,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[var(--color-border)] px-8 shrink-0">
+        <div className="flex px-8 shrink-0">
           {(['about', 'release-notes', 'legal'] as const).map(t => (
             <button
               key={t}
@@ -183,7 +183,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-between items-center px-8 py-4 border-t border-[var(--color-border)] shrink-0">
+        <div className="flex justify-between items-center px-8 py-4 shrink-0">
           <span className="text-[10px] text-[var(--color-muted-foreground)]">
             © 2026 Fuat Yazar
           </span>

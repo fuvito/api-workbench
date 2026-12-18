@@ -43,9 +43,9 @@ export function TimingDialog({ timing, total, onClose }: {
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl shadow-2xl w-[480px] flex flex-col">
+      <div className="bg-[var(--color-section)] rounded-xl shadow-2xl w-[480px] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--color-border)]">
+        <div className="flex items-center justify-between px-5 py-3">
           <div className="flex items-center gap-2">
             <Clock size={14} className="text-[var(--color-muted-foreground)]" />
             <span className="text-sm font-semibold text-[var(--color-foreground)]">Request Timing</span>
@@ -82,7 +82,7 @@ export function TimingDialog({ timing, total, onClose }: {
           })}
 
           {/* Divider + total */}
-          <div className="border-t border-[var(--color-border)] pt-3 flex items-center justify-between text-xs font-mono">
+          <div className="pt-3 flex items-center justify-between text-xs font-mono">
             <span className="text-[var(--color-muted-foreground)] font-sans font-semibold uppercase tracking-wider text-[10px]">Total</span>
             <div className="flex items-center gap-4 text-[var(--color-foreground)] font-semibold">
               <span className="w-16 text-right">{total} ms</span>

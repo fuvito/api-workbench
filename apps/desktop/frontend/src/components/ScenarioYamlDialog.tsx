@@ -43,10 +43,10 @@ export function ScenarioYamlDialog({ theme, initialContent, onSave, onClose }: P
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={handleClose}>
       <div
-        className="relative flex flex-col w-[800px] max-w-[90vw] h-[600px] max-h-[85vh] rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl overflow-hidden"
+        className="relative flex flex-col w-[800px] max-w-[90vw] h-[600px] max-h-[85vh] rounded-lg bg-[var(--color-section)] shadow-2xl overflow-hidden"
         onClick={e => e.stopPropagation()}
       >
-        <div className="shrink-0 flex items-center gap-2 px-4 py-2.5 border-b border-[var(--color-border)]">
+        <div className="shrink-0 flex items-center gap-2 px-4 py-2.5">
           <span className="flex-1 text-sm font-semibold text-[var(--color-foreground)]">YAML</span>
           <button
             type="button"
@@ -102,7 +102,7 @@ export function ScenarioYamlDialog({ theme, initialContent, onSave, onClose }: P
 
       {confirmClose && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40" onClick={e => e.stopPropagation()}>
-          <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-xl px-6 py-5 flex flex-col gap-4 max-w-sm w-full mx-4">
+          <div className="bg-[var(--color-section)] rounded-lg shadow-xl px-6 py-5 flex flex-col gap-4 max-w-sm w-full mx-4">
             <p className="text-sm text-[var(--color-foreground)]">You have unsaved YAML edits. Close and discard them?</p>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setConfirmClose(false)} className="px-3 py-1.5 text-sm rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">Cancel</button>

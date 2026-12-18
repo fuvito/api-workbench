@@ -32,10 +32,10 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-xl w-[480px] max-w-[90vw] flex flex-col">
+      <div className="bg-[var(--color-section)] rounded-lg shadow-xl w-[480px] max-w-[90vw] flex flex-col">
 
         {/* Header */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--color-border)]">
+        <div className="flex items-center gap-3 px-5 py-4">
           <Upload size={16} className="text-emerald-400 shrink-0" />
           <span className="font-semibold text-sm text-[var(--color-foreground)]">
             {result ? 'Import complete' : 'Import Workspace'}
@@ -60,7 +60,7 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
 
               {/* Conflict details */}
               {hasConflicts && (
-                <div className="bg-amber-500/5 border border-amber-500/20 rounded px-3 py-2 max-h-28 overflow-y-auto">
+                <div className="bg-amber-500/5 rounded px-3 py-2 max-h-28 overflow-y-auto">
                   {scan.conflicts.slice(0, 20).map(c => (
                     <div key={c} className="text-[11px] font-mono text-amber-300/80 truncate">{c}</div>
                   ))}
@@ -114,7 +114,7 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-2 px-5 py-3 border-t border-[var(--color-border)]">
+        <div className="flex justify-end gap-2 px-5 py-3">
           {!result ? (
             <>
               <button
