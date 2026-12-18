@@ -110,7 +110,7 @@ export function ScenariosPanel({
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Tab strip */}
-      <div className="shrink-0 flex border-b border-[var(--color-border)] bg-[var(--color-background)]">
+      <div className="shrink-0 flex">
         {(['scenarios', 'log'] as const).map(tab => (
           <button
             key={tab}
@@ -129,7 +129,7 @@ export function ScenariosPanel({
       </div>
 
       {templateError && (
-        <div className="shrink-0 px-2 py-1.5 text-[10px] text-red-400 bg-red-500/10 border-b border-red-500/20 flex items-center gap-1">
+        <div className="shrink-0 px-2 py-1.5 text-[10px] text-red-400 bg-red-500/10 flex items-center gap-1">
           <span className="flex-1">Failed to create from template: {templateError}</span>
           <button type="button" onClick={() => setTemplateError(null)} className="shrink-0 text-red-400/80 hover:text-red-400">✕</button>
         </div>

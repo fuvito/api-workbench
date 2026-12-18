@@ -10,7 +10,7 @@ export function FolderRunResults({ state, onSelectFile, onDismiss, onCancel }: {
 }) {
   return (
     <div className="mx-2 mt-2 mb-1 rounded bg-[var(--color-section)] text-xs overflow-hidden">
-      <div className="flex items-center justify-between px-2 py-1.5 border-b border-[var(--color-border)]">
+      <div className="flex items-center justify-between px-2 py-2">
         <span className="font-semibold text-[var(--color-foreground)] truncate flex-1 min-w-0 mr-2" title={state.folderName}>
           {state.running
             ? <span className="flex items-center gap-1.5"><Loader2 size={10} className="animate-spin" /> Running {state.folderName}…</span>
@@ -57,7 +57,7 @@ export function RunAllResults({ state, onSelectScenario, onDismiss, onCancel }: 
 }) {
   return (
     <div className="mx-2 mt-2 mb-1 rounded bg-[var(--color-section)] text-xs overflow-hidden">
-      <div className="flex items-center justify-between px-2 py-1.5 border-b border-[var(--color-border)]">
+      <div className="flex items-center justify-between px-2 py-2">
         <span className="font-semibold text-[var(--color-foreground)]">
           {state.running
             ? <span className="flex items-center gap-1.5"><Loader2 size={10} className="animate-spin" /> Running {state.done + 1}/{state.total}…</span>

@@ -777,7 +777,7 @@ export default function App() {
               <>
                 <aside
                   data-testid="sidebar"
-                  className="shrink-0 flex flex-col border-r border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden"
+                  className="shrink-0 flex flex-col bg-[var(--color-chrome)] overflow-hidden"
                   style={{ width: sidebarWidth }}
                 >
                   <Sidebar
@@ -1067,7 +1067,7 @@ export default function App() {
 
                     {responseCollapsed ? (
                       <div
-                        className="shrink-0 w-7 border-l border-[var(--color-border)] bg-[var(--color-card)] flex flex-col items-center justify-start pt-2 cursor-pointer hover:bg-[var(--color-muted)] transition-colors"
+                        className="shrink-0 w-7 bg-[var(--color-chrome)] flex flex-col items-center justify-start pt-2 cursor-pointer hover:bg-[var(--color-muted)] transition-colors"
                         onClick={() => setResponseCollapsed(false)}
                         title="Expand response panel"
                       >

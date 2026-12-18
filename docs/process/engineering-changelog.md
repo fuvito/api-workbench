@@ -2241,3 +2241,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Guarded by:** the Vitest suite (1,822) and every Playwright frontend spec except the screenshot ones (221).
 - **Not done:** dialogs (Settings, Environment editor, Help, API Sandbox, template gallery), the shared frame (sidebars, menu bar, tab bar, activity rail) and the Workspace sidebar lists keep their lines; not looked at on screen in either theme; the in-app guide pictures show the old layout until recaptured on Windows. A Playwright run that matches `screenshots-*.spec.ts` rewrites `docs/images` and `public/tips`: run the specs by name with `$`, and revert any PNG.
 
+## 2026-12-17 — Borderless frame: menu bar, toolbar, rail, sidebars, tab bar
+
+- **Changed:** the frame of the desktop app has no dividing lines: the menu bar, toolbar, activity rail and sidebar column use the new `--color-chrome` colour (white in the light theme; 0.165 lightness in the dark one, against 0.098 for the page); the tab bar has no underline and its active tab takes the page colour; the header and toolbar underlines and the red notice borders of the sidebar panels (Workspace, Scenarios, Coverage, Explorer) are gone; the Check Conformance sidebar's last-result box is a tinted box. Menus and popups keep their borders, and so do the separators between list rows, between the rail's icon groups, and the accent edge of a selected item.
+- **Guarded by:** the Vitest suite (1,822) and every Playwright frontend spec except the screenshot ones (221).
+- **Not done:** dialogs keep their borders; not looked at on screen in either theme (the dark `--color-chrome` is the value to change if the frame blends into the page); the in-app guide pictures show the old frame until recaptured on Windows.
+

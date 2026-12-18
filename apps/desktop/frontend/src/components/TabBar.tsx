@@ -81,7 +81,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
   const ctxTabIndex = ctxMenu ? tabs.findIndex(t => t.id === ctxMenu.tabId) : -1
 
   return (
-    <div className="relative flex items-stretch shrink-0 bg-[var(--color-muted)] border-b border-[var(--color-border)]">
+    <div className="relative flex items-stretch shrink-0 bg-[var(--color-muted)]">
       {/* Left fade when scrolled */}
       {canScrollLeft && (
         <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[var(--color-muted)] to-transparent pointer-events-none z-10" />
@@ -124,7 +124,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
                 'group flex items-center gap-1.5 px-3 h-9 text-xs shrink-0 max-w-[200px] min-w-[80px]',
                 'border-t-[3px] cursor-pointer select-none transition-colors outline-none',
                 isActive
-                  ? 'bg-[var(--color-card)] border-t-[var(--color-accent)] border-l border-r border-[var(--color-border)] text-[var(--color-foreground)]'
+                  ? 'bg-[var(--color-background)] border-t-[var(--color-accent)] text-[var(--color-foreground)]'
                   : 'bg-transparent border-t-transparent text-[var(--color-muted-foreground)] hover:bg-[var(--color-border)] hover:text-[var(--color-foreground)]',
               )}
             >
@@ -183,7 +183,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
         type="button"
         onClick={onNew}
         title="New request tab (Ctrl+N)"
-        className="h-9 px-3 shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors border-l border-[var(--color-border)]"
+        className="h-9 px-3 shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
       >
         <Plus size={12} />
       </button>

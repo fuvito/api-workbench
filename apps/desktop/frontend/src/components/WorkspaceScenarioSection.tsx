@@ -419,14 +419,14 @@ export function WorkspaceScenarioSection({
   return (
     <>
       {scenarioError && (
-        <div className="shrink-0 mx-2 mt-2 px-2 py-1 text-[10px] text-red-400 bg-red-500/10 border border-red-500/20 rounded truncate" title={scenarioError}>
+        <div className="shrink-0 mx-2 mt-2 px-2 py-1 text-[10px] text-red-400 bg-red-500/10 rounded truncate" title={scenarioError}>
           {scenarioError}
         </div>
       )}
       {(scenarios.some(s => !s.isFolder) || onNewScenario) && (
         <>
           {/* Toolbar, like the requests panel: no root folder node, items start at the top level */}
-          <div className="shrink-0 px-2 py-1.5 border-b border-[var(--color-border)] flex items-center gap-1.5 justify-end">
+          <div className="shrink-0 px-2 py-2 flex items-center gap-1.5 justify-end">
             {onRunAllScenarios && scenarios.filter(s => !s.isFolder).length > 0 && (
               <button
                 type="button"
@@ -463,7 +463,7 @@ export function WorkspaceScenarioSection({
           </div>
 
           {scenarios.some(s => !s.isFolder) && (
-            <div className="shrink-0 flex items-center gap-1.5 px-2 py-1 border-b border-[var(--color-border)]">
+            <div className="shrink-0 flex items-center gap-1.5 px-2 py-1.5">
               <Search size={10} className="shrink-0 text-[var(--color-muted-foreground)]" />
               <input
                 type="text"

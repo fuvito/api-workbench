@@ -93,7 +93,7 @@ export function ConformanceSidebarPanel({ workspacePath, selectedSpec, selectedE
                 type="button"
                 data-testid="sidebar-last-result"
                 onClick={() => onSelectSpec(lastResult.specPath)}
-                className="mx-3 mb-3 flex items-start gap-1.5 rounded border border-[var(--color-border)] px-2 py-1.5 text-left hover:bg-[var(--color-muted)]"
+                className="mx-3 mb-3 flex items-start gap-1.5 rounded bg-[var(--color-muted)] px-2 py-2 text-left hover:bg-[var(--color-border)]"
               >
                 {lastResult.nothingChecked
                   ? <AlertTriangle size={13} className="shrink-0 mt-0.5 text-amber-400" aria-label="nothing checked" />

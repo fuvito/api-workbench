@@ -146,7 +146,7 @@ export function Sidebar({
     <div className="flex flex-col h-full overflow-hidden">
       {tab === 'explorer' && (
         <div className="flex flex-col flex-1 overflow-hidden">
-          <div className="shrink-0 flex border-b border-[var(--color-border)] bg-[var(--color-background)]">
+          <div className="shrink-0 flex">
             {(['requests', 'history'] as const).map(v => (
               <button
                 key={v}
@@ -205,7 +205,7 @@ export function Sidebar({
           {requestsView === 'history' && (
             <div className="flex flex-col flex-1 overflow-hidden">
           {history.length > 0 && (
-            <div className="flex items-center justify-end px-2 py-1 border-b border-[var(--color-border)] shrink-0 gap-2">
+            <div className="flex items-center justify-end px-2 py-1.5 shrink-0 gap-2">
               {confirmingClear ? (
                 <>
                   <span className="text-[10px] text-[var(--color-muted-foreground)]">Clear all history?</span>

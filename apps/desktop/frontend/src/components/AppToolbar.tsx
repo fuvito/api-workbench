@@ -20,7 +20,7 @@ export function AppToolbar({
   onOpenRequest, onSaveRequest, onNewRequest, onDuplicateTab,
 }: AppToolbarProps) {
   return (
-    <header className="flex items-center gap-2 px-3 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-card)] shrink-0">
+    <header className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-chrome)] shrink-0">
       <div className="min-w-0 flex-1 flex items-center gap-1.5">
         {activeTab.kind === 'scenario' ? (
           // The tab and the large title already say the scenario's name; this line says where its file is.

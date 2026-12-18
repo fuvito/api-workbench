@@ -44,7 +44,7 @@ export function ActivityRail({
   const listed = (tab: RailTab) => !hidden.includes(tab) || activeTab === tab
   return (
     <div
-      className="shrink-0 flex flex-col border-r border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden"
+      className="shrink-0 flex flex-col bg-[var(--color-chrome)] overflow-hidden"
       // expanded: as wide as the longest name needs, whatever the font and the font size setting, but not
       // narrower than the look we designed (184), and not more than 40% of the window, so that an
       // extreme font cannot take the whole screen (a fixed 320 cut a name at 24 px in a wide font)
@@ -109,7 +109,7 @@ export function ActivityRail({
       </nav>
 
       {/* Bottom: settings + help + expand toggle */}
-      <div className="mt-auto flex flex-col py-1 border-t border-[var(--color-border)]">
+      <div className="mt-auto flex flex-col py-1">
         {demoRunning && (
           <button
             type="button"

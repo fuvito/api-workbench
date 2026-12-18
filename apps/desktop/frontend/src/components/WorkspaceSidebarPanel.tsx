@@ -22,7 +22,7 @@ const heading = 'px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wid
 export function WorkspaceSidebarPanel({ overview, error, loading, onRefresh, environments, activeEnvPath, onEnvChange, onShowAttention, onShowIcon }: Props) {
   return (
     <div data-testid="sidebar-workspace" className="flex flex-col flex-1 overflow-auto text-xs">
-      <div className="shrink-0 flex items-center gap-2 px-3 py-2 border-b border-[var(--color-border)]">
+      <div className="shrink-0 flex items-center gap-2 px-3 py-3">
         <span className="flex-1 min-w-0 truncate font-semibold" title={overview?.path}>
           {overview?.name || 'Workspace'}
           {overview?.temporary && (

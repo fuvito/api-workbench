@@ -12,6 +12,8 @@
   --color-card: oklch(0.13 0.004 285);
   /* A section without a border (Workspace page): lifted enough from the page to read as its own area */
   --color-section: oklch(0.225 0.007 285);
+  /* The frame around the page (menu bar, toolbar, rail, sidebar): its own shade, so no line is needed */
+  --color-chrome: oklch(0.165 0.005 285);
   /* Input fields: darker than card surface to create a "sunken" affordance */
   --color-input: oklch(0.10 0.004 285);
   --color-input-border: oklch(0.30 0.007 285);
@@ -37,6 +39,7 @@
   --color-border: oklch(0.80 0.005 285);
   --color-card: oklch(1 0 0);
   --color-section: oklch(1 0 0);
+  --color-chrome: oklch(1 0 0);
   /* Input fields: white on gray panels so they clearly stand out */
   --color-input: oklch(1 0 0);
   --color-input-border: oklch(0.70 0.007 285);

@@ -140,7 +140,7 @@ export function WorkspacePanel({
             onPasteToRoot={clipboard?.kind === 'request' ? onPasteToRoot : undefined}
           />
           {fileTree.length > 0 && (
-            <div className="flex items-center gap-1.5 px-2 py-1 border-b border-[var(--color-border)]">
+            <div className="flex items-center gap-1.5 px-2 py-1.5">
               <Search size={10} className="shrink-0 text-[var(--color-muted-foreground)]" />
               <input
                 type="text"
@@ -157,12 +157,12 @@ export function WorkspacePanel({
             </div>
           )}
           {explorerError && (
-            <div className="px-2 py-1 text-[10px] text-red-400 bg-red-500/10 border-b border-red-500/20 truncate" title={explorerError}>
+            <div className="px-2 py-1 text-[10px] text-red-400 bg-red-500/10 truncate" title={explorerError}>
               {explorerError}
             </div>
           )}
           {importError && (
-            <div className="px-2 py-1.5 text-[10px] text-red-400 bg-red-500/10 border-b border-red-500/20" title={importError}>
+            <div className="px-2 py-1.5 text-[10px] text-red-400 bg-red-500/10" title={importError}>
               Import failed: {importError}
             </div>
           )}

@@ -38,7 +38,7 @@ export function WorkspacePanelHeader({
   }, [importMenuOpen])
 
   return (
-    <div className="px-2 py-1.5 border-b border-[var(--color-border)] flex items-center gap-1 justify-end">
+    <div className="px-2 py-2 flex items-center gap-1 justify-end">
       <div className="flex items-center gap-1 shrink-0">
         {onCreateFolder && (
           <button
