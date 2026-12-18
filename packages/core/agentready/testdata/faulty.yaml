@@ -48,7 +48,7 @@ paths:
     get:
       operationId: searchThings
       summary: List things
-      description: Finds things by text, so an agent can look one up by name.
+      description: List things
       responses:
         "200":
           description: ok

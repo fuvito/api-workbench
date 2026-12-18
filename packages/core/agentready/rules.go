@@ -17,6 +17,7 @@ var perOperation = []rule{
 	missingSummary,
 	weakDescription,
 	parametersWithoutDescription,
+	pathParametersWithoutDescription,
 	parametersWithoutType,
 	freeFormInput,
 	unboundedPageSize,
@@ -109,7 +110,7 @@ func paramWhere(p *openapi3.Parameter) string { return p.In + " parameter " + p.
 func parametersWithoutDescription(o *op) []Finding {
 	var out []Finding
 	for _, p := range o.params {
-		if strings.TrimSpace(p.Description) != "" {
+		if strings.TrimSpace(p.Description) != "" || p.In == "path" {
 			continue
 		}
 		f := finding("CS-AGENT-004", Input, Static)
@@ -120,6 +121,42 @@ func parametersWithoutDescription(o *op) []Finding {
 		out = append(out, f)
 	}
 	return out
+}
+
+// pathParametersWithoutDescription is the same question for a path parameter, as a note: the
+// segment before it usually names the thing ("/accounts/{account}"), so it is rarely a mystery.
+func pathParametersWithoutDescription(o *op) []Finding {
+	var out []Finding
+	for _, p := range o.params {
+		if p.In != "path" || strings.TrimSpace(p.Description) != "" || namedByPath(o.path, p.Name) {
+			continue
+		}
+		f := finding("CS-AGENT-011", Input, Heuristic)
+		f.Where = paramWhere(p)
+		f.Evidence = paramWhere(p) + " has no description"
+		f.Why = "An agent fills in a path parameter from its description. The path often hints at the meaning, but not at the format, where the value comes from, or what happens when it is wrong."
+		f.Fix = "Say what the value identifies and where an agent gets it, for example \"the id returned by createAccount\"."
+		out = append(out, f)
+	}
+	return out
+}
+
+// namedByPath says whether the path already names what the parameter is: "/accounts/{account}" and
+// "/orders/{orderId}" do, "/things/{id}" and "/x/{thing}/y" do not.
+func namedByPath(path, name string) bool {
+	segments := strings.Split(path, "/")
+	want := strings.TrimSuffix(nonLetters.ReplaceAllString(strings.ToLower(name), ""), "id")
+	if want == "" {
+		return false
+	}
+	for i, seg := range segments {
+		if seg != "{"+name+"}" || i == 0 {
+			continue
+		}
+		before := nonLetters.ReplaceAllString(strings.ToLower(segments[i-1]), "")
+		return before != "" && (strings.HasPrefix(before, want) || strings.HasPrefix(want, strings.TrimSuffix(before, "s")))
+	}
+	return false
 }
 
 func hasType(s *openapi3.Schema) bool {
@@ -154,6 +191,10 @@ func freeForm(s *openapi3.Schema) bool {
 		return false
 	}
 	if s.AdditionalProperties.Schema != nil {
+		return false
+	}
+	// an object that allows no property at all takes no input; it is not free-form
+	if h := s.AdditionalProperties.Has; h != nil && !*h {
 		return false
 	}
 	if s.Type == nil || len(*s.Type) == 0 {
@@ -202,6 +243,10 @@ var pageSizeNames = map[string]bool{
 	"take": true, "max": true, "maxresults": true, "pagelimit": true,
 }
 
+// statesLimit finds a maximum written in a description ("between 1 and 100", "at most 50"). An agent
+// reads it, so the finding would only repeat what the spec already says, though not as a constraint.
+var statesLimit = regexp.MustCompile(`(?i)\b(max(imum)?|at most|up to|no more than|between \d+ and \d+)\b`)
+
 func unboundedPageSize(o *op) []Finding {
 	var out []Finding
 	for _, p := range o.params {
@@ -211,6 +256,9 @@ func unboundedPageSize(o *op) []Finding {
 		name := nonLetters.ReplaceAllString(strings.ToLower(p.Name), "")
 		s := p.Schema.Value
 		if !pageSizeNames[name] || s.Type == nil || !(s.Type.Is("integer") || s.Type.Is("number")) || s.Max != nil {
+			continue
+		}
+		if statesLimit.MatchString(p.Description) {
 			continue
 		}
 		f := finding("CS-AGENT-007", Input, Heuristic)
@@ -247,7 +295,7 @@ func looseIdentifier(o *op) []Finding {
 
 // maxInputDepth is how many levels of object or array an input may nest before it is flagged: past
 // this, a model fills the input in less reliably.
-const maxInputDepth = 4
+const maxInputDepth = 5
 
 func deepInput(o *op) []Finding {
 	if o.o.RequestBody == nil || o.o.RequestBody.Value == nil {
@@ -299,8 +347,8 @@ func depth(s *openapi3.Schema, seen map[*openapi3.Schema]bool) int {
 	return deepest
 }
 
-// similarOperations finds operations of one method whose summaries are the same, on different
-// paths. An agent shown both cannot tell which to call.
+// similarOperations finds operations of one method whose summary and description are the same, on
+// different paths. An agent shown both cannot tell which to call.
 func similarOperations(ops []*op) []Finding {
 	groups := map[string][]*op{}
 	var keys []string
@@ -309,7 +357,8 @@ func similarOperations(ops []*op) []Finding {
 		if s == "" {
 			continue
 		}
-		k := o.method + " " + s
+		// a different description tells an agent the operations apart
+		k := o.method + " " + s + " " + nonLetters.ReplaceAllString(strings.ToLower(o.o.Description), "")
 		if _, ok := groups[k]; !ok {
 			keys = append(keys, k)
 		}

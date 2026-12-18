@@ -92,6 +92,7 @@ var all = []Check{
 	{"CS-AGENT-008", "Identifier without a format or pattern", Note, AreaAgent},
 	{"CS-AGENT-009", "Deeply nested input", Note, AreaAgent},
 	{"CS-AGENT-010", "Operations that look alike", Note, AreaAgent},
+	{"CS-AGENT-011", "Path parameter without a description", Note, AreaAgent},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},
