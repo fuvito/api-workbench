@@ -2378,3 +2378,11 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 **Found while checking, not fixed.** `clrsig conform` on a Swagger 2.0 file exits 2 as it should, but the message is "invalid OpenAPI spec: value of openapi must be a non-empty string", which does not say that Swagger 2.0 is not supported. Candidate small fix: detect `swagger: "2.0"` and say so (the `IsSwagger2` helper already exists in `packages/core/openapi/swagger2.go`).
 
+## 2026-12-18: a Swagger 2.0 spec now gets a message that says so
+
+**What changed.** `openapi.ParseBytes` now checks `IsSwagger2` first and returns `ErrSwagger2`: "this is a Swagger 2.0 spec, and Clear Signal reads OpenAPI 3.0 and 3.1. Convert it first ... and use the converted file". Before, `clrsig conform` (and `validate --spec`, `diff`, `impact`, `agent-readiness`, which share the parser) gave "invalid OpenAPI spec: value of openapi must be a non-empty string", which did not say the file was Swagger 2.0. Found while checking the product map (see the entry above).
+
+**What guards it.** `TestParseBytesNamesSwagger2` (YAML and JSON). `go test ./...` passes in `packages/core` and `apps/cli`.
+
+**Behaviour.** Exit code stays 2; only the message changes. Request-stub generation (`generate`, the desktop import) still reads Swagger 2.0 through its own path and is not affected. Not done: the message names two converters but does not run one.
+
