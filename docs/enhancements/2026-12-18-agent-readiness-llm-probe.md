@@ -1,6 +1,6 @@
 # Agent Readiness with an LLM: a bring-your-own-key probe
 
-**Status:** Proposed (2026-12-18). Nothing is built. This document is the owner's thoughts, criticised first, then a recommendation.
+**Status:** Proposed (2026-12-18). **Only phase 0 is going ahead** (owner, 2026-12-18), as a hand-run experiment in a chat screen; phases 1 to 4 are not planned and wait for its result. Nothing is built in the product. This document is the owner's thoughts, criticised first, then a recommendation.
 **Asked by:** the owner, 2026-12-18: add an LLM capability to check Agent Readiness further; a generic interface, with the main providers and local models behind it; the owner tests with their own keys (Gemini, OpenAI and others); customers enter their own keys in the desktop app or the CLI (maybe from a file).
 
 ## 1. Summary
@@ -126,8 +126,8 @@ temperature: 0
 
 ## 6. Phasing and acceptance criteria
 
-**Phase 0: a spike outside the product (recommended first; the owner's own keys).**
-A throwaway script (in the failure-catalog repo or a scratch folder, not in `clrsig`) runs the probe idea on the 22 faulty and 22 fixed specs in `api-workbench-failure-catalog/agent-readiness/`, with the owner's Gemini, OpenAI and a local model.
+**Phase 0: an experiment outside the product (the only phase going ahead).**
+Changed on 2026-12-18: not a script with API keys but prompts and files that the owner pastes or uploads into a chat screen (Gemini, ChatGPT, Claude, a local model). The kit is in `api-workbench-failure-catalog/agent-readiness/probe/` and runs one realistic spec in eight variants, scored by `score.py`. The earlier idea of running it on the 22 faulty and 22 fixed specs does not work: each has one operation, so there is nothing to choose between.
 *Accept (continue):* the model picks the wrong tool or builds invalid arguments **measurably more often** on the faulty specs than on the fixed ones, for at least several checks, and the result is stable across trials. *Reject (stop):* no clear difference, or results swing between runs. This costs days, not weeks, and decides everything else.
 
 **Phase 1 (optional, no keys): prompt export.**
@@ -178,3 +178,5 @@ User guide and CLI guide (the new subcommand, the privacy note, the key rules); 
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-18 | Proposal written; no decision yet. | Claude, for the owner |
+| 2026-12-18 | Only phase 0, nothing more. Phase 0 is changed from "a script with API keys" to **prompts and files to paste or upload into a chat screen**: no key, no API, no code in `clrsig`. Phases 1 to 4 are not planned until its result is in. | Owner |
+| 2026-12-18 | Phase 0 kit built: `api-workbench-failure-catalog/agent-readiness/probe/` (one 14-operation spec in eight variants, 14 tasks, prompts, scorer, stop rule). The single-operation specs of the catalog cannot test tool choice, so the kit uses its own spec; each variant was cross-checked with `clrsig agent-readiness`. No model has been run yet; the owner runs it. | Claude |
