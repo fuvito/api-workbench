@@ -89,6 +89,10 @@ type Report struct {
 	Operations    []Operation
 	Findings      []Finding
 	Verdict       Verdict
+	// Baselined is set when a baseline was applied: Findings are then only the new ones, Accepted
+	// counts those the baseline accepts, and the verdict is for the new ones.
+	Baselined bool
+	Accepted  int
 }
 
 // Counts returns the findings by severity.
@@ -185,16 +189,19 @@ func Analyze(spec *openapi.Spec, data []byte) *Report {
 		return a.ID < b.ID
 	})
 
+	r.Verdict = verdictOf(r)
+	return r
+}
+
+func verdictOf(r *Report) Verdict {
 	failures, warnings, _ := r.Counts()
 	switch {
 	case failures > 0:
-		r.Verdict = NotReady
+		return NotReady
 	case warnings > 0:
-		r.Verdict = NeedsWork
-	default:
-		r.Verdict = Ready
+		return NeedsWork
 	}
-	return r
+	return Ready
 }
 
 type op struct {

@@ -22,9 +22,11 @@ clrsig agent-readiness <spec-file-or-url> [flags]
 
 | Option | What it does | Default and limits |
 |---|---|---|
-| `--format`, `-f` | `text` or `json`. | `text` |
+| `--format`, `-f` | `text`, `json`, `markdown`, `html`, `junit`, `github` or `sarif`. | `text` |
 | `--output`, `-o` | Writes the report to a file instead of the screen; folders are created. | |
 | `--fail-on` | The least serious finding that fails the command: `failure` or `warning`. | `failure` |
+| `--baseline` | A baseline file: the findings recorded in it are accepted and left out; only new ones count, and the verdict is for the new ones. | none |
+| `--write-baseline` | Record the current findings in this file (YAML or JSON by its extension) and exit 0. Not with `--baseline`. | none |
 
 The [options every command has](conform.md#options) apply too.
 
@@ -66,7 +68,27 @@ clrsig agent-readiness docs/guides/cli/files/agent-poor.yaml --fail-on warning
 clrsig agent-readiness docs/guides/cli/files/agent-good.yaml --fail-on warning
 ```
 
-### 4. In CI, as a file
+### 4. Accept what is there, fail on what is new
+
+<!-- not run: writes a baseline file the guide does not keep -->
+```bash
+clrsig agent-readiness openapi.yaml --write-baseline agent-baseline.yaml
+clrsig agent-readiness openapi.yaml --baseline agent-baseline.yaml --fail-on warning
+```
+
+A finding is named by its check, the operation and the part of the operation, not by its line, so editing the spec does not bring an accepted finding back. Commit the baseline. When an accepted finding is fixed the command says so on the error output; record the baseline again to drop it.
+
+### 5. In CI, on the pull request
+
+<!-- not run: needs a GitHub Actions run -->
+```bash
+clrsig agent-readiness openapi.yaml --format github
+clrsig agent-readiness openapi.yaml --format sarif --output agent-readiness.sarif
+```
+
+`github` prints workflow commands, so each finding appears on the pull request, on the line of the operation when the spec is a file in the repository. `sarif` is for code scanning. `junit` has one test case per operation (it fails with a failure-level finding; warnings and notes are in its output), and `markdown` and `html` are for people.
+
+### 6. In CI, as a file
 
 <!-- not run: writes a report file the guide does not keep -->
 ```bash

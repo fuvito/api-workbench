@@ -11,23 +11,33 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/redact"
+	"github.com/fuvito/api-workbench/packages/core/reporting"
 	"github.com/spf13/cobra"
 )
 
 func agentReadinessCmd() *cobra.Command {
-	var format, outputFile, failOnFlag string
+	var format, outputFile, failOnFlag, baselineFile, writeBaseline string
 
 	cmd := &cobra.Command{
 		Use:   "agent-readiness <spec-file-or-url>",
 		Short: "Say how ready an OpenAPI spec is to be offered to AI agents as tools (experimental)",
 		Long: `Agent Readiness reads an OpenAPI spec and says whether its operations are described well enough
 to be offered to AI agents as tools, for MCP and other tool-calling: whether an agent can tell
-the operations apart, build valid inputs and understand them. It reads only the spec: no request
-is sent and no language model is used, so the same spec always gives the same report.
+the operations apart, build valid inputs, understand the results, and which of them change or
+destroy data. It reads only the spec: no request is sent and no language model is used, so the
+same spec always gives the same report.
 
 A spec shows how well an API is described. It does not show that the server behaves as described
 or that an adapter built from the spec is correct, so the best verdict is "ready as far as a spec
 can show". Findings marked heuristic are judgements from names and shapes and are notes only.
+
+Formats: text (the default), json, markdown, html, junit, github (workflow commands, so findings
+appear on the pull request) and sarif (for code scanning).
+
+With --baseline, findings already recorded in the baseline file are accepted and only new ones
+count: they are left out of the report and the verdict is for the new ones. --write-baseline
+records the current findings and exits 0. A finding is named by its check, operation and the part
+of the operation, so editing the spec does not bring an accepted finding back as new.
 
 This command is experimental: its checks and report may change before they are promised.
 
@@ -42,8 +52,13 @@ Exit codes:
 				return fmt.Errorf("--fail-on %q is not valid for agent-readiness: use failure (the default) or warning", failOnFlag)
 			}
 			f := strings.ToLower(format)
-			if f != "text" && f != "json" {
-				return fmt.Errorf("--format %q is not valid for agent-readiness: use text or json", format)
+			switch f {
+			case "text", "json", "markdown", "html", "junit", "github", "sarif":
+			default:
+				return fmt.Errorf("--format %q is not valid for agent-readiness: use text, json, markdown, html, junit, github or sarif", format)
+			}
+			if baselineFile != "" && writeBaseline != "" {
+				return fmt.Errorf("use --baseline or --write-baseline, not both")
 			}
 
 			data, specFormat, err := fetchSpec(args[0])
@@ -54,21 +69,41 @@ Exit codes:
 			if err != nil {
 				return fmt.Errorf("parsing spec: %w", err)
 			}
-			report := agentready.Analyze(spec, data)
+			full := agentready.Analyze(spec, data)
+			report := full
 
-			var out []byte
-			if f == "json" {
-				out, err = agentReadinessJSON(report)
+			if baselineFile != "" {
+				baseData, err := readNamedFile("baseline file", baselineFile)
+				if err != nil {
+					return fmt.Errorf("%w (record one with --write-baseline %s)", err, baselineFile)
+				}
+				base, err := agentready.ParseBaseline(baseData, baselineFile)
 				if err != nil {
 					return err
 				}
-			} else {
-				var sb strings.Builder
-				writeAgentReadinessText(&sb, report)
-				out = []byte(sb.String())
+				var fixed []agentready.BaselineEntry
+				report, fixed = base.Apply(full)
+				if len(fixed) > 0 {
+					fmt.Fprintf(cmd.ErrOrStderr(), "%d accepted finding%s in %s no longer appear%s: record the baseline again to drop %s.\n",
+						len(fixed), plural(len(fixed)), baselineFile, map[bool]string{true: "s", false: ""}[len(fixed) == 1], map[bool]string{true: "it", false: "them"}[len(fixed) == 1])
+				}
+			}
+
+			out, err := renderAgentReadiness(f, args[0], data, report)
+			if err != nil {
+				return err
 			}
 			if err := writeReport(cmd, outputFile, out); err != nil {
 				return err
+			}
+
+			if writeBaseline != "" {
+				rec := agentready.NewBaseline(full)
+				if err := rec.WriteFile(writeBaseline); err != nil {
+					return fmt.Errorf("writing baseline: %w", err)
+				}
+				fmt.Fprintf(cmd.ErrOrStderr(), "Baseline written: %d finding%s recorded in %s\n", len(rec.Findings), plural(len(rec.Findings)), writeBaseline)
+				return nil
 			}
 
 			failures, warnings, _ := report.Counts()
@@ -78,20 +113,32 @@ Exit codes:
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text or json")
+	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text, json, markdown, html, junit, github or sarif")
 	cmd.Flags().StringVarP(&outputFile, "output", "o", "", "Write the report to this file instead of the screen; folders are created")
 	cmd.Flags().StringVar(&failOnFlag, "fail-on", "failure", "Fail on findings of this level or worse: failure (the default) or warning")
+	cmd.Flags().StringVar(&baselineFile, "baseline", "", "Accept the findings recorded in this baseline file; only new findings count")
+	cmd.Flags().StringVar(&writeBaseline, "write-baseline", "", "Record the current findings in this file (YAML or JSON by extension) and exit 0")
 	return cmd
 }
 
-func verdictText(v agentready.Verdict) string {
-	switch v {
-	case agentready.NotReady:
-		return "not ready"
-	case agentready.NeedsWork:
-		return "needs work"
+func renderAgentReadiness(format, src string, data []byte, report *agentready.Report) ([]byte, error) {
+	switch format {
+	case "json":
+		return agentReadinessJSON(report)
+	case "markdown":
+		return reporting.AgentMarkdown(src, report), nil
+	case "html":
+		return reporting.AgentHTML(src, report)
+	case "junit":
+		return reporting.AgentJUnit(report)
+	case "github":
+		return []byte(reporting.AgentGitHub(report, repoFile(src))), nil
+	case "sarif":
+		return reporting.AgentSARIF(report, repoFile(src), version)
 	}
-	return "ready as far as a spec can show"
+	var sb strings.Builder
+	writeAgentReadinessText(&sb, report)
+	return []byte(sb.String()), nil
 }
 
 func severityMark(s checks.Severity) string {
@@ -111,8 +158,11 @@ func writeAgentReadinessText(w io.Writer, r *agentready.Report) {
 		title += " " + r.Version
 	}
 	fmt.Fprintf(w, "Agent Readiness: %s\n", strings.TrimSpace(title))
-	fmt.Fprintf(w, "Verdict: %s\n", verdictText(r.Verdict))
+	fmt.Fprintf(w, "Verdict: %s\n", reporting.AgentVerdictLine(r))
 	fmt.Fprintf(w, "%d operation(s), %d failure(s), %d warning(s), %d note(s). The spec was read; nothing was sent.\n", len(r.Operations), failures, warnings, notes)
+	if r.Baselined {
+		fmt.Fprintf(w, "Baseline: %d finding(s) accepted and not shown; the verdict is for the new ones.\n", r.Accepted)
+	}
 	writeSafetyClasses(w, r)
 	if len(r.Findings) == 0 {
 		fmt.Fprintln(w, "\nNo findings. A spec shows how well an API is described; it does not show that the server or an adapter is correct.")
@@ -226,6 +276,8 @@ func agentReadinessJSON(r *agentready.Report) ([]byte, error) {
 	}
 	doc := struct {
 		ReportVersion int                         `json:"reportVersion"`
+		Baselined     bool                        `json:"baselined"`
+		Accepted      int                         `json:"acceptedByBaseline"`
 		ClrsigVersion string                      `json:"clrsigVersion"`
 		SpecTitle     string                      `json:"specTitle"`
 		SpecVersion   string                      `json:"specVersion"`
@@ -235,6 +287,8 @@ func agentReadinessJSON(r *agentready.Report) ([]byte, error) {
 		Findings      []agentReadinessJSONFinding `json:"findings"`
 	}{
 		ReportVersion: r.SchemaVersion,
+		Baselined:     r.Baselined,
+		Accepted:      r.Accepted,
 		ClrsigVersion: version,
 		SpecTitle:     r.Title,
 		SpecVersion:   r.Version,

@@ -7,6 +7,11 @@
     "path": "clrsig agent-readiness",
     "flags": [
       {
+        "name": "baseline",
+        "type": "string",
+        "default": ""
+      },
+      {
         "name": "fail-on",
         "type": "string",
         "default": "failure"
@@ -20,6 +25,11 @@
       {
         "name": "output",
         "shorthand": "o",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "write-baseline",
         "type": "string",
         "default": ""
       }

@@ -106,7 +106,7 @@ func TestAgentReadinessJSON(t *testing.T) {
 
 func TestAgentReadinessRefusesWhatItCannotRead(t *testing.T) {
 	spec := writeTempFile(t, "good.yaml", goodSpec)
-	if _, err := runAgentReadiness(t, spec, "--format", "html"); exitCodeOf(err) != -1 {
+	if _, err := runAgentReadiness(t, spec, "--format", "xml"); exitCodeOf(err) != -1 {
 		t.Errorf("an unsupported format: not an error exit (main exits 2): code %d", exitCodeOf(err))
 	}
 	if _, err := runAgentReadiness(t, spec, "--fail-on", "note"); exitCodeOf(err) != -1 {
@@ -134,5 +134,59 @@ func TestAgentReadinessSaysWhatEachOperationCanDoAndWhoMustConfirm(t *testing.T)
 	}
 	if err := json.Unmarshal([]byte(js), &doc); err != nil || len(doc.Operations) == 0 || doc.Operations[0].SafetyClass == "" {
 		t.Fatalf("%v\n%s", err, js)
+	}
+}
+
+func TestAgentReadinessEveryFormatRendersTheSameFindings(t *testing.T) {
+	spec := writeTempFile(t, "poor.yaml", fmt.Sprintf(poorSpec, "http://127.0.0.1:1"))
+	for format, want := range map[string]string{
+		"text": "CS-AGENT-001", "json": `"CS-AGENT-001"`, "markdown": "CS-AGENT-001", "html": "<!DOCTYPE html>",
+		"junit": "<testsuites", "github": "::warning ", "sarif": `"ruleId": "CS-AGENT-001"`,
+	} {
+		out, err := runAgentReadiness(t, spec, "--format", format)
+		if exitCodeOf(err) != 0 || !strings.Contains(out, want) {
+			t.Errorf("%s: exit %d, missing %q in\n%.300s", format, exitCodeOf(err), want, out)
+		}
+	}
+}
+
+func TestAgentReadinessBaselineAcceptsKnownFindingsAndFailsOnNewOnes(t *testing.T) {
+	base := t.TempDir() + "/agent-baseline.yaml"
+	poor := writeTempFile(t, "poor.yaml", fmt.Sprintf(poorSpec, "http://127.0.0.1:1"))
+
+	if _, err := runAgentReadiness(t, poor, "--fail-on", "warning", "--write-baseline", base); exitCodeOf(err) != 0 {
+		t.Fatalf("recording a baseline must exit 0, got %d", exitCodeOf(err))
+	}
+	out, err := runAgentReadiness(t, poor, "--fail-on", "warning", "--baseline", base)
+	if exitCodeOf(err) != 0 || !strings.Contains(out, "accepted and not shown") || !strings.Contains(out, "(new findings only)") {
+		t.Fatalf("exit %d\n%s", exitCodeOf(err), out)
+	}
+
+	worse := writeTempFile(t, "worse.yaml", fmt.Sprintf(poorSpec, "http://127.0.0.1:1")+`  /other:
+    get:
+      operationId: process
+      summary: Process
+      description: Process
+      responses: {"200": {description: ok}}
+`)
+	out, err = runAgentReadiness(t, worse, "--fail-on", "warning", "--baseline", base)
+	if exitCodeOf(err) != 1 || !strings.Contains(out, "GET /other") || strings.Contains(out, "GET /things") {
+		t.Fatalf("only the new operation may be reported and fail the run: exit %d\n%s", exitCodeOf(err), out)
+	}
+}
+
+func TestAgentReadinessBaselineMistakesAreErrors(t *testing.T) {
+	spec := writeTempFile(t, "good.yaml", goodSpec)
+	dir := t.TempDir()
+	if _, err := runAgentReadiness(t, spec, "--baseline", dir+"/none.yaml"); exitCodeOf(err) != -1 || err == nil || !strings.Contains(err.Error(), "--write-baseline") {
+		t.Errorf("a missing baseline file must say how to record one: %v", err)
+	}
+	both := dir + "/b.yaml"
+	if _, err := runAgentReadiness(t, spec, "--baseline", both, "--write-baseline", both); exitCodeOf(err) != -1 {
+		t.Errorf("--baseline with --write-baseline: code %d", exitCodeOf(err))
+	}
+	bad := writeTempFile(t, "bad.yaml", "schemaVersion: \"9\"\nfindings: []\n")
+	if _, err := runAgentReadiness(t, spec, "--baseline", bad); exitCodeOf(err) != -1 {
+		t.Errorf("an unsupported baseline version: code %d", exitCodeOf(err))
 	}
 }
