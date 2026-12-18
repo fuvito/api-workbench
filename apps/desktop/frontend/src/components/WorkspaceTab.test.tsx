@@ -70,7 +70,7 @@ describe('WorkspaceTab', () => {
   })
 
   it('shows an empty Specs and Last results as one quiet line each, not as a card', async () => {
-    show({ ...base, specs: [], lastRun: null })
+    show({ ...base, specs: [], lastRun: undefined })
     expect(await screen.findByLabelText('Specs')).toHaveTextContent('No scenario names a spec file yet.')
     expect(screen.getByLabelText('Last results')).toHaveTextContent('No scenario has run in this workspace yet.')
     expect(screen.queryByRole('region', { name: 'Specs' })).not.toBeInTheDocument()
