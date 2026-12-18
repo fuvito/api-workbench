@@ -6,6 +6,7 @@
  */
 import { test, gotoApp } from '../../fixtures/test.js'
 import { showSpecReport } from '../../fixtures/specReport.js'
+import { showAgentReadiness } from '../../fixtures/agentReadiness.js'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -211,4 +212,12 @@ test('@screenshot-light spec report page', async ({ page }) => {
   await gotoApp(page)
   await showSpecReport(page)
   await page.screenshot({ path: shot('20-spec-report-light.png'), animations: 'disabled' })
+})
+
+test('@screenshot-light agent readiness page', async ({ page }) => {
+  await page.setViewportSize(VIEWPORT)
+  await useLightTheme(page)
+  await gotoApp(page)
+  await showAgentReadiness(page)
+  await page.screenshot({ path: shot('21-agent-readiness-light.png'), animations: 'disabled' })
 })
