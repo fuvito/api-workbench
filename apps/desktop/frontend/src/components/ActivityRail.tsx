@@ -1,4 +1,5 @@
-import { FolderOpen, Play, BarChart2, Settings, HelpCircle, ChevronsRight, ChevronsLeft, Terminal, ShieldCheck, LayoutDashboard, FileSearch } from 'lucide-react'
+import { Fragment } from 'react'
+import { FolderOpen, Play, BarChart2, Settings, HelpCircle, ChevronsRight, ChevronsLeft, Terminal, ShieldCheck, LayoutDashboard, FileSearch, Bot } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 import type { RailIcon } from '@/lib/railIcons'
@@ -20,6 +21,8 @@ const NAV_ITEMS: NavItem[] = [
   { tab: 'conformance', icon: ShieldCheck, label: 'Check Conformance', title: 'Check Conformance', activeColor: 'text-orange-400' },
   { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report', activeColor: 'text-amber-400' },
   { tab: 'coverage',  icon: BarChart2,  label: 'Contracts', title: 'Contracts', activeColor: 'text-emerald-400' },
+  // not one of the two purposes: below Contracts, set apart by a line
+  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', title: 'Agent Readiness', activeColor: 'text-sky-400' },
 ]
 
 type ActivityRailProps = {
@@ -81,8 +84,9 @@ export function ActivityRail({
         {NAV_ITEMS.filter(({ tab }) => listed(tab)).map(({ tab, icon: Icon, label, title, activeColor }) => {
           const active = activeTab === tab
           return (
+            <Fragment key={tab}>
+            {tab === 'agentreadiness' && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
-              key={tab}
               type="button"
               title={expanded ? undefined : title}
               aria-label={title}
@@ -104,6 +108,7 @@ export function ActivityRail({
                 <span className="text-xs font-medium truncate">{label}</span>
               )}
             </button>
+            </Fragment>
           )
         })}
       </nav>

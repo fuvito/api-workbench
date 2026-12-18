@@ -17,6 +17,7 @@ import {
   RecordConformBaseline as WailsRecordConformBaseline,
   PickSpecFile as WailsPickSpecFile, SpecReport as WailsSpecReport,
   ExportSpecReport as WailsExportSpecReport,
+  AgentReadiness as WailsAgentReadiness, ExportAgentReadiness as WailsExportAgentReadiness,
 } from '@wailsjs/go/main/ConformanceService'
 import {
   Stop as WailsStopConformanceServer,
@@ -301,6 +302,56 @@ export async function pickSpecFile(): Promise<PickedSpec> {
 
 export async function exportSpecReport(source: SpecSource, format: 'html' | 'markdown'): Promise<RunReport> {
   return (await WailsExportSpecReport(specSource(source) as never, format)) as unknown as RunReport
+}
+
+export interface AgentSafety {
+  class: 'read-only' | 'changes-data' | 'destructive' | 'cannot-tell'
+  text: string
+  count: number
+}
+
+export interface AgentItem {
+  operation: string
+  evidence: string
+  line: number
+}
+
+export interface AgentGroup {
+  dimension: 'discoverability' | 'input' | 'output' | 'safety'
+  check: string
+  title: string
+  severity: 'failure' | 'warning' | 'note'
+  /** A judgement from names and shapes; it may be wrong */
+  heuristic: boolean
+  why: string
+  fix: string
+  total: number
+  items: AgentItem[]
+}
+
+export interface AgentReadiness {
+  source: string
+  title: string
+  version: string
+  verdict: 'not-ready' | 'needs-work' | 'ready'
+  verdictText: string
+  failures: number
+  warnings: number
+  notes: number
+  operations: number
+  safety: AgentSafety[]
+  /** The operations a person should confirm before an agent may call them */
+  confirm: string[]
+  groups: AgentGroup[]
+  error?: string
+}
+
+export async function getAgentReadiness(source: SpecSource): Promise<AgentReadiness> {
+  return (await WailsAgentReadiness(specSource(source) as never)) as unknown as AgentReadiness
+}
+
+export async function exportAgentReadiness(source: SpecSource, format: 'html' | 'markdown'): Promise<RunReport> {
+  return (await WailsExportAgentReadiness(specSource(source) as never, format)) as unknown as RunReport
 }
 
 export type ConformReportFormat = 'html' | 'junit' | 'json' | 'markdown'

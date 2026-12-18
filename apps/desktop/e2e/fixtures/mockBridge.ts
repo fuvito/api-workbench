@@ -294,6 +294,17 @@ export function setupMockBridge() {
       },
       ConformanceService: {
         SpecReport: () => Promise.resolve({ source: 'shop.yaml', loads: true, errors: 0, warnings: 1, possible: 0, groups: [{ check: 'CS-SPEC-001', title: 'Operation without an operationId', severity: 'warning', why: 'Reports name operations by it.', fix: '', total: 1, items: [{ what: 'GET /items has no operationId.', fix: 'Add one.', line: 7 }] }] }),
+        AgentReadiness: () => Promise.resolve({
+          source: 'shop.yaml', title: 'Shop', version: '1', verdict: 'needs-work', verdictText: 'needs work',
+          failures: 0, warnings: 1, notes: 1, operations: 5,
+          safety: [{ class: 'read-only', text: 'read-only', count: 3 }, { class: 'changes-data', text: 'changes data', count: 2 }],
+          confirm: ['POST /items (changes data)', 'PUT /items/{id} (changes data)'],
+          groups: [
+            { dimension: 'discoverability', check: 'CS-AGENT-002', title: 'Operation without a summary', severity: 'warning', heuristic: false, why: 'The summary is the line an agent reads when it lists tools.', fix: 'Add a one-line summary.', total: 1, items: [{ operation: 'GET /items', evidence: 'GET /items has no summary', line: 7 }] },
+            { dimension: 'safety', check: 'CS-AGENT-021', title: 'POST without idempotency information', severity: 'note', heuristic: true, why: 'An agent retries a call that timed out.', fix: 'Accept an Idempotency-Key header.', total: 1, items: [{ operation: 'POST /items', evidence: 'POST /items has no Idempotency-Key parameter', line: 20 }] },
+          ],
+        }),
+        ExportAgentReadiness: () => Promise.resolve({ content: '<!DOCTYPE html>' }),
         PickSpecFile: () => Promise.resolve({ path: '/elsewhere/big.json' }),
         ExportSpecReport: () => Promise.resolve({ content: '<!DOCTYPE html>' }),
         GetConformContext: () => Promise.resolve(bridge['conformContext']),

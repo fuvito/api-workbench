@@ -74,16 +74,16 @@ describe('ActivityRail', () => {
     expect(new Set(colours).size).toBe(colours.length)
   })
 
-  it('keeps both purposes together above Contracts, with the tools below', () => {
+  it('keeps both purposes together above Contracts, then Agent Readiness set apart, with the tools below', () => {
     setup()
     const names = (el: Element) => Array.from(el.querySelectorAll('button'), b => b.getAttribute('aria-label') ?? b.textContent)
     const nav = screen.getByRole('navigation', { name: 'Activity' })
-    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Spec Report', 'Contracts'])
+    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Spec Report', 'Contracts', 'Agent Readiness'])
     expect(names(nav.nextElementSibling!).slice(0, 3)).toEqual(['CLI Command Builder', 'Settings', 'Help'])
   })
 
   it('lights exactly the icon the app names, whatever kind it is', () => {
-    for (const [tab, name] of [['workspace', 'Workspace'], ['explorer', 'Requests'], ['scenarios', 'Scenarios'], ['coverage', 'Contracts'], ['conformance', 'Check Conformance'], ['cli', 'CLI Command Builder']] as const) {
+    for (const [tab, name] of [['workspace', 'Workspace'], ['explorer', 'Requests'], ['scenarios', 'Scenarios'], ['coverage', 'Contracts'], ['conformance', 'Check Conformance'], ['agentreadiness', 'Agent Readiness'], ['cli', 'CLI Command Builder']] as const) {
       const { unmount } = setup({ activeTab: tab })
       expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-current', 'page')

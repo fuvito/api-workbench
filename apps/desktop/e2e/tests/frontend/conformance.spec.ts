@@ -56,6 +56,24 @@ test.describe('Check Conformance page', () => {
     await expect(report.getByTestId('spec-report-verdict')).toHaveText('The spec loads: 0 errors, 1 warning')
   })
 
+  test('Agent Readiness is its own page, apart from the two purposes', async ({ page }) => {
+    await gotoApp(page)
+    const rail = page.getByRole('navigation', { name: 'Activity' })
+    const names = await rail.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
+    expect(names.slice(-2)).toEqual(['Contracts', 'Agent Readiness'])
+    await rail.getByRole('button', { name: 'Agent Readiness', exact: true }).click()
+    const report = page.getByTestId('agent-readiness-page')
+    await expect(report.getByRole('heading', { name: /Agent Readiness/ })).toBeVisible()
+    await expect(rail.getByRole('button', { name: 'Agent Readiness', exact: true })).toHaveAttribute('aria-current', 'page')
+    await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
+    await expect(report.getByTestId('agent-readiness-verdict')).toHaveText('Needs work: 0 failures, 1 warning, 1 note')
+    await expect(report).toContainText('Safety classes: 3 read-only, 2 changes data')
+    await expect(report).toContainText('2 operations a person should confirm before an agent may call them')
+    await report.getByText('Operation without a summary').click()
+    await expect(report).toContainText('line 7')
+    await expect(report.getByRole('button', { name: 'Download HTML' })).toBeVisible()
+  })
+
   test('sending writes is an explicit choice and says how many', async ({ page }) => {
     await gotoApp(page)
     await page.getByRole('button', { name: 'Check Conformance' }).click()

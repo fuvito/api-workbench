@@ -45,6 +45,8 @@ type ConformanceService struct {
 	pickFile func() (string, error)
 	picked   map[string]bool
 	shown    shownSpec
+	// the Agent Readiness report on screen
+	shownAgent shownAgent
 }
 
 func NewConformanceService(ws *WorkspaceService, ss *SettingsService) *ConformanceService {

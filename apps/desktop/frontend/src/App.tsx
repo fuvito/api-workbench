@@ -23,6 +23,9 @@ import {ConformanceTab} from '@/components/ConformanceTab'
 import {SpecReportTab} from '@/components/SpecReportTab'
 import type {SpecReportRequest} from '@/components/SpecReportTab'
 import {SpecReportSidebarPanel} from '@/components/SpecReportSidebarPanel'
+import {AgentReadinessTab} from '@/components/AgentReadinessTab'
+import type {AgentReadinessRequest} from '@/components/AgentReadinessTab'
+import {AgentReadinessSidebarPanel} from '@/components/AgentReadinessSidebarPanel'
 import {WorkspaceTab} from '@/components/WorkspaceTab'
 import type {StartAction} from '@/components/WorkspaceStart'
 import type {SidebarRequest} from '@/types'
@@ -203,6 +206,7 @@ export default function App() {
     } else if (icon === 'workspace') tabs.openWorkspaceTab()
     else if (icon === 'conformance') tabs.openConformanceTab()
     else if (icon === 'specreport') tabs.openSpecReportTab()
+    else if (icon === 'agentreadiness') tabs.openAgentReadinessTab()
     else if (icon === 'cli') openCliBuilder()
   }
 
@@ -340,6 +344,13 @@ export default function App() {
   function openSpecReport(source: {specPath?: string; scenarioPath?: string}) {
     setSpecReportRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...source }))
     tabs.openSpecReportTab()
+  }
+  // Agent Readiness: the sidebar asks it for a spec, and it says which workspace spec it shows.
+  const [agentRequest, setAgentRequest] = useState<AgentReadinessRequest | null>(null)
+  const [agentSel, setAgentSel] = useState('')
+  function openAgentReadiness(source: {specPath?: string; scenarioPath?: string}) {
+    setAgentRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...source }))
+    tabs.openAgentReadinessTab()
   }
   function chooseConformInput(choice: { specPath?: string; envPath?: string }) {
     setConformRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...choice }))
@@ -518,7 +529,7 @@ export default function App() {
     name: t.name,
     method: t.method,
     isDirty: isTabDirty(t),
-    kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'workspace',
+    kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace',
     filePath: t.kind === 'scenario' ? (t.scenarioPath ?? null) : (t.filePath ?? null),
   }))
 
@@ -854,6 +865,7 @@ export default function App() {
                       />
                     }
                     specReportPanel={<SpecReportSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={specReportSel} onSelectSpec={specPath => openSpecReport({ specPath })} />}
+                    agentReadinessPanel={<AgentReadinessSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={agentSel} onSelectSpec={specPath => openAgentReadiness({ specPath })} />}
                     cliPanel={<CliBuilderSidebarPanel selected={cliCommand} onSelect={name => openCliBuilder({ command: name })} />}
                     clipboard={fileClipboard}
                     onCopyFile={path => setFileClipboard({ op: 'copy', kind: 'request', srcPath: path })}
@@ -945,6 +957,17 @@ export default function App() {
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
                     <SpecReportTab workspacePath={workspace.workspacePath} request={specReportRequest} onSelectionChange={setSpecReportSel} />
+                  </div>
+                ))}
+
+                {/* Agent Readiness tab (single instance) */}
+                {tabList.filter(t => t.kind === 'agentreadiness').map(t => (
+                  <div
+                    key={t.id}
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
+                  >
+                    <AgentReadinessTab workspacePath={workspace.workspacePath} request={agentRequest} onSelectionChange={setAgentSel} />
                   </div>
                 ))}
 

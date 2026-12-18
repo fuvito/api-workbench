@@ -61,50 +61,59 @@ type shownSpec struct {
 	report *openapi.Report
 }
 
-func (s *ConformanceService) inspect(source SpecSourceIO) (string, *openapi.Report, error) {
+// readSource reads the spec a source names, under the rules of the Spec Report: a file of the
+// workspace, one chosen with Browse, an address, or the spec a saved scenario names.
+func (s *ConformanceService) readSource(source SpecSourceIO) (name string, data []byte, format string, err error) {
 	if source.ScenarioPath == "" {
 		if source.SpecPath == "" {
-			return "", nil, fmt.Errorf("choose a spec")
+			return "", nil, "", fmt.Errorf("choose a spec")
 		}
 		path := strings.TrimSpace(source.SpecPath)
 		address := strings.HasPrefix(path, "http://") || strings.HasPrefix(path, "https://")
 		if !address && !s.wasPicked(path) {
 			if err := s.insideWorkspace("spec", path); err != nil {
-				return "", nil, fmt.Errorf("%w, or choose it with Browse", err)
+				return "", nil, "", fmt.Errorf("%w, or choose it with Browse", err)
 			}
 		}
 		read, err := startspec.Read(s.ctx, path)
 		if err != nil {
-			return "", nil, fmt.Errorf("reading spec: %w", err)
+			return "", nil, "", fmt.Errorf("reading spec: %w", err)
 		}
-		report := openapi.Inspect(read.Data, read.Format)
-		name := filepath.Base(path)
+		name = filepath.Base(path)
 		if address {
 			name = redact.Credentials(path)
 		}
-		return name, &report, nil
+		return name, read.Data, read.Format, nil
 	}
 	// the spec a scenario names is read as a run of that scenario reads it
 	if err := s.insideWorkspace("scenario", source.ScenarioPath); err != nil {
-		return "", nil, err
+		return "", nil, "", err
 	}
-	data, err := os.ReadFile(source.ScenarioPath)
+	file, err := os.ReadFile(source.ScenarioPath)
 	if err != nil {
-		return "", nil, fmt.Errorf("reading the scenario: %w", err)
+		return "", nil, "", fmt.Errorf("reading the scenario: %w", err)
 	}
-	sc, err := serialization.ParseScenarioFile(data, filepath.Base(source.ScenarioPath))
+	sc, err := serialization.ParseScenarioFile(file, filepath.Base(source.ScenarioPath))
 	if err != nil {
-		return "", nil, fmt.Errorf("reading the scenario: %w", err)
+		return "", nil, "", fmt.Errorf("reading the scenario: %w", err)
 	}
 	if strings.TrimSpace(sc.SpecFile) == "" {
-		return "", nil, fmt.Errorf("the saved scenario names no spec")
+		return "", nil, "", fmt.Errorf("the saved scenario names no spec")
 	}
 	spec, format, err := loadSpecBytes(sc.SpecFile, filepath.Dir(source.ScenarioPath))
 	if err != nil {
-		return "", nil, fmt.Errorf("reading specFile %q: %w", redact.Credentials(sc.SpecFile), err)
+		return "", nil, "", fmt.Errorf("reading specFile %q: %w", redact.Credentials(sc.SpecFile), err)
 	}
-	report := openapi.Inspect(spec, format)
-	return redact.Credentials(sc.SpecFile), &report, nil
+	return redact.Credentials(sc.SpecFile), spec, format, nil
+}
+
+func (s *ConformanceService) inspect(source SpecSourceIO) (string, *openapi.Report, error) {
+	name, data, format, err := s.readSource(source)
+	if err != nil {
+		return "", nil, err
+	}
+	report := openapi.Inspect(data, format)
+	return name, &report, nil
 }
 
 // PickSpecFile lets the user choose any file to report on. Only a file chosen here, or one inside
