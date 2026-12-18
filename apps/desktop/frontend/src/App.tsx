@@ -341,14 +341,14 @@ export default function App() {
   // Spec Report: other pages and the sidebar ask it for a spec, and it says which workspace spec it shows.
   const [specReportRequest, setSpecReportRequest] = useState<SpecReportRequest | null>(null)
   const [specReportSel, setSpecReportSel] = useState('')
-  function openSpecReport(source: {specPath?: string; scenarioPath?: string}) {
+  function openSpecReport(source: {specPath?: string; scenarioPath?: string; select?: boolean}) {
     setSpecReportRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...source }))
     tabs.openSpecReportTab()
   }
   // Agent Readiness: the sidebar asks it for a spec, and it says which workspace spec it shows.
   const [agentRequest, setAgentRequest] = useState<AgentReadinessRequest | null>(null)
   const [agentSel, setAgentSel] = useState('')
-  function openAgentReadiness(source: {specPath?: string; scenarioPath?: string}) {
+  function openAgentReadiness(source: {specPath?: string; scenarioPath?: string; select?: boolean}) {
     setAgentRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...source }))
     tabs.openAgentReadinessTab()
   }
@@ -864,8 +864,8 @@ export default function App() {
                         onSelectEnv={path => chooseConformInput({ envPath: path })}
                       />
                     }
-                    specReportPanel={<SpecReportSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={specReportSel} onSelectSpec={specPath => openSpecReport({ specPath })} />}
-                    agentReadinessPanel={<AgentReadinessSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={agentSel} onSelectSpec={specPath => openAgentReadiness({ specPath })} />}
+                    specReportPanel={<SpecReportSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={specReportSel} onSelectSpec={specPath => openSpecReport({ specPath, select: true })} />}
+                    agentReadinessPanel={<AgentReadinessSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={agentSel} onSelectSpec={specPath => openAgentReadiness({ specPath, select: true })} />}
                     cliPanel={<CliBuilderSidebarPanel selected={cliCommand} onSelect={name => openCliBuilder({ command: name })} />}
                     clipboard={fileClipboard}
                     onCopyFile={path => setFileClipboard({ op: 'copy', kind: 'request', srcPath: path })}

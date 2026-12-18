@@ -24,8 +24,8 @@ const LEFT_BAR_SECTIONS = [
   { id: 'explorer', label: 'Requests' },
   { id: 'scenarios', label: 'Scenarios' },
   { id: 'conformance', label: 'Check Conformance' },
-  { id: 'specreport', label: 'Spec Report' },
   { id: 'coverage', label: 'Contracts' },
+  { id: 'specreport', label: 'Spec Report' },
   { id: 'agentreadiness', label: 'Agent Readiness' },
   { id: 'cli', label: 'CLI Command Builder' },
 ]

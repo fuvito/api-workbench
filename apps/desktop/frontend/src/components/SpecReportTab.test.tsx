@@ -30,6 +30,9 @@ describe('SpecReportTab', () => {
     await screen.findByRole('option', { name: 'specs/api.yaml' })
     expect(bridge.getSpecReport).not.toHaveBeenCalled()
     fireEvent.change(screen.getByLabelText('Spec in this workspace'), { target: { value: '/ws/api.yaml' } })
+    // choosing a spec reads nothing: the button does
+    expect(bridge.getSpecReport).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
     expect(await screen.findByTestId('spec-report-verdict')).toHaveTextContent('The spec does not load: 1 error, 105 warnings, 1 possible problem')
     const page = screen.getByTestId('spec-report-page')
     expect(page).toHaveTextContent('there may be more')
@@ -57,6 +60,9 @@ describe('SpecReportTab', () => {
     expect(await screen.findByTestId('spec-report-verdict')).toBeInTheDocument()
     expect(bridge.getSpecReport).toHaveBeenLastCalledWith({ specPath: 'https://specs.test/api.json' })
     fireEvent.click(screen.getByRole('button', { name: 'Browse…' }))
+    await waitFor(() => expect(screen.getByLabelText('Or any spec, by address or file')).toHaveValue('/elsewhere/big.json'))
+    expect(bridge.getSpecReport).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
     await waitFor(() => expect(bridge.getSpecReport).toHaveBeenLastCalledWith({ specPath: '/elsewhere/big.json' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Download Markdown' }))
     await waitFor(() => expect(bridge.saveContentToFile).toHaveBeenCalledWith('<html>', 'spec-report.md'))
@@ -71,6 +77,15 @@ describe('SpecReportTab', () => {
     rerender(<SpecReportTab request={{ id: 2, specPath: '/ws/api.yaml' }} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('not there')
     expect(screen.queryByRole('button', { name: 'Download HTML' })).not.toBeInTheDocument()
+  })
+
+  it('only chooses the spec when the sidebar asks, and reads it when the button is pressed', async () => {
+    render(<SpecReportTab request={{ id: 1, specPath: '/ws/api.yaml', select: true }} />)
+    await screen.findByRole('option', { name: 'specs/api.yaml' })
+    expect(screen.getByLabelText('Spec in this workspace')).toHaveValue('/ws/api.yaml')
+    expect(bridge.getSpecReport).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
+    expect(await screen.findByTestId('spec-report-verdict')).toBeInTheDocument()
   })
 
   it('lists the workspace specs in its sidebar', async () => {

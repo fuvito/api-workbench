@@ -19,9 +19,9 @@ const NAV_ITEMS: NavItem[] = [
   { tab: 'scenarios', icon: Play,       label: 'Scenarios', title: 'Scenarios', activeColor: 'text-violet-400' },
   // beside Scenarios: the two purposes are equal, and Contracts shows what their runs covered
   { tab: 'conformance', icon: ShieldCheck, label: 'Check Conformance', title: 'Check Conformance', activeColor: 'text-orange-400' },
-  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report', activeColor: 'text-amber-400' },
   { tab: 'coverage',  icon: BarChart2,  label: 'Contracts', title: 'Contracts', activeColor: 'text-emerald-400' },
-  // not one of the two purposes: below Contracts, set apart by a line
+  // the report on a spec document, and Agent Readiness, are not the two purposes: each is set apart by a line
+  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report', activeColor: 'text-amber-400' },
   { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', title: 'Agent Readiness', activeColor: 'text-sky-400' },
 ]
 
@@ -85,7 +85,7 @@ export function ActivityRail({
           const active = activeTab === tab
           return (
             <Fragment key={tab}>
-            {tab === 'agentreadiness' && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
+            {(tab === 'specreport' || tab === 'agentreadiness') && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
               type="button"
               title={expanded ? undefined : title}

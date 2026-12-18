@@ -33,6 +33,9 @@ describe('AgentReadinessTab', () => {
     await screen.findByRole('option', { name: 'specs/notes.yaml' })
     expect(bridge.getAgentReadiness).not.toHaveBeenCalled()
     fireEvent.change(screen.getByLabelText('Spec in this workspace'), { target: { value: '/ws/notes.yaml' } })
+    // choosing a spec reads nothing: the button does
+    expect(bridge.getAgentReadiness).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Check readiness' }))
     expect(await screen.findByTestId('agent-readiness-verdict')).toHaveTextContent('Not ready: 1 failure, 1 warning, 2 notes')
     const page = screen.getByTestId('agent-readiness-page')
     expect(page).toHaveTextContent('Notes 2 · notes.yaml · 3 operations')
@@ -61,13 +64,16 @@ describe('AgentReadinessTab', () => {
   it('takes an address or a picked file, and downloads the whole report', async () => {
     bridge.pickSpecFile.mockResolvedValue({ path: '/elsewhere/big.json' })
     render(<AgentReadinessTab />)
-    const read = screen.getByRole('button', { name: 'Read readiness' })
+    const read = screen.getByRole('button', { name: 'Check readiness' })
     expect(read).toBeDisabled()
     fireEvent.change(screen.getByLabelText('Or any spec, by address or file'), { target: { value: ' https://specs.test/api.json ' } })
     fireEvent.click(read)
     expect(await screen.findByTestId('agent-readiness-verdict')).toBeInTheDocument()
     expect(bridge.getAgentReadiness).toHaveBeenLastCalledWith({ specPath: 'https://specs.test/api.json' })
     fireEvent.click(screen.getByRole('button', { name: 'Browse…' }))
+    await waitFor(() => expect(screen.getByLabelText('Or any spec, by address or file')).toHaveValue('/elsewhere/big.json'))
+    expect(bridge.getAgentReadiness).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Check readiness' }))
     await waitFor(() => expect(bridge.getAgentReadiness).toHaveBeenLastCalledWith({ specPath: '/elsewhere/big.json' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Download Markdown' }))
     await waitFor(() => expect(bridge.saveContentToFile).toHaveBeenCalledWith('<html>', 'agent-readiness.md'))
@@ -82,6 +88,19 @@ describe('AgentReadinessTab', () => {
     rerender(<AgentReadinessTab request={{ id: 2, specPath: '/ws/api.yaml' }} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('the Spec Report says why')
     expect(screen.queryByRole('button', { name: 'Download HTML' })).not.toBeInTheDocument()
+  })
+
+  it('only chooses the spec when the sidebar asks, and reads it when the button is pressed', async () => {
+    const { rerender } = render(<AgentReadinessTab request={{ id: 1, specPath: '/ws/notes.yaml', select: true }} />)
+    await screen.findByRole('option', { name: 'specs/notes.yaml' })
+    expect(screen.getByLabelText('Spec in this workspace')).toHaveValue('/ws/notes.yaml')
+    expect(bridge.getAgentReadiness).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Check readiness' }))
+    expect(await screen.findByTestId('agent-readiness-verdict')).toBeInTheDocument()
+    expect(bridge.getAgentReadiness).toHaveBeenCalledTimes(1)
+    // choosing another spec takes the old report away: it is not about the chosen spec
+    rerender(<AgentReadinessTab request={{ id: 2, specPath: '/ws/other.yaml', select: true }} />)
+    await waitFor(() => expect(screen.queryByTestId('agent-readiness-verdict')).not.toBeInTheDocument())
   })
 
   it('lists the workspace specs in its sidebar', async () => {

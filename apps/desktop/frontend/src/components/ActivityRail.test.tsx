@@ -74,11 +74,11 @@ describe('ActivityRail', () => {
     expect(new Set(colours).size).toBe(colours.length)
   })
 
-  it('keeps both purposes together above Contracts, then Agent Readiness set apart, with the tools below', () => {
+  it('keeps both purposes together above Contracts, then Spec Report and Agent Readiness, each set apart by a line, with the tools below', () => {
     setup()
     const names = (el: Element) => Array.from(el.querySelectorAll('button'), b => b.getAttribute('aria-label') ?? b.textContent)
     const nav = screen.getByRole('navigation', { name: 'Activity' })
-    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Spec Report', 'Contracts', 'Agent Readiness'])
+    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Contracts', 'Spec Report', 'Agent Readiness'])
     expect(names(nav.nextElementSibling!).slice(0, 3)).toEqual(['CLI Command Builder', 'Settings', 'Help'])
   })
 

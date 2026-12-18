@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { LargeSpecsNote } from './LargeSpecsNote'
 
 /** A spec another page asks this one to read. A new id asks again. */
-export type AgentReadinessRequest = SpecSource & { id: number }
+export type AgentReadinessRequest = SpecSource & { id: number; /** Only choose the spec, as the sidebar does: the page reads it when asked */ select?: boolean }
 
 type Props = {
   workspacePath?: string
@@ -39,6 +39,8 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
   const [specs, setSpecs] = useState<CliFile[]>([])
   const [tooLarge, setTooLarge] = useState<string[]>([])
   const [typed, setTyped] = useState('')
+  // the workspace spec chosen in the list or the sidebar: it is read when the button is pressed
+  const [choice, setChoice] = useState('')
   // a new object for each request, so asking again reads the spec again
   const [source, setSource] = useState<SpecSource | null>(null)
   const [report, setReport] = useState<AgentReadiness | null>(null)
@@ -52,10 +54,18 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
   useEffect(() => {
     if (!request) return
     setTyped('')
+    if (request.select) {
+      setChoice(request.specPath ?? '')
+      setSource(null)
+      return
+    }
+    setChoice(request.specPath ?? '')
     setSource({ specPath: request.specPath, scenarioPath: request.scenarioPath })
   }, [request?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const chosen = specs.some(f => f.path === source?.specPath) ? source!.specPath! : ''
+  const chosen = specs.some(f => f.path === choice) ? choice : ''
+  // an address or file typed wins over the list: it is what the button reads
+  const toRead = typed.trim() || chosen
   useEffect(() => { onSelectionChange?.(chosen) }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -75,7 +85,8 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
       if (picked.error) setError(picked.error)
       else if (picked.path) {
         setTyped(picked.path)
-        setSource({ specPath: picked.path })
+        setChoice('')
+        setSource(null)
       }
     } catch (e) {
       setError(String(e))
@@ -110,13 +121,13 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">
-        <div className="shrink-0 flex flex-col gap-3 max-w-3xl">
+        <form className="shrink-0 flex flex-col gap-3 max-w-3xl" onSubmit={e => { e.preventDefault(); if (toRead) setSource({ specPath: toRead }) }}>
           <label className="flex flex-col gap-1">
             <span className="font-medium">Spec in this workspace</span>
             <select
               value={chosen}
               onFocus={readSpecs}
-              onChange={e => { if (e.target.value) { setTyped(''); setSource({ specPath: e.target.value }) } }}
+              onChange={e => { setTyped(''); setChoice(e.target.value); setSource(null) }}
               className={field}
             >
               <option value="">{specs.length === 0 ? 'No spec found in the workspace' : 'Choose a spec…'}</option>
@@ -124,22 +135,24 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
             </select>
           </label>
           <LargeSpecsNote names={tooLarge} />
-          <form className="flex flex-col gap-1" onSubmit={e => { e.preventDefault(); if (typed.trim()) setSource({ specPath: typed.trim() }) }}>
+          <div className="flex flex-col gap-1">
             <label htmlFor="agent-readiness-address" className="font-medium">Or any spec, by address or file</label>
             <div className="flex flex-wrap items-center gap-2">
               <input
                 id="agent-readiness-address"
                 value={typed}
-                onChange={e => setTyped(e.target.value)}
+                onChange={e => { setTyped(e.target.value); setChoice(''); setSource(null) }}
                 placeholder="https://example.com/openapi.json, or choose a file"
                 className={cn(field, 'flex-1 min-w-[12rem] font-mono')}
               />
               <button type="button" onClick={() => void browse()} className={button}>Browse…</button>
-              <button type="submit" disabled={!typed.trim()} className={cn(button, 'font-medium')}>Read readiness</button>
             </div>
-            <span className="text-[11px] text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed.</span>
-          </form>
-        </div>
+            <span className="text-[11px] text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed. Nothing is read until you press the button.</span>
+          </div>
+          <div>
+            <button type="submit" disabled={!toRead} className={cn(button, 'font-medium')}>Check readiness</button>
+          </div>
+        </form>
 
         {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
