@@ -2280,3 +2280,13 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Guarded by:** Vitest for both pages (nothing is read until the button, the sidebar only chooses, a new choice takes the report away), the rail test (order and separators) and the Playwright paths.
 - **Not done:** not seen on screen; the user guide pictures of the rail show the old order until recaptured on Windows.
 
+
+## 2026-12-18 — Agent Readiness: website pages, failure-catalog specs and course track (other repositories)
+
+- **Changed (no code in this repository):**
+  - `api-workbench-web`: an `/agent-readiness/` area: a landing page, "Agent Readiness vs MCP readiness", "How to read a report", "Agent Readiness in CI", and one page for each of `CS-AGENT-001..022` (collection `agentRules`, template, list), each with a sample report from the real command. `npm run agent:check` compares the pages with the Agent Readiness part of `what-we-check.md` (title, severity, detection) and enforces the headings, the version token, "experimental" and the wording rules; it runs first in `npm run build`, and is skipped for the catalog comparison when the hosted build has only that repository. `npm run agent:record` re-records the samples. The plan is `docs/agent-readiness-pages-plan.md` there.
+  - `api-workbench-failure-catalog`: `agent-readiness/`, a faulty and a fixed spec for each check, with `check.sh`.
+  - `clrsig-project-notes`: `course-agent-readiness/` (six chapters, two labs, a verification log) and decision D-013.
+- **Found by running a spec for every check:** two page texts were wrong and were corrected: `CS-AGENT-011` is not reported when the path already names the parameter, and `CS-AGENT-021` looks for the word "idempotent" or "idempotency", not for "safe".
+- **Guarded by:** `agent:check` in the web build; `check.sh` in the failure catalog (a faulty spec raises its own check, a fixed one does not). The catalog's CI workflow runs against the released clrsig, which has no `agent-readiness`, so it does not run `check.sh`.
+- **Not done:** the pages are not live (the site goes live only when the fork is synced, and this feature is unreleased); the nav link and the home teaser wait for the release; the samples and the verification log are recorded with an unreleased build and must be re-recorded at the release (`npm run agent:record -- --bin ... --version ...`); the app picture page needs a Windows capture; the pages have not been seen in a browser; no Learn-style cards or videos. The CLI wording quoted in samples and labs will change if a check is reworded.
