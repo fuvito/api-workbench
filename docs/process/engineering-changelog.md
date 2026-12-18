@@ -2408,3 +2408,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 **Not done.** No automated test for the map page.
 
+## 2026-12-18: product map: `?motion=on` keeps the animation when the system asks for reduced motion
+
+**What changed.** The map turns its transitions off when the browser reports `prefers-reduced-motion: reduce` (an accessibility rule I added). On the owner's company laptop that setting is on and cannot be changed, so the map jumped instead of gliding. Opening the map with `?motion=on` after the address now keeps the animation; without it the rule still applies. The unlisted notes page links the map with that option.
+
+**What guards it.** Nothing automated. Checked in a headless browser with reduced motion forced on: without the option the view does not animate, with it the view animates, no page errors.
+

@@ -29,7 +29,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .links a{display:block;font-size:14px;line-height:1.35;color:#9cc2ff;text-underline-offset:3px;margin-bottom:6px}
 @keyframes flow{from{background-position:0 0}to{background-position:28px 0}}
 .flow{animation:flow 1s linear infinite}
-@media (prefers-reduced-motion: reduce){.world,.bubble,.edge,.head{transition:none !important}.flow{animation:none}}
+@media (prefers-reduced-motion: reduce){html:not(.motion) .world,html:not(.motion) .bubble,html:not(.motion) .edge,html:not(.motion) .head{transition:none !important}html:not(.motion) .flow{animation:none}}
 @media (max-width:980px){body{overflow:auto}.app{flex-direction:column;height:auto}.map{height:62vh;flex:none}.panel{flex:none;border-left:0;border-top:1px solid #26354f}}
 </style>
 </head>
@@ -59,6 +59,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </div>
 </div>
 <script>
+if (/[?&]motion=on\b/.test(location.search)) document.documentElement.classList.add('motion');
+
 class DCLogic { constructor(props) { this.props = props || {}; this.state = {}; } setState(o) { Object.assign(this.state, o); draw(); } }
 
 const TREE = {
