@@ -20,6 +20,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .legend .tip{display:inline-block;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid #e6edf8;vertical-align:middle;margin-left:-6px;margin-right:8px}
 .panel{flex:0 0 420px;padding:26px 28px 22px;background:#0f1829;border-left:1px solid #26354f;display:flex;flex-direction:column;gap:12px;overflow:auto}
 .label{font-size:12px;letter-spacing:.09em;color:#a9b6cb;text-transform:uppercase}
+.panel>*{flex-shrink:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;min-height:34px}
 .chip{padding:7px 12px;border-radius:8px;border:1px solid;background:#16233a;color:#f3f7fd;font-size:14px;cursor:pointer}
 .chip:hover{filter:brightness(1.2)}
@@ -55,7 +56,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="label" style="display:flex;justify-content:space-between;text-transform:none;letter-spacing:0;font-size:12.5px"><span id="progress"></span><span id="pct"></span></div>
     <div style="height:4px;border-radius:2px;background:#1c2a44"><div id="bar" style="height:4px;border-radius:2px;transition:width .5s ease"></div></div>
     <div style="display:flex;gap:10px"><button class="btn" id="back" style="flex:1">◀ Back</button><button class="btn primary" id="next" style="flex:2">Next ▶</button><button class="btn" id="restart" style="flex:1">Restart</button></div>
-    <div style="font-size:12px;color:#8e9db5;line-height:1.5">Written 2026-12-18 from the repository docs and a look at <code>packages/core</code>; the Spec Conformance, Contract Validation and Agent Readiness branches were checked against the code on 2026-12-18; the other branches have not been checked yet. Keys: left and right arrows go back and next.</div>
+    <div style="font-size:12px;color:#8e9db5;line-height:1.5">Written 2026-12-18 from the repository docs and a look at <code>packages/core</code>; every branch was checked against the code on 2026-12-18 (v0.29.0 and the fixes after it). Keys: left and right arrows go back and next.</div>
   </div>
 </div>
 <script>
@@ -95,10 +96,10 @@ const TREE = {
     { id: 'surf', label: 'Ways to use it', angle: 12.9, color: '#e3a65c',
       text: 'One engine, several doors. All of them call the same Go packages; none re-implements a check.',
       kids: [
-        { id: 'surf-cli', kind: 'INTERFACE', label: 'CLI: clrsig', text: 'Cobra commands: init, conform, run, validate, request, generate, diff, impact, coverage, bundle, import, agent-readiness, mcp, telemetry. Built for scripts and CI.' },
+        { id: 'surf-cli', kind: 'INTERFACE', label: 'CLI: clrsig', text: 'Cobra commands: init, config, conform, run, validate, request, generate, diff, impact, coverage, bundle, import, agent-readiness, mcp, telemetry. Built for scripts and CI.' },
         { id: 'surf-app', kind: 'INTERFACE', label: 'Desktop app', text: 'Wails with a React and TypeScript front end: request editor, collections, scenarios, the Contracts page. It calls the Go core through bindings.' },
         { id: 'surf-mcp', kind: 'INTERFACE', label: 'MCP server', text: 'clrsig mcp lets an AI agent call conform, run_scenario, diff and coverage. Read-only by default; writes need --allow-writes.' },
-        { id: 'surf-gh', kind: 'INTERFACE', label: 'GitHub Action', text: 'Runs the same commands in a pull request, with the exit code deciding the check.' } ] },
+        { id: 'surf-gh', kind: 'INTERFACE', label: 'GitHub Action', text: 'Runs run, conform, diff, request or validate in a workflow or pull request, with the exit code deciding the check.' } ] },
     { id: 'core', label: 'The Go core', angle: 64.3, color: '#e47b90',
       text: 'The product. Packages under packages/core. The rule: the frontend and the CLI call the core; the core never depends on Wails, React or Cobra.',
       kids: [
@@ -106,7 +107,7 @@ const TREE = {
         { id: 'core-spec', kind: 'PACKAGE', label: 'openapi', text: 'Reads OpenAPI 3.0 and 3.1 and builds the operations the checks work on.' },
         { id: 'core-scn', kind: 'PACKAGES', label: 'scenario + assertions', text: 'Runs scenarios, variables and extraction, and evaluates assertions.' },
         { id: 'core-conf', kind: 'PACKAGES', label: 'conformance + agentready', text: 'The checks themselves: response checks, probes, drift, and the 22 Agent Readiness checks.' },
-        { id: 'core-rep', kind: 'PACKAGES', label: 'reporting, redact, history', text: 'Reports in many formats, credentials redacted everywhere, and local history in SQLite.' } ] },
+        { id: 'core-rep', kind: 'PACKAGES', label: 'reporting, redact, history', text: 'Reports in many formats, credentials masked in reports and history (a secret that nothing marks as one can still slip through), and local history in SQLite.' } ] },
     { id: 'repos', label: 'Sibling repos', angle: 115.7, color: '#5cc2d8',
       text: 'Five repositories cloned side by side. Pull first, commit only your own changes.',
       kids: [

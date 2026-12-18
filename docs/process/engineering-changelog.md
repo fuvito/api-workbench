@@ -2414,3 +2414,13 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 **What guards it.** Nothing automated. Checked in a headless browser with reduced motion forced on: without the option the view does not animate, with it the view animates, no page errors.
 
+## 2026-12-18: product map: remaining branches checked; public page on the website
+
+**What changed.** The interfaces, the core and the docs branches of `docs/product/product-map.html` were checked against the code and the binary (command list, the four MCP tools, the GitHub Action's commands, no Wails, Cobra or React in the core, SQLite history, the Learn pages). Three corrections: the CLI list lacked `config`; the GitHub Action runs `run`, `conform`, `diff`, `request` or `validate` (not "the same commands"); and "credentials redacted everywhere" became "masked in reports and history (a secret that nothing marks as one can still slip through)". The footnote now says every branch was checked. A layout fault was also fixed: with six child chips the side panel's rows were squeezed and the "Pages and code" label overlapped them.
+
+The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The website repo copies the map with `npm run map:sync` and drops the three private repositories and the commercial edition from the public copy; `npm run map:check` in the build checks that the script parses and nothing private is in it.
+
+**What guards it.** `map:check` (script syntax, no private words). Headless-browser runs through all 27 stops, no page errors, no panel overlap at 1366x900 and 1280x640.
+
+**Not done.** No automated test for the map's behaviour in the app repo; the copy is not synced automatically at release (it is in the website's `CLAUDE.md`). The map's text will drift as the product changes.
+
