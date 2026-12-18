@@ -26,7 +26,7 @@ function PurposeCard({ icon: Icon, iconCls, name, tooltip, text, state, children
 }) {
   const id = useId()
   return (
-    <div role="group" aria-labelledby={id} title={tooltip} className="flex flex-col gap-1 rounded bg-[var(--color-card)] px-3 py-2.5">
+    <div role="group" aria-labelledby={id} title={tooltip} className="flex flex-col gap-1 rounded bg-[var(--color-section)] px-3 py-2.5">
       <h3 id={id} className="flex items-center gap-2 text-sm font-semibold">
         <Icon size={15} className={cn('shrink-0', iconCls)} aria-hidden /> {name}
       </h3>

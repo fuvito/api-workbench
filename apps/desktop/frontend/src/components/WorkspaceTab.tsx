@@ -109,7 +109,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
     <div ref={page} className="flex-1 overflow-auto" data-testid="workspace-page">
       <div className="p-8 flex flex-col gap-8">
         {showReminder && (
-          <div role="status" data-testid="workspace-reminder" className="flex items-center gap-2 rounded bg-[var(--color-card)] px-3 py-2 text-xs">
+          <div role="status" data-testid="workspace-reminder" className="flex items-center gap-2 rounded bg-[var(--color-section)] px-3 py-2 text-xs">
             <Info size={14} className="shrink-0 text-sky-400" aria-hidden />
             <span className="flex-1">{openSummary(overview)}</span>
             <button type="button" aria-label="Dismiss reminder" onClick={() => { dismissedReminders.add(overview.path); setDismissals(n => n + 1) }} className="shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
@@ -146,7 +146,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
         <div className="grid gap-8 md:grid-cols-2">
           <div className="flex flex-col gap-8 min-w-0">
             {attention.length > 0 && (
-              <section aria-label="Needs attention" className="rounded bg-[var(--color-card)]">
+              <section aria-label="Needs attention" className="rounded bg-[var(--color-section)]">
                 <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
                   Needs attention<span className="ml-2 tabular-nums">{attention.length}</span>
                 </h2>
@@ -163,7 +163,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
                 <span className="mr-3 font-semibold uppercase tracking-widest">Specs</span>No scenario names a spec file yet.
               </p>
             ) : (
-            <section aria-label="Specs" className="rounded bg-[var(--color-card)]">
+            <section aria-label="Specs" className="rounded bg-[var(--color-section)]">
               <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Specs</h2>
               {(
                 <ul className="divide-y divide-[var(--color-border)]">
@@ -202,7 +202,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
                 <span className="mr-3 font-semibold uppercase tracking-widest">Last results</span>No scenario has run in this workspace yet.
               </p>
             ) : (
-            <section aria-label="Last results" className="rounded bg-[var(--color-card)]">
+            <section aria-label="Last results" className="rounded bg-[var(--color-section)]">
               <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Last results</h2>
               {(
                 <div className="px-4 pb-4 text-xs flex flex-col gap-2" data-testid="last-run">
@@ -223,7 +223,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
           </div>
 
           <aside className="flex flex-col gap-8">
-            <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-card)] px-4 py-4 text-xs">
+            <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
               <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Project file</h2>
               {overview.projectFile?.found ? (
                 <>
@@ -245,7 +245,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
               )}
             </section>
 
-            <section aria-label="Environment" className="rounded bg-[var(--color-card)] px-4 py-4 text-xs">
+            <section aria-label="Environment" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
               <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Environment</h2>
               <p data-testid="env-source">
                 <span className="font-medium">{overview.environmentName || 'None selected'}</span>
