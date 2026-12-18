@@ -47,7 +47,7 @@ test.describe('Workspace page', () => {
     await first.click()
 
     await expect(page.getByRole('tab', { name: /Workspace/ })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Contents' })).toContainText('3 requests')
+    await expect(page.getByTestId('sidebar-workspace')).toContainText('3 requests')
     await expect(page.getByTestId('env-source')).toContainText('remembered for this workspace')
     await expect(page.getByTestId('workspace-reminder')).toContainText('Environment: Staging (remembered) · 1 thing needs attention')
 
@@ -105,7 +105,7 @@ test.describe('Workspace page', () => {
     await page.getByRole('tab', { name: /New Request/ }).click()
     await page.evaluate(() => { (window as any).__bridge.workspaceOverview = { ...(window as any).__bridge.workspaceOverview, attention: [], specs: [] } })
     await page.getByRole('tab', { name: /Workspace/ }).click()
-    await expect(page.getByTestId('attention-empty')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Needs attention' })).toHaveCount(0)
   })
 
   // Every rail icon works the same way: click shows its sidebar, clicking the lit icon collapses it.
@@ -222,7 +222,7 @@ test.describe('Workspace page', () => {
   test('Refresh reads the workspace again', async ({ page }) => {
     await gotoApp(page)
     await page.getByRole('button', { name: 'Workspace', exact: true }).click()
-    await expect(page.getByTestId('attention-empty')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Needs attention' })).toHaveCount(0)
     await page.evaluate(o => { (window as any).__bridge.workspaceOverview = o }, overview)
     await page.getByTestId('workspace-page').getByRole('button', { name: 'Refresh' }).click()
     await expect(page.getByRole('article', { name: /does not exist/ })).toBeVisible()

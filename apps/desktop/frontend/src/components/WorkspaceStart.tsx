@@ -26,7 +26,7 @@ function PurposeCard({ icon: Icon, iconCls, name, tooltip, text, state, children
 }) {
   const id = useId()
   return (
-    <div role="group" aria-labelledby={id} title={tooltip} className="flex flex-col gap-1 rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2.5">
+    <div role="group" aria-labelledby={id} title={tooltip} className="flex flex-col gap-1 rounded bg-[var(--color-card)] px-3 py-2.5">
       <h3 id={id} className="flex items-center gap-2 text-sm font-semibold">
         <Icon size={15} className={cn('shrink-0', iconCls)} aria-hidden /> {name}
       </h3>
@@ -43,7 +43,7 @@ export function WorkspaceStart({ requests, scenarios, specs, onStart }: Props) {
   return (
     <section aria-label="What do you want to do?" className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold">What do you want to do?</h2>
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
+      <div className="grid gap-8 grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
         <PurposeCard
           icon={Play} iconCls="text-violet-400" name="Contract Validation"
           tooltip="Checks what your scenarios assert. Consumer needs that no test covers are not protected."

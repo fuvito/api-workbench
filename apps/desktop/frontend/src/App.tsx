@@ -967,7 +967,6 @@ export default function App() {
                         tabs.openCoverageTab()
                         setCoverageRefreshTrigger(n => n + 1)
                       }}
-                      onShowPanel={handleRailTabClick}
                       onCloseWorkspace={requestCloseWorkspace}
                       onStart={handleStart}
                     />

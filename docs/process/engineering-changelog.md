@@ -2229,3 +2229,9 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Found:** the first commit of slice 1 added a row for `agent-readiness` to the exit-code table of `reference.md`, which `TestExitCodeTableMatchesTheTest` treats as a promise to scripts; the test failed in that commit. The row is removed: the exit codes of an experimental command are on its guide page only.
 - **Not done:** the GitHub REST description and the OpenAI spec could not be read at all: the spec parser refuses their regular expressions (`(?<![\s\S])`, a lookbehind that Go's `regexp` does not support), so every command that loads a spec refuses them. That is the existing loader's behaviour, not this feature's, and is worth its own look. Thresholds beyond these three specs are still untuned.
 
+## 2026-12-17 — Workspace page: fewer borders, more open space
+
+- **Changed:** the Workspace page's sections have no outer border or heading underline (a white card on the page background is enough in the light theme); more space between and inside them; Needs attention is hidden when nothing needs attention, on the page and in the sidebar; an empty Specs or Last results is one muted line, not a card; the page's Contents card is gone (the sidebar has it); the two columns are equal, so Spec Conformance, Project File and Environment share one width. Buttons keep their borders.
+- **Guarded by:** the component tests of `WorkspaceTab` and `WorkspaceSidebarPanel` (hidden when empty, one-line empty sections, no repeated contents) and `workspace.spec.ts`.
+- **Not done:** the other screens (the owner wants the same treatment everywhere, to be done screen by screen); the dark theme not looked at (the card colour is only slightly lighter than its background there); the picture `17-workspace-page` in the user guide shows the old layout until it is recaptured on Windows.
+

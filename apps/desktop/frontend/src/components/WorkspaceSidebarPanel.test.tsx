@@ -39,9 +39,10 @@ describe('WorkspaceSidebarPanel', () => {
     expect(handlers.onEnvChange).toHaveBeenCalledWith('')
   })
 
-  it('says when nothing needs attention', () => {
+  it('does not show Needs attention when nothing needs it', () => {
     show()
-    expect(screen.getByTestId('sidebar-attention-empty')).toHaveTextContent('Nothing needs attention')
+    expect(screen.queryByText('Needs attention')).not.toBeInTheDocument()
+    expect(screen.queryByText('Nothing needs attention.')).not.toBeInTheDocument()
   })
 
   it('lists attention items and shows the one that is clicked on the page', () => {

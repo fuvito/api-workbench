@@ -16,7 +16,6 @@ type Props = {
   focusAttention?: { index: number; seq: number }
   onOpenScenario: (path: string, name: string) => void
   onOpenContracts: (specRef: string) => void
-  onShowPanel: (panel: 'explorer' | 'scenarios') => void
   onCloseWorkspace: () => void
   onStart: (action: StartAction) => void
 }
@@ -85,7 +84,7 @@ function EnvResultLine({ item }: { item: DashEnvResult }) {
   )
 }
 
-export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttention, onOpenScenario, onOpenContracts, onShowPanel, onCloseWorkspace, onStart }: Props) {
+export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttention, onOpenScenario, onOpenContracts, onCloseWorkspace, onStart }: Props) {
   const [, setDismissals] = useState(0)
   const page = useRef<HTMLDivElement>(null)
 
@@ -108,9 +107,9 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
 
   return (
     <div ref={page} className="flex-1 overflow-auto" data-testid="workspace-page">
-      <div className="p-5 flex flex-col gap-4">
+      <div className="p-8 flex flex-col gap-8">
         {showReminder && (
-          <div role="status" data-testid="workspace-reminder" className="flex items-center gap-2 rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-xs">
+          <div role="status" data-testid="workspace-reminder" className="flex items-center gap-2 rounded bg-[var(--color-card)] px-3 py-2 text-xs">
             <Info size={14} className="shrink-0 text-sky-400" aria-hidden />
             <span className="flex-1">{openSummary(overview)}</span>
             <button type="button" aria-label="Dismiss reminder" onClick={() => { dismissedReminders.add(overview.path); setDismissals(n => n + 1) }} className="shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
@@ -144,31 +143,32 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
 
         <WorkspaceStart requests={overview.requests} scenarios={overview.scenarios} specs={overview.specs.length} onStart={onStart} />
 
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(360px,38%)]">
-          <div className="flex flex-col gap-4 min-w-0">
-            <section aria-label="Needs attention" className="rounded border border-[var(--color-border)] bg-[var(--color-card)]">
-              <h2 className="px-3 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] border-b border-[var(--color-border)]">
-                Needs attention{attention.length > 0 && <span className="ml-2 tabular-nums">{attention.length}</span>}
-              </h2>
-              {attention.length === 0 ? (
-                <p data-testid="attention-empty" className="px-3 py-3 text-xs text-emerald-400">Nothing needs attention.</p>
-              ) : (
+        <div className="grid gap-8 md:grid-cols-2">
+          <div className="flex flex-col gap-8 min-w-0">
+            {attention.length > 0 && (
+              <section aria-label="Needs attention" className="rounded bg-[var(--color-card)]">
+                <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+                  Needs attention<span className="ml-2 tabular-nums">{attention.length}</span>
+                </h2>
                 <ul className="divide-y divide-[var(--color-border)]">
                   {attention.map((a, i) => (
                     <AttentionCard key={`${a.id}-${i}`} index={i} item={a} onOpenScenario={onOpenScenario} onOpenContracts={onOpenContracts} />
                   ))}
                 </ul>
-              )}
-            </section>
+              </section>
+            )}
 
-            <section aria-label="Specs" className="rounded border border-[var(--color-border)] bg-[var(--color-card)]">
-              <h2 className="px-3 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] border-b border-[var(--color-border)]">Specs</h2>
-              {overview.specs.length === 0 ? (
-                <p className="px-3 py-3 text-xs text-[var(--color-muted-foreground)]">No scenario names a spec file yet.</p>
-              ) : (
+            {overview.specs.length === 0 ? (
+              <p aria-label="Specs" className="text-xs text-[var(--color-muted-foreground)]">
+                <span className="mr-3 font-semibold uppercase tracking-widest">Specs</span>No scenario names a spec file yet.
+              </p>
+            ) : (
+            <section aria-label="Specs" className="rounded bg-[var(--color-card)]">
+              <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Specs</h2>
+              {(
                 <ul className="divide-y divide-[var(--color-border)]">
                   {overview.specs.map(sp => (
-                    <li key={sp.path || sp.ref} className="px-3 py-2 text-xs flex flex-col gap-1">
+                    <li key={sp.path || sp.ref} className="px-4 py-3 text-xs flex flex-col gap-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono truncate flex-1" title={sp.ref}>{sp.ref}</span>
                         <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-[10px]', sp.state === 'missing' ? 'bg-red-500/10 text-red-400' : sp.state === 'found' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]')}>
@@ -195,11 +195,17 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
                 <p className="px-3 py-2 text-[11px] text-[var(--color-muted-foreground)] border-t border-[var(--color-border)]">{COMBINED_ENVIRONMENTS_NOTE}</p>
               )}
             </section>
+            )}
 
-            <section aria-label="Last results" className="rounded border border-[var(--color-border)] bg-[var(--color-card)]">
-              <h2 className="px-3 py-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] border-b border-[var(--color-border)]">Last results</h2>
-              {overview.lastRun ? (
-                <div className="px-3 py-3 text-xs flex flex-col gap-2" data-testid="last-run">
+            {!overview.lastRun ? (
+              <p aria-label="Last results" className="text-xs text-[var(--color-muted-foreground)]">
+                <span className="mr-3 font-semibold uppercase tracking-widest">Last results</span>No scenario has run in this workspace yet.
+              </p>
+            ) : (
+            <section aria-label="Last results" className="rounded bg-[var(--color-card)]">
+              <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Last results</h2>
+              {(
+                <div className="px-4 pb-4 text-xs flex flex-col gap-2" data-testid="last-run">
                   <p>
                     Latest: <span className={overview.lastRun.status === 'passed' ? 'text-emerald-400' : overview.lastRun.status === 'failed' ? 'text-red-400' : 'text-amber-400'}>{RUN_STATUS_LABEL[overview.lastRun.status]}</span>
                     {' '}{overview.lastRun.scenario} · {runEnvironmentLabel(overview.lastRun.environment)} · {formatTime(overview.lastRun.at)}
@@ -211,22 +217,13 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
                     Each environment is counted on its own. A failure stays until a full run of that scenario in the same environment replaces it. Only app runs are counted. Kept on disk, so it survives a restart.
                   </p>
                 </div>
-              ) : (
-                <p className="px-3 py-3 text-xs text-[var(--color-muted-foreground)]">No scenario has run in this workspace yet.</p>
               )}
             </section>
+            )}
           </div>
 
-          <aside className="flex flex-col gap-4">
-            <section aria-label="Contents" className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-3 text-xs flex flex-col gap-1.5">
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Contents</h2>
-              <button type="button" onClick={() => onShowPanel('explorer')} className="text-left hover:underline">{overview.requests} {overview.requests === 1 ? 'request' : 'requests'}</button>
-              <button type="button" onClick={() => onShowPanel('scenarios')} className="text-left hover:underline">{overview.scenarios} {overview.scenarios === 1 ? 'scenario' : 'scenarios'}</button>
-              <span>{overview.environments} {overview.environments === 1 ? 'environment' : 'environments'}</span>
-              <span>{overview.specs.length} {overview.specs.length === 1 ? 'spec' : 'specs'}</span>
-            </section>
-
-            <section aria-label="Project file" data-testid="project-file-card" className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-3 text-xs">
+          <aside className="flex flex-col gap-8">
+            <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-card)] px-4 py-4 text-xs">
               <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Project file</h2>
               {overview.projectFile?.found ? (
                 <>
@@ -248,7 +245,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
               )}
             </section>
 
-            <section aria-label="Environment" className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-3 text-xs">
+            <section aria-label="Environment" className="rounded bg-[var(--color-card)] px-4 py-4 text-xs">
               <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Environment</h2>
               <p data-testid="env-source">
                 <span className="font-medium">{overview.environmentName || 'None selected'}</span>
@@ -286,7 +283,7 @@ function AttentionCard({ item, index, onOpenScenario, onOpenContracts }: {
   const warn = item.severity === 'warning'
   return (
     <li>
-      <article aria-label={item.what} data-attention-index={index} className="px-3 py-3 text-xs flex flex-col gap-1">
+      <article aria-label={item.what} data-attention-index={index} className="px-4 py-4 text-xs flex flex-col gap-1">
         <div className="flex items-start gap-2">
           {warn ? <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-400" aria-hidden /> : <Info size={14} className="shrink-0 mt-0.5 text-sky-400" aria-hidden />}
           <p className="font-medium">{item.what}</p>

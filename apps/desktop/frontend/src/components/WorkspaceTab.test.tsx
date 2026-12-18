@@ -35,7 +35,6 @@ const base: WorkspaceOverview = {
 const handlers = {
   onOpenScenario: vi.fn(),
   onOpenContracts: vi.fn(),
-  onShowPanel: vi.fn(),
   onCloseWorkspace: vi.fn(),
   onRefresh: vi.fn(),
   onStart: vi.fn(),
@@ -48,11 +47,9 @@ function show(o: WorkspaceOverview, extra: Partial<React.ComponentProps<typeof W
 describe('WorkspaceTab', () => {
   beforeEach(() => { vi.clearAllMocks() })
 
-  it('shows the contents, the environment and where its choice came from', async () => {
+  it('shows the environment and where its choice came from', async () => {
     show(base)
     expect(await screen.findByText('shop')).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Contents' })).toHaveTextContent('12 requests')
-    expect(screen.getByRole('region', { name: 'Contents' })).toHaveTextContent('5 scenarios')
     expect(screen.getByTestId('env-source')).toHaveTextContent('Staging')
     expect(screen.getByTestId('env-source')).toHaveTextContent('remembered for this workspace')
   })
@@ -65,9 +62,25 @@ describe('WorkspaceTab', () => {
     expect(within(list).getByLabelText('secret')).toBeInTheDocument()
   })
 
-  it('says when nothing needs attention', async () => {
+  it('does not show Needs attention when nothing needs it', async () => {
     show(base)
-    expect(await screen.findByTestId('attention-empty')).toHaveTextContent('Nothing needs attention')
+    expect(await screen.findByText('shop')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Needs attention' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Nothing needs attention.')).not.toBeInTheDocument()
+  })
+
+  it('shows an empty Specs and Last results as one quiet line each, not as a card', async () => {
+    show({ ...base, specs: [], lastRun: null })
+    expect(await screen.findByLabelText('Specs')).toHaveTextContent('No scenario names a spec file yet.')
+    expect(screen.getByLabelText('Last results')).toHaveTextContent('No scenario has run in this workspace yet.')
+    expect(screen.queryByRole('region', { name: 'Specs' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Last results' })).not.toBeInTheDocument()
+  })
+
+  it('does not repeat the contents that the sidebar shows', async () => {
+    show(base)
+    expect(await screen.findByText('shop')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Contents' })).not.toBeInTheDocument()
   })
 
   it('shows each attention item as what, where, why and fix, with a button that goes to the fix', async () => {
@@ -183,13 +196,9 @@ describe('WorkspaceTab', () => {
     expect(handlers.onRefresh).toHaveBeenCalledTimes(1)
   })
 
-  it('shows contents links, close workspace and a load error', async () => {
+  it('closes the workspace', async () => {
     show(base)
-    fireEvent.click(await screen.findByRole('button', { name: '12 requests' }))
-    expect(handlers.onShowPanel).toHaveBeenCalledWith('explorer')
-    fireEvent.click(screen.getByRole('button', { name: '5 scenarios' }))
-    expect(handlers.onShowPanel).toHaveBeenCalledWith('scenarios')
-    fireEvent.click(screen.getByRole('button', { name: 'Close workspace' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Close workspace' }))
     expect(handlers.onCloseWorkspace).toHaveBeenCalled()
   })
 
@@ -284,7 +293,8 @@ describe('WorkspaceTab — what do you want to do', () => {
   const click = (name: string) => fireEvent.click(within(start()).getByRole('button', { name }))
 
   it('puts the two purposes before Needs attention, with Contract Validation needing no spec', () => {
-    show(base)
+    const item = { id: 'x', severity: 'info' as const, what: 'a', where: 'b', why: 'c', fix: 'd', target: { kind: 'scenario' as const, path: '' } }
+    show({ ...base, attention: [item] })
     const regions = screen.getAllByRole('region').map(r => r.getAttribute('aria-label'))
     expect(regions.indexOf('What do you want to do?')).toBeLessThan(regions.indexOf('Needs attention'))
     const contract = within(start()).getByRole('group', { name: 'Contract Validation' })

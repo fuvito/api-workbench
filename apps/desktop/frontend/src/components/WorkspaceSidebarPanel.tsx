@@ -53,29 +53,29 @@ export function WorkspaceSidebarPanel({ overview, error, loading, onRefresh, env
             <span data-testid="sidebar-env-source" className="text-[var(--color-muted-foreground)]">{ENV_SOURCE_LABEL[overview.environmentSource]}</span>
           </div>
 
-          <h3 className={heading}>
-            Needs attention{overview.attention.length > 0 && <span className="ml-1.5 tabular-nums">{overview.attention.length}</span>}
-          </h3>
-          {overview.attention.length === 0 ? (
-            <p data-testid="sidebar-attention-empty" className="px-3 pb-2 text-emerald-400">Nothing needs attention.</p>
-          ) : (
-            <ul aria-label="Needs attention" className="pb-2">
-              {overview.attention.map((a, i) => (
-                <li key={`${a.id}-${i}`}>
-                  <button
-                    type="button"
-                    onClick={() => onShowAttention(i)}
-                    title={`${a.what} Fix: ${a.fix}`}
-                    className="w-full flex items-start gap-1.5 px-3 py-1.5 text-left hover:bg-[var(--color-muted)]"
-                  >
-                    {a.severity === 'warning'
-                      ? <AlertTriangle size={12} className="shrink-0 mt-0.5 text-amber-400" aria-label="warning" />
-                      : <Info size={12} className="shrink-0 mt-0.5 text-sky-400" aria-label="info" />}
-                    <span className="line-clamp-2">{a.what}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {overview.attention.length > 0 && (
+            <>
+              <h3 className={heading}>
+                Needs attention<span className="ml-1.5 tabular-nums">{overview.attention.length}</span>
+              </h3>
+              <ul aria-label="Needs attention" className="pb-2">
+                {overview.attention.map((a, i) => (
+                  <li key={`${a.id}-${i}`}>
+                    <button
+                      type="button"
+                      onClick={() => onShowAttention(i)}
+                      title={`${a.what} Fix: ${a.fix}`}
+                      className="w-full flex items-start gap-1.5 px-3 py-1.5 text-left hover:bg-[var(--color-muted)]"
+                    >
+                      {a.severity === 'warning'
+                        ? <AlertTriangle size={12} className="shrink-0 mt-0.5 text-amber-400" aria-label="warning" />
+                        : <Info size={12} className="shrink-0 mt-0.5 text-sky-400" aria-label="info" />}
+                      <span className="line-clamp-2">{a.what}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
 
           <h3 className={heading}>Contents</h3>
