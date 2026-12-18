@@ -2400,3 +2400,11 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 **Not done.** Interfaces (CLI, desktop app, MCP, GitHub Action), the core packages, the repositories and the docs branch are not checked. The four question names (discoverability, input, output, safety) were confirmed in `agentready.go`, but which check belongs to which question was not compared with the map's wording, which does not state it.
 
+## 2026-12-18: product map: fixed a script error that left the map empty
+
+**What changed.** My correction of the Spec Conformance branch (commit c126d81) put an apostrophe ("the spec's example") inside a single-quoted JavaScript string in `docs/product/product-map.html`. The script stopped at load ("Unexpected identifier 's'"), so the page showed no nodes or edges. The wording is now "the example in the spec". Found when the owner saw an empty map on the unlisted copy on the website. The map was broken from c126d81 until this fix.
+
+**What guards it.** Nothing automated. I checked the page with the script syntax checked by `node --check` and a headless-browser run through all 27 tour stops with no page errors. After editing the text in the map, run both again.
+
+**Not done.** No automated test for the map page.
+
