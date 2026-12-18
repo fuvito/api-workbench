@@ -2315,3 +2315,10 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Why a pilot:** the 22 check pages already hold the problem, the report and the fix; a card adds the story and the view for a developer, a manager and DevOps. There is no user feedback on Agent Readiness yet, so 22 cards and videos would be early.
 - **Not done:** the other 17 cards; every video. The pilot video (AR-001) is the owner's, by the recipe in `docs/learn-videos.md` in the website repo. Learn is untouched.
 - **Risk:** the stories are illustrations; if the wording of a card drifts toward "an API failed because of this", the checker only catches the fixed sentence and the forbidden words, not the meaning.
+
+## 2026-12-18 — Agent Readiness: cards for all 22 checks, Learn menu entry, shorter footer (website)
+
+- **Done (website repo):** at the owner's request the pilot of five cards became cards for **all 22 checks** (AR-001 to AR-022), each with its video brief; the glossary and the NotebookLM export cover them. A menu entry "Agent Readiness cards" is under Learn (and in the footer). The footer is about half as high (tighter spacing, Product in two columns, one row of columns at desktop width: 302 px instead of 655 at 1280). The video instructions in `docs/learn-videos.md` cover every card.
+- **Why it differs from the proposal's advice:** the proposal recommended a pilot of five and waiting for the first video; the owner decided otherwise the same day. The proposal keeps its recommendation as written and notes the change.
+- **Not done:** every video (the owner's, later; AR-001 first as a pilot). The checker verifies the fixed illustration sentence, the layout, the catalog titles, the output block and the wording rules; it cannot judge whether a story is fair, so the 17 new stories (illustrations, written from each check page) are worth one reader's pass.
+- **Risk:** 22 cards are 22 more pages for a feature with no user feedback yet; D-014's review of page views still applies.
