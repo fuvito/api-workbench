@@ -2340,3 +2340,8 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 - **Decisions:** the sandbox invariant "three families" stays; invariant 11 names the targets as spec-only, not families (no operation, store, reset or `__admin` route; the specs' operations answer 404). The pin stays at v0.28.6 for every existing expectation; only the new file needs v0.29.0 or later, and CI downloads that release for one step. This avoids re-verifying every existing expectation and the Learn outputs, which the parked option had counted as the main cost.
 - **Not verified:** the Docker image (no Docker on this machine); the CI run (`workflow_dispatch`, started after the push) is the check. Not deployed anywhere; Cloud Run is still a later target.
 - **Risk:** two files named `poor` exist (the probe's `p2-poor.json` stays unchanged for the experiment; the sandbox's has the extra defect), documented in both READMEs.
+
+## 2026-12-18 — Sandbox showcase guide (step by step)
+
+- **Done (`api-workbench-sandbox`, commit `fc29151`):** `docs/showcase.md`, a seven-step demo script: start the server; an API that matches its spec; one that breaks it (Spec Conformance); a scenario without a spec and a spec-against-spec diff with impact (Contract Validation); the Agent Readiness pair (experimental, separate); the pinned expectations. Every command was run with clrsig v0.29.0 and the quoted results are from those runs. The README and the problems guide point to it.
+- **Not done:** no video or website page uses it yet; it is written for a person at a terminal. The Docker route in step 1 was not run here (no Docker on this machine).
