@@ -43,7 +43,8 @@ clrsig agent-readiness docs/guides/cli/files/agent-poor.yaml
 ```text
 Agent Readiness: Orders 1
 Verdict: needs work
-2 operation(s), 0 failure(s), 4 warning(s), 2 note(s). The spec was read; nothing was sent.
+2 operation(s), 0 failure(s), 6 warning(s), 2 note(s). The spec was read; nothing was sent.
+Safety: 2 read-only (from the method and the words of the path; it is not a judgement of the application).
 …
   [WARN] CS-AGENT-001  Generic operationId (1)
 …
@@ -86,7 +87,7 @@ clrsig agent-readiness openapi.yaml --format json --output reports/agent-readine
 | `[WARN]` | A weakness an agent will run into. |
 | `[NOTE]` | Worth knowing. A note marked *heuristic* is a judgement from names and shapes and may be wrong. |
 
-Findings are grouped by the question they answer (Discoverability, Input), then by check. Each check says why it matters to an agent and how to fix it, once, then lists the operations with the line where each starts. Every check is listed in [What We Check](../../../apps/desktop/wails/help/what-we-check.md).
+Findings are grouped by the question they answer (Discoverability, Input, Output, Safety), then by check. Each check says why it matters to an agent and how to fix it, once, then lists the operations with the line where each starts. The `Safety:` line gives each operation a class from its method and the words of its path (read-only, changes data, destructive, or cannot tell) and names the operations a person should confirm before an agent may call them: those that change data or are destructive. A spec cannot show more than that, so the class is not a judgement of the application; the JSON report has it as `safetyClass` and `needsReview` on each operation. Every check is listed in [What We Check](../../../apps/desktop/wails/help/what-we-check.md).
 
 | Exit code | Meaning |
 |---|---|

@@ -19,3 +19,13 @@ paths:
       responses:
         "200":
           description: The invoice.
+        "404":
+          description: There is no invoice with this id.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    description: What went wrong.

@@ -23,6 +23,17 @@ var perOperation = []rule{
 	unboundedPageSize,
 	looseIdentifier,
 	deepInput,
+	noErrorResponse,
+	dateWithoutFormat,
+	listWithoutPaging,
+	changeWithoutSecurity,
+	methodMeaning,
+	destructiveWithoutEffect,
+	addressInput,
+	fileTransfer,
+	bulkOperation,
+	postWithoutIdempotency,
+	asyncWithoutStatus,
 }
 
 func finding(id string, d Dimension, det Detection) Finding {

@@ -24,11 +24,23 @@ func analyze(t *testing.T, file string) *agentready.Report {
 	return agentready.Analyze(spec, data)
 }
 
-// got is "ID operation where" for each finding, which is what a rule's test asserts.
-func got(r *agentready.Report) []string {
+// gotAll is "ID operation where" for each finding, which is what a rule's test asserts.
+func gotAll(r *agentready.Report) []string {
 	var out []string
 	for _, f := range r.Findings {
 		out = append(out, f.ID+" "+f.Operation+" | "+f.Where)
+	}
+	return out
+}
+
+// got is gotAll without the output and safety rules (CS-AGENT-012 and up), for the tests of the
+// discoverability and input rules: their specs are small and leave out error responses.
+func got(r *agentready.Report) []string {
+	var out []string
+	for _, f := range r.Findings {
+		if f.ID <= "CS-AGENT-011" {
+			out = append(out, f.ID+" "+f.Operation+" | "+f.Where)
+		}
 	}
 	return out
 }
@@ -82,9 +94,27 @@ func TestCleanSpecIsReady(t *testing.T) {
 	}
 }
 
+func verdictOf(t *testing.T, ops string) agentready.Verdict {
+	t.Helper()
+	data := []byte("openapi: 3.0.3\ninfo: {title: T, version: \"1\"}\nsecurity: [{k: []}]\ncomponents: {securitySchemes: {k: {type: apiKey, in: header, name: X-Key}}}\npaths:\n  /a:\n" + ops)
+	spec, err := openapi.ParseBytes(data, "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return agentready.Analyze(spec, data).Verdict
+}
+
 func TestVerdictFollowsTheWorstSeverity(t *testing.T) {
-	if v := analyze(t, "faulty.yaml").Verdict; v != agentready.NeedsWork {
-		t.Fatalf("a spec with warnings: %s", v)
+	const good = "      operationId: getA\n      summary: Get A\n      description: Returns A so an agent can read it.\n"
+	const errs = "      responses: {\"200\": {description: ok}, \"404\": {description: not found}}\n"
+	if v := verdictOf(t, "    get:\n"+good+errs); v != agentready.Ready {
+		t.Errorf("nothing to report: %s", v)
+	}
+	if v := verdictOf(t, "    get:\n"+good+"      responses: {\"200\": {description: ok}}\n"); v != agentready.NeedsWork {
+		t.Errorf("a warning (no error response): %s", v)
+	}
+	if v := verdictOf(t, "    get:\n"+good+"      requestBody: {content: {application/json: {schema: {type: string}}}}\n"+errs); v != agentready.NotReady {
+		t.Errorf("a failure (GET with a body): %s", v)
 	}
 }
 
@@ -99,7 +129,7 @@ paths:
       description: Returns A so an agent can read it.
       parameters:
         - {name: limit, in: query, description: How many., schema: {type: integer}}
-      responses: {"200": {description: ok}}
+      responses: {"200": {description: ok}, "404": {description: missing}}
 `)
 	spec, err := openapi.ParseBytes(data, "yaml")
 	if err != nil {
@@ -231,6 +261,71 @@ func TestAPathThatNamesTheParameterNeedsNoDescription(t *testing.T) {
 	for _, c := range [][2]string{{"/things/{id}", "id"}, {"/x/{thing}/y", "thing"}} {
 		if f := at(c[0], c[1]); len(f) != 1 {
 			t.Errorf("%s should be a note: %v", c[0], f)
+		}
+	}
+}
+
+func TestRiskySpecGivesExactlyTheExpectedFindings(t *testing.T) {
+	r := analyze(t, "risky.yaml")
+	var g []string
+	for _, f := range gotAll(r) {
+		if f[len("CS-AGENT-"):len("CS-AGENT-")+3] >= "012" {
+			g = append(g, f)
+		}
+	}
+	expected := []string{
+		"CS-AGENT-013 GET /notes | response 200 application/json property [].createdAt",
+		"CS-AGENT-014 GET /notes | responses",
+		"CS-AGENT-015 POST /notes | security",
+		"CS-AGENT-018 POST /notes | request body application/json at source",
+		"CS-AGENT-021 POST /notes | request",
+		"CS-AGENT-021 POST /notes/bulk | request",
+		"CS-AGENT-016 DELETE /notes/{noteId} | response 201",
+		"CS-AGENT-017 DELETE /notes/{noteId} | description",
+		"CS-AGENT-020 POST /notes/bulk | request",
+		"CS-AGENT-022 POST /notes/bulk | response 202",
+		"CS-AGENT-016 GET /notes/export | request body",
+		"CS-AGENT-019 GET /notes/export | response 200 application/octet-stream",
+	}
+	slices.Sort(g)
+	slices.Sort(expected)
+	if !slices.Equal(g, expected) {
+		t.Fatalf("findings differ\n got: %s\nwant: %s", strings.Join(g, "\n      "), strings.Join(expected, "\n      "))
+	}
+}
+
+func TestSafetyClassOfEachOperation(t *testing.T) {
+	want := map[string]agentready.SafetyClass{
+		"GET /notes": agentready.ReadOnly, "POST /notes": agentready.ChangesData, "DELETE /notes/{noteId}": agentready.Destructive,
+		"POST /notes/bulk": agentready.ChangesData, "POST /notes/search": agentready.CannotTell, "POST /login": agentready.ChangesData,
+	}
+	for _, o := range analyze(t, "risky.yaml").Operations {
+		if c, ok := want[o.Operation]; ok && o.Safety != c {
+			t.Errorf("%s: %s, want %s", o.Operation, o.Safety, c)
+		}
+		if o.NeedsReview != (o.Safety == agentready.Destructive || o.Safety == agentready.ChangesData) {
+			t.Errorf("%s: NeedsReview %v for %s", o.Operation, o.NeedsReview, o.Safety)
+		}
+	}
+}
+
+func TestPublicOnPurposeAndLoginAreNotFlaggedForSecurity(t *testing.T) {
+	for _, f := range analyze(t, "risky.yaml").Findings {
+		if f.ID == "CS-AGENT-015" && f.Operation != "POST /notes" {
+			t.Errorf("%s: a public login or an explicit security: [] is not a finding", f.Operation)
+		}
+	}
+}
+
+func TestGlobalSecurityCoversAnOperationWithoutItsOwn(t *testing.T) {
+	data := []byte("openapi: 3.0.3\ninfo: {title: T, version: \"1\"}\nsecurity: [{k: []}]\ncomponents: {securitySchemes: {k: {type: apiKey, in: header, name: X-Key}}}\npaths:\n  /a:\n    post:\n" + opHead + "      responses: {\"200\": {description: ok}, \"400\": {description: bad}}\n")
+	spec, err := openapi.ParseBytes(data, "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range agentready.Analyze(spec, data).Findings {
+		if f.ID == "CS-AGENT-015" {
+			t.Fatal("the document's security covers the operation")
 		}
 	}
 }

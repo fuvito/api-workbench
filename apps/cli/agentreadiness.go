@@ -113,12 +113,13 @@ func writeAgentReadinessText(w io.Writer, r *agentready.Report) {
 	fmt.Fprintf(w, "Agent Readiness: %s\n", strings.TrimSpace(title))
 	fmt.Fprintf(w, "Verdict: %s\n", verdictText(r.Verdict))
 	fmt.Fprintf(w, "%d operation(s), %d failure(s), %d warning(s), %d note(s). The spec was read; nothing was sent.\n", len(r.Operations), failures, warnings, notes)
+	writeSafetyClasses(w, r)
 	if len(r.Findings) == 0 {
 		fmt.Fprintln(w, "\nNo findings. A spec shows how well an API is described; it does not show that the server or an adapter is correct.")
 		return
 	}
 
-	for _, dim := range []agentready.Dimension{agentready.Discoverability, agentready.Input} {
+	for _, dim := range []agentready.Dimension{agentready.Discoverability, agentready.Input, agentready.Output, agentready.Safety} {
 		var ids []string
 		byID := map[string][]agentready.Finding{}
 		for _, f := range r.Findings {
@@ -156,6 +157,44 @@ func writeAgentReadinessText(w io.Writer, r *agentready.Report) {
 	}
 }
 
+func safetyText(c agentready.SafetyClass) string {
+	switch c {
+	case agentready.ReadOnly:
+		return "read-only"
+	case agentready.ChangesData:
+		return "changes data"
+	case agentready.Destructive:
+		return "destructive"
+	}
+	return "cannot tell"
+}
+
+func writeSafetyClasses(w io.Writer, r *agentready.Report) {
+	counts := map[agentready.SafetyClass]int{}
+	for _, o := range r.Operations {
+		counts[o.Safety]++
+	}
+	var parts []string
+	for _, c := range []agentready.SafetyClass{agentready.ReadOnly, agentready.ChangesData, agentready.Destructive, agentready.CannotTell} {
+		if counts[c] > 0 {
+			parts = append(parts, fmt.Sprintf("%d %s", counts[c], safetyText(c)))
+		}
+	}
+	if len(parts) == 0 {
+		return
+	}
+	fmt.Fprintf(w, "Safety: %s (from the method and the words of the path; it is not a judgement of the application).\n", strings.Join(parts, ", "))
+	var review []string
+	for _, o := range r.Operations {
+		if o.NeedsReview {
+			review = append(review, fmt.Sprintf("%s (%s)", o.Operation, safetyText(o.Safety)))
+		}
+	}
+	if len(review) > 0 {
+		fmt.Fprintf(w, "A person should confirm before an agent may call: %s\n", strings.Join(review, ", "))
+	}
+}
+
 type agentReadinessJSONFinding struct {
 	ID          string `json:"id"`
 	Title       string `json:"title"`
@@ -177,6 +216,8 @@ func agentReadinessJSON(r *agentready.Report) ([]byte, error) {
 		OperationID string `json:"operationId,omitempty"`
 		Line        int    `json:"line,omitempty"`
 		Findings    int    `json:"findings"`
+		Safety      string `json:"safetyClass"`
+		NeedsReview bool   `json:"needsReview"`
 	}
 	type counts struct {
 		Failures int `json:"failures"`
@@ -203,7 +244,7 @@ func agentReadinessJSON(r *agentready.Report) ([]byte, error) {
 	}
 	doc.Counts.Failures, doc.Counts.Warnings, doc.Counts.Notes = r.Counts()
 	for _, o := range r.Operations {
-		doc.Operations = append(doc.Operations, op{o.Operation, o.OperationID, o.Line, o.Findings})
+		doc.Operations = append(doc.Operations, op{o.Operation, o.OperationID, o.Line, o.Findings, string(o.Safety), o.NeedsReview})
 	}
 	for _, f := range r.Findings {
 		doc.Findings = append(doc.Findings, agentReadinessJSONFinding{

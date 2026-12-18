@@ -8,6 +8,7 @@
 package agentready
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 
@@ -25,6 +26,8 @@ type Dimension string
 const (
 	Discoverability Dimension = "discoverability"
 	Input           Dimension = "input"
+	Output          Dimension = "output"
+	Safety          Dimension = "safety"
 )
 
 // Detection says how sure a finding is.
@@ -62,6 +65,9 @@ type Finding struct {
 	Why       string
 	Fix       string
 	Detection Detection
+	// same names a thing the finding is about (a schema shared by many operations); a finding with
+	// the same key as an earlier one is not repeated, only counted in the first.
+	same string
 }
 
 // Operation is one operation of the spec and the number of findings it has.
@@ -70,6 +76,9 @@ type Operation struct {
 	OperationID string
 	Line        int
 	Findings    int
+	// Safety is what calling the operation can do; NeedsReview asks a person to confirm it.
+	Safety      SafetyClass
+	NeedsReview bool
 }
 
 // Report is the result for one spec.
@@ -128,20 +137,32 @@ func Analyze(spec *openapi.Spec, data []byte) *Report {
 			key := openapi.OperationKey(m, path)
 			ops = append(ops, &op{
 				key: key, method: strings.ToUpper(m), path: path, o: o,
-				params: mergedParameters(item, o), line: lines[key],
+				params: mergedParameters(item, o), line: lines[key], globalSecurity: len(doc.Security) > 0,
 			})
 		}
 	}
 
 	byOp := map[string]int{}
+	firstOf, repeats := map[string]int{}, map[int]int{}
 	for _, o := range ops {
 		for _, rule := range perOperation {
 			for _, f := range rule(o) {
 				f.Operation, f.OperationID, f.Line = o.key, o.o.OperationID, o.line
+				if f.same != "" {
+					k := f.ID + " " + f.same
+					if i, ok := firstOf[k]; ok {
+						repeats[i]++
+						continue
+					}
+					firstOf[k] = len(r.Findings)
+				}
 				r.Findings = append(r.Findings, f)
 				byOp[o.key]++
 			}
 		}
+	}
+	for i, n := range repeats {
+		r.Findings[i].Evidence += fmt.Sprintf(" (the same property is in %d other operation(s))", n)
 	}
 	for _, f := range similarOperations(ops) {
 		r.Findings = append(r.Findings, f)
@@ -149,7 +170,8 @@ func Analyze(spec *openapi.Spec, data []byte) *Report {
 	}
 
 	for _, o := range ops {
-		r.Operations = append(r.Operations, Operation{Operation: o.key, OperationID: o.o.OperationID, Line: o.line, Findings: byOp[o.key]})
+		c := classify(o)
+		r.Operations = append(r.Operations, Operation{Operation: o.key, OperationID: o.o.OperationID, Line: o.line, Findings: byOp[o.key], Safety: c, NeedsReview: c.NeedsReview()})
 	}
 	order := map[string]int{}
 	for i, o := range ops {
@@ -180,6 +202,7 @@ type op struct {
 	o                 *openapi3.Operation
 	params            []*openapi3.Parameter
 	line              int
+	globalSecurity    bool
 }
 
 // mergedParameters is the parameters the operation has: those of its path item, unless the

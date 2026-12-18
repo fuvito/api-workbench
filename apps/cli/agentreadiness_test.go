@@ -34,7 +34,7 @@ paths:
       description: Returns one invoice so an agent can read it before approving a payment. Changes nothing.
       parameters:
         - {name: invoiceId, in: path, required: true, description: The invoice to return., schema: {type: string, format: uuid}}
-      responses: {"200": {description: ok}}
+      responses: {"200": {description: ok}, "404": {description: No such invoice.}}
 `
 
 func runAgentReadiness(t *testing.T, args ...string) (string, error) {
@@ -115,5 +115,24 @@ func TestAgentReadinessRefusesWhatItCannotRead(t *testing.T) {
 	bad := writeTempFile(t, "bad.yaml", "not: an openapi document\n")
 	if _, err := runAgentReadiness(t, bad); exitCodeOf(err) != -1 {
 		t.Errorf("a spec that does not load: not an error exit (main exits 2): code %d", exitCodeOf(err))
+	}
+}
+
+func TestAgentReadinessSaysWhatEachOperationCanDoAndWhoMustConfirm(t *testing.T) {
+	spec := writeTempFile(t, "poor.yaml", fmt.Sprintf(poorSpec, "http://127.0.0.1:1"))
+	out, _ := runAgentReadiness(t, spec)
+	if !strings.Contains(out, "Safety: ") {
+		t.Fatalf("no safety line:\n%s", out)
+	}
+	js, _ := runAgentReadiness(t, spec, "--format", "json")
+	var doc struct {
+		Operations []struct {
+			Operation   string `json:"operation"`
+			SafetyClass string `json:"safetyClass"`
+			NeedsReview bool   `json:"needsReview"`
+		} `json:"operations"`
+	}
+	if err := json.Unmarshal([]byte(js), &doc); err != nil || len(doc.Operations) == 0 || doc.Operations[0].SafetyClass == "" {
+		t.Fatalf("%v\n%s", err, js)
 	}
 }
