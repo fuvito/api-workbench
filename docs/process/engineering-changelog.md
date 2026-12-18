@@ -2345,3 +2345,8 @@ Not done: the documents that say "the packages are not signed" (README, getting-
 
 - **Done (`api-workbench-sandbox`, commit `fc29151`):** `docs/showcase.md`, a seven-step demo script: start the server; an API that matches its spec; one that breaks it (Spec Conformance); a scenario without a spec and a spec-against-spec diff with impact (Contract Validation); the Agent Readiness pair (experimental, separate); the pinned expectations. Every command was run with clrsig v0.29.0 and the quoted results are from those runs. The README and the problems guide point to it.
 - **Not done:** no video or website page uses it yet; it is written for a person at a terminal. The Docker route in step 1 was not run here (no Docker on this machine).
+
+## 2026-12-18 — Website: "Try it on a practice server" page, and the walkthrough video instructions
+
+- **Done (`api-workbench-web`, commit `2457dc6`; fork synced, live):** a page `/try-it/` that condenses the sandbox showcase into seven steps with the verified commands, a Learn menu entry (also in the footer), and instructions for one screen-recorded walkthrough video in `docs/learn-videos.md` (the owner records it later). Wording keeps the two purposes by name and says without a spec only the scenario's assertions are checked; Agent Readiness is marked experimental and spec-only.
+- **Not done:** the video; the page is not linked from the home page. The page repeats commands from `docs/showcase.md` in the sandbox, so a change to a command must be made in both.
