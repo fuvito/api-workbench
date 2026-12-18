@@ -15,7 +15,7 @@ export function FindingView({ f, context = '' }: { f: ConformFinding; context?: 
     } catch { /* the clipboard is not available */ }
   }
   return (
-    <div className="rounded border border-[var(--color-border)] bg-[var(--color-background)] p-2.5">
+    <div className="rounded bg-[var(--color-section)] p-3">
       <p className="text-xs font-semibold text-[var(--color-foreground)]">
         {f.severity === 'warning' && <span data-testid="finding-warning" className="mr-1.5 rounded border border-amber-500/50 bg-amber-500/10 px-1 py-px text-[10px] font-medium uppercase text-amber-400">Warning</span>}
         {f.summary}

@@ -21,7 +21,7 @@ function Tile({ label, value, total, tone }: { label: string; value: number; tot
     : tone === 'good' ? 'text-emerald-400' : tone === 'bad' ? 'text-red-400' : 'text-amber-400'
   const share = total > 0 ? Math.round((value / total) * 100) : 0
   return (
-    <div className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2">
+    <div className="rounded bg-[var(--color-background)] px-3 py-2.5">
       <div className="text-[11px] text-[var(--color-muted-foreground)]">{label}</div>
       <div className={cn('text-xl font-semibold tabular-nums', color)}>{value}</div>
       <div className="text-[11px] text-[var(--color-muted-foreground)]">{share}% of {total}</div>
@@ -53,7 +53,7 @@ const shownPath = (op: ConformOperation) => op.specPath || op.path
 function ProblemCard({ op }: { op: ConformOperation }) {
   const findings = op.findings ?? []
   return (
-    <article aria-label={`${op.method} ${shownPath(op)} fails`} className="rounded border border-red-500/40 bg-red-500/5 p-3 flex flex-col gap-2">
+    <article aria-label={`${op.method} ${shownPath(op)} fails`} className="rounded bg-red-500/10 p-4 flex flex-col gap-3">
       <header className="flex flex-wrap items-baseline gap-x-2 text-xs">
         <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-400">
           {op.status === 'error' ? 'NO ANSWER' : op.status === 'blocked' ? 'NOT SENT' : 'FAILED'}
@@ -129,7 +129,7 @@ function SpecHealth({ issues }: { issues: SpecIssue[] }) {
   if (issues.length === 0) return null
   const errors = issues.filter(i => i.severity === 'error').length
   return (
-    <details open={errors > 0} role="region" aria-label="Spec health" className="rounded border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs">
+    <details open={errors > 0} role="region" aria-label="Spec health" className="rounded bg-amber-500/10 px-4 py-3 text-xs">
       <summary data-testid="spec-health" className="cursor-pointer font-medium text-amber-400">
         The spec itself has {issues.length} problem{issues.length === 1 ? '' : 's'}{errors > 0 ? ` (${errors} to fix first)` : ''}: response violations blame the server for what the spec got wrong
       </summary>
@@ -162,7 +162,7 @@ function BaselineSummary({ b }: { b: ConformBaseline }) {
     </details>
   )
   return (
-    <div role="region" aria-label="Baseline" className="rounded border border-[var(--color-border)] px-3 py-2 text-xs">
+    <div role="region" aria-label="Baseline" className="rounded bg-[var(--color-section)] px-4 py-3 text-xs">
       <p data-testid="baseline-summary" className="font-medium">
         Against the baseline: {b.known.length} known, <span className={b.new.length > 0 ? 'text-red-400' : ''}>{b.new.length} new</span>, {b.fixed.length} fixed
       </p>
@@ -346,7 +346,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
 
   return (
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
-      <div className="shrink-0 px-5 py-3 border-b border-[var(--color-border)] bg-[var(--color-card)] flex items-start gap-3">
+      <div className="shrink-0 px-8 pt-6 pb-2 flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
             <ShieldCheck size={15} className="text-emerald-400" aria-hidden />
@@ -373,8 +373,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
       </div>
 
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">
-      <div className="shrink-0 @3xl:shrink @3xl:flex-1 min-w-0 @3xl:overflow-y-auto p-5 flex flex-col gap-5">
-        <div className="grid gap-4 sm:grid-cols-2">
+      <div className="shrink-0 @3xl:shrink @3xl:flex-1 min-w-0 @3xl:overflow-y-auto px-8 py-6 flex flex-col gap-6">
+        <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="conf-spec" className="text-xs font-medium">Spec <span className="text-red-400">*</span></label>
             <select id="conf-spec" value={specPath} onChange={e => setSpecPath(e.target.value)} className={inputClass}>
@@ -415,7 +415,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         {info && !info.error && <SpecHealth issues={info.lint ?? []} />}
 
         {remote && (
-          <label className="flex items-start gap-2 rounded border border-amber-500/40 bg-amber-500/10 p-3 text-xs cursor-pointer">
+          <label className="flex items-start gap-2 rounded bg-amber-500/10 p-4 text-xs cursor-pointer">
             <input type="checkbox" checked={confirmedRemote} onChange={e => setConfirmedRemote(e.target.checked)} className="mt-0.5" />
             <span>
               <span className="font-semibold text-amber-400"><AlertTriangle size={12} className="inline -mt-0.5 mr-1" aria-hidden />This address is not on your computer.</span>{' '}
@@ -441,7 +441,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         <details
           open={optionsOpen}
           onToggle={e => setOptionsOpen((e.currentTarget as HTMLDetailsElement).open)}
-          className="rounded border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2"
+          className="rounded bg-[var(--color-section)] px-4 py-3"
         >
           <summary className="cursor-pointer text-xs font-medium">Options</summary>
           <div className="mt-3 flex flex-col gap-1">
@@ -580,13 +580,13 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         )}
 
         {output && output.warnings?.length > 0 && (
-          <ul aria-label="Environment warnings" className="rounded border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-400">
+          <ul aria-label="Environment warnings" className="rounded bg-amber-500/10 p-4 text-xs text-amber-400">
             {output.warnings.map((w, i) => <li key={i}>{w}</li>)}
           </ul>
         )}
 
         {output && !output.error && (
-          <section aria-label="Conformance results" className="flex flex-col gap-4">
+          <section aria-label="Conformance results" className="flex flex-col gap-6">
             {(() => {
               const problems = output.operations.filter(o => o.status === 'failed' || o.status === 'error' || o.status === 'blocked')
               const blocked = problems.filter(o => o.status === 'blocked').length
@@ -634,7 +634,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                       <p className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
                         <span className="text-[var(--color-muted-foreground)]">Why they fail:</span>
                         {[...kinds].map(([kind, n]) => (
-                          <span key={kind} className="rounded border border-[var(--color-border)] px-1.5 py-0.5">{KIND_LABEL[kind] ?? kind} × {n}</span>
+                          <span key={kind} className="rounded bg-[var(--color-section)] px-1.5 py-0.5">{KIND_LABEL[kind] ?? kind} × {n}</span>
                         ))}
                       </p>
                     )}
@@ -643,7 +643,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                   {output.baseline && <BaselineSummary b={output.baseline} />}
 
                   {missing.length > 0 && (
-                    <div role="region" aria-label="Missing values" className="rounded border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+                    <div role="region" aria-label="Missing values" className="rounded bg-amber-500/10 p-4 text-xs">
                       <p className="font-semibold text-amber-400">
                         {output.blockedOperations ?? blocked} {(output.blockedOperations ?? blocked) === 1 ? 'operation was' : 'operations were'} not sent: no value for {missing.map(m => `{{${m}}}`).join(', ')}
                       </p>
@@ -664,13 +664,13 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                   )}
 
                   {problems.length > 0 && (
-                    <div role="region" aria-label="Problems" className="flex flex-col gap-2.5">
+                    <div role="region" aria-label="Problems" className="flex flex-col gap-4">
                       {problems.map(op => <ProblemCard key={`${op.method} ${shownPath(op)}`} op={op} />)}
                     </div>
                   )}
 
                   {passed.length > 0 && (
-                    <details open role="region" aria-label="Passing operations" className="rounded border border-[var(--color-border)] px-3 py-2">
+                    <details open role="region" aria-label="Passing operations" className="rounded bg-[var(--color-section)] px-4 py-3">
                       <summary className="cursor-pointer text-xs font-semibold text-emerald-400">Passing ({passed.length})</summary>
                       <ul className="mt-2 text-xs">
                         {passed.map(op => (
@@ -693,7 +693,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                   )}
 
                   {notRun.length > 0 && (
-                    <details role="region" aria-label="Not run" className="rounded border border-[var(--color-border)] px-3 py-2">
+                    <details role="region" aria-label="Not run" className="rounded bg-[var(--color-section)] px-4 py-3">
                       <summary className="cursor-pointer text-xs font-semibold text-[var(--color-muted-foreground)]">Not run ({notRun.length})</summary>
                       <ul className="mt-2 text-xs">
                         {notRun.map(op => (
@@ -747,7 +747,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         )}
       </div>
 
-      <aside role="region" aria-label="Summary" className="@3xl:w-80 shrink-0 @3xl:overflow-y-auto border-t @3xl:border-t-0 @3xl:border-l border-[var(--color-border)] bg-[var(--color-card)] p-4 flex flex-col gap-3">
+      <aside role="region" aria-label="Summary" className="@3xl:w-80 shrink-0 @3xl:overflow-y-auto bg-[var(--color-section)] p-6 flex flex-col gap-4">
         <div className="flex items-center justify-end gap-2">
           <button
             type="button"
@@ -761,7 +761,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
           <ExportMenu disabled={!output || !!output.error} />
         </div>
         {confirmRecord && (
-          <div role="alertdialog" aria-label="Replace the baseline" className="rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+          <div role="alertdialog" aria-label="Replace the baseline" className="rounded bg-amber-500/10 p-3 text-xs">
             <p>Replace <span className="font-mono">{recordLabel}</span> with the violations of this run? Entries for violations that are fixed now are dropped.</p>
             <div className="mt-2 flex gap-2">
               <button type="button" onClick={() => void record()} className="rounded border border-amber-500/50 px-2 py-0.5 hover:bg-amber-500/20">Replace</button>
