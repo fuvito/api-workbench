@@ -30,6 +30,7 @@ const (
 	AreaProbe      = "probe"
 	AreaNotChecked = "not-checked"
 	AreaSpec       = "spec"
+	AreaAgent      = "agent"
 )
 
 // Check is one thing Clear Signal can report.
@@ -80,6 +81,17 @@ var all = []Check{
 	{"CS-SPEC-007", "Component nothing refers to", Note, AreaSpec},
 	{"CS-SPEC-008", "Success response without a schema", Note, AreaSpec},
 	{"CS-SPEC-009", "Secured operation without a 401 or 403", Note, AreaSpec},
+
+	{"CS-AGENT-001", "Generic operationId", Warning, AreaAgent},
+	{"CS-AGENT-002", "Operation without a summary", Warning, AreaAgent},
+	{"CS-AGENT-003", "Operation without a useful description", Warning, AreaAgent},
+	{"CS-AGENT-004", "Parameter without a description", Warning, AreaAgent},
+	{"CS-AGENT-005", "Parameter without a type", Warning, AreaAgent},
+	{"CS-AGENT-006", "Free-form object input", Warning, AreaAgent},
+	{"CS-AGENT-007", "Page size or limit without a maximum", Note, AreaAgent},
+	{"CS-AGENT-008", "Identifier without a format or pattern", Note, AreaAgent},
+	{"CS-AGENT-009", "Deeply nested input", Note, AreaAgent},
+	{"CS-AGENT-010", "Operations that look alike", Note, AreaAgent},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

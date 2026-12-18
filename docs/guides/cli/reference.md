@@ -16,6 +16,7 @@
 | `generate` | The files are as the spec says | | The spec was wrong, or a file is in the way |
 | `diff` | No change at or above `--fail-on` | At least one | A spec could not be read, or the command was wrong |
 | `impact` | No scenario step is affected | At least one is | A spec or a file could not be read |
+| `agent-readiness` (experimental) | No finding at or above `--fail-on` | At least one | The spec could not be read or parsed, or the command was wrong |
 | `import` | Converted (or listed) | Some files could not be written | The file could not be read, or is not a supported export |
 | `coverage list`, `reset` | Done | | The workspace is not a folder, or the command was wrong |
 | `coverage quality` | The report was made | With `--fail-on-gaps`: a gap, or nothing recorded | The spec or the command was wrong, or the workspace is not a folder |

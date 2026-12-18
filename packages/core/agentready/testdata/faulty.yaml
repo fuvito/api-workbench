@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: Faulty
+  version: "1"
+paths:
+  /things:
+    get:
+      operationId: list
+      summary: List things
+      description: List things
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: filter
+          in: query
+          description: Filter expression.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ok
+  /things/{thingId}:
+    get:
+      operationId: getThing
+      description: Returns one thing so an agent can read its fields before changing it.
+      parameters:
+        - name: thingId
+          in: path
+          required: true
+          description: The thing to read.
+          schema:
+            type: string
+        - name: expand
+          in: query
+          description: Which parts to include.
+          schema:
+            type: object
+        - name: mode
+          in: query
+          description: Mode.
+          schema: {}
+      responses:
+        "200":
+          description: ok
+  /things/search:
+    get:
+      operationId: searchThings
+      summary: List things
+      description: Finds things by text, so an agent can look one up by name.
+      responses:
+        "200":
+          description: ok
+    post:
+      operationId: createThing
+      summary: Create a thing
+      description: Creates a thing from the body and returns it.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "201":
+          description: created
+  /deep:
+    post:
+      operationId: deepThing
+      summary: Send deep data
+      description: Accepts a deeply nested document, which is hard for an agent to fill in.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                a:
+                  type: object
+                  properties:
+                    b:
+                      type: object
+                      properties:
+                        c:
+                          type: object
+                          properties:
+                            d:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  e:
+                                    type: string
+      responses:
+        "200":
+          description: ok

@@ -213,6 +213,27 @@ Like section 2.6, these are not extra checks. In a scenario they are added only 
 | CS-HINT-002 | The server asks to wait | A `429` or `503` with one `Retry-After` header in seconds or as an HTTP date: how long the server asks to wait. Nothing is sent again because of it, and retry settings do not read it. Silent when the header cannot be read. | `Retry-After: 60` | caught | — | `TestResponseExplanationsOnlyOnFailedStepsThatDidNotAskForTheStatus` |
 | CS-HINT-003 | Not authenticated | A `401`: whether the request that got it had an `Authorization` header (a missing one is not called the cause), whether it followed a redirect, and the scheme, `error`, `error_description` and `scope` of the first `WWW-Authenticate` header, with the request’s credentials and token-like text removed. | An expired token. | caught | — | `TestUnauthorizedSaysWhatWasSentAndRepeatsNoCredential` |
 
+## Agent Readiness (`clrsig agent-readiness`)
+
+Separate from Contract Validation and Spec Conformance. It asks whether an OpenAPI spec is described well enough to offer its operations to AI agents as tools (for MCP and other tool-calling). It reads only the spec: no request is sent, and no language model is used. It always needs a spec. A spec shows how well an API is *described*; it does not show that the server behaves or that an adapter built from it is correct, so the verdict says "ready as far as a spec can show". The command is experimental: its rules and report may change before they are promised.
+
+The verdict is **not ready** with a failure, **needs work** with a warning and no failure, and **ready as far as a spec can show** with notes only. Notes marked heuristic are judgements from names and shapes and may be wrong. A missing `operationId` is reported by CS-SPEC-001, not again here.
+
+| ID | Title | What it means | Example | State | Severity today | Evidence |
+|---|---|---|---|---|---|---|
+| CS-AGENT-001 | Generic operationId | The operationId is a word such as `process`, `execute`, `manage`, `get` or `list` that does not say what the operation does, so an agent cannot choose it for a task. | `operationId: list` | caught | warning | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-002 | Operation without a summary | The one-line summary an agent reads when it lists tools is missing. | `GET /things/{id}` with a description but no `summary`. | caught | warning | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-003 | Operation without a useful description | The description is missing, or only repeats the summary. | `summary: List things` and `description: List things`. | caught | warning | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-004 | Parameter without a description | An agent fills in an input from its description; without one it guesses the meaning, unit and allowed values. | A `limit` query parameter with no `description`. | caught | warning | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-005 | Parameter without a type | The parameter has no schema type (and no content), so any value can be sent. | `schema: {}` | caught | warning | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-006 | Free-form object input | A parameter or request body is an object with no declared properties, so an agent must invent field names. | A request body `type: object` with no `properties`. | caught | warning | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-007 | Page size or limit without a maximum | A query parameter named like `limit`, `size`, `per_page` or `count` has no `maximum`, so one call can ask for everything. Heuristic (by name). | `limit` with `type: integer` only. | caught (heuristic) | note | `TestOnlyNotesStillCountAsReady` |
+| CS-AGENT-008 | Identifier without a format or pattern | A path or query parameter named like `id` or `userId` is a string with no `format`, `pattern`, `enum` or `maxLength`, so an agent may make values up. Heuristic (by name). | `thingId` with `type: string` only. | caught (heuristic) | note | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-009 | Deeply nested input | A request body nests objects or arrays more than four levels deep, which a model fills in less reliably. Heuristic. | A body with `a.b.c.d[].e`. | caught (heuristic) | note | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+| CS-AGENT-010 | Operations that look alike | Two operations of one method have the same summary on different paths, so an agent cannot tell which to call. Heuristic. | `GET /things` and `GET /things/search`, both "List things". | caught (heuristic) | note | `TestFaultySpecGivesExactlyTheExpectedFindings` |
+
+Not in this first version: checks of responses, authentication and safety classes, and anything that needs a running server. The next versions add them.
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

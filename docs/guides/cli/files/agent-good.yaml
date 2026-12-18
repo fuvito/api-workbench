@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: Invoices
+  version: "1"
+paths:
+  /invoices/{invoiceId}:
+    get:
+      operationId: getInvoiceById
+      summary: Get an invoice
+      description: Returns one invoice so an agent can read it before approving a payment. Changes nothing.
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          description: The invoice to return.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: The invoice.

@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: Orders
+  version: "1"
+paths:
+  /orders:
+    get:
+      operationId: list
+      summary: List orders
+      description: List orders
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: The orders.
+  /orders/{orderId}:
+    get:
+      operationId: getOrderById
+      description: Returns one order so an agent can read its lines before changing it. Changes nothing.
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          description: The order to return.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The order.

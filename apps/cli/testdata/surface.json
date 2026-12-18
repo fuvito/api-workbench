@@ -4,6 +4,28 @@
     "flags": []
   },
   {
+    "path": "clrsig agent-readiness",
+    "flags": [
+      {
+        "name": "fail-on",
+        "type": "string",
+        "default": "failure"
+      },
+      {
+        "name": "format",
+        "shorthand": "f",
+        "type": "string",
+        "default": "text"
+      },
+      {
+        "name": "output",
+        "shorthand": "o",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  },
+  {
     "path": "clrsig bundle",
     "flags": []
   },

@@ -31,6 +31,7 @@ For every `clrsig` command: what it is for, every option, examples with what you
 | [`clrsig generate`](generate.md) | Write request files from a spec |
 | [`clrsig diff`](diff.md) | Say which changes between two specs break clients |
 | [`clrsig impact`](impact.md) | Say which of your scenarios a spec change affects |
+| [`clrsig agent-readiness`](agent-readiness.md) | Experimental: say how ready a spec is to be offered to AI agents as tools |
 | [`clrsig coverage`](coverage.md) (`list`, `quality`, `reset`) | See what your tests have not reached |
 | [`clrsig bundle`](bundle.md) (`validate`, `run`, `import`, `export`) | One file with environments, requests and scenarios |
 | [`clrsig import`](import.md) | Turn a Postman or Insomnia export into request files |

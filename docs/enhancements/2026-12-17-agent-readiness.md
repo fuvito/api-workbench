@@ -1,6 +1,6 @@
 # Agent readiness: is this API ready to be offered to AI agents as tools?
 
-**Status:** Proposed (2026-12-17) · Source idea: `docs/mcp-readiness/clearsignal-mcp-readiness-validation.md` · This proposal covers **phase 1 only** (static analysis of the spec). Later phases are outlined in section 5 and get their own proposals.
+**Status:** In progress: slice 1 built 2026-12-17 (not released); slices 2 and 3 not started · Source idea: `docs/mcp-readiness/clearsignal-mcp-readiness-validation.md` · This proposal covers **phase 1 only** (static analysis of the spec). Later phases are outlined in section 5 and get their own proposals.
 
 ## 1. Summary
 
@@ -173,3 +173,4 @@ No project file changes. One new report shape (JSON), with `schemaVersion`. A pr
 | 2026-12-17 | Proposal drafted for phase 1; phases 2–4 outlined only | Claude, for the owner |
 | 2026-12-17 | MCP Readiness stays **separate** from Contract Validation and Spec Conformance on the website, in failures, modes and learning: its own pages and its own learning material, linking to the two purposes where useful. This needs new pages, new learning and website updates beyond this proposal's documentation list; a follow-up proposal or backlog items will plan them. Name ("MCP Readiness" vs "Agent readiness") still open. | Owner |
 | 2026-12-17 | Product and command name is **Agent Readiness** (`clrsig agent-readiness`); closes open decision 3. The website emphasises that it also covers MCP readiness, and a dedicated page explains Agent Readiness versus MCP readiness (what each term means, what phase 1 does and does not check, where MCP conformance fits). | Owner |
+| 2026-12-17 | Slice 1 started on the owner's instruction; the recommendations for open decisions 1, 2, 4 and 5 are followed (spec-quality report, package `agentready`, experimental, discoverability and input rules first). | Owner |

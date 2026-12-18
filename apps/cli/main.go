@@ -39,6 +39,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(diffCmd())
 	root.AddCommand(coverageCmd())
 	root.AddCommand(impactCmd())
+	root.AddCommand(agentReadinessCmd())
 	root.AddCommand(mcpCmd())
 	root.AddCommand(telemetryCmd())
 	root.AddCommand(bundleCmd())

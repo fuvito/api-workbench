@@ -15,6 +15,7 @@ import (
 // guidePages names the page of the detailed CLI guide (docs/guides/cli/) that documents each command.
 // Commands of one group share a page.
 var guidePages = map[string]string{
+	"agent-readiness":     "agent-readiness.md",
 	"bundle export":       "bundle.md",
 	"bundle import":       "bundle.md",
 	"bundle run":          "bundle.md",

@@ -75,6 +75,10 @@ func ParseBytes(data []byte, format string) (*Spec, error) {
 	return &Spec{doc: doc, ignoredExample: ignored, twinPaths: twins}, nil
 }
 
+// Document is the parsed OpenAPI document, for packages that read the spec itself (such as the
+// agent readiness rules). It is shared, not a copy: do not change it.
+func (s *Spec) Document() *openapi3.T { return s.doc }
+
 // Info returns the spec title and version.
 func (s *Spec) Info() (title, version string) {
 	if s.doc.Info == nil {

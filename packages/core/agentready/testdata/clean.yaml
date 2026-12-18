@@ -1,0 +1,36 @@
+openapi: 3.0.3
+info:
+  title: Clean
+  version: "1"
+paths:
+  /invoices/{invoiceId}:
+    get:
+      operationId: getInvoiceById
+      summary: Get an invoice
+      description: Returns one invoice with its lines, so an agent can read it before approving a payment. Changes nothing.
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          description: The invoice to return.
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          description: How many lines to return at most.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: The invoice.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
