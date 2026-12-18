@@ -55,7 +55,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="label" style="display:flex;justify-content:space-between;text-transform:none;letter-spacing:0;font-size:12.5px"><span id="progress"></span><span id="pct"></span></div>
     <div style="height:4px;border-radius:2px;background:#1c2a44"><div id="bar" style="height:4px;border-radius:2px;transition:width .5s ease"></div></div>
     <div style="display:flex;gap:10px"><button class="btn" id="back" style="flex:1">◀ Back</button><button class="btn primary" id="next" style="flex:2">Next ▶</button><button class="btn" id="restart" style="flex:1">Restart</button></div>
-    <div style="font-size:12px;color:#8e9db5;line-height:1.5">Written 2026-12-18 from the repository docs and a look at <code>packages/core</code>; the text has not yet been checked against the code. Keys: left and right arrows go back and next.</div>
+    <div style="font-size:12px;color:#8e9db5;line-height:1.5">Written 2026-12-18 from the repository docs and a look at <code>packages/core</code>; the Spec Conformance branch was checked against the code on 2026-12-18 (three corrections made); the other branches have not been checked yet. Keys: left and right arrows go back and next.</div>
   </div>
 </div>
 <script>
@@ -74,14 +74,14 @@ const TREE = {
     { id: 'sc', label: 'Spec Conformance', angle: -90, color: '#4fbd92',
       text: 'Does the implementation behave as the spec says, with no drift? Serving: my implementation must match my spec. Using: does the API I rely on match its published spec? It needs a spec.',
       kids: [
-        { id: 'sc-probe', kind: 'CONCEPT', label: 'Negative probes', text: 'Requests that are wrong on purpose (a missing field, a wrong type, no password). A good server must refuse them with a 4xx; a 200 means the server is too lenient.' },
+        { id: 'sc-probe', kind: 'CONCEPT', label: 'Negative probes', text: 'Requests that are wrong on purpose (a required field or parameter left out, a field of the wrong type, no credentials). A good server must refuse them with a 4xx; a 200 means the server is too lenient.' },
         { id: 'sc-conform', kind: 'COMMAND', label: 'clrsig conform', text: 'The command that checks a running API against its OpenAPI spec. Follow the five bubbles: what it does, in order.',
           kids: [
-            { id: 's1', kind: 'STEP 1', label: 'Read the spec', text: 'OpenAPI 3.0 or 3.1, from a file or an address. Swagger 2.0 is refused. Every operation in it becomes a candidate request.',
-              kids: [ { id: 's2', kind: 'STEP 2', label: 'Build requests', text: 'One request per operation, with values taken from the spec (examples, enums, formats) and from your environment file.',
+            { id: 's1', kind: 'STEP 1', label: 'Read the spec', text: 'OpenAPI 3.0 or 3.1, from a file or an address. Swagger 2.0 is refused (exit 2). Every operation in it becomes a candidate request.',
+              kids: [ { id: 's2', kind: 'STEP 2', label: 'Build requests', text: 'One request per operation. A value comes from the spec's example, else its default, else its first enum value; any other value is a {{name}} placeholder that you fill from the environment file or a name=value override, and an operation with an unfilled placeholder is not sent.',
                 kids: [ { id: 's3', kind: 'STEP 3', label: 'Send them', text: 'The HTTP engine (Go net/http) sends every operation, including POST, PUT, PATCH and DELETE, unless you use --read-only. Point it at a test system.',
                   kids: [ { id: 's4', kind: 'STEP 4', label: 'Compare answers', text: 'Each answer against what the spec declares: the status, the Content-Type, the declared headers and the body. Each kind of mismatch has a check ID, such as CS-RESP-005 (a required field is missing).',
-                    kids: [ { id: 's5', kind: 'STEP 5', label: 'Report + exit code', text: 'A report (text, JSON, JUnit, SARIF and more) and an exit code: 0 no failures, 1 a violation, 2 the spec or the command was wrong. CI reads the exit code.' } ] } ] } ] } ] } ] },
+                    kids: [ { id: 's5', kind: 'STEP 5', label: 'Report + exit code', text: 'A report (text, JSON, JUnit, HTML, Markdown or GitHub annotations) and an exit code: 0 no failures, 1 a violation or an operation that could not be checked, 2 the spec or the command was wrong. CI reads the exit code.' } ] } ] } ] } ] } ] },
         { id: 'sc-cov', kind: 'CONCEPT', label: 'Coverage', text: 'Which operations your tests have actually reached, collected over many runs in a workspace folder, so you see what nothing exercises.' } ] },
     { id: 'ar', label: 'Agent Readiness', angle: -38.6, color: '#a08ae8', tag: 'experimental',
       text: 'Experimental and separate from the two purposes. Is your API described well enough to be offered to AI agents as tools, for MCP and other tool-calling? It reads an OpenAPI spec and nothing else.',
