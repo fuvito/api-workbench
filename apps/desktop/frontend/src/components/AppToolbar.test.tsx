@@ -88,10 +88,12 @@ describe('AppToolbar — request tab', () => {
 
   it('wires the file actions', () => {
     const p = setup(tab())
-    fireEvent.click(screen.getByTitle('Open request file'))
     fireEvent.click(screen.getByTitle('Save request (Ctrl+S)'))
-    fireEvent.click(screen.getByTitle('New request tab (Ctrl+N)'))
-    fireEvent.click(screen.getByTitle('Duplicate tab'))
+    for (const name of ['Open request file…', 'New request', 'Duplicate tab']) {
+      fireEvent.click(screen.getByRole('button', { name: 'More request actions' }))
+      fireEvent.click(screen.getByRole('menuitem', { name: new RegExp(`^${name}`) }))
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+    }
     expect(p.onOpenRequest).toHaveBeenCalledTimes(1)
     expect(p.onSaveRequest).toHaveBeenCalledTimes(1)
     expect(p.onNewRequest).toHaveBeenCalledTimes(1)
@@ -121,8 +123,7 @@ describe('AppToolbar — non-request tabs', () => {
 
   it('hides file actions on the runner tab', () => {
     setup(tab({ kind: 'runner' }))
-    expect(screen.queryByTitle('Open request file')).not.toBeInTheDocument()
-    expect(screen.queryByTitle('Duplicate tab')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More request actions' })).not.toBeInTheDocument()
     expect(screen.queryByText('snippet')).not.toBeInTheDocument()
   })
 })

@@ -2472,3 +2472,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `RequestEditor.test.tsx` (summary on the button, popover opens and closes, timeout and redirect change callbacks), `request-editor.spec.ts`, `app-shell.spec.ts` (narrow window).
 
 **Not done in phase 3.** Save and a `…` menu in the request header, the response header's hover-only controls, and the unresolved-variable warning review. The pictures of the request page still show the old bar.
+
+## 2026-12-25: calm interface, phase 3 (B-233), part 2: the request header
+
+**What changed.** The request header had five buttons (open file, Save, New, duplicate, code) before the response was even asked for. Save is now a raised button with an edge; the code button stays; **Open request file…**, **New request** (Ctrl+N) and **Duplicate tab** moved into a `…` menu (Escape or a click outside closes it). New request is still one click away on the tab bar's `+`, and Ctrl+N works as before.
+
+**What guards it.** `AppToolbar.test.tsx` (every menu item calls its action and closes the menu; none on scenario and runner tabs) and `tabs.spec.ts`.
+
+**Findings, not done.** The response header has no hover-only controls. The hover-only controls are in the file and scenario tree rows (`WorkspaceFileTree`, `WorkspaceScenarioSection`), the tab close button and a few small rows; they also have context menus, but a keyboard user cannot reach the icons. That is a separate item for phase 4. The unresolved-variable warning under the URL is unchanged on purpose (it is on the never-hidden list).
