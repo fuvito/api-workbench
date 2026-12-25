@@ -182,6 +182,18 @@ describe('SettingsPanel Dev server ports', () => {
       expect(box('Contracts').checked).toBe(false)
     })
 
+    it('lets a tool be pinned to the bar, saves the choice, and cannot pin a hidden tool', () => {
+      const h = setupLeft()
+      expect(box('Spec Report: on the bar').checked).toBe(false)
+      fireEvent.click(box('CLI Command Builder: on the bar'))
+      fireEvent.click(box('Spec Report: on the bar'))
+      fireEvent.click(screen.getByText('Save'))
+      expect(h.onSave).toHaveBeenCalledWith(expect.objectContaining({ pinnedTools: ['cli', 'specreport'] }))
+      fireEvent.click(box('Agent Readiness'))
+      expect(box('Agent Readiness: on the bar').disabled).toBe(true)
+      expect(screen.queryByRole('checkbox', { name: 'Scenarios: on the bar' })).not.toBeInTheDocument()
+    })
+
     it('has presets that only tick the boxes, and marks the one that matches', () => {
       setupLeft()
       const everything = screen.getByRole('button', { name: 'Everything' })

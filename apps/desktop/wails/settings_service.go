@@ -44,6 +44,7 @@ func (s *SettingsService) SaveSettings(updated domain.Settings) domain.Settings 
 		updated.Theme = "dark"
 	}
 	updated.HiddenSections = domain.CleanHiddenSections(updated.HiddenSections)
+	updated.PinnedTools = domain.CleanPinnedTools(updated.PinnedTools)
 	updated.DemoServerPort = sanitizePort(updated.DemoServerPort)
 	updated.ConformanceServerPort = sanitizePort(updated.ConformanceServerPort)
 	s.settings = updated
@@ -98,6 +99,7 @@ func (s *SettingsService) load() domain.Settings {
 		loaded.DefaultTimeoutMs = defaults.DefaultTimeoutMs
 	}
 	loaded.HiddenSections = domain.CleanHiddenSections(loaded.HiddenSections)
+	loaded.PinnedTools = domain.CleanPinnedTools(loaded.PinnedTools)
 	return loaded
 }
 

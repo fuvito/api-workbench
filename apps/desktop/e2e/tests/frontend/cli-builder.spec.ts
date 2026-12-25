@@ -1,10 +1,10 @@
-import { test, expect, gotoApp } from '../../fixtures/test.js'
+import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 
 test.describe('CLI Command Builder', () => {
   test('builds, explains and shows a command per shell', async ({ page }) => {
     await gotoApp(page)
 
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     await expect(page.getByRole('heading', { name: 'CLI Command Builder' })).toBeVisible()
     await expect(page.getByRole('tab', { name: /CLI Command Builder/ })).toBeVisible()
 
@@ -31,7 +31,7 @@ test.describe('CLI Command Builder', () => {
 
   test('runs a whole folder: shows what the CLI will find and uses the folder name for the report', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     await page.getByLabel('Choose Scenario or folder from the workspace').selectOption('/workspace/scenarios')
 
     const command = page.getByTestId('cli-command')
@@ -44,7 +44,7 @@ test.describe('CLI Command Builder', () => {
 
   test('suggests a file name for a non-text report and uses it', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     await page.getByLabel('Choose Scenario or folder from the workspace').selectOption('/workspace/scenarios/user-lifecycle.yaml')
     await page.getByLabel('Report format').selectOption('html')
 
@@ -60,7 +60,7 @@ test.describe('CLI Command Builder', () => {
 
   test('blocks copying until required inputs are filled', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     await page.getByLabel('Coverage report').check()
     await expect(page.getByText('Scenario or folder is required')).toBeVisible()
     await expect(page.getByRole('button', { name: /Copy/ })).toBeDisabled()
@@ -68,14 +68,14 @@ test.describe('CLI Command Builder', () => {
 
   test('is a single page tab', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
+    await openTool(page, 'CLI Command Builder')
     await expect(page.getByRole('tab', { name: /CLI Command Builder/ })).toHaveCount(1)
   })
 
   test('lists the commands under headings and opens the heading of the chosen one', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     const group = page.getByRole('radiogroup', { name: 'What do you want to do?' })
     const run = group.locator('details', { hasText: 'Run and check' })
     const coverage = group.locator('details', { hasText: 'Coverage' })
@@ -90,7 +90,7 @@ test.describe('CLI Command Builder', () => {
 
   test('a sub-command is built as two words, and the open workspace is its folder', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     await page.getByRole('radiogroup', { name: 'What do you want to do?' }).locator('summary', { hasText: 'Coverage' }).click()
     await page.getByRole('radio', { name: /what your tests have not proven/ }).click()
     await expect(page.locator('#cli-workspace')).toHaveValue('/workspace')
@@ -101,7 +101,7 @@ test.describe('CLI Command Builder', () => {
   test('the chooser fits the smallest window, 900 x 600', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 600 })
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     const group = page.getByRole('radiogroup', { name: 'What do you want to do?' })
     await expect(group).toBeVisible()
     const box = await group.boundingBox()
@@ -112,7 +112,7 @@ test.describe('CLI Command Builder', () => {
 
   test('commands without a form are listed under Also exists, closed until opened', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     const also = page.getByLabel('Also exists')
     await expect(also).not.toHaveAttribute('open', '')
     await also.locator('summary').click()

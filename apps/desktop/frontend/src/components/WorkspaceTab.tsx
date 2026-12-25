@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, Info, RefreshCw, FolderOpen, X, Lock } from 'lucide-react'
+import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { openInExplorer } from '@/lib/bridge'
 import type { AttentionItem, DashEnvResult, DashSpec, EnvironmentSource, WorkspaceOverview } from '@/lib/bridge'
@@ -13,7 +12,6 @@ type Props = {
   loading: boolean
   onRefresh: () => void
   // Set when an item in the sidebar was clicked: the page scrolls to that attention card.
-  focusAttention?: { index: number; seq: number }
   onOpenScenario: (path: string, name: string) => void
   onOpenContracts: (specRef: string) => void
   onCloseWorkspace: () => void
@@ -38,13 +36,8 @@ export function attentionCount(o: WorkspaceOverview): number {
   return o.attention.length
 }
 
-// The one-line summary shown when a workspace opens: what was restored and what needs attention.
-export function openSummary(o: WorkspaceOverview): string {
-  const env = o.environmentName
-    ? `Environment: ${o.environmentName} (${o.environmentSource === 'none' ? 'none chosen' : o.environmentSource === 'temporary' ? 'temporary' : o.environmentSource})`
-    : 'Environment: none chosen'
-  const n = attentionCount(o)
-  return `${env} · ${n === 0 ? 'nothing needs attention' : n === 1 ? '1 thing needs attention' : `${n} things need attention`}`
+function count(n: number, noun: string): string {
+  return `${n} ${noun}${n === 1 ? '' : 's'}`
 }
 
 function baseName(p: string): string {
@@ -58,10 +51,6 @@ function formatTime(iso?: string): string {
   const d = new Date(iso)
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString()
 }
-
-// Workspaces whose opening reminder was dismissed in this session. Kept outside the component so closing
-// and reopening the Workspace tab does not bring the reminder back.
-const dismissedReminders = new Set<string>()
 
 // One environment's current results. Numbers are never added across environments.
 function EnvResultLine({ item }: { item: DashEnvResult }) {
@@ -84,16 +73,7 @@ function EnvResultLine({ item }: { item: DashEnvResult }) {
   )
 }
 
-export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttention, onOpenScenario, onOpenContracts, onCloseWorkspace, onStart }: Props) {
-  const [, setDismissals] = useState(0)
-  const page = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!focusAttention || !overview) return
-    page.current?.querySelector(`[data-attention-index="${focusAttention.index}"]`)?.scrollIntoView?.({ block: 'center' })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusAttention?.seq, overview !== null])
-
+export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenario, onOpenContracts, onCloseWorkspace, onStart }: Props) {
   if (!overview) {
     return (
       <div className="flex-1 p-6 text-sm text-[var(--color-muted-foreground)]">
@@ -103,21 +83,10 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
   }
 
   const attention = overview.attention
-  const showReminder = overview.open && !dismissedReminders.has(overview.path)
 
   return (
-    <div ref={page} className="flex-1 overflow-auto" data-testid="workspace-page">
+    <div className="flex-1 overflow-auto" data-testid="workspace-page">
       <div className="p-6 flex flex-col gap-6">
-        {showReminder && (
-          <div role="status" data-testid="workspace-reminder" className="flex items-center gap-2 rounded bg-[var(--color-section)] px-3 py-2 text-xs">
-            <Info size={14} className="shrink-0 text-sky-400" aria-hidden />
-            <span className="flex-1">{openSummary(overview)}</span>
-            <button type="button" aria-label="Dismiss reminder" onClick={() => { dismissedReminders.add(overview.path); setDismissals(n => n + 1) }} className="shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
-              <X size={14} />
-            </button>
-          </div>
-        )}
-
         <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
           <div className="flex-1 min-w-[12rem]">
             <h1 className="text-lg font-semibold truncate">
@@ -127,6 +96,9 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
               )}
             </h1>
             <p className="text-xs text-[var(--color-muted-foreground)] truncate" title={overview.path}>{overview.path}</p>
+            <p data-testid="workspace-counts" className="text-xs text-[var(--color-muted-foreground)]">
+              {count(overview.requests, 'request')} · {count(overview.scenarios, 'scenario')} · {count(overview.specs.length, 'spec')}
+            </p>
           </div>
           <button type="button" onClick={onRefresh} disabled={loading} className="flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50">
             <RefreshCw size={12} className={cn(loading && 'animate-spin')} aria-hidden /> Refresh

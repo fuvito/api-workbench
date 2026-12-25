@@ -51,6 +51,9 @@ test.describe('App shell', () => {
 
   // Names are shown so people know where to go: a cut-off or wrapped name does not do that
   test('every rail name fits on one line', async ({ page }) => {
+    await page.addInitScript(() => {
+      ;((window as unknown as Record<string, Record<string, Record<string, unknown>>>)['__bridge']['settings'])['pinnedTools'] = ['specreport', 'agentreadiness', 'cli']
+    })
     await gotoApp(page)
     const names = page.locator('div:has(> nav[aria-label="Activity"])').locator('button[aria-label] > span.text-xs')
     await expect(names).toHaveCount(10)
@@ -66,6 +69,9 @@ test.describe('App shell', () => {
     await page.addInitScript(() => {
       ;((window as unknown as Record<string, Record<string, Record<string, unknown>>>)['__bridge']['settings'])['fontSize'] = 24
     })
+    await page.addInitScript(() => {
+      ;((window as unknown as Record<string, Record<string, Record<string, unknown>>>)['__bridge']['settings'])['pinnedTools'] = ['specreport', 'agentreadiness', 'cli']
+    })
     await gotoApp(page)
     const names = page.locator('div:has(> nav[aria-label="Activity"])').locator('button[aria-label] > span.text-xs')
     await expect(names).toHaveCount(10)
@@ -78,6 +84,9 @@ test.describe('App shell', () => {
   // At the smallest window, so the dialog's Save and Cancel must stay reachable below a long body
   test('a section hidden in Settings leaves the left bar, and Everything brings it back', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 600 })
+    await page.addInitScript(() => {
+      ;((window as unknown as Record<string, Record<string, Record<string, unknown>>>)['__bridge']['settings'])['pinnedTools'] = ['cli']
+    })
     await gotoApp(page)
     const rail = (name: string) => page.locator(`button[aria-label="${name}"]`)
     // the page has another Save (the request's), so the dialog is found by its section
@@ -86,7 +95,7 @@ test.describe('App shell', () => {
 
     await rail('Settings').click()
     await page.getByRole('tab', { name: 'Left bar' }).click()
-    await page.getByRole('checkbox', { name: 'CLI Command Builder' }).uncheck()
+    await page.getByRole('checkbox', { name: 'CLI Command Builder', exact: true }).uncheck()
     await save()
     await expect(rail('CLI Command Builder')).toHaveCount(0)
     // only what was hidden goes; Workspace, Settings and Help stay

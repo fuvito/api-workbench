@@ -70,3 +70,25 @@ func TestCleanHiddenSections(t *testing.T) {
 		t.Error("by default nothing is hidden")
 	}
 }
+
+func TestCleanPinnedTools(t *testing.T) {
+	cases := []struct {
+		name string
+		in   []string
+		want string
+	}{
+		{"nothing", nil, ""},
+		{"known tools come back in the bar's order", []string{"cli", "specreport"}, "specreport,cli"},
+		{"a name twice is kept once", []string{"cli", "cli"}, "cli"},
+		{"the two purposes and unknown names are not tools", []string{"scenarios", "conformance", "workspace", "nope", ""}, ""},
+		{"case matters", []string{"CLI", "SpecReport"}, ""},
+	}
+	for _, c := range cases {
+		if got := strings.Join(domain.CleanPinnedTools(c.in), ","); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
+	}
+	if len(domain.DefaultSettings().PinnedTools) != 0 {
+		t.Error("by default every tool is under the Tools entry")
+	}
+}
