@@ -2560,3 +2560,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `CliBuilderTab.test.tsx` (one line, no radios until Change command, every goal still reachable), `cli-builder.spec.ts` (headings, the narrow window) and `workspace.spec.ts` (the sidebar choice shows on the line).
 
 **Not done.** The one-sentence hint under every field and the "Part by part" list repeat each other; shortening them is backlog item B-201 and needs the owner's decision, because the owner's rule for failures is what, where, why and how to fix.
+
+## 2026-12-25: calm interface, backlog B-201, part 1: field hints in the CLI Command Builder
+
+**What changed.** Each field under the command shows the first sentence of its hint; the rest is behind a small **More** under it (only for hints longer than one sentence). `splitHelp` (`lib/helpText.ts`) splits after a full stop followed by a space and a capital letter, so abbreviations, paths and `{{placeholders}}` stay whole. Nothing is removed: the full text is one click away on every field, which matters for fields that are not filled in (the **Part by part** list explains the parts of the finished command, so it only holds the full hint of a field once the field is used). Failure and problem messages are not touched.
+
+**What guards it.** `helpText.test.ts` and `CliBuilderTab.test.tsx`.
+
+**Not done.** A hint whose second sentence starts with a lowercase word (for example the report format list) is kept whole. The failure cards of Check Conformance (the other half of B-201) are not changed: they already show one line each, with the full what, where, why and fix one click away.

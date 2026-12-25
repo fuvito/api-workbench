@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Terminal, Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buttonCls } from '@/lib/styles'
+import { splitHelp } from '@/lib/helpText'
 import { groupBySection } from '@/lib/cliSections'
 import {
   getCliCatalog, getCliContext, getCliNotes, buildCliCommand, pickCliFile, pickCliFolder,
@@ -67,6 +68,7 @@ type FieldProps = {
 
 function Field({ input, value, files, messages, suggestion, runFrom, note, onChange }: FieldProps) {
   const id = `cli-${input.name}`
+  const help = splitHelp(input.help)
   const isPath = input.kind === 'file' || input.kind === 'fileOrURL' || input.kind === 'dir' || input.kind === 'path'
 
   async function browse(folder: boolean) {
@@ -172,7 +174,13 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
         </label>
       )}
       {control}
-      <p className="text-caption leading-snug text-[var(--color-muted-foreground)]">{input.help}</p>
+      <p className="text-caption leading-snug text-[var(--color-muted-foreground)]">{help.first}</p>
+      {help.rest && (
+        <details className="text-caption leading-snug text-[var(--color-muted-foreground)]">
+          <summary className="cursor-pointer w-fit hover:text-[var(--color-foreground)]">More</summary>
+          <p className="mt-0.5">{help.rest}</p>
+        </details>
+      )}
       {note && <p className="text-caption leading-snug text-emerald-400">{note}</p>}
       {messages.map((m, i) => <MessageLine key={i} m={m} />)}
       {suggestion && (

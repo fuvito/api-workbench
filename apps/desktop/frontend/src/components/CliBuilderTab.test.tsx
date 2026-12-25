@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, cleanup, within } from '@testing-library/react'
 
 vi.mock('@/lib/bridge', () => ({
   getCliCatalog: vi.fn(), getCliContext: vi.fn(), getCliNotes: vi.fn(), buildCliCommand: vi.fn(),
@@ -22,7 +22,7 @@ const catalog: CliCommand[] = [
     name: 'run', section: 'Run and check', goal: 'Run a scenario', summary: 'Runs a scenario.', when: 'To check a workflow.',
     inputs: [
       { name: 'scenario-file', short: '', positional: true, required: true, kind: 'path', role: 'scenario', accepts: ['.yaml'], enum: [], default: '', label: 'Scenario or folder', help: 'The scenario to run.', example: 'scenarios/x.yaml', group: 'essential' },
-      { name: 'env', short: 'e', positional: false, required: false, kind: 'file', role: 'environment', accepts: ['.yaml'], enum: [], default: '', label: 'Environment', help: 'Variables.', example: '', group: 'essential' },
+      { name: 'env', short: 'e', positional: false, required: false, kind: 'file', role: 'environment', accepts: ['.yaml'], enum: [], default: '', label: 'Environment', help: 'Variables. Used by placeholders such as baseUrl and tokens.', example: '', group: 'essential' },
       { name: 'coverage', short: '', positional: false, required: false, kind: 'bool', role: '', accepts: [], enum: [], default: 'false', label: 'Coverage report', help: 'List exercised operations.', example: '', group: 'essential' },
       { name: 'timeout', short: '', positional: false, required: false, kind: 'int', role: '', accepts: [], enum: [], default: '0', label: 'Step timeout (ms)', help: 'Per-step timeout.', example: '10000', group: 'advanced' },
       { name: 'format', short: 'f', positional: false, required: false, kind: 'enum', role: '', accepts: [], enum: ['text', 'json', 'junit', 'html'], default: 'text', label: 'Report format', help: 'How the report is written.', example: '', group: 'essential' },
@@ -130,6 +130,18 @@ describe('CliBuilderTab', () => {
     expect(screen.getByText('The scenario to run.')).toBeInTheDocument()
     expect(screen.getByText('List exercised operations.')).toBeInTheDocument()
     expect(screen.getByText(/More options \(1\)/)).toBeInTheDocument()
+  })
+
+  it('shows the first sentence of a hint and keeps the rest behind More', async () => {
+    await ready()
+    expect(screen.getByText('Variables.')).toBeInTheDocument()
+    const rest = screen.getByText('Used by placeholders such as baseUrl and tokens.')
+    const more = rest.closest('details')!
+    expect(more).not.toHaveAttribute('open')
+    expect(within(more).getByText('More')).toBeInTheDocument()
+    fireEvent.click(within(more).getByText('More'))
+    expect(more).toHaveAttribute('open')
+    expect(screen.queryAllByText('More')).toHaveLength(1)
   })
 
   it('rebuilds when a value changes and sends only what was set', async () => {
