@@ -29,7 +29,7 @@
 
 A **workspace** is an ordinary folder on your filesystem. Clear Signal reads and writes files inside it; nothing is stored in a cloud account or a hidden database.
 
-**To open an existing workspace:** use **File → Open Workspace** in the menu bar, or click the folder icon at the top of the Requests panel in the sidebar.
+**To open an existing workspace:** use **File → Open Workspace** in the menu bar, or choose **Switch workspace folder** in the **…** menu at the top of the Requests panel. That menu also holds New folder, Paste here and Refresh; **New request** and **Import** stay beside it. The Scenarios panel is the same: **Run all** and **New scenario** stay visible, and New scenario from template, New folder and Refresh are in its **…** menu.
 
 **To create a new workspace:** use **File → New Workspace**, then pick an empty folder. Clear Signal creates a starter structure with a sample environment and a sample request so you can see the layout immediately.
 

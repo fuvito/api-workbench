@@ -5,6 +5,7 @@ import type { ScenarioInfo } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
 import type { FileClipboard } from '@/types'
 import { RenameInput } from './WorkspaceFileTree'
+import { PanelMenu } from './PanelMenu'
 
 // ── Tree data model ───────────────────────────────────────────────────────────
 
@@ -438,28 +439,17 @@ export function WorkspaceScenarioSection({
                 {runAllState?.running ? <Loader2 size={12} className="animate-spin" /> : <PlayCircle size={12} />}
               </button>
             )}
-            {onRefresh && (
-              <button type="button" onClick={() => onRefresh()} title="Refresh scenarios"
-                className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors">
-                <RefreshCw size={12} />
-              </button>
-            )}
-            <button type="button" onClick={() => onOpenTemplateGallery()} title="New scenario from template"
-              className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors">
-              <LayoutTemplate size={12} />
-            </button>
-            {onNewFolder && (
-              <button type="button" onClick={() => setCreatingFolder(true)} title="New folder"
-                className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors">
-                <FolderPlus size={12} />
-              </button>
-            )}
             {onNewScenario && (
-              <button type="button" onClick={() => setCreatingScenario(true)} title="New scenario"
-                className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors">
-                <FilePlus size={12} />
+              <button type="button" onClick={() => setCreatingScenario(true)} title="New scenario" aria-label="New scenario"
+                className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors">
+                <FilePlus size={13} />
               </button>
             )}
+            <PanelMenu items={[
+              { label: 'New scenario from template', icon: LayoutTemplate, onSelect: () => onOpenTemplateGallery() },
+              ...(onNewFolder ? [{ label: 'New folder', icon: FolderPlus, onSelect: () => setCreatingFolder(true) }] : []),
+              ...(onRefresh ? [{ label: 'Refresh scenarios', icon: RefreshCw, onSelect: () => onRefresh() }] : []),
+            ]} />
           </div>
 
           {scenarios.some(s => !s.isFolder) && (

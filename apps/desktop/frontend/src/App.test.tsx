@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import App from './App'
 import { APP_VERSION } from '@/components/AboutDialog'
 import * as bridge from '@/lib/bridge'
+import { pickFromMenu } from '@/components/pickFromMenu'
 
 vi.mock('@/lib/bridge')
 vi.mock('@/components/HelpPanel', () => ({ HelpPanel: ({ initialTab }: { initialTab?: string }) => <div data-testid="help">{initialTab}</div> }))
@@ -208,7 +209,7 @@ describe('App — workspace shell', () => {
     await ready()
     fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }))
     await screen.findByText('Smoke')
-    fireEvent.click(screen.getByTitle('New folder'))
+    pickFromMenu('New folder')
     const input = screen.getAllByRole('textbox').find(i => !i.getAttribute('placeholder'))!
     fireEvent.change(input, { target: { value: 'group' } })
     fireEvent.keyDown(input, { key: 'Enter' })

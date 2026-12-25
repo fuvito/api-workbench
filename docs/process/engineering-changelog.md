@@ -2488,3 +2488,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `hoverOnlyControls.test.ts` scans every component and fails if a class list shows an icon on hover without `focus-within:opacity-100`.
 
 **Not done.** The rest of phase 4 (the other pages), the shared side-panel header and the Workspace page's calmer shape.
+
+## 2026-12-25: calm interface, phase 1b (B-231), part 2: one header for the side panels
+
+**What changed.** The Requests and Scenarios panels each had a row of four or five small icons. Each now has its main actions in view and the rest in a shared `…` menu (`PanelMenu`, one component: Escape or a click outside closes it). Requests: **New request** and **Import** stay; New folder, Paste here (workspace root), Refresh file tree and Switch workspace folder are in the menu. Scenarios: **Run all** and **New scenario** stay; New scenario from template, New folder and Refresh scenarios are in the menu. The header's **New request** button shows only when the workspace has files (an empty workspace has its own large button).
+
+**What guards it.** `PanelMenu.test.tsx`, `WorkspacePanelHeader.test.tsx`, `WorkspaceScenarioSection.test.tsx`, `ScenariosPanel.test.tsx`, `WorkspacePanel.test.tsx` and `App.test.tsx` (through the `pickFromMenu` test helper), and the browser suite.
+
+**Not done.** The title row ("Requests / History", "Scenarios / Run Log") is unchanged; the search icon of the original idea was not added (the filter box is already visible). The Contracts, Check Conformance and tool panels have no header actions to fold.
