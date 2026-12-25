@@ -64,7 +64,7 @@ export function AppToolbar({
                   type="button"
                   onClick={() => updateTab(activeTabId, { editingName: true, saveError: null })}
                   title="Click to rename"
-                  className="text-xs font-medium text-[var(--color-foreground)] hover:text-[var(--color-accent)] truncate transition-colors text-left"
+                  className="text-xs font-medium text-[var(--color-foreground)] hover:text-[var(--color-accent-text)] truncate transition-colors text-left"
                 >
                   {activeTab.name}
                 </button>
@@ -79,7 +79,7 @@ export function AppToolbar({
                 </button>
               )}
               {activeTab.saveError && (
-                <span className="text-label text-[var(--color-destructive)] truncate ml-1">
+                <span className="text-label text-[var(--color-destructive-text)] truncate ml-1">
                   {activeTab.saveError}
                 </span>
               )}

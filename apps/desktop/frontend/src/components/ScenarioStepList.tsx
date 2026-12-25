@@ -42,10 +42,10 @@ export function StepListRow({ step, index, result, selected, onSelect, editMode 
       )}
     >
       <span title={result && resultStale ? 'Stale: steps changed since this run' : undefined} className={cn(
-        'shrink-0 w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-[11px] font-bold',
+        'shrink-0 w-5 h-5 mt-0.5 rounded-full flex items-center justify-center text-caption font-bold',
         result && resultStale && 'opacity-40',
         isPending
-          ? 'bg-[var(--color-accent)]/20 text-[var(--color-accent)] animate-pulse'
+          ? 'bg-[var(--color-accent)]/20 text-[var(--color-accent-text)] animate-pulse'
           : result
             ? result.skipped
               ? 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
@@ -58,7 +58,7 @@ export function StepListRow({ step, index, result, selected, onSelect, editMode 
       </span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span className={cn('text-xs font-medium truncate', isDisabled ? 'line-through text-[var(--color-muted-foreground)]' : selected ? 'text-[var(--color-accent)]' : 'text-[var(--color-foreground)]')}>
+          <span className={cn('text-xs font-medium truncate', isDisabled ? 'line-through text-[var(--color-muted-foreground)]' : selected ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-foreground)]')}>
             {step.label || 'Unlabeled step'}
           </span>
           {isDisabled && <EyeOff size={9} className="shrink-0 text-amber-400" />}
@@ -73,7 +73,7 @@ export function StepListRow({ step, index, result, selected, onSelect, editMode 
           )}
         </div>
         {step.notes && (
-          <p className="text-[11px] text-[var(--color-muted-foreground)] truncate mt-0.5 italic">{step.notes}</p>
+          <p className="text-caption text-[var(--color-muted-foreground)] truncate mt-0.5 italic">{step.notes}</p>
         )}
         {step.requestRef ? (
           <p className="text-xs text-[var(--color-muted-foreground)] truncate font-mono mt-0.5">↗ {step.requestRef}</p>
@@ -113,7 +113,7 @@ export function StepListRow({ step, index, result, selected, onSelect, editMode 
           type="button"
           onClick={e => { e.stopPropagation(); onRunFrom() }}
           title="Run from this step"
-          className="flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] absolute right-1 bottom-1 z-10 rounded border border-[var(--color-border)] bg-[var(--color-card)] shadow opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 transition-colors"
+          className="flex items-center gap-0.5 px-1.5 py-0.5 text-label absolute right-1 bottom-1 z-10 rounded border border-[var(--color-border)] bg-[var(--color-card)] shadow opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent)]/10 transition-colors"
         >
           <Play size={9} /> from here
         </button>

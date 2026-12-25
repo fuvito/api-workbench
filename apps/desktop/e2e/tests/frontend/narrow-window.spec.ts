@@ -1,4 +1,4 @@
-import { test, expect, gotoApp } from '../../fixtures/test.js'
+import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 
 // The smallest window the app supports is 900 x 600. With the left bar and a side panel open, a page gets
 // about 30rem. The mock's short names hide what real names do, so these tests use long ones and look at the
@@ -83,7 +83,7 @@ test.describe('main pages at 900 px with long names', () => {
   })
 
   test('CLI Command Builder: the command is not squeezed to a letter per line', async ({ page }) => {
-    await page.getByRole('button', { name: 'CLI Command Builder', exact: true }).first().click()
+    await openTool(page, 'CLI Command Builder')
     const command = await page.getByTestId('cli-command').boundingBox()
     expect(command!.width, `the command is ${command!.width}px wide`).toBeGreaterThanOrEqual(300)
     await noSidewaysPageScroll(page)
@@ -129,7 +129,8 @@ test.describe('scenario and request editors at 900 px with long names', () => {
 
   test('the request tabs stay on one line and Auth can be reached', async ({ page }) => {
     const params = page.getByRole('button', { name: 'Query Params' })
-    expect((await params.boundingBox())!.height, '"Query Params" wraps').toBeLessThanOrEqual(32)
+    // one line is about 32 px at 14 px text; a wrapped label is over 50
+    expect((await params.boundingBox())!.height, '"Query Params" wraps').toBeLessThanOrEqual(40)
     const auth = page.getByRole('button', { name: 'Auth', exact: true })
     await auth.click()
     await expect(auth).toBeInViewport({ ratio: 0.95 })

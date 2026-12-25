@@ -1,4 +1,4 @@
-import { test, expect, gotoApp } from '../../fixtures/test.js'
+import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 
 const overview = {
   open: true, path: '/workspace', name: 'workspace', temporary: false,
@@ -47,9 +47,11 @@ test.describe('Workspace page', () => {
     await first.click()
 
     await expect(page.getByRole('tab', { name: /Workspace/ })).toBeVisible()
-    await expect(page.getByTestId('sidebar-workspace')).toContainText('3 requests')
+    await expect(page.getByTestId('workspace-counts')).toHaveText('3 requests · 2 scenarios · 1 spec')
     await expect(page.getByTestId('env-source')).toContainText('remembered for this workspace')
-    await expect(page.getByTestId('workspace-reminder')).toContainText('Environment: Staging (remembered) · 1 thing needs attention')
+    // the page says it once: no side panel and no banner repeating it
+    await expect(page.getByTestId('sidebar')).toHaveCount(0)
+    await expect(page.getByTestId('workspace-reminder')).toHaveCount(0)
 
     const card = page.getByRole('article', { name: /does not exist/ })
     await expect(card).toContainText('used by scenarios/users.yaml')
@@ -65,8 +67,8 @@ test.describe('Workspace page', () => {
     await expect(page.getByTestId('workspace-page')).toBeVisible()
     await expect(page.getByRole('tab', { name: /Workspace/ })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page')
-    // A workspace that was just opened starts on the Workspace tab with the Workspace sidebar showing.
-    await expect(page.getByTestId('sidebar-workspace')).toBeVisible()
+    // A workspace that was just opened starts on the Workspace tab, a page with no side panel.
+    await expect(page.getByTestId('sidebar')).toHaveCount(0)
   })
 
   test('a workspace starts on the Workspace tab, then the first request, with the Workspace tab active', async ({ page }) => {
@@ -109,12 +111,15 @@ test.describe('Workspace page', () => {
   })
 
   // Every rail icon works the same way: click shows its sidebar, clicking the lit icon collapses it.
-  test('every rail icon opens its own sidebar, and the lit icon collapses it', async ({ page }) => {
+  test('every rail icon opens its own sidebar (the Workspace page has none), and the lit icon collapses it', async ({ page }) => {
+    await page.addInitScript(() => {
+      ;(window as any).__bridge.settings.pinnedTools = ['cli']
+    })
     await gotoApp(page)
     const sidebar = page.getByTestId('sidebar')
     const rail = { getByRole: (_: 'button', o: { name: string }) => page.locator(`button[aria-label="${o.name}"]`) }
     const icons: [string, string | null][] = [
-      ['Workspace', 'sidebar-workspace'], ['Check Conformance', 'sidebar-conformance'], ['CLI Command Builder', 'sidebar-cli'],
+      ['Check Conformance', 'sidebar-conformance'], ['CLI Command Builder', 'sidebar-cli'],
       ['Requests', null], ['Scenarios', null], ['Contracts', null],
     ]
     for (const [name, id] of icons) {
@@ -125,8 +130,14 @@ test.describe('Workspace page', () => {
       await expect(page.locator('[aria-current="page"]')).toHaveCount(1)
       await expect(icon).toHaveAttribute('aria-current', 'page')
     }
-    // The lit icon collapses the sidebar and stays lit; clicking it again shows the sidebar.
+    // The Workspace page has no side panel; the icon is lit and the next icon brings the panel back.
+    await rail.getByRole('button', { name: 'Workspace' }).click()
+    await expect(sidebar).toHaveCount(0)
+    await expect(rail.getByRole('button', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page')
     const contracts = rail.getByRole('button', { name: 'Contracts' })
+    await contracts.click()
+    await expect(sidebar).toBeVisible()
+    // The lit icon collapses the sidebar and stays lit; clicking it again shows the sidebar.
     await contracts.click()
     await expect(sidebar).toHaveCount(0)
     await expect(contracts).toHaveAttribute('aria-current', 'page')
@@ -164,29 +175,19 @@ test.describe('Workspace page', () => {
     await selected(/Workspace/)
   })
 
-  // The Workspace sidebar is a summary that drives the page: the same snapshot, an environment
-  // selector, and attention items that show the matching card on the page.
-  test('the Workspace sidebar lists what needs attention and shows its card on the page', async ({ page }) => {
+  // The Workspace page is complete in itself: no side panel, no banner. The environment and what needs
+  // attention are said once, on the page.
+  test('the Workspace page has no side panel and says the environment and the attention items once', async ({ page }) => {
     await page.addInitScript(o => {
-      (window as any).__bridge.workspaceOverview = o;
-      (window as any).__bridge.environments = [{ name: 'local', path: '/workspace/environments/local.yaml' }, { name: 'staging', path: '/workspace/environments/staging.yaml' }]
+      (window as any).__bridge.workspaceOverview = o
     }, overview)
     await gotoApp(page)
     await page.getByRole('button', { name: 'Workspace', exact: true }).click()
-    const side = page.getByTestId('sidebar-workspace')
-    await expect(side).toBeVisible()
-    await expect(side.getByRole('list', { name: 'Needs attention' })).toContainText('does not exist')
-    await expect(side.getByTestId('sidebar-env-source')).toContainText('remembered for this workspace')
-    await expect(side.getByRole('combobox', { name: 'Environment' })).toBeVisible()
-    await expect(side.getByRole('button', { name: '3 requests' })).toBeVisible()
-
-    // The page and the sidebar come from one snapshot.
-    await expect(page.getByTestId('workspace-page').getByRole('article', { name: /does not exist/ })).toBeVisible()
-
-    // Clicking an item shows the Workspace page with that card.
-    await side.getByRole('button', { name: /does not exist/ }).click()
-    await expect(page.getByRole('tab', { name: /Workspace/ })).toHaveAttribute('aria-selected', 'true')
-    await expect(page.getByRole('article', { name: /does not exist/ })).toBeVisible()
+    await expect(page.getByTestId('workspace-page')).toBeVisible()
+    await expect(page.getByTestId('sidebar')).toHaveCount(0)
+    await expect(page.getByTestId('workspace-reminder')).toHaveCount(0)
+    await expect(page.getByTestId('env-source')).toHaveCount(1)
+    await expect(page.getByTestId('workspace-page').getByRole('article', { name: /does not exist/ })).toHaveCount(1)
   })
 
   // The Check Conformance and CLI Builder sidebars pick inputs on their pages.
@@ -210,7 +211,7 @@ test.describe('Workspace page', () => {
 
   test('the CLI Builder sidebar lists the commands and selects one on the page', async ({ page }) => {
     await gotoApp(page)
-    await page.locator('button[aria-label="CLI Command Builder"]').click()
+    await openTool(page, 'CLI Command Builder')
     const side = page.getByTestId('sidebar-cli')
     await expect(side.getByRole('button', { name: /clrsig run/ })).toBeVisible()
     await expect(side.getByRole('button', { name: /clrsig run/ })).toHaveAttribute('aria-pressed', 'true')
@@ -239,8 +240,7 @@ test.describe('Workspace page', () => {
 
     await rail.getByRole('button', { name: 'Workspace' }).click()
     await lit('Workspace')
-    await expect(sidebar).toBeVisible()
-    await expect(page.getByTestId('sidebar-workspace')).toBeVisible()
+    await expect(sidebar).toHaveCount(0)
 
     await page.getByRole('tab', { name: /New Request/ }).click()
     await lit('Requests')
@@ -281,7 +281,7 @@ test.describe('Workspace page', () => {
     await expect(rail.getByRole('button', { name: 'Scenarios' })).toHaveAttribute('aria-current', 'page')
 
     await rail.getByRole('button', { name: 'Workspace' }).click()
-    await expect(page.getByTestId('sidebar-workspace')).toBeVisible()
+    await expect(sidebar).toHaveCount(0)
 
     await page.getByRole('tab', { name: /User flow/ }).click()
     await expect(sidebar).toBeVisible()
@@ -304,7 +304,7 @@ test.describe('Workspace page — what do you want to do', () => {
       await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Workspace' }).click()
 
       const start = page.getByRole('region', { name: 'What do you want to do?' })
-      await expect(page.getByTestId('workspace-reminder')).toBeVisible()
+      await expect(page.getByTestId('workspace-page')).toBeVisible()
       for (const name of [contractButton, 'Check Conformance']) {
         await expect(start.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
       }

@@ -48,7 +48,7 @@ function Section({ tone, title, summary, defaultOpen = true, children }: {
       >
         <span className={cn('w-1 self-stretch rounded-full shrink-0', t.bar)} />
         {open ? <ChevronDown size={12} className={t.label} /> : <ChevronRight size={12} className={t.label} />}
-        <span className={cn('text-[11px] font-semibold uppercase tracking-wider shrink-0', t.label)}>{title}</span>
+        <span className={cn('text-caption font-semibold uppercase tracking-wider shrink-0', t.label)}>{title}</span>
         <span className="flex-1 min-w-0 flex items-center gap-2 text-xs overflow-hidden">{summary}</span>
       </button>
       {open && <div className="px-3 py-2 flex flex-col gap-2">{children}</div>}
@@ -65,7 +65,7 @@ function HeaderList({ headers, tone, defaultOpen }: { headers: Header[]; tone: k
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className={cn('flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider', TONES[tone].label)}
+        className={cn('flex items-center gap-1 text-label font-semibold uppercase tracking-wider', TONES[tone].label)}
       >
         {open ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
         Headers ({headers.length})
@@ -89,7 +89,7 @@ function BodyBlock({ text, tone }: { text: string; tone: keyof typeof TONES }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-0.5">
-        <span className={cn('text-[10px] font-semibold uppercase tracking-wider', TONES[tone].label)}>Body</span>
+        <span className={cn('text-label font-semibold uppercase tracking-wider', TONES[tone].label)}>Body</span>
         <button
           type="button"
           onClick={() => navigator.clipboard?.writeText(pretty)}

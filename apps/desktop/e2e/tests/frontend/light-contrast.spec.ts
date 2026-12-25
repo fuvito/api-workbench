@@ -217,3 +217,56 @@ async function fadedContrast(text: Locator, alpha: number): Promise<number> {
     return (high + 0.05) / (low + 0.05)
   }, alpha)
 }
+
+// Panels, buttons and fields must be told apart in both themes (docs/enhancements/2026-12-25-calm-interface.md,
+// 5.5a and the element audit). The numbers are the WCAG ratio between two theme colors, read from the page.
+// A field edge needs 3:1 (WCAG 1.4.11); a button fill and a step between two layers only need to be seen,
+// so their floors are set a little under what the tokens give today and guard against sliding back.
+for (const theme of ['light', 'dark'] as const) {
+  test(`panels, buttons and fields can be told apart in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript(theme => {
+      const b = (window as unknown as Record<string, Record<string, unknown>>)['__bridge']
+      ;(b['settings'] as Record<string, unknown>)['theme'] = theme
+    }, theme)
+    await gotoApp(page)
+    const ratios = await page.evaluate(() => {
+      const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const root = getComputedStyle(document.documentElement)
+      const rgb = (name: string) => {
+        context.fillStyle = '#000'; context.fillRect(0, 0, 1, 1)
+        context.fillStyle = root.getPropertyValue(name).trim(); context.fillRect(0, 0, 1, 1)
+        return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3))
+      }
+      const light = (c: number[]) => {
+        const [r, g, b] = c.map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      const ratio = (a: string, b: string) => {
+        const [hi, lo] = [light(rgb(a)), light(rgb(b))].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+      }
+      return {
+        'field edge on the stage': ratio('--color-input-border', '--color-background'),
+        'field edge on the side panel': ratio('--color-input-border', '--color-chrome'),
+        'field edge on a card': ratio('--color-input-border', '--color-card'),
+        'field fill off the stage': ratio('--color-input', '--color-background'),
+        'button fill on the stage': ratio('--color-muted', '--color-background'),
+        'button fill on the side panel': ratio('--color-muted', '--color-chrome'),
+        'side panel off the stage': ratio('--color-chrome', '--color-background'),
+        'rail off the side panel': ratio('--color-rail', '--color-chrome'),
+        'card off the stage': ratio('--color-card', '--color-background'),
+        'border on the stage': ratio('--color-border', '--color-background'),
+      }
+    })
+    const floors: Record<string, number> = {
+      'field edge on the stage': 3, 'field edge on the side panel': 3, 'field edge on a card': 3,
+      'field fill off the stage': theme === 'dark' ? 1.1 : 1.0, // dark fields are inset; light fields are white and the edge carries them
+      'button fill on the stage': 1.15, 'button fill on the side panel': 1.05,
+      'side panel off the stage': 1.05, 'rail off the side panel': 1.05, 'card off the stage': 1.05,
+      'border on the stage': 1.3,
+    }
+    const failed = Object.entries(floors).filter(([name, floor]) => ratios[name as keyof typeof ratios] < floor)
+      .map(([name, floor]) => `${name}: ${ratios[name as keyof typeof ratios].toFixed(2)} is under ${floor}`)
+    expect(failed, `in the ${theme} theme`).toEqual([])
+  })
+}

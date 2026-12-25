@@ -14,7 +14,7 @@ export function setupMockBridge() {
 
   const DEFAULT_SETTINGS = {
     theme: 'dark',
-    fontSize: 13,
+    fontSize: 14,
     defaultTimeoutMs: 30000,
     proxyUrl: '',
     tlsSkipVerify: false,

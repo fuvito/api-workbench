@@ -1,4 +1,4 @@
-import { test, expect, gotoApp } from '../../fixtures/test.js'
+import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 
 test.describe('Check Conformance page', () => {
   test('runs a read-only check and shows the totals and the violation', async ({ page }) => {
@@ -20,6 +20,10 @@ test.describe('Check Conformance page', () => {
     await expect(summary).toContainText('read requests only')
 
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations break the spec')
+    // One line per failure, visible at once; its details open beside the list.
+    const line = page.getByRole('region', { name: 'Problems' }).getByRole('button', { name: /^GET \/items\/\{\{id\}\}: / })
+    await expect(line).toContainText('"price" is text, the spec says number')
+    await line.click()
     const problem = page.getByRole('article', { name: 'GET /items/{{id}} fails' })
     await expect(problem).toContainText('"price" is text, the spec says number')
     await expect(problem).toContainText('Send a number from the server')
@@ -41,7 +45,7 @@ test.describe('Check Conformance page', () => {
     await page.getByRole('button', { name: 'Spec report', exact: true }).click()
     const report = page.getByTestId('spec-report-page')
     await expect(report.getByTestId('spec-report-verdict')).toHaveText('The spec loads: 0 errors, 1 warning')
-    await expect(page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Spec Report' })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('button', { name: 'Tools: Spec Report' })).toHaveAttribute('aria-current', 'page')
     await report.getByText('Operation without an operationId').click()
     await expect(report).toContainText('line 7')
     await expect(report.getByRole('button', { name: 'Download Markdown' })).toBeVisible()
@@ -49,7 +53,7 @@ test.describe('Check Conformance page', () => {
 
   test('reports on a spec given by address, from the left bar', async ({ page }) => {
     await gotoApp(page)
-    await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Spec Report' }).click()
+    await openTool(page, 'Spec Report')
     const report = page.getByTestId('spec-report-page')
     await report.getByLabel('Or any spec, by address or file').fill('https://specs.test/api.json')
     await report.getByRole('button', { name: 'Show report' }).click()
@@ -60,11 +64,11 @@ test.describe('Check Conformance page', () => {
     await gotoApp(page)
     const rail = page.getByRole('navigation', { name: 'Activity' })
     const names = await rail.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
-    expect(names.slice(-3)).toEqual(['Contracts', 'Spec Report', 'Agent Readiness'])
-    await rail.getByRole('button', { name: 'Agent Readiness', exact: true }).click()
+    expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Contracts'])
+    await openTool(page, 'Agent Readiness')
     const report = page.getByTestId('agent-readiness-page')
     await expect(report.getByRole('heading', { name: /Agent Readiness/ })).toBeVisible()
-    await expect(rail.getByRole('button', { name: 'Agent Readiness', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('button', { name: 'Tools: Agent Readiness' })).toHaveAttribute('aria-current', 'page')
     await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
     // choosing a spec reads nothing: the button does
     await expect(report.getByTestId('agent-readiness-verdict')).toHaveCount(0)
@@ -122,6 +126,9 @@ test.describe('Check Conformance page', () => {
     await page.getByRole('button', { name: 'Run conformance check' }).click()
 
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations could not be checked')
+    const line = page.getByRole('region', { name: 'Problems' }).getByRole('button', { name: /^GET \/items\/\{\{id\}\}: / })
+    await expect(line).toContainText('Not sent')
+    await line.click()
     await expect(page.getByRole('article', { name: 'GET /items/{{id}} fails' })).toContainText('NOT SENT')
     await expect(page.getByRole('region', { name: 'Passing operations' })).not.toContainText('/items/{{id}}')
     await expect(page.getByRole('region', { name: 'Missing values' })).toContainText('no value for {{id}}')
@@ -130,7 +137,7 @@ test.describe('Check Conformance page', () => {
     await page.getByRole('button', { name: 'Add these to Variable overrides' }).click()
     await expect(page.getByLabel('Variable overrides')).toHaveValue('id=')
     await page.getByLabel('Variable overrides').fill('id=1')
-    await page.getByRole('button', { name: 'Run conformance check' }).click()
+    await page.getByRole('button', { name: 'Run again' }).click()
     await expect(page.getByRole('region', { name: 'Missing values' })).toHaveCount(0)
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations break the spec')
   })

@@ -24,18 +24,18 @@ export function ScenarioVariablesSection({ variables, onChange, defaultOpen }: P
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+        className="flex items-center gap-1.5 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
       >
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
         Variables
         {variables.length > 0 && (
-          <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-[9px] normal-case tracking-normal">{variables.length}</span>
+          <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-label normal-case tracking-normal">{variables.length}</span>
         )}
       </button>
 
       {open && (
         <div className="mt-2 flex flex-col gap-1.5">
-          <p className="text-[11px] text-[var(--color-muted-foreground)]">
+          <p className="text-caption text-[var(--color-muted-foreground)]">
             Generated once per run and the same in every step. Values can use dynamic functions such as{' '}
             <code className="font-mono">{'{{$randomString 8}}'}</code> or <code className="font-mono">{'{{$date +7d}}'}</code> (type <code className="font-mono">{'{{'}</code> to browse them).
           </p>
@@ -79,7 +79,7 @@ export function ScenarioVariablesSection({ variables, onChange, defaultOpen }: P
           <button
             type="button"
             onClick={() => onChange([...variables, { name: '', value: '' }])}
-            className="self-start flex items-center gap-1 text-[11px] text-[var(--color-accent)] hover:underline"
+            className="self-start flex items-center gap-1 text-caption text-[var(--color-accent-text)] hover:underline"
           >
             <Plus size={11} /> Add variable
           </button>

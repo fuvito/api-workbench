@@ -23,6 +23,30 @@ type Settings struct {
 	// HiddenSections are the left bar's sections the user chose not to list (see
 	// CleanHiddenSections). It changes what the bar draws, never what the app can do.
 	HiddenSections []string `json:"hiddenSections,omitempty"`
+
+	// PinnedTools are the tools shown on the left bar itself. The other tools are under the bar's
+	// Tools entry (see CleanPinnedTools). Nothing is pinned by default. A hidden section is not
+	// listed either way.
+	PinnedTools []string `json:"pinnedTools,omitempty"`
+}
+
+// Tools are the left bar sections that live under the Tools entry unless pinned: they help with a
+// purpose (reading a spec, assessing an API, building a command) and are not one of the two purposes.
+var Tools = []string{"specreport", "agentreadiness", "cli"}
+
+// CleanPinnedTools keeps the names of known tools, once each, in the bar's order, and drops
+// everything else.
+func CleanPinnedTools(names []string) []string {
+	var out []string
+	for _, tool := range Tools {
+		for _, name := range names {
+			if name == tool {
+				out = append(out, tool)
+				break
+			}
+		}
+	}
+	return out
 }
 
 // LeftBarSections are the sections of the left bar a user may hide, in the bar's order. Workspace,
@@ -48,7 +72,7 @@ func CleanHiddenSections(names []string) []string {
 func DefaultSettings() Settings {
 	return Settings{
 		Theme:            "light",
-		FontSize:         13,
+		FontSize:         14,
 		DefaultTimeoutMs: 30000,
 	}
 }

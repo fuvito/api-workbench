@@ -122,7 +122,7 @@ export function HighlightedInput({
                 )}
               >
                 {item.label}
-                {item.hint && <span className="ml-2 font-sans text-[10px]">{item.hint}</span>}
+                {item.hint && <span className="ml-2 font-sans text-label">{item.hint}</span>}
               </button>
             </li>
           ))}

@@ -2434,3 +2434,41 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** Nothing yet: the contrast numbers come from the tokens, not from a screen. Phase 1a is to extend `light-contrast.spec.ts` to fields, buttons and focus rings in both themes, and to fail when two kinds of element share a style.
 
 **Not done.** No code, no setting changes, no push. Open owner decisions: whether the new-user test runs on today's app first (proposal decision 9, proposed), and whether the name "Workspace" stays (proposed: yes). The new-user test itself is not run.
+
+## 2026-12-25: calm interface, phase 1a (B-230): visible layers, inset fields, one accent, 14 px
+
+**What changed.** The look only; no behaviour, file format or core logic changed. (1) **Surfaces**: the order is now rail, side panel, stage, card, darkest to lightest in dark (before, the stage was the darkest surface and the navigation was lifted above the work). In light the stage is white and the side panel and rail are tinted. (2) **Fields are inset**: dark field edge 4.4:1 on the stage and light 3.9:1 (before 1.5:1 and 2.45:1; WCAG asks 3:1). (3) **Buttons are raised**: a lighter fill and, for the 13 secondary buttons that used the shared pattern, a visible edge (`--color-button-border`). (4) **Type**: the 283 fixed 9, 10 and 11 px sizes in 57 files became `text-label` and `text-caption`, which follow the font-size setting and never go under 11 and 12 px; the default font size is 14 (`DefaultSettings`, the frontend fallbacks, the CSS fallback; saved settings keep their value). (5) **One accent for the rail**: the five per-icon colours are gone; the lit icon uses `--color-accent-text`. (6) **Text tokens**: `--color-accent-text` and `--color-destructive-text` (a step lighter in dark), because the fill colours carry white text and the lighter surfaces would otherwise make them too pale as text. Two faded classes (`text-amber-400/60`, `text-red-400/80`) became solid. (7) The dark colours of POST, DELETE, HEAD and other methods are lighter in `packages/core/httpmethod/colors.json` (shared with the HTML reports); the light colours are unchanged. (8) The landing page rows tighten in a short window, and `narrow-window.spec.ts` now checks "one line", not 32 px.
+
+**What guards it.** `light-contrast.spec.ts`: every text colour class on every background in both themes (it caught the accent, destructive and method colours above), and a new test for the field edge (3:1), button fill, layer steps and border in both themes. `ActivityRail.test.tsx` now asserts one accent. The whole browser suite (268) and the 1829 unit tests pass.
+
+**Not done in phase 1a.** One named style per kind of element (`buttonCls`, `chipCls`, `tagCls`, `badgeCls`, `tabCls`) and the test that fails when two kinds share a style; only the secondary button pattern was given its edge. The 75 uppercase labels were not reduced. The published pictures (`docs/images`, the tip pictures, the user guide) are not regenerated: that happens once, for the release. Long names in the side panel clip a little earlier at 14 px (seen in the Check Conformance "Last result" row); not fixed yet. Dialogs, context menus, toasts and the response toolbar were not audited.
+
+**Behaviour change.** Everyone who has not saved a font size sees 14 px instead of 13, and the whole app looks different. Phases 1b to 4 are not built.
+
+## 2026-12-25: calm interface, phase 1b (B-231), part 1: the Tools entry and the Workspace page without a side panel
+
+**What changed.** (1) **Tools entry.** Spec Report, Agent Readiness and CLI Command Builder are under one **Tools** entry at the bottom of the rail (a menu: arrow keys, Escape, click away; the entry is lit and names the tool while one of its pages is open). A new setting `pinnedTools` (Go `domain.Settings`, cleaned by `CleanPinnedTools`, saved by `SettingsService`) keeps a tool on the bar itself; Settings, Left bar has an **On the bar** box beside each tool. `hiddenSections` is unchanged and wins: a hidden tool is in neither place. No existing settings file needs migrating: nothing is pinned by default, so existing users find the three tools under Tools. (2) **The Workspace page has no side panel** (a deliberate reversal of "every rail icon has a sidebar"). `WorkspaceSidebarPanel`, the page's opening banner (`openSummary`, the dismissal memory) and the scroll-to-card code that only the panel used were deleted. The counts the panel showed (requests, scenarios, specs) moved to one line under the workspace name. The environment choice stays in the status bar.
+
+**What guards it.** `ActivityRail.test.tsx` (the Tools menu, keyboard, pinned, hidden, lit with the tool's name), `SettingsPanel.test.tsx` (pinning), `TestCleanPinnedTools`, `WorkspaceTab.test.tsx` (counts, no banner), and the browser tests `workspace.spec.ts`, `app-shell.spec.ts`, `conformance.spec.ts`, `cli-builder.spec.ts` and `narrow-window.spec.ts`, which reach a tool through the new `openTool` helper. The browser suite (224 without the screenshot specs) and 1826 unit tests pass.
+
+**Not done in phase 1b.** The shared side panel header (title or switch, Run all, `+`, a menu) is not built yet. The published pictures and the tip pictures still show the old rail. The user guide is updated; the website and course notes are not checked.
+
+**Behaviour change.** Everyone sees a Tools entry instead of three tool icons until they pin them. The Workspace page loses its side panel.
+
+## 2026-12-25: calm interface, phase 2 (B-232), part 1: Check Conformance after a run
+
+**What changed.** After a successful run the Check Conformance form folds into one line (spec, environment, address, reads only or reads and writes) with **Change what is checked**; the run button reads **Run again**. A failure is one line in the list (status, operation, first thing wrong, "+N more"); clicking it opens the full explanation (`ProblemCard`: expected, got, where, why, fix, copy as issue) in the right-hand panel above the totals, and **Close** hides it. Blocked and not-answered operations are in the same list, tagged as such. Nothing that was visible is hidden: the verdict, every failing line, the reason counts, the skipped count, the missing-values notice, warnings, and the active environment and write mode (in the folded line) stay on the page. Only the detail text of each failure moved behind a click.
+
+**What guards it.** `ConformanceTab.test.tsx` (fold, Run again repeats the same choices, Change restores the form, one line per failure with its reason, details open on click) and `conformance.spec.ts`.
+
+**Not done.** The same detail panel for the Workspace page and other pages; "Run again" as a second button is not duplicated near the verdict (it is the run row above the results). The generic detail panel component is not extracted yet: it is used once, in this page. The published pictures still show the old page.
+
+**Behaviour change.** The failure cards no longer all show open; the detail of one failure shows at a time.
+
+## 2026-12-25: calm interface, phase 3 (B-233), part 1: the request bar
+
+**What changed.** The request bar had five controls in one row (method, URL, a timeout box, a No redirects tick, Send). The timeout and No redirects now sit under one **Options** button in a small popover (Escape or a click outside closes it). A value that differs from the default is written on the button (`Options 5000 ms · no redirects`), so a closed popover hides nothing that was set. Method, URL and Send stay in the row; the URL keeps the width.
+
+**What guards it.** `RequestEditor.test.tsx` (summary on the button, popover opens and closes, timeout and redirect change callbacks), `request-editor.spec.ts`, `app-shell.spec.ts` (narrow window).
+
+**Not done in phase 3.** Save and a `…` menu in the request header, the response header's hover-only controls, and the unresolved-variable warning review. The pictures of the request page still show the old bar.

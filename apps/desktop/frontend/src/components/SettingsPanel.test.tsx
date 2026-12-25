@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { SettingsPanel, portProblem } from './SettingsPanel'
 import type { AppSettings } from '@/lib/bridge'
 
-const defaults: AppSettings = { theme: 'light', fontSize: 13, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false, telemetryEnabled: false }
+const defaults: AppSettings = { theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false, telemetryEnabled: false }
 
 function setup(settings: AppSettings = defaults, withPreview = true) {
   const h = { onSave: vi.fn(), onReset: vi.fn(), onClose: vi.fn(), onPreview: withPreview ? vi.fn() : undefined }
@@ -23,7 +23,7 @@ describe('SettingsPanel', () => {
   it('starts from the supplied settings and flags nothing as modified at defaults', () => {
     setup()
     expect((screen.getByDisplayValue('Light') as HTMLSelectElement).value).toBe('light')
-    expect(screen.getByText('Font size — 13px')).toBeInTheDocument()
+    expect(screen.getByText('Font size — 14px')).toBeInTheDocument()
     expect(modifiedDots()).toHaveLength(0)
   })
 
@@ -180,6 +180,18 @@ describe('SettingsPanel Dev server ports', () => {
       fireEvent.click(box('CLI Command Builder'))
       expect(box('CLI Command Builder').checked).toBe(true)
       expect(box('Contracts').checked).toBe(false)
+    })
+
+    it('lets a tool be pinned to the bar, saves the choice, and cannot pin a hidden tool', () => {
+      const h = setupLeft()
+      expect(box('Spec Report: on the bar').checked).toBe(false)
+      fireEvent.click(box('CLI Command Builder: on the bar'))
+      fireEvent.click(box('Spec Report: on the bar'))
+      fireEvent.click(screen.getByText('Save'))
+      expect(h.onSave).toHaveBeenCalledWith(expect.objectContaining({ pinnedTools: ['cli', 'specreport'] }))
+      fireEvent.click(box('Agent Readiness'))
+      expect(box('Agent Readiness: on the bar').disabled).toBe(true)
+      expect(screen.queryByRole('checkbox', { name: 'Scenarios: on the bar' })).not.toBeInTheDocument()
     })
 
     it('has presets that only tick the boxes, and marks the one that matches', () => {

@@ -185,6 +185,8 @@ export interface AppSettings {
   // Left bar sections the user chose not to list (explorer, scenarios, conformance, coverage, cli);
   // the Go core keeps only known names. It changes what the bar draws, never what the app can do.
   hiddenSections?: string[]
+  // Tools (specreport, agentreadiness, cli) shown on the bar itself; the others are under the Tools entry
+  pinnedTools?: string[]
 }
 
 export interface HistoryEntry {

@@ -196,7 +196,7 @@ function EditorSection({ title, count, addLabel, onAdd, badge, children }: {
           {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
           {title}
           {count > 0 && (
-            <span className="px-1.5 rounded-full bg-[var(--color-border)] text-[10px] normal-case tracking-normal">{badge ?? count}</span>
+            <span className="px-1.5 rounded-full bg-[var(--color-border)] text-label normal-case tracking-normal">{badge ?? count}</span>
           )}
         </button>
         {!open && addLabel && onAdd && (
@@ -273,7 +273,7 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
       {/* Step header */}
       <div className="px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="shrink-0 w-5 h-5 rounded-full bg-[var(--color-border)] text-[var(--color-muted-foreground)] flex items-center justify-center text-[11px] font-bold">
+          <span className="shrink-0 w-5 h-5 rounded-full bg-[var(--color-border)] text-[var(--color-muted-foreground)] flex items-center justify-center text-caption font-bold">
             {index + 1}
           </span>
           <input
@@ -353,7 +353,7 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
               const h = vars.hint(name)
               const warn = h.kind === 'missing' || h.kind === 'later'
               return (
-                <span key={name} className={cn('text-[10px] font-mono', warn ? 'text-amber-400' : 'text-[var(--color-muted-foreground)]')}>
+                <span key={name} className={cn('text-label font-mono', warn ? 'text-amber-400' : 'text-[var(--color-muted-foreground)]')}>
                   {warn ? `⚠ ${name} ` : name}
                   {!warn && <span className="opacity-50">{h.kind === 'extracted' ? ' ← ' : ' = '}</span>}
                   {h.text}
@@ -454,7 +454,7 @@ export function StepEditorCard({ step, index, isFirst, isLast, onChange, onRemov
               auth={authPayloadToState(step.auth)}
               onChange={a => onChange({ auth: authStateToPayload(a) })}
             />
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               Use a variable such as <code className="font-mono">{'{{token}}'}</code> so the secret is not written into the scenario file.
             </p>
           </div>

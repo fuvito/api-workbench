@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
-import { WorkspaceTab, openSummary } from './WorkspaceTab'
+import { WorkspaceTab } from './WorkspaceTab'
 import type { WorkspaceOverview } from '@/lib/bridge'
 
 const bridge = vi.hoisted(() => ({
@@ -163,25 +163,17 @@ describe('WorkspaceTab', () => {
     expect(await screen.findByText('No scenario has run in this workspace yet.')).toBeInTheDocument()
   })
 
-  it('opens with a reminder naming the environment source and the number of items, and it can be dismissed', async () => {
+  it('says the environment and the attention count once, on the page, and not again in a banner', async () => {
     show({ ...base, attention: [{ id: 'x', severity: 'info', what: 'a', where: 'b', why: 'c', fix: 'd', target: { kind: 'scenario', path: '' } }] })
-    const reminder = await screen.findByTestId('workspace-reminder')
-    expect(reminder).toHaveTextContent('Environment: Staging (remembered) · 1 thing needs attention')
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss reminder' }))
+    await screen.findByTestId('workspace-page')
     expect(screen.queryByTestId('workspace-reminder')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Dismiss reminder' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('env-source')).toBeInTheDocument()
   })
 
-  it('keeps a dismissed reminder dismissed when the tab is closed and opened again, per workspace', async () => {
-    const mine = { ...base, path: '/ws/remount', name: 'remount', attention: [] }
-    const first = show(mine)
-    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss reminder' }))
-    first.unmount()
-    const second = show(mine)
-    await screen.findByText('remount')
-    expect(screen.queryByTestId('workspace-reminder')).not.toBeInTheDocument()
-    second.unmount()
-    show({ ...mine, path: '/ws/other', name: 'other' })
-    expect(await screen.findByTestId('workspace-reminder')).toBeInTheDocument()
+  it('says what the workspace holds, in one line under its name (the side panel used to)', async () => {
+    show({ ...base, requests: 1, scenarios: 8, specs: [] })
+    expect(await screen.findByTestId('workspace-counts')).toHaveTextContent('1 request · 8 scenarios · 0 specs')
   })
 
   it('marks a temporary workspace', async () => {
@@ -202,30 +194,9 @@ describe('WorkspaceTab', () => {
     expect(handlers.onCloseWorkspace).toHaveBeenCalled()
   })
 
-  it('scrolls to the attention card named by the sidebar', () => {
-    const scrolled = vi.fn()
-    Element.prototype.scrollIntoView = scrolled
-    const item = { id: 'x', severity: 'info' as const, what: 'a', where: 'b', why: 'c', fix: 'd', target: { kind: 'scenario' as const, path: '' } }
-    const o = { ...base, attention: [item, { ...item, what: 'second' }] }
-    const { rerender } = show(o)
-    expect(scrolled).not.toHaveBeenCalled()
-    rerender(<WorkspaceTab overview={o} error={null} loading={false} focusAttention={{ index: 1, seq: 1 }} {...handlers} />)
-    expect(scrolled).toHaveBeenCalledTimes(1)
-    expect(scrolled.mock.instances[0]).toHaveAttribute('data-attention-index', '1')
-  })
-
   it('reports a failed read instead of staying blank', async () => {
     render(<WorkspaceTab overview={null} error="boom" loading={false} {...handlers} />)
     expect(await screen.findByRole('alert')).toHaveTextContent('boom')
-  })
-})
-
-describe('openSummary', () => {
-  it('words each environment source and the attention count', () => {
-    expect(openSummary({ ...base, environmentSource: 'chosen' })).toBe('Environment: Staging (chosen) · nothing needs attention')
-    expect(openSummary({ ...base, environmentName: undefined, environmentSource: 'none' })).toBe('Environment: none chosen · nothing needs attention')
-    const two = { ...base, attention: [base.attention, base.attention].flat().concat([{ id: 'a' }, { id: 'b' }] as never) }
-    expect(openSummary(two)).toContain('2 things need attention')
   })
 })
 

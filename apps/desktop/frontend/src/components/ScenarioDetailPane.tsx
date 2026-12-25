@@ -30,7 +30,7 @@ type View = 'definition' | 'result'
 
 function RunFromWarning({ text }: { text: string }) {
   return (
-    <p role="note" className="shrink-0 px-3 py-1 text-[11px] text-amber-400 bg-amber-500/10">
+    <p role="note" className="shrink-0 px-3 py-1 text-caption text-amber-400 bg-amber-500/10">
       {text}
     </p>
   )
@@ -90,7 +90,7 @@ function StepResultStrip({ result, onRunFrom, running }: {
           onClick={() => onRunFrom()}
           disabled={running}
           title="Run scenario from this step"
-          className="shrink-0 mr-2 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 transition-colors disabled:opacity-40"
+          className="shrink-0 mr-2 flex items-center gap-1 px-1.5 py-0.5 rounded text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent)]/10 transition-colors disabled:opacity-40"
         >
           <Play size={9} /> Run from here
         </button>
@@ -149,7 +149,7 @@ function LastRunLine({ result, stale, onOpen, onRunFrom, running }: {
       {result.durationMs > 0 && <span className="text-[var(--color-muted-foreground)]">{result.durationMs} ms</span>}
       {failed > 0 && <span className="text-red-400">{failed} assertion{failed === 1 ? '' : 's'} failed</span>}
       {stale && <span className="text-amber-400">stale: edited since this run</span>}
-      <button type="button" onClick={onOpen} className="ml-auto text-[var(--color-accent)] hover:underline">
+      <button type="button" onClick={onOpen} className="ml-auto text-[var(--color-accent-text)] hover:underline">
         View result
       </button>
       <button
@@ -157,7 +157,7 @@ function LastRunLine({ result, stale, onOpen, onRunFrom, running }: {
         onClick={onRunFrom}
         disabled={running}
         title="Run scenario from this step"
-        className="shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 transition-colors disabled:opacity-40"
+        className="shrink-0 flex items-center gap-1 px-1.5 py-0.5 rounded text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent)]/10 transition-colors disabled:opacity-40"
       >
         <Play size={9} /> Run from here
       </button>
@@ -227,7 +227,7 @@ export function StepDetailPane({
             <>
               <span className={cn('w-1.5 h-1.5 rounded-full', stepResult.skipped ? 'bg-[var(--color-muted-foreground)]' : stepResult.passed ? 'bg-emerald-400' : 'bg-red-400')} />
               {stepResult.statusCode > 0 && <span className={cn('font-mono', statusColor(stepResult.statusCode))}>{stepResult.statusCode}</span>}
-              {isStale && <span className="text-amber-400 text-[10px]">stale</span>}
+              {isStale && <span className="text-amber-400 text-label">stale</span>}
             </>
           )}
         </button>

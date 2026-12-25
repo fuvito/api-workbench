@@ -35,7 +35,7 @@ export function DeleteRequestDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -84,7 +84,7 @@ export function DeleteFolderDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -150,7 +150,7 @@ export function NewFolderDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -213,7 +213,7 @@ export function ImportFromURLDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -259,7 +259,7 @@ export function DiscardChangesDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -309,7 +309,7 @@ export function DeleteScenarioDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -352,7 +352,7 @@ export function ExportSecretsWarningDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>
@@ -440,7 +440,7 @@ export function NewScenarioFromResponseDialog({
             />
             <div className="flex gap-2 justify-end">
               <button type="button" onClick={onCancel}
-                className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors">
+                className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors">
                 Cancel
               </button>
               <button type="button" onClick={onConfirm} disabled={!value.trim()}
@@ -466,7 +466,7 @@ export function NewScenarioFromResponseDialog({
             </select>
             <div className="flex gap-2 justify-end">
               <button type="button" onClick={onCancel}
-                className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors">
+                className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors">
                 Cancel
               </button>
               <button type="button" onClick={() => {
@@ -517,7 +517,7 @@ export function CloseDirtyTabDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Cancel
           </button>

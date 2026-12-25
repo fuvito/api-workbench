@@ -17,7 +17,7 @@ export function FolderRunResults({ state, onSelectFile, onDismiss, onCancel }: {
             : <span className="flex items-center gap-1"><span className="truncate">{state.folderName}</span> <span className="shrink-0 text-[var(--color-muted-foreground)]">— {state.results.filter(r => r.passed).length}/{state.results.length} ok{state.stopped ? ', stopped' : ''}</span></span>}
         </span>
         {state.running && onCancel && (
-          <button type="button" onClick={onCancel} className="shrink-0 text-amber-400 hover:text-amber-300 text-[10px] font-medium transition-colors">Stop</button>
+          <button type="button" onClick={onCancel} className="shrink-0 text-amber-400 hover:text-amber-300 text-label font-medium transition-colors">Stop</button>
         )}
         {!state.running && onDismiss && (
           <button type="button" onClick={onDismiss} className="shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
@@ -41,8 +41,8 @@ export function FolderRunResults({ state, onSelectFile, onDismiss, onCancel }: {
           {r.method && <MethodBadge method={r.method} />}
           <span className="flex-1 truncate text-[var(--color-foreground)]">{r.name}</span>
           {r.error
-            ? <span className="shrink-0 text-[10px] text-red-400 truncate max-w-[80px]" title={r.error}>err</span>
-            : <span className="shrink-0 text-[var(--color-muted-foreground)] text-[10px]">{r.statusCode} · {r.durationMs}ms</span>}
+            ? <span className="shrink-0 text-label text-red-400 truncate max-w-[80px]" title={r.error}>err</span>
+            : <span className="shrink-0 text-[var(--color-muted-foreground)] text-label">{r.statusCode} · {r.durationMs}ms</span>}
         </button>
       ))}
     </div>
@@ -64,7 +64,7 @@ export function RunAllResults({ state, onSelectScenario, onDismiss, onCancel }: 
             : `${state.passed}/${state.total} passed`}
         </span>
         {state.running && onCancel && (
-          <button type="button" onClick={onCancel} className="text-amber-400 hover:text-amber-300 text-[10px] font-medium transition-colors">Stop</button>
+          <button type="button" onClick={onCancel} className="text-amber-400 hover:text-amber-300 text-label font-medium transition-colors">Stop</button>
         )}
         {!state.running && onDismiss && (
           <button type="button" onClick={onDismiss} className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
@@ -85,8 +85,8 @@ export function RunAllResults({ state, onSelectScenario, onDismiss, onCancel }: 
             : <XCircle size={10} className="shrink-0 text-red-400" />}
           <span className="flex-1 truncate text-[var(--color-foreground)]">{r.name}</span>
           {r.error
-            ? <span className="shrink-0 text-[10px] text-red-400">err</span>
-            : <span className="shrink-0 text-[var(--color-muted-foreground)] text-[10px]">{r.durationMs}ms</span>}
+            ? <span className="shrink-0 text-label text-red-400">err</span>
+            : <span className="shrink-0 text-[var(--color-muted-foreground)] text-label">{r.durationMs}ms</span>}
         </button>
       ))}
     </div>

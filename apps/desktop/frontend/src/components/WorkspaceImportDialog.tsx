@@ -62,10 +62,10 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
               {hasConflicts && (
                 <div className="bg-amber-500/5 rounded px-3 py-2 max-h-28 overflow-y-auto">
                   {scan.conflicts.slice(0, 20).map(c => (
-                    <div key={c} className="text-[11px] font-mono text-amber-300/80 truncate">{c}</div>
+                    <div key={c} className="text-caption font-mono text-amber-300/80 truncate">{c}</div>
                   ))}
                   {scan.conflicts.length > 20 && (
-                    <div className="text-[11px] text-amber-400/60 mt-1">…and {scan.conflicts.length - 20} more</div>
+                    <div className="text-caption text-amber-400 mt-1">…and {scan.conflicts.length - 20} more</div>
                   )}
                 </div>
               )}
@@ -142,7 +142,7 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 text-sm rounded font-medium bg-[var(--color-muted)] hover:bg-[var(--color-border)] text-[var(--color-foreground)] transition-colors"
+              className="px-4 py-1.5 text-sm rounded font-medium border border-[var(--color-button-border)] bg-[var(--color-muted)] hover:bg-[var(--color-border)] text-[var(--color-foreground)] transition-colors"
             >
               Done
             </button>

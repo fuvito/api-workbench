@@ -14,7 +14,7 @@ export function WorkspaceEmptyState({ onTryDemo, demoStarting, onNewWorkspace, o
       {onTryDemo && (
         <div className="rounded border border-[var(--color-accent)]/40 bg-[var(--color-accent)]/5 p-3 mb-1">
           <p className="text-xs font-semibold text-[var(--color-foreground)] mb-1">Try the demo</p>
-          <p className="text-[11px] text-[var(--color-muted-foreground)] mb-2.5 leading-relaxed">
+          <p className="text-caption text-[var(--color-muted-foreground)] mb-2.5 leading-relaxed">
             Start a local API server with sample data, open example requests, and explore Clear Signal in one click.
           </p>
           <button

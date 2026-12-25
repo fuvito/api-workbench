@@ -17,7 +17,7 @@ export function FindingView({ f, context = '' }: { f: ConformFinding; context?: 
   return (
     <div className="rounded bg-[var(--color-section)] p-3">
       <p className="text-xs font-semibold text-[var(--color-foreground)]">
-        {f.severity === 'warning' && <span data-testid="finding-warning" className="mr-1.5 rounded border border-amber-500/50 bg-amber-500/10 px-1 py-px text-[10px] font-medium uppercase text-amber-400">Warning</span>}
+        {f.severity === 'warning' && <span data-testid="finding-warning" className="mr-1.5 rounded border border-amber-500/50 bg-amber-500/10 px-1 py-px text-label font-medium uppercase text-amber-400">Warning</span>}
         {f.summary}
       </p>
       <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1 text-xs">
@@ -29,13 +29,13 @@ export function FindingView({ f, context = '' }: { f: ConformFinding; context?: 
         <dt className="text-[var(--color-muted-foreground)]">Why</dt><dd>{f.why}</dd>
         <dt className="text-[var(--color-muted-foreground)]">Fix</dt><dd>{f.fix}</dd>
       </dl>
-      <button type="button" onClick={() => void copy()} className="mt-1.5 rounded border border-[var(--color-border)] px-1.5 py-0.5 text-[11px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]">
+      <button type="button" onClick={() => void copy()} className="mt-1.5 rounded border border-[var(--color-border)] px-1.5 py-0.5 text-caption text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]">
         {copied ? 'Copied' : 'Copy as issue'}
       </button>
       {f.detail && (
         <details className="mt-1.5">
-          <summary className="cursor-pointer text-[11px] text-[var(--color-muted-foreground)]">Technical detail</summary>
-          <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-[11px] text-[var(--color-muted-foreground)]">{f.detail}</pre>
+          <summary className="cursor-pointer text-caption text-[var(--color-muted-foreground)]">Technical detail</summary>
+          <pre className="mt-1 whitespace-pre-wrap break-all font-mono text-caption text-[var(--color-muted-foreground)]">{f.detail}</pre>
         </details>
       )}
     </div>

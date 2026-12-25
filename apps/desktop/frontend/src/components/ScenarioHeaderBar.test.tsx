@@ -84,7 +84,7 @@ describe('ScenarioHeaderBar', () => {
     const select = screen.getByTitle('Environment for this run') as HTMLSelectElement
     expect(select.value).toBe('/e/prod.yaml')
     expect(Array.from(select.options).map(o => o.textContent)).toEqual(['No environment', 'local', 'prod'])
-    expect(select.className).toContain('text-[var(--color-accent)]')
+    expect(select.className).toContain('text-[var(--color-accent-text)]')
     fireEvent.change(select, { target: { value: '/e/local.yaml' } })
     expect(p.onEnvPathChange).toHaveBeenCalledWith('/e/local.yaml')
   })

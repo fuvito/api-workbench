@@ -101,7 +101,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
               ))}
               <div className="flex gap-3 text-xs">
                 <span className="w-20 shrink-0 text-[var(--color-muted-foreground)]">Feedback</span>
-                <button type="button" onClick={() => openExternal(FEEDBACK_URL)} className="text-left text-[var(--color-accent)] hover:underline">
+                <button type="button" onClick={() => openExternal(FEEDBACK_URL)} className="text-left text-[var(--color-accent-text)] hover:underline">
                   Report a problem or suggest an idea
                 </button>
               </div>
@@ -116,7 +116,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     <span className="text-sm font-bold text-[var(--color-foreground)]">v{rel.version}</span>
                     <span className="text-xs text-[var(--color-muted-foreground)]">{rel.date}</span>
                     {idx === 0 && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent)] font-semibold uppercase tracking-wide">
+                      <span className="text-label px-1.5 py-0.5 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent-text)] font-semibold uppercase tracking-wide">
                         Latest
                       </span>
                     )}
@@ -124,7 +124,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                   <ul className="flex flex-col gap-1.5">
                     {rel.items.map(item => (
                       <li key={item} className="flex gap-2 text-xs text-[var(--color-muted-foreground)]">
-                        <span className="shrink-0 mt-px text-[var(--color-accent)]">•</span>
+                        <span className="shrink-0 mt-px text-[var(--color-accent-text)]">•</span>
                         {item}
                       </li>
                     ))}
@@ -141,14 +141,14 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
               <div>
                 <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-2 uppercase tracking-wide">Privacy</h3>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">
+                  <span className="text-label px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">
                     No data leaves your device
                   </span>
                 </div>
                 <p className="text-xs text-[var(--color-muted-foreground)] leading-relaxed">
                   Clear Signal is local-first. There are no accounts, no telemetry, and no cloud sync.
                   Request history is stored only in a local SQLite database
-                  (<code className="font-mono text-[10px]">~/.clrsig/history.db</code>) and is never transmitted anywhere.
+                  (<code className="font-mono text-label">~/.clrsig/history.db</code>) and is never transmitted anywhere.
                   Credentials are never written to history or reports.
                 </p>
               </div>
@@ -156,7 +156,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
               {/* License */}
               <div>
                 <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-2 uppercase tracking-wide">License</h3>
-                <pre className="text-[10px] font-mono text-[var(--color-muted-foreground)] leading-relaxed whitespace-pre-wrap bg-[var(--color-muted)] rounded p-3">
+                <pre className="text-label font-mono text-[var(--color-muted-foreground)] leading-relaxed whitespace-pre-wrap bg-[var(--color-muted)] rounded p-3">
                   {MIT_LICENSE}
                 </pre>
               </div>
@@ -168,12 +168,12 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                   {THIRD_PARTY.map(dep => (
                     <div key={dep.name} className="flex items-baseline gap-3 py-1.5 text-xs">
                       <span className="text-[var(--color-foreground)] shrink-0 w-52">{dep.name}</span>
-                      <span className="text-[var(--color-muted-foreground)] font-mono text-[10px] shrink-0 w-24">{dep.license}</span>
-                      <span className="text-[var(--color-muted-foreground)] text-[10px] truncate">{dep.url}</span>
+                      <span className="text-[var(--color-muted-foreground)] font-mono text-label shrink-0 w-24">{dep.license}</span>
+                      <span className="text-[var(--color-muted-foreground)] text-label truncate">{dep.url}</span>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[10px] text-[var(--color-muted-foreground)]">
+                <p className="mt-3 text-label text-[var(--color-muted-foreground)]">
                   Apache 2.0 licensed dependencies are used unmodified. Full license texts are available at the URLs above.
                 </p>
               </div>
@@ -184,7 +184,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
         {/* Footer */}
         <div className="flex justify-between items-center px-8 py-4 shrink-0">
-          <span className="text-[10px] text-[var(--color-muted-foreground)]">
+          <span className="text-label text-[var(--color-muted-foreground)]">
             © 2026 Fuat Yazar
           </span>
           <button

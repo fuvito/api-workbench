@@ -107,9 +107,9 @@ function MultipartEditor({ fields, onChange, onPickFile }: MultipartEditorProps)
     <div className="flex flex-col gap-1">
       <div className="grid gap-1" style={{ gridTemplateColumns: '16px 1fr 70px 1fr 20px' }}>
         <span />
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Name</span>
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Type</span>
-        <span className="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Value</span>
+        <span className="text-label font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Name</span>
+        <span className="text-label font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Type</span>
+        <span className="text-label font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Value</span>
         <span />
       </div>
 
@@ -173,7 +173,7 @@ function MultipartEditor({ fields, onChange, onPickFile }: MultipartEditorProps)
       <button
         type="button"
         onClick={add}
-        className="flex items-center gap-1 text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors mt-1 w-fit"
+        className="flex items-center gap-1 text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors mt-1 w-fit"
       >
         <Plus size={10} /> Add field
       </button>

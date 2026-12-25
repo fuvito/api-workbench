@@ -68,7 +68,7 @@ function MarkdownBody({ content, theme, onAnchorClick }: {
           <a
             href={href}
             onClick={e => onAnchorClick(href, e)}
-            className="text-[var(--color-accent)] hover:underline"
+            className="text-[var(--color-accent-text)] hover:underline"
           >
             {children}
           </a>
@@ -146,7 +146,7 @@ function HeaderAction({ id, done, label, doneLabel, icon, title, onClick }: {
         'flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium transition-colors',
         isDone
           ? 'bg-emerald-500/15 text-emerald-400'
-          : 'bg-[var(--color-accent)]/10 text-[var(--color-accent)] hover:bg-[var(--color-accent)]/20'
+          : 'bg-[var(--color-accent)]/10 text-[var(--color-accent-text)] hover:bg-[var(--color-accent)]/20'
       )}
     >
       {isDone ? <><CheckCircle2 size={12} /> {doneLabel}</> : <>{icon} {label}</>}

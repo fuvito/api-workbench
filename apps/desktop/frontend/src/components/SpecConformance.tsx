@@ -32,14 +32,14 @@ export function SpecConformance({ steps, specFile }: { steps: StepResult[]; spec
               {(s.specFindings ?? []).map((f, i) => <FindingView key={i} f={f} />)}
             </div>
           ) : (
-            <ul className="list-disc pl-5 font-mono text-[11px] text-red-400">
+            <ul className="list-disc pl-5 font-mono text-caption text-red-400">
               {(s.specViolations ?? []).map((v, i) => <li key={i} className="break-all">{v}</li>)}
             </ul>
           )}
         </div>
       ))}
       {unchecked.length > 0 && (
-        <ul className="text-[11px] text-[var(--color-muted-foreground)]">
+        <ul className="text-caption text-[var(--color-muted-foreground)]">
           {unchecked.map(s => <li key={s.label}>Not checked: {s.label} ({s.specReason})</li>)}
         </ul>
       )}

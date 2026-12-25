@@ -111,7 +111,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
         <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
           <Bot size={15} className="text-sky-400" aria-hidden />
           Agent Readiness
-          <span className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">experimental</span>
+          <span className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 text-label font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">experimental</span>
         </h1>
         <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
           Is an OpenAPI spec described well enough to offer its operations to AI agents as tools, for MCP and other tool-calling?
@@ -147,7 +147,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
               />
               <button type="button" onClick={() => void browse()} className={button}>Browse…</button>
             </div>
-            <span className="text-[11px] text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed. Nothing is read until you press the button.</span>
+            <span className="text-caption text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed. Nothing is read until you press the button.</span>
           </div>
           <div>
             <button type="submit" disabled={!toRead} className={cn(button, 'font-medium')}>Check readiness</button>

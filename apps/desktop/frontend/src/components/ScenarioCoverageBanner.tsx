@@ -22,14 +22,14 @@ export function CoverageBanner({ coverage, accumulated, onReset }: Props) {
   return (
     <div className="shrink-0 px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-card)] flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
           {accumulated ? 'Accumulated Coverage' : 'Spec Coverage'}
         </span>
         <span className={cn('text-xs font-semibold', color)}>
           {primary.covered} / {primary.total} operations ({pct}%)
         </span>
         {accumulated && (
-          <span className="text-[10px] text-[var(--color-muted-foreground)]">
+          <span className="text-label text-[var(--color-muted-foreground)]">
             {accumulated.totalRuns} run{accumulated.totalRuns === 1 ? '' : 's'} · {accumulated.passedRuns} passed · {accumulated.failedRuns} failed
           </span>
         )}
@@ -52,12 +52,12 @@ export function CoverageBanner({ coverage, accumulated, onReset }: Props) {
       </div>
       {/* This run row — only shown when we have both, to highlight what this run contributed */}
       {accumulated && exercised.length > 0 && (
-        <p className="text-[10px] text-[var(--color-muted-foreground)] truncate">
+        <p className="text-label text-[var(--color-muted-foreground)] truncate">
           This run: {exercised.join(' · ')}
         </p>
       )}
       {missed.length > 0 && (
-        <p className="text-[10px] text-[var(--color-muted-foreground)]">
+        <p className="text-label text-[var(--color-muted-foreground)]">
           Not yet covered: {missed.join(' · ')}
         </p>
       )}

@@ -157,12 +157,12 @@ export function WorkspacePanel({
             </div>
           )}
           {explorerError && (
-            <div className="px-2 py-1 text-[10px] text-red-400 bg-red-500/10 truncate" title={explorerError}>
+            <div className="px-2 py-1 text-label text-red-400 bg-red-500/10 truncate" title={explorerError}>
               {explorerError}
             </div>
           )}
           {importError && (
-            <div className="px-2 py-1.5 text-[10px] text-red-400 bg-red-500/10" title={importError}>
+            <div className="px-2 py-1.5 text-label text-red-400 bg-red-500/10" title={importError}>
               Import failed: {importError}
             </div>
           )}

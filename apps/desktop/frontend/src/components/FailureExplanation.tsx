@@ -13,7 +13,7 @@ export function FailureExplanation({ explanation }: { explanation: Explanation }
       <ul className="mt-1 list-disc pl-5">
         {explanation.check.map(c => <li key={c}>{c}</li>)}
       </ul>
-      {explanation.id && <p className="mt-2 font-mono text-[10px] text-[var(--color-muted-foreground)]">{explanation.id}</p>}
+      {explanation.id && <p className="mt-2 font-mono text-label text-[var(--color-muted-foreground)]">{explanation.id}</p>}
     </section>
   )
 }

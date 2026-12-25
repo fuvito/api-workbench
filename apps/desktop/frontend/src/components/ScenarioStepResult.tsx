@@ -82,7 +82,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
             type="button"
             onClick={e => { e.stopPropagation(); onRunFrom() }}
             title="Run scenario from this step"
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] hover:bg-[var(--color-accent)]/10 transition-colors"
+            className="flex items-center gap-1 px-2 py-0.5 rounded text-label font-semibold text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] hover:bg-[var(--color-accent)]/10 transition-colors"
           >
             <Play size={9} /> Run from here
           </button>

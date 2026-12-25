@@ -95,7 +95,7 @@ export function VarValueInput({ value, onChange, placeholder, envVarNames }: Var
                 )}
               >
                 {item.label}
-                {item.hint && <span className="ml-2 font-sans text-[10px]">{item.hint}</span>}
+                {item.hint && <span className="ml-2 font-sans text-label">{item.hint}</span>}
               </button>
             </li>
           ))}
@@ -146,10 +146,10 @@ export function KeyValueEditor({
             onChange={e => onChange(pairs.map(p => ({ ...p, enabled: e.target.checked })))}
             className="shrink-0 accent-[var(--color-accent)] w-3.5 h-3.5 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--color-background)]"
           />
-          <span className="flex-1 text-[10px] text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">
+          <span className="flex-1 text-label text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">
             {keyPlaceholder}
           </span>
-          <span className="flex-1 text-[10px] text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">
+          <span className="flex-1 text-label text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">
             {valuePlaceholder}
           </span>
           <span className="w-4 shrink-0" />
@@ -181,7 +181,7 @@ export function KeyValueEditor({
             type="button"
             onClick={() => remove(pair.id)}
             aria-label="Remove row"
-            className="shrink-0 w-4 flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-destructive)] transition-colors opacity-0 group-hover:opacity-100"
+            className="shrink-0 w-4 flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-destructive-text)] transition-colors opacity-0 group-hover:opacity-100"
           >
             <X size={11} />
           </button>

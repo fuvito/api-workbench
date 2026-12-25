@@ -82,6 +82,7 @@ test.describe('Request editor', () => {
   test('timeout input accepts a value', async ({ page }) => {
     await gotoApp(page)
     // The timeout input has placeholder "default" (0 means use global default)
+    await page.getByRole('button', { name: /^Options/ }).click()
     const timeoutInput = page.getByPlaceholder('default')
     await timeoutInput.fill('5000')
     await expect(timeoutInput).toHaveValue('5000')

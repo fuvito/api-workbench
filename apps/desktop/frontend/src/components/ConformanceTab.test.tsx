@@ -34,6 +34,11 @@ const output = {
   ],
 }
 
+// A failure is one line in the list; its details open beside it, so a test opens the line first.
+function openProblem(key: string) {
+  fireEvent.click(screen.getByRole('button', { name: n => n.startsWith(`${key}: `) }))
+}
+
 async function chooseSpec(onResult?: (summary: unknown) => void) {
   render(<ConformanceTab onResult={onResult} />)
   fireEvent.change(await screen.findByLabelText(/Spec/), { target: { value: '/ws/api.yaml' } })
@@ -89,7 +94,10 @@ describe('ConformanceTab', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     expect(await screen.findByTestId('conform-headline')).toHaveTextContent('1 of 7 operations break the spec')
     const problems = screen.getByRole('region', { name: 'Problems' })
-    const card = within(problems).getByRole('article', { name: 'GET /bad fails' })
+    expect(within(problems).getByText('"price" is text, the spec says number')).toBeInTheDocument()
+    expect(screen.queryByRole('article', { name: 'GET /bad fails' })).not.toBeInTheDocument()
+    openProblem('GET /bad')
+    const card = within(screen.getByRole('region', { name: 'Details' })).getByRole('article', { name: 'GET /bad fails' })
     expect(card).toHaveTextContent('"price" is text, the spec says number')
     expect(card).toHaveTextContent('Expected')
     expect(card).toHaveTextContent('"9.99"')
@@ -129,8 +137,26 @@ describe('ConformanceTab', () => {
       ...output,
       operations: [{ ...output.operations[1], findings: undefined }],
     })
-    fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Run again/ }))
     expect(await screen.findByText('price: expected number')).toBeInTheDocument()
+  })
+
+  it('folds the form into one line after a run, keeps what the run used in view, and Run again repeats it', async () => {
+    await chooseSpec()
+    fireEvent.click(screen.getByRole('checkbox', { name: /write requests/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
+    await screen.findByTestId('conform-headline')
+    const line = screen.getByTestId('conform-run-summary')
+    expect(line).toHaveTextContent('api.yaml')
+    expect(line).toHaveTextContent('Active environment')
+    expect(line).toHaveTextContent('http://localhost:8120')
+    expect(line).toHaveTextContent('reads and writes')
+    expect(screen.queryByLabelText(/Base URL/)).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Run again' }))
+    await waitFor(() => expect(bridge.runConformance).toHaveBeenCalledTimes(2))
+    expect(bridge.runConformance.mock.calls[1][0]).toMatchObject({ allowWrites: true, baseUrl: 'http://localhost:8120' })
+    fireEvent.click(await screen.findByRole('button', { name: 'Change what is checked' }))
+    expect(screen.getByLabelText(/Base URL/)).toHaveValue('http://localhost:8120')
   })
 
   it('blocks a base URL that is not on this computer until the user confirms it', async () => {
@@ -412,6 +438,7 @@ describe('operations that could not be sent', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     expect(await screen.findByTestId('conform-headline')).toHaveTextContent('2 of 7 operations could not be checked')
 
+    openProblem('POST /b')
     const card = screen.getByRole('article', { name: 'POST /b fails' })
     expect(card).toHaveTextContent('NOT SENT')
     expect(card).toHaveTextContent('No value for {{id}}, {{name}}')
@@ -516,6 +543,7 @@ describe('where the problem is', () => {
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     await screen.findByTestId('conform-headline')
 
+    openProblem('GET /inventory')
     const card = screen.getByRole('article', { name: 'GET /inventory fails' })
     expect(within(card).getByTestId('finding-where')).toHaveTextContent('response header "X-Total-Count"')
     expect(within(card).getByTestId('finding-spec')).toHaveTextContent('GET /inventory → response 200 → headers → X-Total-Count')
@@ -526,7 +554,9 @@ describe('where the problem is', () => {
     expect(card).toHaveTextContent('Send it.')
     expect(within(card).getByText('Technical detail')).toBeInTheDocument()
 
+    openProblem('GET /status')
     expect(within(screen.getByRole('article', { name: 'GET /status fails' })).getByTestId('finding-where')).toHaveTextContent('response status 503')
+    openProblem('GET /widgets')
     expect(within(screen.getByRole('article', { name: 'GET /widgets fails' })).getByTestId('finding-spec')).toHaveTextContent('GET /widgets → response 200 → content')
 
     for (const label of ['missing header', 'undeclared status', 'wrong content type']) {
@@ -542,6 +572,7 @@ describe('where the problem is', () => {
     await chooseSpec()
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     await screen.findByTestId('conform-headline')
+    openProblem('GET /bad')
     const card = screen.getByRole('article', { name: 'GET /bad fails' })
     expect(within(card).queryByTestId('finding-where')).not.toBeInTheDocument()
     expect(within(card).queryByTestId('finding-spec')).not.toBeInTheDocument()
@@ -731,6 +762,8 @@ describe('copy a finding as an issue', () => {
     })
     await chooseSpec()
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
+    await screen.findByTestId('conform-headline')
+    openProblem('GET /bad')
     fireEvent.click(await screen.findByRole('button', { name: 'Copy as issue' }))
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
     const text = writeText.mock.calls[0][0] as string
@@ -836,6 +869,7 @@ describe('baselines', () => {
     await waitFor(() => expect(bridge.recordConformBaseline).toHaveBeenCalledWith('/ws/conform-baseline.yaml'))
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Change what is checked' }))
     fireEvent.click(screen.getByText('Options'))
     fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'users' } })
     expect(screen.getByRole('button', { name: 'Record as baseline' })).toBeDisabled()
@@ -902,6 +936,7 @@ describe('operation names', () => {
       expect(screen.getAllByText(`/${name}/{id}`).length).toBeGreaterThan(0)
       expect(document.body.textContent).not.toContain(`/${name}/{{id}}`)
     }
+    openProblem('GET /broken/{id}')
     expect(screen.getByRole('article', { name: 'GET /broken/{id} fails' })).toBeInTheDocument()
     expect(screen.getByText('/older/{{id}}')).toBeInTheDocument()
   })

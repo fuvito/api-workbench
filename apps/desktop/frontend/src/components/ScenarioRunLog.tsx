@@ -41,25 +41,25 @@ function FullStepRow({ step, index }: { step: StepResult; index: number }) {
     )}>
       {/* Step header */}
       <div className="flex items-center gap-2 py-1.5">
-        <span className="text-[9px] text-[var(--color-muted-foreground)] w-4 text-right shrink-0">{index + 1}</span>
+        <span className="text-label text-[var(--color-muted-foreground)] w-4 text-right shrink-0">{index + 1}</span>
         {step.skipped
           ? <MinusCircle size={11} className="text-[var(--color-muted-foreground)] shrink-0" />
           : step.passed
             ? <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
             : <XCircle size={11} className="text-red-400 shrink-0" />}
         <span className={cn(
-          'text-[11px] flex-1 truncate font-medium',
+          'text-caption flex-1 truncate font-medium',
           step.skipped ? 'text-[var(--color-muted-foreground)] italic' : 'text-[var(--color-foreground)]',
         )}>
           {step.label}
         </span>
         {step.statusCode > 0 && (
-          <span className={cn('text-[10px] font-mono tabular-nums shrink-0', statusColor(step.statusCode))}>
+          <span className={cn('text-label font-mono tabular-nums shrink-0', statusColor(step.statusCode))}>
             {step.statusCode}
           </span>
         )}
         {step.durationMs > 0 && (
-          <span className="text-[10px] text-[var(--color-muted-foreground)] tabular-nums shrink-0">
+          <span className="text-label text-[var(--color-muted-foreground)] tabular-nums shrink-0">
             {formatDuration(step.durationMs)}
           </span>
         )}
@@ -67,12 +67,12 @@ function FullStepRow({ step, index }: { step: StepResult; index: number }) {
 
       {/* Error */}
       {step.error && (
-        <p className="text-[10px] text-red-400 pb-1.5 pl-7 break-all">{step.error}</p>
+        <p className="text-label text-red-400 pb-1.5 pl-7 break-all">{step.error}</p>
       )}
 
       {/* Skipped */}
       {step.skipped && (
-        <p className="text-[10px] text-[var(--color-muted-foreground)] italic pb-1.5 pl-7">
+        <p className="text-label text-[var(--color-muted-foreground)] italic pb-1.5 pl-7">
           {skippedText(step.skipReason)}
         </p>
       )}
@@ -86,7 +86,7 @@ function FullStepRow({ step, index }: { step: StepResult; index: number }) {
                 ? <CheckCircle2 size={10} className="shrink-0 text-emerald-400 mt-0.5" />
                 : <XCircle size={10} className="shrink-0 text-red-400 mt-0.5" />}
               <span className={cn(
-                'text-[10px] break-all',
+                'text-label break-all',
                 a.passed ? 'text-[var(--color-muted-foreground)]' : 'text-red-300',
               )}>
                 {a.message}
@@ -100,7 +100,7 @@ function FullStepRow({ step, index }: { step: StepResult; index: number }) {
       {Object.keys(step.extracted ?? {}).length > 0 && (
         <div className="pl-7 pb-1.5 flex flex-col gap-0.5">
           {Object.entries(step.extracted).map(([k, v]) => (
-            <div key={k} className="flex items-center gap-1 text-[10px] group/ext">
+            <div key={k} className="flex items-center gap-1 text-label group/ext">
               <span className="text-violet-400 shrink-0">→ {k}:</span>
               <span className="text-[var(--color-foreground)] font-mono break-all flex-1 truncate">{v}</span>
               <button
@@ -128,30 +128,30 @@ function FullStepRow({ step, index }: { step: StepResult; index: number }) {
 function SummaryStepRow({ step, index }: { step: { label: string; passed: boolean; skipped: boolean; statusCode?: number; durationMs?: number; error?: string }; index: number }) {
   return (
     <div className="flex items-center gap-2 py-1 pl-4 pr-3 border-t border-[var(--color-border)]">
-      <span className="text-[9px] text-[var(--color-muted-foreground)] w-4 text-right shrink-0">{index + 1}</span>
+      <span className="text-label text-[var(--color-muted-foreground)] w-4 text-right shrink-0">{index + 1}</span>
       {step.skipped
         ? <MinusCircle size={11} className="text-[var(--color-muted-foreground)] shrink-0" />
         : step.passed
           ? <CheckCircle2 size={11} className="text-emerald-400 shrink-0" />
           : <XCircle size={11} className="text-red-400 shrink-0" />}
       <span className={cn(
-        'text-[11px] flex-1 truncate',
+        'text-caption flex-1 truncate',
         step.skipped ? 'text-[var(--color-muted-foreground)] italic' : 'text-[var(--color-foreground)]',
       )}>
         {step.label}
       </span>
       {step.statusCode != null && step.statusCode > 0 && (
-        <span className={cn('text-[10px] font-mono tabular-nums shrink-0', statusColor(step.statusCode))}>
+        <span className={cn('text-label font-mono tabular-nums shrink-0', statusColor(step.statusCode))}>
           {step.statusCode}
         </span>
       )}
       {step.durationMs != null && step.durationMs > 0 && (
-        <span className="text-[10px] text-[var(--color-muted-foreground)] tabular-nums shrink-0">
+        <span className="text-label text-[var(--color-muted-foreground)] tabular-nums shrink-0">
           {formatDuration(step.durationMs)}
         </span>
       )}
       {step.error && (
-        <span className="text-[10px] text-red-400 truncate max-w-[120px]" title={step.error}>
+        <span className="text-label text-red-400 truncate max-w-[120px]" title={step.error}>
           {step.error}
         </span>
       )}
@@ -209,29 +209,29 @@ function RunRow({ run, onSelectScenario }: { run: ScenarioRunEntry; onSelectScen
                 : <MinusCircle size={13} className="text-amber-400 shrink-0" aria-label={run.status === 'stopped' ? 'Stopped' : 'Not run'} />
             }
             <span className="text-xs font-medium text-[var(--color-foreground)] flex-1 truncate">{name}</span>
-            <span className="text-[10px] text-[var(--color-muted-foreground)] tabular-nums shrink-0">
+            <span className="text-label text-[var(--color-muted-foreground)] tabular-nums shrink-0">
               {formatDuration(run.durationMs)}
             </span>
           </div>
           <div className="flex items-center gap-2 mt-0.5 pl-5">
-            <span className="text-[10px] text-[var(--color-muted-foreground)]">
+            <span className="text-label text-[var(--color-muted-foreground)]">
               {formatTime(run.executedAt)}
             </span>
-            {run.status !== 'not-run' && <span className="text-[10px] text-emerald-400">{run.stepPassed} passed</span>}
+            {run.status !== 'not-run' && <span className="text-label text-emerald-400">{run.stepPassed} passed</span>}
             {run.stepFailed > 0 && (
-              <span className="text-[10px] text-red-400">{run.stepFailed} failed</span>
+              <span className="text-label text-red-400">{run.stepFailed} failed</span>
             )}
             {run.stepSkipped > 0 && (
-              <span className="text-[10px] text-[var(--color-muted-foreground)]">{run.stepSkipped} skipped</span>
+              <span className="text-label text-[var(--color-muted-foreground)]">{run.stepSkipped} skipped</span>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2 mt-0.5 pl-5 text-[10px] text-[var(--color-muted-foreground)]">
+          <div className="flex flex-wrap items-center gap-x-2 mt-0.5 pl-5 text-label text-[var(--color-muted-foreground)]">
             <span className="font-medium text-[var(--color-foreground)] truncate" title={run.environment.path}>{runEnvironmentLabel(run.environment)}</span>
             {!!run.fromStep && run.status !== 'not-run' && <span className="text-amber-400">from step {run.fromStep + 1}</span>}
             {run.cancelled && <span className="text-amber-400">cancelled</span>}
           </div>
           {run.status === 'not-run' && (
-            <p className="mt-0.5 pl-5 text-[10px] text-amber-400">Not run, nothing was sent: {run.notRunReason}.</p>
+            <p className="mt-0.5 pl-5 text-label text-amber-400">Not run, nothing was sent: {run.notRunReason}.</p>
           )}
         </button>
       </div>
@@ -239,21 +239,21 @@ function RunRow({ run, onSelectScenario }: { run: ScenarioRunEntry; onSelectScen
       {open && (
         <div className="bg-[var(--color-card)] pb-1">
           {!!run.targets?.length && (
-            <p className="pl-4 pr-3 pt-1 text-[10px] text-[var(--color-muted-foreground)] break-all">Sent to {run.targets.join(', ')}</p>
+            <p className="pl-4 pr-3 pt-1 text-label text-[var(--color-muted-foreground)] break-all">Sent to {run.targets.join(', ')}</p>
           )}
           {run.seed !== undefined && (
-            <p className="pl-4 pr-3 pt-1 text-[10px] text-[var(--color-muted-foreground)]">Random values used seed <span className="font-mono">{run.seed}</span></p>
+            <p className="pl-4 pr-3 pt-1 text-label text-[var(--color-muted-foreground)]">Random values used seed <span className="font-mono">{run.seed}</span></p>
           )}
           {fullResult === 'loading' && (
-            <p className="pl-4 py-2 text-[10px] text-[var(--color-muted-foreground)]">Loading…</p>
+            <p className="pl-4 py-2 text-label text-[var(--color-muted-foreground)]">Loading…</p>
           )}
           {steps !== null ? (
             steps.length > 0
               ? steps.map((step, i) => <FullStepRow key={i} step={step} index={i} />)
-              : <p className="pl-4 py-2 text-[10px] text-[var(--color-muted-foreground)]">No step detail available.</p>
+              : <p className="pl-4 py-2 text-label text-[var(--color-muted-foreground)]">No step detail available.</p>
           ) : fullResult !== 'loading' && (
             <>
-              <p className="pl-4 pr-3 py-1 text-[10px] text-[var(--color-muted-foreground)]">
+              <p className="pl-4 pr-3 py-1 text-label text-[var(--color-muted-foreground)]">
                 Summary only. Full request and response detail is not saved for this run.
               </p>
               {run.steps.map((step, i) => <SummaryStepRow key={i} step={step} index={i} />)}
@@ -297,7 +297,7 @@ export function ScenarioRunLog({ workspacePath, refreshTrigger, onSelectScenario
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="shrink-0 flex items-center justify-between px-3 py-2 bg-[var(--color-background)]">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
           Run Log
         </span>
         <button
@@ -315,7 +315,7 @@ export function ScenarioRunLog({ workspacePath, refreshTrigger, onSelectScenario
           <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
             <ScrollText size={20} className="text-[var(--color-muted-foreground)] opacity-30" />
             <p className="text-xs text-[var(--color-muted-foreground)]">No runs yet</p>
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               Run a scenario to see it here
             </p>
           </div>

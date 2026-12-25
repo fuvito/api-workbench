@@ -29,7 +29,6 @@ import {AgentReadinessSidebarPanel} from '@/components/AgentReadinessSidebarPane
 import {WorkspaceTab} from '@/components/WorkspaceTab'
 import type {StartAction} from '@/components/WorkspaceStart'
 import type {SidebarRequest} from '@/types'
-import {WorkspaceSidebarPanel} from '@/components/WorkspaceSidebarPanel'
 import {ConformanceSidebarPanel} from '@/components/ConformanceSidebarPanel'
 import type {ConformSummary} from '@/components/ConformanceSidebarPanel'
 import {CliBuilderSidebarPanel} from '@/components/CliBuilderSidebarPanel'
@@ -356,12 +355,6 @@ export default function App() {
     setConformRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...choice }))
     tabs.openConformanceTab()
   }
-  const [focusAttention, setFocusAttention] = useState<{ index: number; seq: number }>()
-  function showAttention(index: number) {
-    tabs.openWorkspaceTab()
-    setFocusAttention(prev => ({ index, seq: (prev?.seq ?? 0) + 1 }))
-  }
-
   // Workspace export / import
   const [pendingImport, setPendingImport] = useState<ScanImportResult | null>(null)
   const [showBundleImport, setShowBundleImport] = useState(false)
@@ -540,7 +533,7 @@ export default function App() {
       {appError && (
         <div className="shrink-0 px-4 py-2 bg-red-500/15 flex items-center gap-2 text-sm text-red-400">
           <span className="flex-1">{appError}</span>
-          <button type="button" onClick={() => setAppError(null)} className="text-red-400/80 hover:text-red-400 transition-colors text-xs">Dismiss</button>
+          <button type="button" onClick={() => setAppError(null)} className="text-red-400 hover:text-red-400 transition-colors text-xs">Dismiss</button>
         </div>
       )}
 
@@ -782,9 +775,11 @@ export default function App() {
               demoRunning={demo.demoRunning}
               onStopDemo={demo.handleStopDemo}
               hidden={settings.settings.hiddenSections}
+              pinned={settings.settings.pinnedTools}
             />
 
-            {sidebarOpen && (
+            {/* The Workspace page has no side panel: it would only repeat the page. */}
+            {sidebarOpen && railTab !== 'workspace' && (
               <>
                 <aside
                   data-testid="sidebar"
@@ -841,19 +836,6 @@ export default function App() {
                       tabs.openCoverageTab()
                       setCoverageRefreshTrigger(t => t + 1)
                     }}
-                    workspacePanel={
-                      <WorkspaceSidebarPanel
-                        overview={workspaceOverview.overview}
-                        error={workspaceOverview.error}
-                        loading={workspaceOverview.loading}
-                        onRefresh={() => void workspaceOverview.reload()}
-                        environments={workspace.environments}
-                        activeEnvPath={workspace.activeEnv?.path ?? ''}
-                        onEnvChange={workspace.handleEnvChange}
-                        onShowAttention={showAttention}
-                        onShowIcon={handleRailTabClick}
-                      />
-                    }
                     conformancePanel={
                       <ConformanceSidebarPanel
                         workspacePath={workspace.workspacePath}
@@ -983,7 +965,6 @@ export default function App() {
                       error={workspaceOverview.error}
                       loading={workspaceOverview.loading}
                       onRefresh={() => void workspaceOverview.reload()}
-                      focusAttention={focusAttention}
                       onOpenScenario={(path, name) => tabs.openScenarioAsTab(path, name)}
                       onOpenContracts={specRef => {
                         setSelectedCoverageSpecFile(specRef)

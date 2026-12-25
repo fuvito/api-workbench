@@ -15,7 +15,7 @@ export function ScenarioRunInfo({ result }: { result: ScenarioResult }) {
         </p>
       )}
       {vars.length > 0 && (
-        <div className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-[11px]">
+        <div className="flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-caption">
           {vars.map(v => (
             <span key={v.name} className="text-[var(--color-muted-foreground)]">
               {v.name} = <span className="text-[var(--color-foreground)]">{v.value}</span>
@@ -24,7 +24,7 @@ export function ScenarioRunInfo({ result }: { result: ScenarioResult }) {
         </div>
       )}
       {hasSeed && (
-        <p className="text-[11px] text-[var(--color-muted-foreground)]">
+        <p className="text-caption text-[var(--color-muted-foreground)]">
           Random values used seed <span className="font-mono text-[var(--color-foreground)]">{result.seed}</span>
           {' '}— replay with <span className="font-mono">clrsig run --seed {result.seed}</span>
         </p>

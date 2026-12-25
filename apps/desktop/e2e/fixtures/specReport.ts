@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { openTool } from './test.js'
 
 // What the app's service answers for clrsig/fixtures/refused-spec-two-faults.yaml of the sandbox.
 const REPORT = {
@@ -57,7 +58,7 @@ export async function showSpecReport(page: Page) {
     const go = (window as unknown as { go: { main: { ConformanceService: Record<string, unknown> } } }).go
     go.main.ConformanceService['SpecReport'] = () => Promise.resolve(data)
   }, REPORT)
-  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Spec Report' }).click()
+  await openTool(page, 'Spec Report')
   const report = page.getByTestId('spec-report-page')
   await report.getByLabel('Or any spec, by address or file').fill('/work/fixtures/refused-spec-two-faults.yaml')
   await report.getByRole('button', { name: 'Show report' }).click()

@@ -52,12 +52,12 @@ export function StepListPanel({
               : 'bg-[var(--color-section)] border-l-[var(--color-muted-foreground)]/40 hover:bg-[var(--color-muted)]',
           )}
         >
-          <SlidersHorizontal size={14} className={cn('shrink-0', setupSelected ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]')} />
-          <span className={cn('text-xs font-bold uppercase tracking-wider', setupSelected ? 'text-[var(--color-accent)]' : 'text-[var(--color-foreground)]')}>
+          <SlidersHorizontal size={14} className={cn('shrink-0', setupSelected ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]')} />
+          <span className={cn('text-xs font-bold uppercase tracking-wider', setupSelected ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-foreground)]')}>
             Setup
           </span>
           {variableCount > 0 && (
-            <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-[10px] text-[var(--color-muted-foreground)]">
+            <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-label text-[var(--color-muted-foreground)]">
               {variableCount} {variableCount === 1 ? 'variable' : 'variables'}
             </span>
           )}
@@ -72,11 +72,11 @@ export function StepListPanel({
       )}
 
       <div className="shrink-0 flex items-center gap-2 px-3 py-2 bg-[var(--color-background)]">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
           Steps
         </span>
         {steps.length > 0 && (
-          <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-[10px] text-[var(--color-muted-foreground)]">{steps.length}</span>
+          <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-label text-[var(--color-muted-foreground)]">{steps.length}</span>
         )}
       </div>
 
@@ -118,7 +118,7 @@ export function StepListPanel({
             onClick={onAddStep}
             className="w-full flex items-center gap-2 px-3 py-2.5 text-left border-l-2 border-transparent opacity-70 hover:opacity-100 hover:bg-[var(--color-muted)] transition-colors"
           >
-            <span className="shrink-0 w-5 h-5 rounded-full border border-dashed border-[var(--color-muted-foreground)] flex items-center justify-center text-[11px] text-[var(--color-muted-foreground)]">1</span>
+            <span className="shrink-0 w-5 h-5 rounded-full border border-dashed border-[var(--color-muted-foreground)] flex items-center justify-center text-caption text-[var(--color-muted-foreground)]">1</span>
             <span className="flex items-center gap-1 text-xs italic text-[var(--color-muted-foreground)]">
               <Plus size={11} /> Start here
             </span>

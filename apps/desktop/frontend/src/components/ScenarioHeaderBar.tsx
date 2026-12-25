@@ -78,7 +78,7 @@ export function ScenarioHeaderBar({
           className={cn(
             'min-w-0 max-w-[12rem] truncate text-xs rounded px-2 py-0.5 border outline-none cursor-pointer',
             'bg-[var(--color-input)] border-[var(--color-input-border)]',
-            selectedEnvPath ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]',
+            selectedEnvPath ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]',
           )}
         >
           <option value="">No environment</option>

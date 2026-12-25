@@ -41,30 +41,30 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
           {t.title}
         </span>
         <span className={cn(
-          'shrink-0 text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded',
+          'shrink-0 text-label font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded',
           CATEGORY_COLORS[t.category] ?? CATEGORY_COLORS['Other'],
         )}>
           {t.category}
         </span>
       </div>
 
-      <p className="text-[11px] text-[var(--color-muted-foreground)] leading-relaxed flex-1">
+      <p className="text-caption text-[var(--color-muted-foreground)] leading-relaxed flex-1">
         {t.description}
       </p>
 
       <div className="flex items-center gap-1.5 flex-wrap">
         {t.tags?.map(tag => (
-          <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-[var(--color-muted)] text-[var(--color-muted-foreground)]">
+          <span key={tag} className="text-label px-1.5 py-0.5 rounded bg-[var(--color-muted)] text-[var(--color-muted-foreground)]">
             {tag}
           </span>
         ))}
-        <span className="ml-auto text-[10px] text-[var(--color-muted-foreground)]">
+        <span className="ml-auto text-label text-[var(--color-muted-foreground)]">
           {t.stepCount} {t.stepCount === 1 ? 'step' : 'steps'}
         </span>
       </div>
 
       {t.note && (
-        <p className="text-[10px] text-amber-400/80 bg-amber-400/5 rounded px-2 py-1 leading-relaxed">
+        <p className="text-label text-amber-400/80 bg-amber-400/5 rounded px-2 py-1 leading-relaxed">
           {t.note}
         </p>
       )}
@@ -140,7 +140,7 @@ export function ScenarioTemplateGallery({ templates, loading, onUse, onClose }: 
       <div className="relative flex flex-col w-[720px] max-w-[95vw] max-h-[82vh] rounded-lg bg-[var(--color-section)] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center gap-3 px-4 py-3 shrink-0">
-          <BookOpen size={15} className="text-[var(--color-accent)] shrink-0" />
+          <BookOpen size={15} className="text-[var(--color-accent-text)] shrink-0" />
           <span className="font-semibold text-sm text-[var(--color-foreground)]">Scenario templates</span>
           <div className="flex-1" />
           <button
@@ -176,7 +176,7 @@ export function ScenarioTemplateGallery({ templates, loading, onUse, onClose }: 
                 type="button"
                 onClick={() => setCategory(cat)}
                 className={cn(
-                  'px-2 py-1 rounded text-[10px] font-semibold transition-colors',
+                  'px-2 py-1 rounded text-label font-semibold transition-colors',
                   category === cat
                     ? 'bg-[var(--color-accent)] text-white'
                     : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',

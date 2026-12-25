@@ -56,7 +56,7 @@ export function WorkspacePanelHeader({
             type="button"
             onClick={() => setImportMenuOpen(v => !v)}
             disabled={importing}
-            className="flex items-center gap-0.5 text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] transition-colors disabled:opacity-40"
+            className="flex items-center gap-0.5 text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors disabled:opacity-40"
             title="Import collection"
             aria-label="Import collection"
           >
@@ -91,7 +91,7 @@ export function WorkspacePanelHeader({
           <button
             type="button"
             onClick={onPasteToRoot}
-            className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] transition-colors"
+            className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors"
             title="Paste here (workspace root)"
             aria-label="Paste here (workspace root)"
           >

@@ -26,7 +26,7 @@ function Files({ title, names }: { title: string; names: string[] }) {
   return (
     <details open={names.length <= 8}>
       <summary className="cursor-pointer text-xs font-medium">{title} ({names.length})</summary>
-      <ul aria-label={title} className="mt-1 max-h-32 overflow-auto text-[11px] font-mono text-[var(--color-muted-foreground)]">
+      <ul aria-label={title} className="mt-1 max-h-32 overflow-auto text-caption font-mono text-[var(--color-muted-foreground)]">
         {names.map(n => <li key={n}>{n}</li>)}
       </ul>
     </details>
@@ -40,7 +40,7 @@ function Needed({ result }: { result: SpecStartResult }) {
       <p className="text-xs">
         You still need to give {result.needed.length === 1 ? 'this value' : 'these values'} in <code>environments/local.yaml</code>, where {result.needed.length === 1 ? 'it is' : 'they are'} listed as comments. Until then the operations that need them are not sent.
       </p>
-      <ul aria-label="Values still needed" className="text-[11px] text-[var(--color-muted-foreground)]">
+      <ul aria-label="Values still needed" className="text-caption text-[var(--color-muted-foreground)]">
         {result.needed.map(v => (
           <li key={v.name}>
             <code className="text-[var(--color-foreground)]">{v.name}</code>{v.secret ? ' (a credential)' : ''}
@@ -69,7 +69,7 @@ function Smoke({ result, made }: { result: SpecStartResult; made: boolean }) {
       {result.leftOut.length > 0 && (
         <details>
           <summary className="cursor-pointer text-xs font-medium">Left out, and why ({result.leftOut.length})</summary>
-          <ul aria-label="Left out" className="mt-1 max-h-32 overflow-auto text-[11px] text-[var(--color-muted-foreground)]">
+          <ul aria-label="Left out" className="mt-1 max-h-32 overflow-auto text-caption text-[var(--color-muted-foreground)]">
             {[...reasons].map(([reason, operations]) => (
               <li key={reason}>
                 <span className="text-[var(--color-foreground)]">{reason}</span>
@@ -156,7 +156,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
       <div role="dialog" aria-modal="true" aria-label="Start from a spec" className="flex flex-col w-full max-w-2xl max-h-[90vh] rounded-lg bg-[var(--color-section)] shadow-2xl">
         <div className="flex items-center gap-3 px-5 py-3 shrink-0">
-          <FileCode size={16} className="text-[var(--color-accent)] shrink-0" aria-hidden />
+          <FileCode size={16} className="text-[var(--color-accent-text)] shrink-0" aria-hidden />
           <h2 className="text-sm font-semibold text-[var(--color-foreground)]">{done ? 'Workspace made' : 'Start from a spec'}</h2>
         </div>
 
@@ -205,7 +205,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                     <input id="start-server" value={server} spellCheck={false} list="start-servers" placeholder="http://localhost:8080"
                       onChange={e => setServer(e.target.value)} className={cn(inputCls, 'text-xs font-mono')} />
                     <datalist id="start-servers">{info.servers.map(s => <option key={s} value={s} />)}</datalist>
-                    <p className="text-[11px] text-[var(--color-muted-foreground)]">
+                    <p className="text-caption text-[var(--color-muted-foreground)]">
                       {info.servers.length === 0 ? 'The spec declares no full address: type one.' : info.servers.length === 1 ? 'The address the spec declares. Change it if you test another server.' : `The spec declares ${info.servers.length} addresses: ${info.servers.join(', ')}`}
                     </p>
                   </div>
