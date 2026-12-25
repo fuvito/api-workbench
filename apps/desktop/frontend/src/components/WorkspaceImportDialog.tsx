@@ -31,8 +31,8 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-[var(--color-section)] rounded-lg shadow-xl w-[480px] max-w-[90vw] flex flex-col">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+      <div className="bg-[var(--color-section)] rounded-lg shadow-2xl w-[480px] max-w-[90vw] flex flex-col">
 
         {/* Header */}
         <div className="flex items-center gap-3 px-5 py-4">

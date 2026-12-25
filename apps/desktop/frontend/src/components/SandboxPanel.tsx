@@ -310,8 +310,8 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div role="dialog" aria-modal="true" aria-label="API Sandbox" className="flex h-full w-full max-w-[1800px] flex-col overflow-hidden rounded-xl bg-[var(--color-section)] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div role="dialog" aria-modal="true" aria-label="API Sandbox" className="flex h-full w-full max-w-[1800px] flex-col overflow-hidden rounded-lg bg-[var(--color-section)] shadow-2xl">
         <header className="flex items-center gap-3 px-4 py-3">
           <FlaskConical size={18} className="shrink-0 text-violet-400" aria-hidden />
           <div className="min-w-0 flex-1">

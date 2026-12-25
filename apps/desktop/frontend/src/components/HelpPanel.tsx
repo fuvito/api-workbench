@@ -264,13 +264,13 @@ export function HelpPanel({ onClose, initialTab = 'guide', theme = 'dark' }: Pro
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/60"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
       {/* The panel takes most of the window, so wide tables (the catalog's) and long guides use the room there is; the cap keeps it from stretching across a very large screen. */}
       <div
         data-testid="help-panel"
-        className="flex flex-col w-[90vw] max-w-[1800px] max-h-[90vh] rounded-xl shadow-2xl bg-[var(--color-section)]"
+        className="flex flex-col w-[90vw] max-w-[1800px] max-h-[90vh] rounded-lg shadow-2xl bg-[var(--color-section)]"
       >
 
         {/* Header */}

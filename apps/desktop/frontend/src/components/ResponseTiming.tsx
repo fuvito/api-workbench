@@ -40,10 +40,10 @@ export function TimingDialog({ timing, total, onClose }: {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div className="bg-[var(--color-section)] rounded-xl shadow-2xl w-[480px] flex flex-col">
+      <div className="bg-[var(--color-section)] rounded-lg shadow-2xl w-[480px] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3">
           <div className="flex items-center gap-2">

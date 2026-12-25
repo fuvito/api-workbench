@@ -57,8 +57,8 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
   const picture = tip.picture ? `/tips/${tip.picture}-${theme === 'light' ? 'light' : 'dark'}.png` : ''
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
-      <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tips" className="flex h-[34rem] max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-[var(--color-section)] shadow-2xl outline-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+      <div ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Tips" className="flex h-[34rem] max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-lg bg-[var(--color-section)] shadow-2xl outline-none">
         <header className="flex items-center gap-2 px-4 py-2.5">
           <Lightbulb size={16} className="shrink-0 text-amber-400" aria-hidden />
           <span className="text-sm font-semibold">Tips</span>

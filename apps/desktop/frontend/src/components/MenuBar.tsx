@@ -151,7 +151,7 @@ export function MenuBar({ menus }: { menus: MenuDef[] }) {
             <ul
               role="menu"
               aria-label={menu.label}
-              className="absolute left-0 top-full mt-px w-52 bg-[var(--color-card)] border border-[var(--color-border)] rounded shadow-xl py-1"
+              className="absolute left-0 top-full mt-px w-52 bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-xl py-1"
             >
               {(() => {
                 let navCount = 0
@@ -190,7 +190,7 @@ export function MenuBar({ menus }: { menus: MenuDef[] }) {
                         {!item.disabled && item.items.length > 0 && (
                           <ul
                             role="menu"
-                            className="absolute left-full top-0 min-w-[220px] max-h-72 overflow-y-auto bg-[var(--color-card)] border border-[var(--color-border)] rounded shadow-xl py-1 hidden group-hover:block group-focus-within:block"
+                            className="absolute left-full top-0 min-w-[220px] max-h-72 overflow-y-auto bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-xl py-1 hidden group-hover:block group-focus-within:block"
                           >
                             {item.items.map((sub, si) =>
                               sub.kind === 'separator' ? (

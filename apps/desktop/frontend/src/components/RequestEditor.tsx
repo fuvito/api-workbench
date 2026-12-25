@@ -128,7 +128,7 @@ export function RequestEditor({
             {optionsSummary && <span data-testid="request-options-summary" className="text-[var(--color-accent-text)] font-medium">{optionsSummary}</span>}
           </button>
           {optionsOpen && (
-            <div role="dialog" aria-label="Request options" className="absolute right-0 top-full z-30 mt-1 w-72 rounded border border-[var(--color-border)] bg-[var(--color-card)] p-3 shadow-xl flex flex-col gap-3">
+            <div role="dialog" aria-label="Request options" className="absolute right-0 top-full z-30 mt-1 w-72 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-3 shadow-xl flex flex-col gap-3">
               <div className="flex flex-col gap-1" title="Per-request timeout: 0 uses the global default from Settings">
                 <label htmlFor="request-timeout" className="text-xs font-medium">Timeout</label>
                 <div className="flex items-center gap-1">

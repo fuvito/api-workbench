@@ -16,9 +16,9 @@ export function ScenarioStatsDialog({ result, onClose }: Props) {
   const maxMs = Math.max(...steps.map(s => s.durationMs ?? 0), 1)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
       onClick={onClose}>
-      <div className="bg-[var(--color-section)] rounded-lg shadow-xl w-[540px] max-h-[70vh] flex flex-col overflow-hidden"
+      <div className="bg-[var(--color-section)] rounded-lg shadow-2xl w-[540px] max-h-[70vh] flex flex-col overflow-hidden"
         onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-4 py-3">
           <h3 className="text-sm font-semibold text-[var(--color-foreground)]">Run Statistics</h3>
