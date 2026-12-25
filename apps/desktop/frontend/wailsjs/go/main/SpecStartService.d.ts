@@ -4,6 +4,8 @@ import {main} from '../models';
 
 export function Create(arg1:main.SpecStartInputIO):Promise<main.SpecStartResultIO>;
 
+export function FindSpecBehindPage(arg1:string):Promise<main.SpecDiscoveryIO>;
+
 export function Inspect(arg1:string):Promise<main.SpecStartInfoIO>;
 
 export function PickFolder():Promise<string>;

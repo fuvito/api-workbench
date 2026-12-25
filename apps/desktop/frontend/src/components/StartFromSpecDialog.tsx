@@ -5,6 +5,7 @@ import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from 
 import { inputCls } from '@/lib/styles'
 import { createFromSpec, inspectStartSpec, pickSpecStartFile, pickSpecStartFolder, previewSpecStart } from '@/lib/bridge'
 import type { SpecStartInfo, SpecStartResult } from '@/lib/bridge'
+import { SpecPageFinder } from './SpecPageFinder'
 
 /** What to do with the workspace once it is open. */
 export type SpecStartNext = { check?: boolean; run?: string[] }
@@ -192,6 +193,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                   <button type="button" onClick={() => void read(source)} disabled={!!busy || !source.trim()} className={sideCls}>Read spec</button>
                 </div>
                 {info?.error && <p role="alert" className="text-xs text-red-400">{info.error}</p>}
+                <SpecPageFinder address={source} error={info?.error ?? ''} onChoose={address => { setSource(address); setInfo(null) }} />
                 {info && !info.error && (
                   <p data-testid="spec-info" className="text-xs">
                     <b>{info.title || 'Untitled'}</b> {info.version}: {info.operations} {info.operations === 1 ? 'operation' : 'operations'}, {info.reads} of them reading.

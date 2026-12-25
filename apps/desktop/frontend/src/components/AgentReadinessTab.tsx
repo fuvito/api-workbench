@@ -5,6 +5,7 @@ import type { AgentGroup, AgentReadiness, CliFile, SpecSource } from '@/lib/brid
 import { cn } from '@/lib/utils'
 import { buttonCls as baseButtonCls, badgeCls } from '@/lib/styles'
 import { LargeSpecsNote } from './LargeSpecsNote'
+import { SpecPageFinder } from './SpecPageFinder'
 
 /** A spec another page asks this one to read. A new id asks again. */
 export type AgentReadinessRequest = SpecSource & { id: number; /** Only choose the spec, as the sidebar does: the page reads it when asked */ select?: boolean }
@@ -168,6 +169,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
         )}
 
         {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
+        <SpecPageFinder address={typed} error={error} onChoose={address => { setTyped(address); setChoice(''); setSource(null); setError('') }} />
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
         {report && <Report report={report} onDownload={item => void download(item)} />}
       </div>

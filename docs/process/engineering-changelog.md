@@ -2680,3 +2680,12 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `discover_test.go` against local servers that play Swagger UI (inline, `urls` list, `swagger-initializer.js`), ReDoc, Springdoc, FastAPI and a page that names nothing; another host is listed and not fetched; nothing found says what was tried; the request, size and private-address limits; a redirect off the host is shown; no credentials are sent.
 
 **Not done.** Nothing calls it yet: the list in the app (phase 3) and the candidates in `clrsig` (phase 4). A spec embedded in a script and Stoplight Elements are out of the first version.
+
+
+## 2026-12-25: B-228 phase 3: the app finds the spec behind a documentation page
+
+**What changed.** `SpecStartService.FindSpecBehindPage(address)` (Wails) calls `openapi.FindSpecCandidates`; `bridge.findSpecBehindPage`. One component, `SpecPageFinder`, shows under a spec address that was refused as a web page (the error mentions `(HTML)`, as the core's message does; a test keeps the two in step): a button, then the candidates with title, version and operations, marks for another host (not read) and the Petstore example, and **Use this address**, which only fills the field. Used in Start from a spec, Spec Report and Agent Readiness: the three screens with a typed address. (Check Conformance only picks from the workspace's specs, so it has none.) If nothing is found it lists what was tried and says how to find the link by hand.
+
+**What guards it.** `SpecPageFinder.test.tsx` (looks only when asked, chooses nothing, marks, nothing found, a failed search), `SpecReportTab.test.tsx` (the screen path), `TestFindSpecBehindPageListsCandidatesAndPicksNone` (service). Bindings generated with `wails generate module`.
+
+**Not done.** Phase 4: `clrsig` lists candidates for a page address and stops.
