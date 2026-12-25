@@ -2658,3 +2658,14 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **Behaviour change.** Captions that were `text-xs` or `text-caption` are now the `label` size (11 px at the default setting, still scaled by the font size setting) and use the same letter-spacing; the three captions of the Workspace page that were foreground colour are muted like the rest; the template gallery's category tag is sentence case.
 
 **Not done.** The number of uppercase captions is the same, only their look is one; reducing them (sentence-case headings inside pages) is a separate decision for the owner after seeing the running app.
+
+
+## 2026-12-25: B-228 phase 1: the web-page error says how to find the spec's link
+
+**What changed.** The error for an address that is a web page (`ErrWebPage`, CS-SPEC-004) now also says how to find the spec behind a documentation page: look for a link under the page's title, or reload with the browser's developer tools open and filter the Network tab by json or yaml. The GitHub Raw-button advice stays. One message, so the app (Start from a spec, Spec Report, Agent Readiness, Check Conformance), `clrsig` and the MCP server all say it.
+
+**Why.** First phase of [find the spec behind a docs page](../enhancements/2026-12-25-find-spec-behind-a-docs-page.md), accepted by the owner the same day: it helps now, before the discovery of the next phases exists.
+
+**What guards it.** `TestAWebPageIsSaidToBeOne` checks both pieces of advice; `what-we-check.md` CS-SPEC-004 updated.
+
+**Not done.** Phases 2 to 4 (discovery in the core, the list in the app, candidates in `clrsig`).

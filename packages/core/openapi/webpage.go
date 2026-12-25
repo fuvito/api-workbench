@@ -9,7 +9,7 @@ import (
 
 // ErrWebPage is returned for a document that is a web page. The YAML or JSON error such a page would give
 // (a line of its styling) says nothing about what to do.
-var ErrWebPage = errors.New("this is a web page (HTML), not an OpenAPI document. Give the address of the file itself, one that shows only the YAML or JSON in a browser (on GitHub, the address behind the file's Raw button); if you saved the file from a browser, save the file rather than the page")
+var ErrWebPage = errors.New("this is a web page (HTML), not an OpenAPI document. Give the address of the file itself, one that shows only the YAML or JSON in a browser. On a documentation page (Swagger UI, ReDoc), look for a link to the spec under the page's title, or open the browser's developer tools, reload the page and filter the Network tab by json or yaml. On GitHub, use the address behind the file's Raw button. If you saved the file from a browser, save the file rather than the page")
 
 // IsWebPage reports whether data is an HTML page: no YAML or JSON document starts that way.
 func IsWebPage(data []byte) bool {

@@ -1,6 +1,6 @@
 # Find the spec behind a documentation page (B-228)
 
-**Status:** Proposed (2026-12-25)
+**Status:** Accepted (2026-12-25), phase 1 in progress
 **Owner request:** 2026-12-03, "add this to the backlog, we will work on this".
 
 ## 1. Summary
@@ -96,4 +96,5 @@ User guide (where a spec address is asked), `what-we-check.md` if a new check ID
 
 | Date | Decision | Who |
 |---|---|---|
-| 2026-12-25 | Proposal written; waiting for the owner's decisions on section 9 | Claude |
+| 2026-12-25 | Proposal written | Claude |
+| 2026-12-25 | Section 9, all four recommendations accepted: start with the tip (phase 1); candidates on another host are listed and marked; Swagger UI, ReDoc and the usual addresses first; `clrsig` lists candidates and stops, with no new flag. "agreed" | Owner |
