@@ -1,4 +1,5 @@
-import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock } from 'lucide-react'
+import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock, X } from 'lucide-react'
+import { PanelMenu } from '@/components/PanelMenu'
 import { cn } from '@/lib/utils'
 import { openInExplorer } from '@/lib/bridge'
 import type { AttentionItem, DashEnvResult, DashSpec, EnvironmentSource, WorkspaceOverview } from '@/lib/bridge'
@@ -103,12 +104,10 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
           <button type="button" onClick={onRefresh} disabled={loading} className="flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50">
             <RefreshCw size={12} className={cn(loading && 'animate-spin')} aria-hidden /> Refresh
           </button>
-          <button type="button" onClick={() => void openInExplorer(overview.path)} className="flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)]">
-            <FolderOpen size={12} aria-hidden /> Show in file manager
-          </button>
-          <button type="button" onClick={onCloseWorkspace} className="rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)]">
-            Close workspace
-          </button>
+          <PanelMenu items={[
+            { label: 'Show in file manager', icon: FolderOpen, onSelect: () => void openInExplorer(overview.path) },
+            { label: 'Close workspace', icon: X, onSelect: onCloseWorkspace },
+          ]} />
         </header>
 
         {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
