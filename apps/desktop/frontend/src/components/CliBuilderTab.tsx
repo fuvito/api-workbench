@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Terminal, Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { buttonCls } from '@/lib/styles'
 import { groupBySection } from '@/lib/cliSections'
 import {
   getCliCatalog, getCliContext, getCliNotes, buildCliCommand, pickCliFile, pickCliFolder,
@@ -194,6 +195,8 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
   const [notes, setNotes] = useState<CliNote[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [command, setCommand] = useState('')
+  // the list of commands is the side panel's job once one is chosen; the page shows the choice on one line
+  const [choosing, setChoosing] = useState(false)
   const [values, setValues] = useState<Record<string, string>>({})
   const [runFrom, setRunFrom] = useState('')
   const [shell, setShell] = useState<CliShell>(defaultShell)
@@ -287,6 +290,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
 
   function chooseCommand(name: string) {
     setCommand(name)
+    setChoosing(false)
     setValues({})
     filledKey.current = ''
   }
@@ -353,6 +357,16 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">
         {/* Form */}
         <div className="shrink-0 @3xl:w-[26rem] @3xl:overflow-y-auto bg-[var(--color-section)] p-6 flex flex-col gap-5">
+          {current && !choosing && (
+            <div data-testid="cli-command-summary" className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-[var(--color-foreground)]">What do you want to do?</span>
+              <div className="flex items-center gap-2">
+                <span className="flex-1 min-w-0 text-xs">{current.goal}</span>
+                <button type="button" onClick={() => setChoosing(true)} className={cn(buttonCls, 'shrink-0 px-2 py-1')}>Change command</button>
+              </div>
+            </div>
+          )}
+          {(!current || choosing) && (
           <div role="radiogroup" aria-label="What do you want to do?" className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-[var(--color-foreground)]">What do you want to do?</span>
             {sections.map(sec => (
@@ -387,6 +401,9 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
               </details>
             ))}
 
+          </div>
+          )}
+
           {notes.length > 0 && (
             <details className="flex flex-col gap-1.5" aria-label="Also exists">
               <summary className="cursor-pointer text-caption font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
@@ -415,7 +432,6 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
               </div>
             </details>
           )}
-          </div>
 
           {essential.map(renderField)}
 

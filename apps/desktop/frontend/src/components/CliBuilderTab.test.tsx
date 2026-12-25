@@ -88,7 +88,13 @@ beforeEach(() => {
 
 async function ready(servers?: { label: string; url: string }[]) {
   render(<CliBuilderTab runningServers={servers} />)
-  await screen.findByRole('radiogroup', { name: /what do you want to do/i })
+  await screen.findByTestId('cli-command-summary')
+}
+
+// The page shows the chosen command on one line; Change command opens the list.
+function chooseGoal(name: RegExp) {
+  fireEvent.click(screen.getByRole('button', { name: 'Change command' }))
+  fireEvent.click(screen.getByRole('radio', { name }))
 }
 
 describe('CliBuilderTab', () => {
@@ -109,6 +115,9 @@ describe('CliBuilderTab', () => {
 
   it('offers every goal and builds with the workspace run-from folder', async () => {
     await ready()
+    expect(screen.getByTestId('cli-command-summary')).toHaveTextContent('Run a scenario')
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Change command' }))
     expect(screen.getByRole('radio', { name: /Run a scenario/ })).toBeChecked()
     expect(screen.getByRole('radio', { name: /Detect breaking changes/ })).toBeInTheDocument()
     expect(screen.getByLabelText('Run from folder')).toHaveValue('/repo')
@@ -178,7 +187,7 @@ describe('CliBuilderTab', () => {
   it('switching the goal builds that command from scratch', async () => {
     await ready()
     fireEvent.change(screen.getByLabelText(/Scenario/, { selector: 'input' }), { target: { value: 'x.yaml' } })
-    fireEvent.click(screen.getByRole('radio', { name: /Detect breaking changes/ }))
+    chooseGoal(/Detect breaking changes/)
     await waitFor(() => expect(b.buildCliCommand).toHaveBeenLastCalledWith({ command: 'diff', values: {}, runFrom: '/repo' }))
     expect(screen.getByLabelText(/Current spec/, { selector: 'input' })).toHaveValue('')
   })
@@ -254,7 +263,7 @@ describe('CliBuilderTab', () => {
 
   it('applies a preset from another screen', async () => {
     render(<CliBuilderTab preset={{ id: 1, command: 'run', values: { 'scenario-file': '/repo/ws/scenarios/a.yaml' } }} />)
-    await screen.findByRole('radiogroup')
+    await screen.findByTestId('cli-command-summary')
     await waitFor(() => expect(b.buildCliCommand).toHaveBeenCalledWith({
       command: 'run', values: { 'scenario-file': '/repo/ws/scenarios/a.yaml' }, runFrom: '/repo',
     }))
@@ -312,7 +321,7 @@ describe('Server address from a running server', () => {
 
   it('fills an empty Server address with the running server and says where it came from', async () => {
     await ready(server)
-    fireEvent.click(screen.getByRole('radio', { name: /Check an API against its spec/ }))
+    chooseGoal(/Check an API against its spec/)
     await waitFor(() => expect(addressBox()).toHaveValue('http://localhost:8120'))
     expect(screen.getByText('Filled in from the running Conformance Server.')).toBeInTheDocument()
     await waitFor(() => expect(b.buildCliCommand).toHaveBeenLastCalledWith(expect.objectContaining({
@@ -322,12 +331,12 @@ describe('Server address from a running server', () => {
 
   it('leaves the box alone when no server is running, and does not refill what the user cleared', async () => {
     await ready()
-    fireEvent.click(screen.getByRole('radio', { name: /Check an API against its spec/ }))
+    chooseGoal(/Check an API against its spec/)
     expect(addressBox()).toHaveValue('')
 
     cleanup()
     await ready(server)
-    fireEvent.click(screen.getByRole('radio', { name: /Check an API against its spec/ }))
+    chooseGoal(/Check an API against its spec/)
     await waitFor(() => expect(addressBox()).toHaveValue('http://localhost:8120'))
     fireEvent.change(addressBox(), { target: { value: '' } })
     await new Promise(r => setTimeout(r, 50))
@@ -336,8 +345,8 @@ describe('Server address from a running server', () => {
 
   it('never overwrites an address the user typed, and drops its own address when the server stops', async () => {
     const view = render(<CliBuilderTab runningServers={server} />)
-    await screen.findByRole('radiogroup', { name: /what do you want to do/i })
-    fireEvent.click(screen.getByRole('radio', { name: /Check an API against its spec/ }))
+    await screen.findByTestId('cli-command-summary')
+    chooseGoal(/Check an API against its spec/)
     await waitFor(() => expect(addressBox()).toHaveValue('http://localhost:8120'))
     view.rerender(<CliBuilderTab runningServers={[]} />)
     await waitFor(() => expect(addressBox()).toHaveValue(''))
