@@ -8,6 +8,7 @@ import { clearScenarioRunHistory, getScenarioRunHistory, loadScenarioResult } fr
 import { PanelMenu } from './PanelMenu'
 import { ClearRunLogDialog } from './ConfirmDialogs'
 import { StepExchange } from './StepExchange'
+import { sectionCaptionCls } from '@/lib/styles'
 
 type Props = {
   workspacePath: string
@@ -312,7 +313,7 @@ export function ScenarioRunLog({ workspacePath, refreshTrigger, onSelectScenario
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="shrink-0 flex items-center justify-between px-3 py-2 bg-[var(--color-background)]">
-        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className={sectionCaptionCls}>
           Run Log
         </span>
         <div className="flex items-center gap-1">

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { ChevronDown, ChevronRight, Lock, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { QualityReport, QualityGap } from '@/lib/bridge'
-import { badgeCls } from '@/lib/styles'
+import { badgeCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
 
 function parseOp(op: string): { method: string; path: string } {
   const idx = op.indexOf(' ')
@@ -82,7 +82,7 @@ function QualitySection({
           ? <ChevronDown size={11} className={cn('shrink-0', accentText)} />
           : <ChevronRight size={11} className={cn('shrink-0', accentText)} />}
         <span className={cn('shrink-0', accentText)}>{icon}</span>
-        <span className={cn('text-label font-semibold uppercase tracking-widest', accentText)}>{title}</span>
+        <span className={cn(sectionCaptionTypeCls, accentText)}>{title}</span>
         <span className={cn('text-label tabular-nums', accentText)}>{count}</span>
         {open && <span className="ml-auto text-label text-[var(--color-muted-foreground)] italic">{hint}</span>}
       </button>
@@ -138,7 +138,7 @@ export function QualityPanel({ quality, compact = false }: Props) {
   return (
     <div className="mt-4">
       <div className="px-4 py-2 bg-[var(--color-section)] flex items-center gap-2">
-        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Quality Signals</span>
+        <span className={sectionCaptionCls}>Quality Signals</span>
         <span className="text-label text-[var(--color-muted-foreground)]">what have you NOT proven?</span>
         <span className="ml-auto text-label font-semibold text-amber-400 tabular-nums">
           {gapOperations} operation{gapOperations !== 1 ? 's' : ''} with gaps

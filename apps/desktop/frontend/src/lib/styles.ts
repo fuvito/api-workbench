@@ -49,3 +49,9 @@ const BADGE_TONES: Record<BadgeTone, string> = {
   dev: 'bg-violet-500/15 text-violet-400',
 }
 export const badgeCls = (tone: BadgeTone) => 'rounded px-1.5 py-0.5 text-label font-medium ' + BADGE_TONES[tone]
+
+// A section caption: the small uppercase word above a group of settings, fields or results. One size, one
+// weight, one letter-spacing. Where the colour carries a meaning (covered, failed, a tone), take the type
+// alone and add the colour.
+export const sectionCaptionTypeCls = 'text-label font-semibold uppercase tracking-widest'
+export const sectionCaptionCls = sectionCaptionTypeCls + ' text-[var(--color-muted-foreground)]'

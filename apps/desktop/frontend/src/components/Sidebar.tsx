@@ -9,7 +9,7 @@ import { CoverageSidebarPanel } from '@/components/CoverageSidebarPanel'
 import type { RailTab } from '@/components/ActivityRail'
 import type { HistoryEntry, FileNode, ScenarioInfo } from '@/lib/bridge'
 import type { FileClipboard, RunAllEntry, RunAllState, FolderRunState, SidebarRequest } from '@/types'
-import { panelTabCls } from '@/lib/styles'
+import { panelTabCls, sectionCaptionCls } from '@/lib/styles'
 import { PanelMenu } from '@/components/PanelMenu'
 import { ClearHistoryDialog } from '@/components/ConfirmDialogs'
 
@@ -229,7 +229,7 @@ export function Sidebar({
             )}
             {history.length > 0 && groupHistoryByDate(history).map(group => (
               <div key={group.label}>
-                <p className="sticky top-0 px-3 py-0.5 text-label uppercase tracking-widest font-semibold text-[var(--color-muted-foreground)] border-b border-[var(--color-border)] bg-[var(--color-card)]">
+                <p className={cn(sectionCaptionCls, 'sticky top-0 px-3 py-0.5 border-b border-[var(--color-border)] bg-[var(--color-card)]')}>
                   {group.label}
                 </p>
                 <ul>

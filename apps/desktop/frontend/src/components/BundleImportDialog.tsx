@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileUp, AlertTriangle, XCircle, FolderOpen, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls, primaryButtonCls } from '@/lib/styles'
+import { inputCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { pickBundleFile, previewBundle, importBundle, bundleImportCommand } from '@/lib/bridge'
 import type { BundlePreview, BundleImportResult, BundleStrategy, BundleEntry, BundleCommand } from '@/lib/bridge'
 
@@ -148,7 +148,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
 
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between">
-                <label htmlFor="bundle-text" className="text-xs font-medium text-[var(--color-muted-foreground)] uppercase tracking-wide">Bundle</label>
+                <label htmlFor="bundle-text" className={sectionCaptionCls}>Bundle</label>
                 <button
                   type="button"
                   onClick={handlePickFile}
@@ -169,7 +169,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="bundle-spec" className="text-xs font-medium text-[var(--color-muted-foreground)] uppercase tracking-wide">
+              <label htmlFor="bundle-spec" className={sectionCaptionCls}>
                 Spec file (optional)
               </label>
               <input
@@ -209,7 +209,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
 
                 {entries.length > 0 && (
                   <div className="flex flex-col gap-2">
-                    <div className="flex items-center gap-2 text-xs font-medium text-[var(--color-muted-foreground)] uppercase tracking-wide">
+                    <div className={cn(sectionCaptionCls, 'flex items-center gap-2')}>
                       Files
                       {current?.title && <span className="normal-case font-normal">— {current.title}</span>}
                     </div>
@@ -227,7 +227,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
 
                 {hasConflicts && (
                   <fieldset className="flex flex-col gap-1.5">
-                    <legend className="text-xs font-medium text-[var(--color-muted-foreground)] uppercase tracking-wide mb-1">
+                    <legend className={cn(sectionCaptionCls, 'mb-1')}>
                       Files that already exist
                     </legend>
                     {STRATEGIES.map(s => (

@@ -5,7 +5,7 @@ import { openInExplorer } from '@/lib/bridge'
 import type { AttentionItem, DashEnvResult, DashSpec, EnvironmentSource, WorkspaceOverview } from '@/lib/bridge'
 import { COMBINED_ENVIRONMENTS_NOTE, RUN_STATUS_LABEL, runEnvironmentLabel } from '@/lib/runEnvironment'
 import { WorkspaceStart, type StartAction } from '@/components/WorkspaceStart'
-import { badgeCls } from '@/lib/styles'
+import { badgeCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
 
 type Props = {
   // The snapshot is read by the app (useWorkspaceOverview) and shared with the Workspace sidebar.
@@ -119,7 +119,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
           <div className="flex flex-col gap-8 min-w-0">
             {attention.length > 0 && (
               <section aria-label="Needs attention" className="rounded bg-[var(--color-section)]">
-                <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+                <h2 className={cn(sectionCaptionCls, 'px-4 pt-4 pb-2')}>
                   Needs attention<span className="ml-2 tabular-nums">{attention.length}</span>
                 </h2>
                 <ul className="divide-y divide-[var(--color-border)]">
@@ -132,11 +132,11 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
 
             {overview.specs.length === 0 ? (
               <p aria-label="Specs" className="text-xs text-[var(--color-muted-foreground)]">
-                <span className="mr-3 font-semibold uppercase tracking-widest">Specs</span>No scenario names a spec file yet.
+                <span className={cn(sectionCaptionTypeCls, 'mr-3')}>Specs</span>No scenario names a spec file yet.
               </p>
             ) : (
             <section aria-label="Specs" className="rounded bg-[var(--color-section)]">
-              <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Specs</h2>
+              <h2 className={cn(sectionCaptionCls, 'px-4 pt-4 pb-2')}>Specs</h2>
               {(
                 <ul className="divide-y divide-[var(--color-border)]">
                   {overview.specs.map(sp => (
@@ -171,11 +171,11 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
 
             {!overview.lastRun ? (
               <p aria-label="Last results" className="text-xs text-[var(--color-muted-foreground)]">
-                <span className="mr-3 font-semibold uppercase tracking-widest">Last results</span>No scenario has run in this workspace yet.
+                <span className={cn(sectionCaptionTypeCls, 'mr-3')}>Last results</span>No scenario has run in this workspace yet.
               </p>
             ) : (
             <section aria-label="Last results" className="rounded bg-[var(--color-section)]">
-              <h2 className="px-4 pt-4 pb-2 text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Last results</h2>
+              <h2 className={cn(sectionCaptionCls, 'px-4 pt-4 pb-2')}>Last results</h2>
               {(
                 <div className="px-4 pb-4 text-xs flex flex-col gap-2" data-testid="last-run">
                   <p>
@@ -196,7 +196,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
 
           <aside className="flex flex-col gap-8">
             <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Project file</h2>
+              <h2 className={cn(sectionCaptionCls, 'mb-1')}>Project file</h2>
               {overview.projectFile?.found ? (
                 <>
                   <p className="font-mono">{overview.projectFile.path ?? 'clrsig.yaml'}</p>
@@ -218,7 +218,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
             </section>
 
             <section aria-label="Environment" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
-              <h2 className="text-xs font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-1">Environment</h2>
+              <h2 className={cn(sectionCaptionCls, 'mb-1')}>Environment</h2>
               <p data-testid="env-source">
                 <span className="font-medium">{overview.environmentName || 'None selected'}</span>
                 <span className="block text-[var(--color-muted-foreground)]">{ENV_SOURCE_LABEL[overview.environmentSource]}</span>

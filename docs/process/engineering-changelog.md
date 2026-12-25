@@ -2647,3 +2647,14 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **Behaviour change.** The words that were uppercase are now sentence case ("Latest", "experimental", "development only", "temporary", "Warning"); the failure status keeps the text it had in the code. The "No data leaves your device" pill is a rounded rectangle like the other badges. The pale green uses the 400 shade like the other results so it is readable in the light theme.
 
 **Not done.** The 66 other uppercase labels (section captions) are not touched; tabs are still drawn by `panelTabCls` and a few page tab bars of their own.
+
+
+## 2026-12-25: calm interface: one style for section captions
+
+**What changed.** The small uppercase captions above a group of settings, fields or results were spelled in about a dozen ways: three sizes (`text-label`, `text-caption`, `text-xs`), three letter-spacings, two or three weights. They are now one definition in `lib/styles.ts`: `sectionCaptionCls` (size `label`, semibold, widest spacing, muted) and `sectionCaptionTypeCls` (the same type without a colour, for the places where the colour means something: covered, not covered, a tone, a failure). 61 places moved; the side panel titles already used the same type (`panelTitleTextCls`).
+
+**What guards it.** `captionLook.test.ts`: the type is fixed in one place and no component may write `uppercase` itself.
+
+**Behaviour change.** Captions that were `text-xs` or `text-caption` are now the `label` size (11 px at the default setting, still scaled by the font size setting) and use the same letter-spacing; the three captions of the Workspace page that were foreground colour are muted like the rest; the template gallery's category tag is sentence case.
+
+**Not done.** The number of uppercase captions is the same, only their look is one; reducing them (sentence-case headings inside pages) is a separate decision for the owner after seeing the running app.

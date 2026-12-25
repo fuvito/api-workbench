@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Terminal, Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls } from '@/lib/styles'
+import { buttonCls, sectionCaptionCls } from '@/lib/styles'
 import { splitHelp } from '@/lib/helpText'
 import { groupBySection } from '@/lib/cliSections'
 import {
@@ -383,7 +383,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 open={sec.name === current?.section || sections.length === 1}
                 className="flex flex-col gap-1.5"
               >
-                <summary className="cursor-pointer text-caption font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
+                <summary className={cn(sectionCaptionCls, 'cursor-pointer py-0.5')}>
                   {sec.name} ({sec.commands.length})
                 </summary>
                 <div className="mt-1.5 flex flex-col gap-1.5">
@@ -414,7 +414,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
 
           {notes.length > 0 && (
             <details className="flex flex-col gap-1.5" aria-label="Also exists">
-              <summary className="cursor-pointer text-caption font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
+              <summary className={cn(sectionCaptionCls, 'cursor-pointer py-0.5')}>
                 Also exists ({notes.length})
               </summary>
               <div className="mt-1.5 flex flex-col gap-2">

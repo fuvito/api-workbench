@@ -1,6 +1,6 @@
 import { FileCode, FolderOpen, FolderPlus, Play, Clock, ChevronRight, Loader2, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { primaryButtonCls } from '@/lib/styles'
+import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 
 type Props = {
   recentWorkspaces: string[]
@@ -122,7 +122,7 @@ export function LandingPage({
         {/* Recent workspaces */}
         {recentWorkspaces.length > 0 && (
           <div className="w-full">
-            <p className="text-label uppercase font-semibold text-[var(--color-muted-foreground)] tracking-wider mb-2 flex items-center gap-1.5">
+            <p className={cn(sectionCaptionCls, 'mb-2 flex items-center gap-1.5')}>
               <Clock size={10} />
               Recent
             </p>

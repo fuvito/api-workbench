@@ -6,12 +6,12 @@ export function CancelFolderRun() {
   return window['go']['main']['ScenarioService']['CancelFolderRun']();
 }
 
-export function ClearScenarioRunHistory() {
-  return window['go']['main']['ScenarioService']['ClearScenarioRunHistory']();
-}
-
 export function CancelScenario() {
   return window['go']['main']['ScenarioService']['CancelScenario']();
+}
+
+export function ClearScenarioRunHistory() {
+  return window['go']['main']['ScenarioService']['ClearScenarioRunHistory']();
 }
 
 export function CopyScenario(arg1, arg2) {

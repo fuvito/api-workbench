@@ -42,7 +42,7 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
           {t.title}
         </span>
         <span className={cn(
-          'shrink-0 text-label font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded',
+          'shrink-0 text-label font-medium px-1.5 py-0.5 rounded',
           CATEGORY_COLORS[t.category] ?? CATEGORY_COLORS['Other'],
         )}>
           {t.category}
