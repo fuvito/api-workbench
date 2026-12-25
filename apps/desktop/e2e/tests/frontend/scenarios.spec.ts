@@ -120,6 +120,14 @@ test.describe('Scenarios', () => {
     await expect(tab).toHaveAttribute('aria-selected', 'true')
   })
 
+  test('the scenario file is named once, in the status bar, not in a band above the title', async ({ page }) => {
+    await withScenarios(page, { detail: SCENARIO_DETAIL })
+    await gotoApp(page)
+    await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
+    await expect(page.getByText('/ws/scenarios/user-flow.yaml')).toHaveCount(1)
+    await expect(page.getByTitle('Save request (Ctrl+S)')).toHaveCount(0)
+  })
+
   test('scenario tab is never dirty', async ({ page }) => {
     await withScenarios(page, { detail: SCENARIO_DETAIL })
     await gotoApp(page)

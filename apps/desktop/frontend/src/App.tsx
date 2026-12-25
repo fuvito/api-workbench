@@ -884,7 +884,7 @@ export default function App() {
                 onRevealInExplorer={p => openInExplorer(p).catch(() => {})}
               />
 
-              {!isPageTab(activeTab.kind) && (
+              {!isPageTab(activeTab.kind) && activeTab.kind !== 'scenario' && (
                 <AppToolbar
                   activeTab={activeTab}
                   activeTabId={activeTabId}
