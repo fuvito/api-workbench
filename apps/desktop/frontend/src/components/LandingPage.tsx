@@ -90,7 +90,7 @@ export function LandingPage({
         {/* Demo */}
         <div className="w-full max-w-xs rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 px-4 py-3.5 [@media(max-height:760px)]:py-2">
           <p className="text-xs font-semibold text-[var(--color-foreground)] mb-1">Not sure where to start?</p>
-          <p className="text-[11px] text-[var(--color-muted-foreground)] mb-3 leading-relaxed [@media(max-height:760px)]:mb-1.5 [@media(max-height:760px)]:leading-snug">
+          <p className="text-caption text-[var(--color-muted-foreground)] mb-3 leading-relaxed [@media(max-height:760px)]:mb-1.5 [@media(max-height:760px)]:leading-snug">
             Launch a local sample API server and explore Clear Signal in one click.
             {' '}<span className="text-[var(--color-muted-foreground)]">Opens a temporary demo workspace.</span>
           </p>
@@ -108,7 +108,7 @@ export function LandingPage({
               type="button"
               onClick={onTryDemo}
               disabled={demoStarting}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent)] hover:underline disabled:opacity-50 transition-opacity"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent-text)] hover:underline disabled:opacity-50 transition-opacity"
             >
               {demoStarting
                 ? <><Loader2 size={11} className="animate-spin" /> Starting demo…</>
@@ -121,7 +121,7 @@ export function LandingPage({
         {/* Recent workspaces */}
         {recentWorkspaces.length > 0 && (
           <div className="w-full">
-            <p className="text-[10px] uppercase font-semibold text-[var(--color-muted-foreground)] tracking-wider mb-2 flex items-center gap-1.5">
+            <p className="text-label uppercase font-semibold text-[var(--color-muted-foreground)] tracking-wider mb-2 flex items-center gap-1.5">
               <Clock size={10} />
               Recent
             </p>
@@ -138,7 +138,7 @@ export function LandingPage({
                     <div className="flex-1 min-w-0">
                       <span className="font-medium text-[var(--color-foreground)] truncate block">{workspaceName(p)}</span>
                       {/* Right-to-left box so a long path is cut at its start and keeps the folder; bdi keeps the path itself in order. */}
-                      <span dir="rtl" className="text-[10px] text-[var(--color-muted-foreground)] truncate block text-left"><bdi dir="ltr">{p}</bdi></span>
+                      <span dir="rtl" className="text-label text-[var(--color-muted-foreground)] truncate block text-left"><bdi dir="ltr">{p}</bdi></span>
                     </div>
                     <ChevronRight size={11} className="shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" />
                   </button>

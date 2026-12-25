@@ -34,7 +34,7 @@ func TestResponseHelpers(t *testing.T) {
 
 func TestDefaultSettings(t *testing.T) {
 	s := domain.DefaultSettings()
-	if s.Theme != "light" || s.FontSize != 13 || s.DefaultTimeoutMs != 30000 {
+	if s.Theme != "light" || s.FontSize != 14 || s.DefaultTimeoutMs != 30000 {
 		t.Errorf("defaults: %+v", s)
 	}
 	if s.ProxyURL != "" || s.TLSSkipVerify || s.TelemetryEnabled {

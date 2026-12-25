@@ -26,7 +26,7 @@ type Props = {
   onSelectEnv: (path: string) => void
 }
 
-const heading = 'px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
+const heading = 'px-3 pt-3 pb-1 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
 
 function row(selected: boolean) {
   return cn(

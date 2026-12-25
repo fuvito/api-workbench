@@ -41,7 +41,7 @@ export const DiffView = memo(function DiffView({ prev, curr }: { prev: string; c
   const removed = diff.filter(l => l.type === 'remove').length
   return (
     <div className="text-xs font-mono select-text">
-      <div className="flex gap-4 mb-2 text-[10px]">
+      <div className="flex gap-4 mb-2 text-label">
         {added > 0 && <span className="text-emerald-400">+{added} added</span>}
         {removed > 0 && <span className="text-red-400">−{removed} removed</span>}
         {added === 0 && removed === 0 && <span className="text-[var(--color-muted-foreground)]">Bodies are identical</span>}

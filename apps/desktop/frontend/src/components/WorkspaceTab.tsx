@@ -123,7 +123,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
             <h1 className="text-lg font-semibold truncate">
               {overview.name || 'Workspace'}
               {overview.temporary && (
-                <span className="ml-2 align-middle rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-400">temporary</span>
+                <span className="ml-2 align-middle rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-label font-medium uppercase tracking-wide text-amber-400">temporary</span>
               )}
             </h1>
             <p className="text-xs text-[var(--color-muted-foreground)] truncate" title={overview.path}>{overview.path}</p>
@@ -171,7 +171,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
                     <li key={sp.path || sp.ref} className="px-4 py-3 text-xs flex flex-col gap-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono truncate flex-1" title={sp.ref}>{sp.ref}</span>
-                        <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-[10px]', sp.state === 'missing' ? 'bg-red-500/10 text-red-400' : sp.state === 'found' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]')}>
+                        <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-label', sp.state === 'missing' ? 'bg-red-500/10 text-red-400' : sp.state === 'found' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]')}>
                           {SPEC_STATE_LABEL[sp.state]}
                         </span>
                       </div>
@@ -192,7 +192,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
                 </ul>
               )}
               {overview.specs.some(sp => sp.coverage.length > 0) && (
-                <p className="px-3 py-2 text-[11px] text-[var(--color-muted-foreground)] border-t border-[var(--color-border)]">{COMBINED_ENVIRONMENTS_NOTE}</p>
+                <p className="px-3 py-2 text-caption text-[var(--color-muted-foreground)] border-t border-[var(--color-border)]">{COMBINED_ENVIRONMENTS_NOTE}</p>
               )}
             </section>
             )}
@@ -266,7 +266,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, focusAttenti
               )}
             </section>
 
-            <p className="text-[10px] text-[var(--color-muted-foreground)]">Read {formatTime(overview.snapshotAt)}</p>
+            <p className="text-label text-[var(--color-muted-foreground)]">Read {formatTime(overview.snapshotAt)}</p>
           </aside>
         </div>
       </div>

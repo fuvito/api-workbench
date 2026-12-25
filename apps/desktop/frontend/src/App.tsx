@@ -540,7 +540,7 @@ export default function App() {
       {appError && (
         <div className="shrink-0 px-4 py-2 bg-red-500/15 flex items-center gap-2 text-sm text-red-400">
           <span className="flex-1">{appError}</span>
-          <button type="button" onClick={() => setAppError(null)} className="text-red-400/80 hover:text-red-400 transition-colors text-xs">Dismiss</button>
+          <button type="button" onClick={() => setAppError(null)} className="text-red-400 hover:text-red-400 transition-colors text-xs">Dismiss</button>
         </div>
       )}
 

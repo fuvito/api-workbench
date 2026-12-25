@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { SettingsPanel, portProblem } from './SettingsPanel'
 import type { AppSettings } from '@/lib/bridge'
 
-const defaults: AppSettings = { theme: 'light', fontSize: 13, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false, telemetryEnabled: false }
+const defaults: AppSettings = { theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false, telemetryEnabled: false }
 
 function setup(settings: AppSettings = defaults, withPreview = true) {
   const h = { onSave: vi.fn(), onReset: vi.fn(), onClose: vi.fn(), onPreview: withPreview ? vi.fn() : undefined }
@@ -23,7 +23,7 @@ describe('SettingsPanel', () => {
   it('starts from the supplied settings and flags nothing as modified at defaults', () => {
     setup()
     expect((screen.getByDisplayValue('Light') as HTMLSelectElement).value).toBe('light')
-    expect(screen.getByText('Font size — 13px')).toBeInTheDocument()
+    expect(screen.getByText('Font size — 14px')).toBeInTheDocument()
     expect(modifiedDots()).toHaveLength(0)
   })
 

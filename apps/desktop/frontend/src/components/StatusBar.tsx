@@ -40,7 +40,7 @@ export function StatusBar({
                 onChange={e => onEnvChange(e.target.value)}
                 className={cn(
                   'bg-transparent border-none outline-none cursor-pointer text-xs max-w-[140px]',
-                  activeEnv ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)]',
+                  activeEnv ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]',
                 )}
               >
                 <option value="">No environment</option>
@@ -131,7 +131,7 @@ export function StatusBar({
         {activeFilePath && (
           <span
             data-testid="status-file-path"
-            className="ml-auto min-w-0 truncate font-mono text-[11px] text-[var(--color-muted-foreground)] select-text"
+            className="ml-auto min-w-0 truncate font-mono text-caption text-[var(--color-muted-foreground)] select-text"
             title={activeFilePath}
           >
             {shortenPath(activeFilePath)}

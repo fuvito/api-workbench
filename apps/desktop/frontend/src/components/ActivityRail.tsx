@@ -127,7 +127,7 @@ export function ActivityRail({
             )}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse shrink-0" aria-hidden />
-            {expanded && <span className="text-[10px] font-medium flex-1 truncate">Stop Demo</span>}
+            {expanded && <span className="text-label font-medium flex-1 truncate">Stop Demo</span>}
           </button>
         )}
 
@@ -171,7 +171,7 @@ export function ActivityRail({
             ? <ChevronsLeft size={14} className="shrink-0" />
             : <ChevronsRight size={14} className="shrink-0" />
           }
-          {expanded && <span className="text-[10px]">Collapse</span>}
+          {expanded && <span className="text-label">Collapse</span>}
         </button>
       </div>
     </div>

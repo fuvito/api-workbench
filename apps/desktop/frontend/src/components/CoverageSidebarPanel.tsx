@@ -47,7 +47,7 @@ export function CoverageSidebarPanel({ workspacePath, selectedSpecFile, onSelect
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="shrink-0 flex items-center justify-between px-3 py-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
           Contracts
         </span>
         <button
@@ -65,10 +65,10 @@ export function CoverageSidebarPanel({ workspacePath, selectedSpecFile, onSelect
           <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
             <BarChart2 size={20} className="text-[var(--color-muted-foreground)] opacity-30" />
             <p className="text-xs text-[var(--color-muted-foreground)]">Nothing recorded in Contracts yet</p>
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               It shows how much of an OpenAPI spec your runs cover: run a scenario that names a specFile, or Check Conformance with "Add to Contracts coverage".
             </p>
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               A scenario without a spec does not appear here, and that is not a problem: see its result on the scenario and on the Workspace page.
             </p>
           </div>
@@ -99,7 +99,7 @@ export function CoverageSidebarPanel({ workspacePath, selectedSpecFile, onSelect
               </div>
               <div
                 data-testid="spec-location"
-                className="mb-1.5 -mt-1 truncate font-mono text-[10px] text-[var(--color-muted-foreground)]"
+                className="mb-1.5 -mt-1 truncate font-mono text-label text-[var(--color-muted-foreground)]"
                 title={entry.specFile}
               >
                 {entry.specFile}
@@ -107,7 +107,7 @@ export function CoverageSidebarPanel({ workspacePath, selectedSpecFile, onSelect
               <div className="h-1 rounded-full bg-[var(--color-border)] overflow-hidden mb-1.5">
                 <div className={cn('h-full rounded-full transition-all', barColor)} style={{ width: `${Math.min(pct, 100)}%` }} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[10px] text-[var(--color-muted-foreground)]">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-label text-[var(--color-muted-foreground)]">
                 <span className={cn('font-medium', pctColor)}>{entry.covered}/{entry.total} ops</span>
                 <span>{entry.totalRuns} run{entry.totalRuns !== 1 ? 's' : ''}</span>
                 <span className="text-emerald-400">{entry.passedRuns} passed</span>

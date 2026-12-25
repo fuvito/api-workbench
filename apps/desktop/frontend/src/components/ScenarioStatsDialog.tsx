@@ -57,7 +57,7 @@ export function ScenarioStatsDialog({ result, onClose }: Props) {
               {steps.map((sr, i) => (
                 <tr key={i} className="hover:bg-[var(--color-muted)]/30 transition-colors">
                   <td className="px-4 py-2.5">
-                    <span className={cn('w-5 h-5 rounded-full flex items-center justify-center font-bold text-[11px]',
+                    <span className={cn('w-5 h-5 rounded-full flex items-center justify-center font-bold text-caption',
                       sr.skipped ? 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]'
                       : sr.passed ? 'bg-emerald-500/20 text-emerald-400'
                       : 'bg-red-500/20 text-red-400')}>

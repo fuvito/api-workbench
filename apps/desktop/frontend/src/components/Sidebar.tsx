@@ -155,7 +155,7 @@ export function Sidebar({
                 onClick={() => changeRequestsView(v)}
                 aria-pressed={requestsView === v}
                 className={cn(
-                  'px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest transition-colors border-b-2',
+                  'px-3 py-1.5 text-label font-semibold uppercase tracking-widest transition-colors border-b-2',
                   requestsView === v
                     ? 'text-[var(--color-foreground)] border-[var(--color-accent)]'
                     : 'text-[var(--color-muted-foreground)] border-transparent hover:text-[var(--color-foreground)]',
@@ -209,18 +209,18 @@ export function Sidebar({
             <div className="flex items-center justify-end px-2 py-1.5 shrink-0 gap-2">
               {confirmingClear ? (
                 <>
-                  <span className="text-[10px] text-[var(--color-muted-foreground)]">Clear all history?</span>
+                  <span className="text-label text-[var(--color-muted-foreground)]">Clear all history?</span>
                   <button
                     type="button"
                     onClick={() => { setConfirmingClear(false); onClearHistory() }}
-                    className="text-[10px] text-red-400 hover:text-red-300 transition-colors font-semibold"
+                    className="text-label text-red-400 hover:text-red-300 transition-colors font-semibold"
                   >
                     Clear
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingClear(false)}
-                    className="text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
+                    className="text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
                   >
                     Cancel
                   </button>
@@ -229,7 +229,7 @@ export function Sidebar({
                 <button
                   type="button"
                   onClick={() => setConfirmingClear(true)}
-                  className="text-[10px] text-[var(--color-muted-foreground)] hover:text-red-400 transition-colors"
+                  className="text-label text-[var(--color-muted-foreground)] hover:text-red-400 transition-colors"
                 >
                   Clear history
                 </button>
@@ -241,16 +241,16 @@ export function Sidebar({
               <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
                 <Clock size={20} className="text-[var(--color-muted-foreground)] opacity-30" />
                 <p className="text-xs text-[var(--color-muted-foreground)]">No requests yet</p>
-                <p className="text-[11px] text-[var(--color-muted-foreground)]">Send a request to see it here</p>
+                <p className="text-caption text-[var(--color-muted-foreground)]">Send a request to see it here</p>
               </div>
             ) : (
-              <p className="px-3 py-1.5 text-[10px] text-[var(--color-muted-foreground)] italic border-b border-[var(--color-border)]">
+              <p className="px-3 py-1.5 text-label text-[var(--color-muted-foreground)] italic border-b border-[var(--color-border)]">
                 Restores method, URL, headers, and body · auth not stored
               </p>
             )}
             {history.length > 0 && groupHistoryByDate(history).map(group => (
               <div key={group.label}>
-                <p className="sticky top-0 px-3 py-0.5 text-[9px] uppercase tracking-wider font-semibold text-[var(--color-muted-foreground)] border-b border-[var(--color-border)] bg-[var(--color-card)]">
+                <p className="sticky top-0 px-3 py-0.5 text-label uppercase tracking-wider font-semibold text-[var(--color-muted-foreground)] border-b border-[var(--color-border)] bg-[var(--color-card)]">
                   {group.label}
                 </p>
                 <ul>
@@ -265,17 +265,17 @@ export function Sidebar({
                         )}
                       >
                         <div className="flex items-center gap-1.5">
-                          <span className={cn('text-[10px] font-mono font-bold shrink-0', methodClass(entry.method))}>
+                          <span className={cn('text-label font-mono font-bold shrink-0', methodClass(entry.method))}>
                             {entry.method}
                           </span>
-                          <span className={cn('text-[10px] font-mono', statusColor(entry.statusCode))}>
+                          <span className={cn('text-label font-mono', statusColor(entry.statusCode))}>
                             {entry.statusCode || '—'}
                           </span>
-                          <span className="ml-auto text-[10px] text-[var(--color-muted-foreground)] shrink-0">
+                          <span className="ml-auto text-label text-[var(--color-muted-foreground)] shrink-0">
                             {entry.durationMs}ms
                           </span>
                         </div>
-                        <span className="text-[10px] text-[var(--color-muted-foreground)] truncate font-mono w-full">
+                        <span className="text-label text-[var(--color-muted-foreground)] truncate font-mono w-full">
                           {entry.url}
                         </span>
                       </button>

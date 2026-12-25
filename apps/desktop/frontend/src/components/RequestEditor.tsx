@@ -113,12 +113,12 @@ export function RequestEditor({
               inputCls, 'px-2 py-1',
             )}
           />
-          <span className="text-[10px] text-[var(--color-muted-foreground)]">ms</span>
+          <span className="text-label text-[var(--color-muted-foreground)]">ms</span>
         </div>
 
         {onNoFollowRedirectsChange && (
           <label
-            className="flex items-center gap-1 shrink-0 text-[10px] text-[var(--color-muted-foreground)] cursor-pointer"
+            className="flex items-center gap-1 shrink-0 text-label text-[var(--color-muted-foreground)] cursor-pointer"
             title="Return a 3xx response as it is instead of following the redirect (so a redirect declared in the spec can be checked)"
           >
             <input
@@ -167,7 +167,7 @@ export function RequestEditor({
                   key={name}
                   type="button"
                   onClick={() => onCreateVariable(name)}
-                  className="text-[10px] font-mono text-amber-400 hover:text-amber-300 hover:underline transition-colors"
+                  className="text-label font-mono text-amber-400 hover:text-amber-300 hover:underline transition-colors"
                   title="Click to add this variable to the active environment"
                 >
                   ⚠ {name}
@@ -178,7 +178,7 @@ export function RequestEditor({
               <span
                 key={name}
                 className={cn(
-                  'text-[10px] font-mono',
+                  'text-label font-mono',
                   missing ? 'text-amber-400' : 'text-[var(--color-muted-foreground)]',
                 )}
                 title={missing ? 'Variable not found in active environment' : resolved || '(empty string)'}
@@ -206,7 +206,7 @@ export function RequestEditor({
           >
             {tab}
             {tabBadge[tab] && (
-              <span className="text-[10px] font-semibold px-1 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent)]">
+              <span className="text-label font-semibold px-1 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent-text)]">
                 {tabBadge[tab]}
               </span>
             )}

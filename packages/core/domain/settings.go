@@ -48,7 +48,7 @@ func CleanHiddenSections(names []string) []string {
 func DefaultSettings() Settings {
 	return Settings{
 		Theme:            "light",
-		FontSize:         13,
+		FontSize:         14,
 		DefaultTimeoutMs: 30000,
 	}
 }

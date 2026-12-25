@@ -81,13 +81,13 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
           )}
           {tip.commands.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">In a terminal</p>
+              <p className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">In a terminal</p>
               {tip.commands.map(c => <Command key={c} command={c} />)}
             </div>
           )}
           {picture && !broken[picture] && (
             <figure className="flex flex-col gap-1">
-              <figcaption className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">In the app (sample data)</figcaption>
+              <figcaption className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">In the app (sample data)</figcaption>
               <img src={picture} alt={tip.alt} onError={() => setBroken(prev => ({ ...prev, [picture]: true }))} className="max-h-56 w-auto max-w-full self-start rounded-lg border border-[var(--color-border)] object-contain" />
             </figure>
           )}
@@ -98,7 +98,7 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
             <input type="checkbox" checked={!atStart} onChange={e => choose(e.target.checked)} />
             Don’t show tips when a workspace opens
           </label>
-          <span className="text-[11px] text-[var(--color-muted-foreground)]">Always in Help → Tips</span>
+          <span className="text-caption text-[var(--color-muted-foreground)]">Always in Help → Tips</span>
           <div className="ml-auto flex items-center gap-2">
             <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)} className={buttonCls}><ChevronLeft size={13} aria-hidden /> Previous</button>
             <button type="button" disabled={last} onClick={() => setIndex(index + 1)} className={buttonCls}>Next <ChevronRight size={13} aria-hidden /></button>

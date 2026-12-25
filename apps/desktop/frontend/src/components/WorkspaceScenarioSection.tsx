@@ -151,7 +151,7 @@ function ScenarioRow({
             <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-amber-400" title="Unsaved changes" />
           )}
           {!!s.stepCount && (
-            <span className="shrink-0 text-[10px] tabular-nums text-[var(--color-muted-foreground)]">
+            <span className="shrink-0 text-label tabular-nums text-[var(--color-muted-foreground)]">
               {s.stepCount}
             </span>
           )}
@@ -419,7 +419,7 @@ export function WorkspaceScenarioSection({
   return (
     <>
       {scenarioError && (
-        <div className="shrink-0 mx-2 mt-2 px-2 py-1 text-[10px] text-red-400 bg-red-500/10 rounded truncate" title={scenarioError}>
+        <div className="shrink-0 mx-2 mt-2 px-2 py-1 text-label text-red-400 bg-red-500/10 rounded truncate" title={scenarioError}>
           {scenarioError}
         </div>
       )}
@@ -445,7 +445,7 @@ export function WorkspaceScenarioSection({
               </button>
             )}
             <button type="button" onClick={() => onOpenTemplateGallery()} title="New scenario from template"
-              className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent)] transition-colors">
+              className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors">
               <LayoutTemplate size={12} />
             </button>
             {onNewFolder && (

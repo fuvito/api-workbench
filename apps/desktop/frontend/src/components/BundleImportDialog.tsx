@@ -112,7 +112,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
       <div className="flex flex-col w-full max-w-3xl max-h-[90vh] rounded-lg bg-[var(--color-section)] shadow-2xl">
 
         <div className="flex items-center gap-3 px-5 py-3 shrink-0">
-          <FileUp size={16} className="text-[var(--color-accent)] shrink-0" />
+          <FileUp size={16} className="text-[var(--color-accent-text)] shrink-0" />
           <span className="text-sm font-semibold text-[var(--color-foreground)]">
             {result && !result.error ? 'Import complete' : 'Import Bundle'}
           </span>
@@ -152,7 +152,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
                 <button
                   type="button"
                   onClick={handlePickFile}
-                  className="flex items-center gap-1.5 text-xs text-[var(--color-accent)] hover:underline"
+                  className="flex items-center gap-1.5 text-xs text-[var(--color-accent-text)] hover:underline"
                 >
                   <FolderOpen size={12} /> Open file…
                 </button>
@@ -180,7 +180,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
                 placeholder={current?.specFile ? `Bundle uses: ${current.specFile}` : 'Path or URL of the OpenAPI spec'}
                 className={cn(inputCls, 'w-full font-mono px-3 py-1.5')}
               />
-              <span className="text-[11px] text-[var(--color-muted-foreground)]">
+              <span className="text-caption text-[var(--color-muted-foreground)]">
                 Replaces the spec in every imported scenario — use it to point at a local file.
               </span>
             </div>
@@ -276,7 +276,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
                 type="button"
                 onClick={handleCopyCommand}
                 disabled={!hasText}
-                className={cn('mr-auto px-3 py-1.5 text-sm rounded text-[var(--color-accent)]', hasText ? 'hover:underline' : 'opacity-40 cursor-not-allowed')}
+                className={cn('mr-auto px-3 py-1.5 text-sm rounded text-[var(--color-accent-text)]', hasText ? 'hover:underline' : 'opacity-40 cursor-not-allowed')}
               >
                 Copy CLI command
               </button>

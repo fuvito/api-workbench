@@ -128,7 +128,7 @@ export function QuickOpen({
       >
         <div className="flex items-center gap-2 px-3 py-2.5">
           {isCommandMode
-            ? <Terminal size={14} className="text-[var(--color-accent)] shrink-0" />
+            ? <Terminal size={14} className="text-[var(--color-accent-text)] shrink-0" />
             : <Search size={14} className="text-[var(--color-muted-foreground)] shrink-0" />}
           <input
             ref={inputRef}
@@ -138,7 +138,7 @@ export function QuickOpen({
             placeholder={placeholder}
             className="flex-1 bg-transparent outline-none text-sm text-[var(--color-foreground)] placeholder:text-[var(--color-muted-foreground)]"
           />
-          <kbd className="text-[10px] text-[var(--color-muted-foreground)] border border-[var(--color-border)] rounded px-1 py-0.5 font-mono">Esc</kbd>
+          <kbd className="text-label text-[var(--color-muted-foreground)] border border-[var(--color-border)] rounded px-1 py-0.5 font-mono">Esc</kbd>
         </div>
         {results.length === 0 ? (
           <p className="px-4 py-6 text-xs text-center text-[var(--color-muted-foreground)]">No results found.</p>
@@ -157,7 +157,7 @@ export function QuickOpen({
                   <li key={file.path} ref={isSelected ? selectedRef : undefined}>
                     <button type="button" onClick={() => commit(item)} className={baseClass}>
                       {file.method ? (
-                        <span className={cn('text-[10px] font-mono font-bold w-7 shrink-0', methodClass(file.method))}>
+                        <span className={cn('text-label font-mono font-bold w-7 shrink-0', methodClass(file.method))}>
                           {file.method.slice(0, 3)}
                         </span>
                       ) : (
@@ -165,7 +165,7 @@ export function QuickOpen({
                       )}
                       <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{displayName(file)}</span>
                       {folder && (
-                        <span className="text-[10px] text-[var(--color-muted-foreground)] shrink-0">{folder}</span>
+                        <span className="text-label text-[var(--color-muted-foreground)] shrink-0">{folder}</span>
                       )}
                     </button>
                   </li>
@@ -179,7 +179,7 @@ export function QuickOpen({
                       <FlaskConical size={12} className="text-purple-400 shrink-0 w-7" />
                       <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{scenario.title}</span>
                       {scenario.folder && (
-                        <span className="text-[10px] text-[var(--color-muted-foreground)] shrink-0">{scenario.folder}</span>
+                        <span className="text-label text-[var(--color-muted-foreground)] shrink-0">{scenario.folder}</span>
                       )}
                     </button>
                   </li>
@@ -192,7 +192,7 @@ export function QuickOpen({
                     <button type="button" onClick={() => commit(item)} className={baseClass}>
                       <Globe size={12} className="text-cyan-400 shrink-0 w-7" />
                       <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{env.name}</span>
-                      <span className="text-[10px] text-[var(--color-muted-foreground)] shrink-0">Switch env</span>
+                      <span className="text-label text-[var(--color-muted-foreground)] shrink-0">Switch env</span>
                     </button>
                   </li>
                 )
@@ -202,10 +202,10 @@ export function QuickOpen({
                 <li key={item.id} ref={isSelected ? selectedRef : undefined}>
                   <button type="button" onClick={() => commit(item)} className={baseClass}>
                     {item.id === 'new-request'
-                      ? <FilePlus size={12} className="text-[var(--color-accent)] shrink-0 w-7" />
+                      ? <FilePlus size={12} className="text-[var(--color-accent-text)] shrink-0 w-7" />
                       : <NewScenarioIcon size={12} className="text-purple-400 shrink-0 w-7" />}
                     <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{item.label}</span>
-                    <span className="text-[10px] text-[var(--color-muted-foreground)] shrink-0">{item.hint}</span>
+                    <span className="text-label text-[var(--color-muted-foreground)] shrink-0">{item.hint}</span>
                   </button>
                 </li>
               )
@@ -214,7 +214,7 @@ export function QuickOpen({
         )}
         {!isCommandMode && (
           <div className="px-3 py-2 flex items-center justify-end">
-            <span className="text-[10px] text-[var(--color-muted-foreground)]">Type <kbd className="font-mono border border-[var(--color-border)] rounded px-0.5">&gt;</kbd> for commands</span>
+            <span className="text-label text-[var(--color-muted-foreground)]">Type <kbd className="font-mono border border-[var(--color-border)] rounded px-0.5">&gt;</kbd> for commands</span>
           </div>
         )}
       </div>

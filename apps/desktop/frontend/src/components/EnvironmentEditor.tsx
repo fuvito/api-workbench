@@ -316,7 +316,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
               {/* Variables */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+                  <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
                     Variables
                   </h3>
                 </div>
@@ -325,8 +325,8 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
                   <div className="flex flex-col gap-1">
                     {/* Column headers */}
                     <div className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-1.5 items-center mb-0.5">
-                      <span className="text-[10px] text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">Name</span>
-                      <span className="text-[10px] text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">Value</span>
+                      <span className="text-label text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">Name</span>
+                      <span className="text-label text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">Value</span>
                       <span className="w-6" />
                       <span className="w-6" />
                       <span className="w-4" />
@@ -370,7 +370,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
                           className={cn(
                             'w-6 h-6 flex items-center justify-center rounded transition-colors',
                             v.secret
-                              ? 'text-[var(--color-accent)]'
+                              ? 'text-[var(--color-accent-text)]'
                               : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]',
                           )}
                           title={v.secret ? 'Mark as plain text' : 'Mark as secret'}
@@ -381,7 +381,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
                         <button
                           type="button"
                           onClick={() => removeVar(v.id)}
-                          className="w-4 flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-destructive)] transition-colors"
+                          className="w-4 flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-destructive-text)] transition-colors"
                         >
                           <X size={11} />
                         </button>
@@ -402,7 +402,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
           )}
 
           {error && (
-            <p className="text-xs text-[var(--color-destructive)]">{error}</p>
+            <p className="text-xs text-[var(--color-destructive-text)]">{error}</p>
           )}
         </div>
 
@@ -432,7 +432,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
                 'text-xs rounded px-3 py-1.5 transition-colors',
                 confirmDelete
                   ? 'bg-[var(--color-destructive)] text-white'
-                  : 'text-[var(--color-destructive)] hover:bg-[var(--color-destructive)] hover:text-white border border-[var(--color-destructive)]',
+                  : 'text-[var(--color-destructive-text)] hover:bg-[var(--color-destructive)] hover:text-white border border-[var(--color-destructive)]',
               )}
             >
               <span className="flex items-center gap-1">

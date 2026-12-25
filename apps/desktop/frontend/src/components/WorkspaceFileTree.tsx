@@ -12,7 +12,7 @@ import type { FileClipboard } from '@/types'
 
 export function MethodBadge({ method }: { method: string }) {
   return (
-    <span className={cn('shrink-0 font-mono text-[9px] font-semibold leading-none', methodClass(method))}>
+    <span className={cn('shrink-0 font-mono text-label font-semibold leading-none', methodClass(method))}>
       {method}
     </span>
   )
@@ -243,8 +243,8 @@ export function TreeNode({
     >
       <span className="w-9 shrink-0 flex items-center">
         {node.method
-          ? <span className={cn('font-mono text-[9px] font-bold', methodClass(node.method))}>{methodLabel(node.method)}</span>
-          : <span className="text-[var(--color-muted-foreground)] text-[9px] font-mono">—</span>
+          ? <span className={cn('font-mono text-label font-bold', methodClass(node.method))}>{methodLabel(node.method)}</span>
+          : <span className="text-[var(--color-muted-foreground)] text-label font-mono">—</span>
         }
       </span>
       {isRenaming ? (

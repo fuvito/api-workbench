@@ -37,7 +37,7 @@ function MessageLine({ m }: { m: CliMessage }) {
   const Icon = m.severity === 'error' ? XCircle : m.severity === 'warning' ? AlertTriangle : CheckCircle2
   const color = m.severity === 'error' ? 'text-red-400' : m.severity === 'warning' ? 'text-amber-400' : 'text-emerald-400'
   return (
-    <p className={cn('flex items-start gap-1.5 text-[11px] leading-snug', color)}>
+    <p className={cn('flex items-start gap-1.5 text-caption leading-snug', color)}>
       <Icon size={12} className="mt-[1px] shrink-0" aria-hidden />
       <span>{m.text}</span>
     </p>
@@ -171,15 +171,15 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
         </label>
       )}
       {control}
-      <p className="text-[11px] leading-snug text-[var(--color-muted-foreground)]">{input.help}</p>
-      {note && <p className="text-[11px] leading-snug text-emerald-400">{note}</p>}
+      <p className="text-caption leading-snug text-[var(--color-muted-foreground)]">{input.help}</p>
+      {note && <p className="text-caption leading-snug text-emerald-400">{note}</p>}
       {messages.map((m, i) => <MessageLine key={i} m={m} />)}
       {suggestion && (
         <button
           type="button"
           onClick={() => onChange(suggestion.value)}
           title={suggestion.why}
-          className="self-start text-[11px] text-[var(--color-accent)] hover:underline font-mono"
+          className="self-start text-caption text-[var(--color-accent-text)] hover:underline font-mono"
         >
           Use {suggestion.value}
         </button>
@@ -361,7 +361,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 open={sec.name === current?.section || sections.length === 1}
                 className="flex flex-col gap-1.5"
               >
-                <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
+                <summary className="cursor-pointer text-caption font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
                   {sec.name} ({sec.commands.length})
                 </summary>
                 <div className="mt-1.5 flex flex-col gap-1.5">
@@ -380,7 +380,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                       )}
                     >
                       <span className="font-medium">{c.goal}</span>
-                      {c.name === command && <span className="block mt-0.5 text-[11px] opacity-80">{c.when}</span>}
+                      {c.name === command && <span className="block mt-0.5 text-caption opacity-80">{c.when}</span>}
                     </button>
                   ))}
                 </div>
@@ -389,22 +389,22 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
 
           {notes.length > 0 && (
             <details className="flex flex-col gap-1.5" aria-label="Also exists">
-              <summary className="cursor-pointer text-[11px] font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
+              <summary className="cursor-pointer text-caption font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)] py-0.5">
                 Also exists ({notes.length})
               </summary>
               <div className="mt-1.5 flex flex-col gap-2">
                 {notes.map(n => (
                   <div key={n.name} className="rounded bg-[var(--color-background)] px-3 py-2.5 text-xs">
                     <span className="font-medium">{n.goal}</span>
-                    <p className="mt-0.5 text-[11px] text-[var(--color-muted-foreground)]">{n.why}</p>
+                    <p className="mt-0.5 text-caption text-[var(--color-muted-foreground)]">{n.why}</p>
                     {n.example.map(line => (
                       <div key={line} className="mt-1 flex items-center gap-1">
-                        <code className="flex-1 min-w-0 truncate font-mono text-[11px]">{line}</code>
+                        <code className="flex-1 min-w-0 truncate font-mono text-caption">{line}</code>
                         <button
                           type="button"
                           aria-label={`Copy ${line}`}
                           onClick={() => { void navigator.clipboard?.writeText(line).catch(() => undefined) }}
-                          className="shrink-0 px-1.5 py-0.5 rounded border border-[var(--color-border)] text-[11px] hover:bg-[var(--color-muted)]"
+                          className="shrink-0 px-1.5 py-0.5 rounded border border-[var(--color-border)] text-caption hover:bg-[var(--color-muted)]"
                         >
                           Copy
                         </button>
@@ -448,7 +448,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 <FolderOpen size={13} />
               </button>
             </div>
-            <p className="text-[11px] leading-snug text-[var(--color-muted-foreground)]">
+            <p className="text-caption leading-snug text-[var(--color-muted-foreground)]">
               The folder you will be in when you run the command. Paths in the command are written relative to it,
               so it works the same on your machine and on a CI runner that checks out the repository. The default is
               your repository root.
@@ -502,7 +502,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
               {text || 'Fill in the fields on the left to build the command.'}
             </pre>
             {started && result && !result.valid && (
-              <p className="mt-1 text-[11px] text-red-400">Fix the problems below before using this command.</p>
+              <p className="mt-1 text-caption text-red-400">Fix the problems below before using this command.</p>
             )}
           </section>
 
@@ -515,7 +515,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
           {result && result.needs.length > 0 && (
             <section aria-label="Environment variables" className="rounded bg-[var(--color-section)] p-4">
               <h2 className="text-xs font-semibold text-[var(--color-foreground)] mb-1">Set these where the command runs</h2>
-              <p className="text-[11px] text-[var(--color-muted-foreground)] mb-2">
+              <p className="text-caption text-[var(--color-muted-foreground)] mb-2">
                 Your environment file reads these from the machine&apos;s environment variables. On a CI runner, define them in
                 the pipeline&apos;s secrets or variables.
               </p>
@@ -523,8 +523,8 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 {result.needs.map(n => (
                   <li key={n.name}>
                     {n.name}
-                    {n.secret && <span className="ml-2 text-[10px] text-amber-400 font-sans">secret</span>}
-                    <span className="ml-2 text-[10px] text-[var(--color-muted-foreground)] font-sans">used by {n.from}</span>
+                    {n.secret && <span className="ml-2 text-label text-amber-400 font-sans">secret</span>}
+                    <span className="ml-2 text-label text-[var(--color-muted-foreground)] font-sans">used by {n.from}</span>
                   </li>
                 ))}
               </ul>

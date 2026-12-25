@@ -39,13 +39,13 @@ function HeadersTable({ headers }: { headers: Array<{ name: string; value: strin
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between px-3 py-1.5 shrink-0">
-        <span className="text-[10px] text-[var(--color-muted-foreground)]">{headers.length} headers</span>
+        <span className="text-label text-[var(--color-muted-foreground)]">{headers.length} headers</span>
         <button
           type="button"
           onClick={copyAll}
           title="Copy all headers"
           aria-label="Copy all headers"
-          className="flex items-center gap-1 text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
+          className="flex items-center gap-1 text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
         >
           {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
           {copied ? 'Copied' : 'Copy all'}
@@ -212,14 +212,14 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
               className="p-1 rounded flex items-center gap-1 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
             >
               <Search size={12} />
-              <span className="text-[10px] font-mono hidden sm:inline">Ctrl+F</span>
+              <span className="text-label font-mono hidden sm:inline">Ctrl+F</span>
             </button>
             <button
               type="button"
               onClick={() => setRawMode(m => !m)}
               title={rawMode ? 'Switch to pretty view' : 'Switch to raw view'}
               aria-label={rawMode ? 'Switch to pretty view' : 'Switch to raw view'}
-              className={cn('p-1 rounded transition-colors', rawMode ? 'text-[var(--color-accent)] bg-[var(--color-muted)]' : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]')}
+              className={cn('p-1 rounded transition-colors', rawMode ? 'text-[var(--color-accent-text)] bg-[var(--color-muted)]' : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]')}
             >
               {rawMode ? <Code2 size={12} /> : <AlignLeft size={12} />}
             </button>
@@ -229,7 +229,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
                 onClick={() => setShowDiff(d => !d)}
                 title={showDiff ? 'Show response body' : 'Diff against previous response'}
                 aria-label={showDiff ? 'Show response body' : 'Diff against previous response'}
-                className={cn('p-1 rounded transition-colors', showDiff ? 'text-[var(--color-accent)] bg-[var(--color-muted)]' : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]')}
+                className={cn('p-1 rounded transition-colors', showDiff ? 'text-[var(--color-accent-text)] bg-[var(--color-muted)]' : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]')}
               >
                 <GitCompare size={12} />
               </button>
@@ -243,10 +243,10 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
                 className="flex items-center gap-1 px-1.5 py-1 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
               >
                 {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                <span className="text-[10px]">Copy</span>
+                <span className="text-label">Copy</span>
               </button>
               {copied && (
-                <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-[var(--color-foreground)] text-[var(--color-background)] text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap pointer-events-none">
+                <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-[var(--color-foreground)] text-[var(--color-background)] text-label font-semibold px-1.5 py-0.5 rounded whitespace-nowrap pointer-events-none">
                   Copied!
                 </span>
               )}
@@ -310,7 +310,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
           <TimingDialog timing={response.timing} total={response.durationMs} onClose={() => setShowTimingDialog(false)} />
         )}
         {cachedAt && !loading && (
-          <span className="shrink-0 text-[10px] text-[var(--color-muted-foreground)] italic" title={new Date(cachedAt).toLocaleString()}>
+          <span className="shrink-0 text-label text-[var(--color-muted-foreground)] italic" title={new Date(cachedAt).toLocaleString()}>
             Last run {timeAgo(cachedAt)}
           </span>
         )}
@@ -333,7 +333,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
             className="flex-1 bg-transparent text-xs font-mono outline-none text-[var(--color-foreground)] placeholder:text-[var(--color-muted-foreground)]"
           />
           {searchQuery && (
-            <span className="text-[10px] text-[var(--color-muted-foreground)] shrink-0">
+            <span className="text-label text-[var(--color-muted-foreground)] shrink-0">
               {matchCount === 0 ? 'No results' : `${activeMatch + 1} / ${matchCount}`}
             </span>
           )}

@@ -83,7 +83,7 @@ export function TimingDialog({ timing, total, onClose }: {
 
           {/* Divider + total */}
           <div className="pt-3 flex items-center justify-between text-xs font-mono">
-            <span className="text-[var(--color-muted-foreground)] font-sans font-semibold uppercase tracking-wider text-[10px]">Total</span>
+            <span className="text-[var(--color-muted-foreground)] font-sans font-semibold uppercase tracking-wider text-label">Total</span>
             <div className="flex items-center gap-4 text-[var(--color-foreground)] font-semibold">
               <span className="w-16 text-right">{total} ms</span>
               <span className="w-12 text-right text-[var(--color-muted-foreground)]">100%</span>

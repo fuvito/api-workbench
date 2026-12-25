@@ -37,7 +37,7 @@ const START_STEPS = [
 
 const nameOf = (e: SandboxExample) => e.id.slice(e.id.indexOf('/') + 1)
 const cardCls = 'rounded-lg bg-[var(--color-background)]'
-const labelCls = 'text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
+const labelCls = 'text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
 const buttonCls = 'flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:cursor-not-allowed'
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -82,16 +82,16 @@ function HowToStart() {
       <ol className="flex flex-col gap-1.5">
         {START_STEPS.map((step, i) => (
           <li key={step.command} className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-muted)] text-[10px] font-semibold">{i + 1}</span>
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--color-muted)] text-label font-semibold">{i + 1}</span>
             <span className="min-w-0">
-              <span className="block text-[11px] text-[var(--color-muted-foreground)]">{step.title}</span>
+              <span className="block text-caption text-[var(--color-muted-foreground)]">{step.title}</span>
               <code className="block truncate font-mono text-xs" title={step.command}>{step.command}</code>
             </span>
             <CopyButton text={step.command} label={`Copy: ${step.command}`} />
           </li>
         ))}
       </ol>
-      <p className="text-[11px] text-[var(--color-muted-foreground)]">Test data, reset and everything else: the project’s README.</p>
+      <p className="text-caption text-[var(--color-muted-foreground)]">Test data, reset and everything else: the project’s README.</p>
     </section>
   )
 }
@@ -119,7 +119,7 @@ function Intro({ total }: { total: number }) {
           ))}
         </ul>
       </div>
-      <p className="text-[11px] text-[var(--color-muted-foreground)]">
+      <p className="text-caption text-[var(--color-muted-foreground)]">
         Each run works in a temporary copy of the sandbox with its own home folder, so the examples do not touch your sandbox files or your clrsig settings and history. This does not contain a harmful example: it runs with your rights and can read your environment variables. Choose only your own copy of the sandbox.
       </p>
     </div>
@@ -150,7 +150,7 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
     <article aria-label={nameOf(example)} className="flex flex-col gap-4 p-5">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold break-words">{nameOf(example)}</h2>
-        <p className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <p className="flex flex-wrap items-center gap-1.5 text-caption">
           <span className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 font-mono">clrsig {example.group}</span>
           <span className="rounded bg-[var(--color-muted)] px-1.5 py-0.5">{example.family} examples</span>
           {example.reference && <span className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 font-mono" title="Reference in What We Check">{example.reference}</span>}
@@ -169,8 +169,8 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
         </div>
         <pre className={cn(cardCls, 'p-3 font-mono text-xs whitespace-pre-wrap break-all')}>{example.command}</pre>
         <details onToggle={e => loadHelp(e.currentTarget.open)}>
-          <summary className="cursor-pointer text-xs text-[var(--color-accent)] hover:underline">What does <code className="font-mono">clrsig {example.group}</code> do? (its own help)</summary>
-          <pre className={cn(cardCls, 'mt-1.5 max-h-72 overflow-auto p-3 font-mono text-[11px] whitespace-pre-wrap')}>{help?.key === helpKey && help.text ? help.text : 'Reading the help…'}</pre>
+          <summary className="cursor-pointer text-xs text-[var(--color-accent-text)] hover:underline">What does <code className="font-mono">clrsig {example.group}</code> do? (its own help)</summary>
+          <pre className={cn(cardCls, 'mt-1.5 max-h-72 overflow-auto p-3 font-mono text-caption whitespace-pre-wrap')}>{help?.key === helpKey && help.text ? help.text : 'Reading the help…'}</pre>
         </details>
       </section>
 
@@ -197,9 +197,9 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
           {(example.contains || example.notContains) && (
             <details>
               <summary className="cursor-pointer text-xs text-[var(--color-muted-foreground)]">Text it looks for in the output</summary>
-              {example.contains && <p className="mt-1 text-[11px]">Must be there: <code className="font-mono break-all">{example.contains}</code></p>}
-              {example.notContains && <p className="mt-1 text-[11px]">Must not be there: <code className="font-mono break-all">{example.notContains}</code></p>}
-              <p className="mt-1 text-[10px] text-[var(--color-muted-foreground)]">These are regular expressions.</p>
+              {example.contains && <p className="mt-1 text-caption">Must be there: <code className="font-mono break-all">{example.contains}</code></p>}
+              {example.notContains && <p className="mt-1 text-caption">Must not be there: <code className="font-mono break-all">{example.notContains}</code></p>}
+              <p className="mt-1 text-label text-[var(--color-muted-foreground)]">These are regular expressions.</p>
             </details>
           )}
         </section>
@@ -217,7 +217,7 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
               <ExitCode code={run.exit} />
               <p className="flex flex-wrap items-center gap-2">
                 <VerdictBadge verdict={run.verdict} />
-                <span className="text-[11px] text-[var(--color-muted-foreground)]">{(run.durationMs / 1000).toFixed(1)} s</span>
+                <span className="text-caption text-[var(--color-muted-foreground)]">{(run.durationMs / 1000).toFixed(1)} s</span>
               </p>
               {run.reasons.map(reason => <p key={reason} className="text-xs break-words">{reason}</p>)}
             </>
@@ -232,7 +232,7 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
             <CopyButton text={run.output} label="Copy the output" />
           </div>
           <pre data-testid="sandbox-output" className="max-h-[28rem] overflow-auto rounded-lg bg-[var(--color-input)] p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap break-words">{run.output}</pre>
-          {run.cut && <p className="text-[11px] text-amber-400">The output is longer than the page shows; the rest is cut off. Copy the command to a terminal to see all of it.</p>}
+          {run.cut && <p className="text-caption text-amber-400">The output is longer than the page shows; the rest is cut off. Copy the command to a terminal to see all of it.</p>}
         </section>
       )}
     </article>
@@ -317,7 +317,7 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
           <div className="min-w-0 flex-1">
             <h1 className="flex items-center gap-2 text-sm font-semibold">
               API Sandbox
-              <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-violet-400">development only</span>
+              <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-label font-medium uppercase tracking-wide text-violet-400">development only</span>
             </h1>
             <p className="truncate text-xs text-[var(--color-muted-foreground)]">Run the sandbox’s command examples with the real clrsig, and read what happens.</p>
           </div>
@@ -342,12 +342,12 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
                   </button>
                 ))}
               </div>
-              <span data-testid="sandbox-cli" className="truncate font-mono text-[11px] text-[var(--color-muted-foreground)]" title={cliNow?.path}>
+              <span data-testid="sandbox-cli" className="truncate font-mono text-caption text-[var(--color-muted-foreground)]" title={cliNow?.path}>
                 {cliNow === null ? (source === 'repository' ? 'building it, the first time takes a while…' : 'looking for it…') : cliNow.error ? '' : cliNow.version}
               </span>
             </div>
             <div className="flex min-w-[18rem] flex-1 items-center justify-end gap-2">
-              <span className="truncate font-mono text-[11px] text-[var(--color-muted-foreground)]" title={info?.folder}>{info?.folder || 'No sandbox folder chosen'}</span>
+              <span className="truncate font-mono text-caption text-[var(--color-muted-foreground)]" title={info?.folder}>{info?.folder || 'No sandbox folder chosen'}</span>
               <button type="button" disabled={running !== ''} onClick={() => chooseSandboxFolder().then(next => { setInfo(next); setRuns({}) }).catch(() => {})} className={cn(buttonCls, 'shrink-0')}>
                 <FolderOpen size={12} aria-hidden /> {info?.folder ? 'Change folder' : 'Choose folder'}
               </button>
@@ -374,7 +374,7 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
                     <button type="button" aria-expanded={open} onClick={() => setClosed(prev => ({ ...prev, [group]: open }))} className="flex w-full items-center gap-1.5 px-2 py-1 text-left hover:bg-[var(--color-muted)]">
                       {open ? <ChevronDown size={12} aria-hidden /> : <ChevronRight size={12} aria-hidden />}
                       <span className="font-mono text-xs font-semibold">{group}</span>
-                      <span className="text-[10px] text-[var(--color-muted-foreground)]">{items.length}</span>
+                      <span className="text-label text-[var(--color-muted-foreground)]">{items.length}</span>
                     </button>
                     {open && (
                       <ul>

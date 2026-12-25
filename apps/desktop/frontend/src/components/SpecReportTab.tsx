@@ -135,7 +135,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
               />
               <button type="button" onClick={() => void browse()} className={button}>Browse…</button>
             </div>
-            <span className="text-[11px] text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed. Nothing is read until you press the button.</span>
+            <span className="text-caption text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed. Nothing is read until you press the button.</span>
           </div>
           <div>
             <button type="submit" disabled={!toRead} className={cn(button, 'font-medium')}>Show report</button>

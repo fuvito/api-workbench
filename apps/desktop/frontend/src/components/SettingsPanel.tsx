@@ -15,7 +15,7 @@ type SettingsPanelProps = {
 }
 
 const DEFAULTS: AppSettings = {
-  theme: 'light', fontSize: 13, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false,
+  theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false,
   telemetryEnabled: false, demoServerPort: 0, conformanceServerPort: 0,
 }
 
@@ -173,7 +173,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
           <div className="flex-1 min-w-0 overflow-auto p-5">
           {/* Appearance */}
           <section role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance" hidden={group !== 'appearance'}>
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Appearance</h3>
+            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Appearance</h3>
             <div className="flex flex-col gap-3">
 
               <Row label="Theme" changed={isChanged('theme')}>
@@ -202,9 +202,9 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
 
           {/* Left bar */}
           <section role="tabpanel" id="settings-panel-leftbar" aria-labelledby="settings-tab-leftbar" hidden={group !== 'leftbar'}>
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Show in the left bar</h3>
+            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Show in the left bar</h3>
             <div className="flex flex-col gap-2.5">
-              <p className="text-[11px] text-[var(--color-muted-foreground)]">
+              <p className="text-caption text-[var(--color-muted-foreground)]">
                 Choose what the left bar lists. Nothing is switched off: a hidden page still opens from a link, and Workspace, Settings and Help are always shown. Applied when you save.
               </p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
@@ -230,7 +230,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
                       aria-pressed={current}
                       onClick={() => set('hiddenSections', [...hide])}
                       className={cn(
-                        'text-[11px] rounded border px-2 py-1 transition-colors',
+                        'text-caption rounded border px-2 py-1 transition-colors',
                         current
                           ? 'border-[var(--color-accent)] text-[var(--color-foreground)] bg-[var(--color-muted)]'
                           : 'border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
@@ -246,7 +246,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
 
           {/* Network */}
           <section role="tabpanel" id="settings-panel-network" aria-labelledby="settings-tab-network" hidden={group !== 'network'}>
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Network</h3>
+            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Network</h3>
             <div className="flex flex-col gap-3">
 
               <Row label="Default timeout (ms)" changed={isChanged('defaultTimeoutMs')}>
@@ -270,7 +270,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
                     className={cn(inputCls, proxyError && 'border-red-500')}
                   />
                   {proxyError && (
-                    <span className="text-[10px] text-red-400">{proxyError}</span>
+                    <span className="text-label text-red-400">{proxyError}</span>
                   )}
                 </div>
               </Row>
@@ -326,7 +326,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
           </section>
           {/* Dev servers */}
           <section role="tabpanel" id="settings-panel-servers" aria-labelledby="settings-tab-servers" hidden={group !== 'servers'}>
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Dev servers</h3>
+            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Dev servers</h3>
             <div className="flex flex-col gap-3">
               <Row label="Demo Server port" changed={isChanged('demoServerPort')}>
                 <input
@@ -352,15 +352,15 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
                   className={inputCls}
                 />
               </Row>
-              <p className="text-[10px] text-[var(--color-muted-foreground)]">
+              <p className="text-label text-[var(--color-muted-foreground)]">
                 Leave a port empty to pick a free one automatically (from 8090 and 8120). Set a port (1024–65535) to keep the same address every time; if it is taken, the server will not start and says so.
               </p>
-              {portError && <span role="alert" className="text-[10px] text-red-400">{portError}</span>}
+              {portError && <span role="alert" className="text-label text-red-400">{portError}</span>}
             </div>
           </section>
           {/* Privacy */}
           <section role="tabpanel" id="settings-panel-privacy" aria-labelledby="settings-tab-privacy" hidden={group !== 'privacy'}>
-            <h3 className="text-[11px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Privacy</h3>
+            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Privacy</h3>
             <div className="flex flex-col gap-3">
 
               <Row label="Usage telemetry" changed={isChanged('telemetryEnabled')}>

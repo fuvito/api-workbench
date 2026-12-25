@@ -1199,7 +1199,7 @@ The settings are in five groups, listed on the left: **Appearance**, **Left bar*
 | Setting | Description |
 |---|---|
 | **Theme** | Light or dark. Light the first time the app runs. Applied immediately; reverts if you cancel. |
-| **Font size** | Scales all text in the editor and response viewer (10–20 px). |
+| **Font size** | Scales all text in the editor and response viewer (10–20 px; the default is 14). |
 | **Show in the left bar** | Which of Requests, Scenarios, Check Conformance, Spec Report, Contracts, Agent Readiness and CLI Command Builder the Activity Rail lists. All are listed by default. Four buttons tick the boxes for you: **Everything**, **Requests only**, **Contract Validation** (hides Check Conformance, Spec Report, Agent Readiness and the CLI Command Builder) and **Spec Conformance** (hides Scenarios, Agent Readiness and the CLI Command Builder); they are shortcuts, not modes. Applied when you save. It changes only what the bar lists: nothing is switched off, a hidden page still opens from a link (the icon shows while you are on that page), and Workspace, Settings and Help are always shown. |
 | **Default timeout** | Request timeout in milliseconds (applies when the per-request timeout is 0). |
 | **Proxy URL** | HTTP/HTTPS proxy for all outbound requests (e.g. `http://proxy:8080`). Leave empty to use the system proxy. |

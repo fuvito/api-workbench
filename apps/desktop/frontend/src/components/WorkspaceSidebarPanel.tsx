@@ -16,7 +16,7 @@ type Props = {
   onShowIcon: (icon: 'explorer' | 'scenarios') => void
 }
 
-const heading = 'px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
+const heading = 'px-3 pt-3 pb-1 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
 
 // A compact summary that drives the Workspace page; the page keeps the detail.
 export function WorkspaceSidebarPanel({ overview, error, loading, onRefresh, environments, activeEnvPath, onEnvChange, onShowAttention, onShowIcon }: Props) {
@@ -26,7 +26,7 @@ export function WorkspaceSidebarPanel({ overview, error, loading, onRefresh, env
         <span className="flex-1 min-w-0 truncate font-semibold" title={overview?.path}>
           {overview?.name || 'Workspace'}
           {overview?.temporary && (
-            <span className="ml-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-1 py-px text-[9px] font-medium uppercase text-amber-400">temporary</span>
+            <span className="ml-1.5 rounded border border-amber-500/40 bg-amber-500/10 px-1 py-px text-label font-medium uppercase text-amber-400">temporary</span>
           )}
         </span>
         <button type="button" aria-label="Refresh workspace" title="Refresh" onClick={onRefresh} disabled={loading} className="shrink-0 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] disabled:opacity-50">

@@ -21,7 +21,7 @@ function tokenize(code: string, lang: SnippetFormat): Span[] {
         const inner = m[1].slice(1, -1)
         spans.push({ text: m[1], cls: inner.startsWith('http') ? 'text-emerald-400' : 'text-amber-400' })
       } else if (m[2]) spans.push({ text: m[2], cls: 'text-purple-400' })
-      else if (m[3]) spans.push({ text: m[3], cls: 'text-[var(--color-accent)]' })
+      else if (m[3]) spans.push({ text: m[3], cls: 'text-[var(--color-accent-text)]' })
       else if (m[4]) spans.push({ text: m[4], cls: 'text-cyan-400' })
       else if (m[5]) spans.push({ text: m[5], cls: 'text-[var(--color-muted-foreground)]' })
       last = m.index + m[0].length

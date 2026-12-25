@@ -22,9 +22,9 @@ function Tile({ label, value, total, tone }: { label: string; value: number; tot
   const share = total > 0 ? Math.round((value / total) * 100) : 0
   return (
     <div className="rounded bg-[var(--color-background)] px-3 py-2.5">
-      <div className="text-[11px] text-[var(--color-muted-foreground)]">{label}</div>
+      <div className="text-caption text-[var(--color-muted-foreground)]">{label}</div>
       <div className={cn('text-xl font-semibold tabular-nums', color)}>{value}</div>
-      <div className="text-[11px] text-[var(--color-muted-foreground)]">{share}% of {total}</div>
+      <div className="text-caption text-[var(--color-muted-foreground)]">{share}% of {total}</div>
     </div>
   )
 }
@@ -55,7 +55,7 @@ function ProblemCard({ op }: { op: ConformOperation }) {
   return (
     <article aria-label={`${op.method} ${shownPath(op)} fails`} className="rounded bg-red-500/10 p-4 flex flex-col gap-3">
       <header className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold text-red-400">
+        <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-label font-bold text-red-400">
           {op.status === 'error' ? 'NO ANSWER' : op.status === 'blocked' ? 'NOT SENT' : 'FAILED'}
         </span>
         <span className="font-mono font-semibold">{op.method}</span>
@@ -64,7 +64,7 @@ function ProblemCard({ op }: { op: ConformOperation }) {
       </header>
       {findings.map((f, i) => <FindingView key={i} f={f} context={`${op.method} ${shownPath(op)}`} />)}
       {findings.length === 0 && (
-        <ul className="list-disc pl-5 font-mono text-[11px] text-red-400">
+        <ul className="list-disc pl-5 font-mono text-caption text-red-400">
           {op.error && <li className="break-all">{op.error}</li>}
           {op.violations.map((v, i) => <li key={i} className="break-all">{v}</li>)}
         </ul>
@@ -103,7 +103,7 @@ function ExportMenu({ disabled }: { disabled: boolean }) {
 
   return (
     <div className="relative flex items-center gap-2">
-      {error && <span role="alert" className="text-[11px] text-red-400 truncate max-w-[16rem]" title={error}>{error}</span>}
+      {error && <span role="alert" className="text-caption text-red-400 truncate max-w-[16rem]" title={error}>{error}</span>}
       <button
         type="button"
         disabled={disabled}
@@ -148,8 +148,8 @@ function SpecHealth({ issues }: { issues: SpecIssue[] }) {
 function BaselineSummary({ b }: { b: ConformBaseline }) {
   const list = (label: string, items: ConformViolation[], tone: string) => items.length > 0 && (
     <details className="mt-1" open={label === 'New'}>
-      <summary className={cn('cursor-pointer text-[11px] font-medium', tone)}>{label} ({items.length})</summary>
-      <ul className="mt-1 text-[11px]">
+      <summary className={cn('cursor-pointer text-caption font-medium', tone)}>{label} ({items.length})</summary>
+      <ul className="mt-1 text-caption">
         {items.map((v, i) => (
           <li key={i} className="py-0.5">
             <span className="font-mono">{v.operation}</span>
@@ -169,8 +169,8 @@ function BaselineSummary({ b }: { b: ConformBaseline }) {
       {list('New', b.new, 'text-red-400')}
       {list('Fixed', b.fixed, 'text-emerald-400')}
       {list('Known', b.known, 'text-[var(--color-muted-foreground)]')}
-      {b.fixed.length > 0 && <p className="mt-1 text-[11px] text-[var(--color-muted-foreground)]">Fixed violations stay in the baseline until you record it again.</p>}
-      {b.legacy && <p className="mt-1 text-[11px] text-amber-400">This baseline uses the old format (written by clrsig 0.8.9 or earlier). It still works; recording a new baseline upgrades it.</p>}
+      {b.fixed.length > 0 && <p className="mt-1 text-caption text-[var(--color-muted-foreground)]">Fixed violations stay in the baseline until you record it again.</p>}
+      {b.legacy && <p className="mt-1 text-caption text-amber-400">This baseline uses the old format (written by clrsig 0.8.9 or earlier). It still works; recording a new baseline upgrades it.</p>}
     </div>
   )
 }
@@ -355,7 +355,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
           <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
             Spec Conformance: call every operation in an OpenAPI spec and check that each response matches what the spec declares.
           </p>
-          {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-[11px] text-sky-400">{defaultsNote}</p>}
+          {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
         </div>
         {onOpenCliBuilder && (
           <button
@@ -382,12 +382,12 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               {ctx.specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
             </select>
             {ctx.specs.length === 0 && (
-              <p className="text-[11px] text-[var(--color-muted-foreground)]">No OpenAPI spec was found in this workspace. Import one from the Requests panel.</p>
+              <p className="text-caption text-[var(--color-muted-foreground)]">No OpenAPI spec was found in this workspace. Import one from the Requests panel.</p>
             )}
             <LargeSpecsNote names={ctx.specsTooLarge} />
-            {info?.error && <p role="alert" className="text-[11px] text-red-400">{info.error}</p>}
+            {info?.error && <p role="alert" className="text-caption text-red-400">{info.error}</p>}
             {specPath && onOpenSpecReport && (
-              <button type="button" onClick={() => onOpenSpecReport(specPath)} className="self-start text-[11px] underline text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
+              <button type="button" onClick={() => onOpenSpecReport(specPath)} className="self-start text-caption underline text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
                 Spec report
               </button>
             )}
@@ -404,7 +404,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
           <div className="flex flex-col gap-1 sm:col-span-2">
             <label htmlFor="conf-base" className="text-xs font-medium">Base URL{info && !info.serverUrl && <span className="text-red-400"> *</span>}</label>
             <input id="conf-base" value={baseUrl} onChange={e => { setBaseUrl(e.target.value); setConfirmedRemote(false) }} placeholder="http://localhost:8120" className={cn(inputClass, 'font-mono')} />
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               {!info ? 'Choose a spec first; the address starts as the first server it declares.'
                 : info.serverUrl ? 'Starts as the first server in the spec; change it to test another deployment.'
                 : 'The spec declares no server, so enter the address to test.'}
@@ -429,7 +429,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             <input type="checkbox" checked={allowWrites} onChange={e => setAllowWrites(e.target.checked)} />
             <span className="font-medium">Also send write requests (POST, PUT, PATCH, DELETE)</span>
           </label>
-          <p data-testid="conform-send-note" className={cn('text-[11px]', allowWrites && writes > 0 ? 'text-amber-400' : 'text-[var(--color-muted-foreground)]')}>
+          <p data-testid="conform-send-note" className={cn('text-caption', allowWrites && writes > 0 ? 'text-amber-400' : 'text-[var(--color-muted-foreground)]')}>
             {!specPath
               ? 'By default only read requests (GET, HEAD) are sent.'
               : allowWrites
@@ -450,7 +450,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               <option value="">None</option>
               {(ctx.scenarios ?? []).map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
             </select>
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               Usually a login. What its steps extract (a token, an id) is available to the generated requests as {'{{name}}'}, so secured operations are sent. If it fails, the check does not start.
             </p>
           </div>
@@ -460,7 +460,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               <option value="">None</option>
               {(ctx.baselines ?? []).map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
             </select>
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               Violations recorded in the baseline are accepted and only new ones fail the run, so an API with known problems can adopt the check and improve gradually. After a run, <strong>Record as baseline</strong> saves its violations.
             </p>
           </div>
@@ -468,24 +468,24 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             <div className="flex flex-col gap-1">
               <label htmlFor="conf-tags" className="text-xs font-medium">Tags</label>
               <input id="conf-tags" value={tagsText} onChange={e => setTagsText(e.target.value)} placeholder="users, orders" className={inputClass} />
-              <p className="text-[11px] text-[var(--color-muted-foreground)]">Only operations with one of these OpenAPI tags.</p>
+              <p className="text-caption text-[var(--color-muted-foreground)]">Only operations with one of these OpenAPI tags.</p>
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="conf-paths" className="text-xs font-medium">Path prefixes</label>
               <input id="conf-paths" value={pathsText} onChange={e => setPathsText(e.target.value)} placeholder="/users, /orders" className={cn(inputClass, 'font-mono')} />
-              <p className="text-[11px] text-[var(--color-muted-foreground)]">Only paths that start with one of these.</p>
+              <p className="text-caption text-[var(--color-muted-foreground)]">Only paths that start with one of these.</p>
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="conf-timeout" className="text-xs font-medium">Request timeout (ms)</label>
               <input id="conf-timeout" value={timeoutText} onChange={e => setTimeoutText(e.target.value)} placeholder="10000" inputMode="numeric" className={cn(inputClass, 'font-mono')} />
-              {timeoutBad && <p role="alert" className="text-[11px] text-red-400">Enter a number above 0, or leave empty.</p>}
+              {timeoutBad && <p role="alert" className="text-caption text-red-400">Enter a number above 0, or leave empty.</p>}
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="conf-max-response" className="text-xs font-medium">Slowest acceptable response (ms)</label>
               <input id="conf-max-response" value={maxResponseText} onChange={e => setMaxResponseText(e.target.value)} placeholder="no limit" inputMode="numeric" className={cn(inputClass, 'font-mono')} />
               {maxResponseBad
-                ? <p role="alert" className="text-[11px] text-red-400">Enter a number above 0, or leave empty.</p>
-                : <p className="text-[11px] text-[var(--color-muted-foreground)]">A slower operation fails; its response is still compared with the spec. Leave a margin.</p>}
+                ? <p role="alert" className="text-caption text-red-400">Enter a number above 0, or leave empty.</p>
+                : <p className="text-caption text-[var(--color-muted-foreground)]">A slower operation fails; its response is still compared with the spec. Leave a margin.</p>}
             </div>
           </div>
           <div className="mt-3 flex flex-col gap-1">
@@ -495,8 +495,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               rows={2} placeholder="/reports=2000" spellCheck={false} className={cn(inputClass, 'font-mono')}
             />
             {pathLimits.bad.length > 0
-              ? <p role="alert" className="text-[11px] text-red-400">Use /path-prefix=ms, tag:name=ms or GET /path=ms, one per line: {pathLimits.bad.join(', ')}</p>
-              : <p className="text-[11px] text-[var(--color-muted-foreground)]">One per line: /prefix=ms, tag:name=ms or GET /path=ms. An operation wins over a path prefix, and a prefix over tags; the strictest tag holds. Each wins over the limit above; 0 turns it off. Not carried into Get CLI command.</p>}
+              ? <p role="alert" className="text-caption text-red-400">Use /path-prefix=ms, tag:name=ms or GET /path=ms, one per line: {pathLimits.bad.join(', ')}</p>
+              : <p className="text-caption text-[var(--color-muted-foreground)]">One per line: /prefix=ms, tag:name=ms or GET /path=ms. An operation wins over a path prefix, and a prefix over tags; the strictest tag holds. Each wins over the limit above; 0 turns it off. Not carried into Get CLI command.</p>}
           </div>
           <div className="mt-3 flex flex-col gap-1">
             <label htmlFor="conf-vars" className="text-xs font-medium">Variable overrides</label>
@@ -509,11 +509,11 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               spellCheck={false}
               className={cn(inputClass, 'font-mono resize-y')}
             />
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               One name=value per line. They replace or add environment variables for this run only; nothing is saved. They are not part of Get CLI command (add <span className="font-mono">--var name=value</span> yourself). Do not put secrets here.
             </p>
             {parsedVars.bad.length > 0 && (
-              <p role="alert" className="text-[11px] text-red-400">Each line must look like name=value: {parsedVars.bad[0]}</p>
+              <p role="alert" className="text-caption text-red-400">Each line must look like name=value: {parsedVars.bad[0]}</p>
             )}
           </div>
           <div className="mt-3 flex flex-col gap-2">
@@ -576,7 +576,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         {output?.error && <p role="alert" className="text-xs text-red-400">{output.error}</p>}
 
         {output?.setupNote && !output.error && (
-          <p data-testid="conform-setup-note" className="text-[11px] text-[var(--color-muted-foreground)]">{output.setupNote}</p>
+          <p data-testid="conform-setup-note" className="text-caption text-[var(--color-muted-foreground)]">{output.setupNote}</p>
         )}
 
         {output && output.warnings?.length > 0 && (
@@ -626,12 +626,12 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                       {headline}{accepted ? ' (all known to the baseline)' : ''}
                     </h2>
                     {notRun.length > 0 && (
-                      <p data-testid="conform-skipped" className="mt-1 text-[11px] text-[var(--color-muted-foreground)]">
+                      <p data-testid="conform-skipped" className="mt-1 text-caption text-[var(--color-muted-foreground)]">
                         {notRun.length} skipped (not sent: read-only mode or a filter left them out)
                       </p>
                     )}
                     {kinds.size > 0 && (
-                      <p className="mt-1 flex flex-wrap gap-1.5 text-[11px]">
+                      <p className="mt-1 flex flex-wrap gap-1.5 text-caption">
                         <span className="text-[var(--color-muted-foreground)]">Why they fail:</span>
                         {[...kinds].map(([kind, n]) => (
                           <span key={kind} className="rounded bg-[var(--color-section)] px-1.5 py-0.5">{KIND_LABEL[kind] ?? kind} × {n}</span>
@@ -713,13 +713,13 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             })()}
 
             {output.coverageNote && (
-              <p data-testid="conform-coverage-note" className="text-[11px] text-[var(--color-muted-foreground)]">{output.coverageNote}</p>
+              <p data-testid="conform-coverage-note" className="text-caption text-[var(--color-muted-foreground)]">{output.coverageNote}</p>
             )}
 
             {output.probes.length > 0 && (
               <div role="region" aria-label="Negative probes" className="flex flex-col gap-1.5">
                 <h2 className="text-xs font-semibold">Negative probes</h2>
-                <p className="text-[11px] text-[var(--color-muted-foreground)]">
+                <p className="text-caption text-[var(--color-muted-foreground)]">
                   {output.probes.filter(p => p.status === 'rejected' && !p.warning).length} rejected as they should be,{' '}
                   <span className={output.probes.some(p => p.status === 'accepted') ? 'text-red-400' : ''}>
                     {output.probes.filter(p => p.status === 'accepted').length} accepted by the server
@@ -770,12 +770,12 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
           </div>
         )}
         {recorded && (
-          <p data-testid="baseline-recorded" role="status" className={cn('text-[11px]', recorded.error ? 'text-red-400' : 'text-emerald-400')}>
+          <p data-testid="baseline-recorded" role="status" className={cn('text-caption', recorded.error ? 'text-red-400' : 'text-emerald-400')}>
             {recorded.error ? recorded.error : `Recorded ${recorded.violations} violation${recorded.violations === 1 ? '' : 's'} in ${recordLabel}${recorded.replaced ? ' (replaced the old file)' : ''}. Later runs can compare with it.`}
           </p>
         )}
         {recorded?.warning && (
-          <p data-testid="baseline-warning" role="alert" className="text-[11px] text-amber-400">{recorded.warning}</p>
+          <p data-testid="baseline-warning" role="alert" className="text-caption text-amber-400">{recorded.warning}</p>
         )}
         {output && !output.error ? (
           <>
@@ -785,7 +785,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               <Tile label="Passing" value={output.passing} total={output.total} tone="good" />
               <Tile label="Failing" value={output.failing} total={output.total} tone="bad" />
             </div>
-            <p className="text-[11px] text-[var(--color-muted-foreground)]">
+            <p className="text-caption text-[var(--color-muted-foreground)]">
               {output.specTitle} at {output.baseUrl} · {output.writes ? 'reads and writes' : 'read requests only'} · {output.durationMs} ms
             </p>
           </>

@@ -23,7 +23,7 @@ beforeEach(() => {
 describe('useSettings', () => {
   it('starts with light defaults and a closed dialog', () => {
     const { result } = renderHook(() => useSettings())
-    expect(result.current.settings).toMatchObject({ theme: 'light', fontSize: 13, defaultTimeoutMs: 30000, telemetryEnabled: false })
+    expect(result.current.settings).toMatchObject({ theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, telemetryEnabled: false })
     expect(result.current.showSettings).toBe(false)
   })
 

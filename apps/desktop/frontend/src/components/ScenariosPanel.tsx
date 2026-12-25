@@ -117,7 +117,7 @@ export function ScenariosPanel({
             type="button"
             onClick={() => setActiveTab(tab)}
             className={cn(
-              'px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest transition-colors border-b-2',
+              'px-3 py-1.5 text-label font-semibold uppercase tracking-widest transition-colors border-b-2',
               activeTab === tab
                 ? 'text-[var(--color-foreground)] border-[var(--color-accent)]'
                 : 'text-[var(--color-muted-foreground)] border-transparent hover:text-[var(--color-foreground)]',
@@ -129,9 +129,9 @@ export function ScenariosPanel({
       </div>
 
       {templateError && (
-        <div className="shrink-0 px-2 py-1.5 text-[10px] text-red-400 bg-red-500/10 flex items-center gap-1">
+        <div className="shrink-0 px-2 py-1.5 text-label text-red-400 bg-red-500/10 flex items-center gap-1">
           <span className="flex-1">Failed to create from template: {templateError}</span>
-          <button type="button" onClick={() => setTemplateError(null)} className="shrink-0 text-red-400/80 hover:text-red-400">✕</button>
+          <button type="button" onClick={() => setTemplateError(null)} className="shrink-0 text-red-400 hover:text-red-400">✕</button>
         </div>
       )}
 

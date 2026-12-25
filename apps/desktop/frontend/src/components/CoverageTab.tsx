@@ -39,12 +39,12 @@ function StatTile({ label, count, total, hint, tone }: {
       aria-label={label}
       className={cn('rounded border-l-4 bg-[var(--color-section)] px-4 py-3', active ? t.edge : 'border-l-transparent')}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">{label}</div>
+      <div className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">{label}</div>
       <div className="flex items-baseline gap-2 mt-1">
         <span className={cn('text-3xl font-bold tabular-nums', active ? t.value : t.idle)}>{count}</span>
         <span className="text-sm tabular-nums text-[var(--color-muted-foreground)]">{share(count, total)}%</span>
       </div>
-      <div className="text-[11px] text-[var(--color-muted-foreground)] mt-0.5">
+      <div className="text-caption text-[var(--color-muted-foreground)] mt-0.5">
         {hint} <span>· of {total}</span>
       </div>
     </div>
@@ -72,7 +72,7 @@ function OpRow({ op, covered, lastResult }: {
       'flex items-center gap-3 px-4 py-2 border-b border-[var(--color-border)] last:border-0 text-xs',
     )}>
       <span className={cn(
-        'font-mono font-bold w-16 shrink-0 px-1.5 py-0.5 rounded text-center text-[11px]',
+        'font-mono font-bold w-16 shrink-0 px-1.5 py-0.5 rounded text-center text-caption',
         methodClass(method),
         'method-tint',
       )}>
@@ -107,7 +107,7 @@ function OpRow({ op, covered, lastResult }: {
 
 function TableHeader() {
   return (
-    <div className="flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10 text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+    <div className="flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
       <span className="w-16 shrink-0">Method</span>
       <span className="flex-1">Path</span>
       <span className="w-24 shrink-0 text-right">Coverage</span>
@@ -157,7 +157,7 @@ function SpecDetailPanel({
       <div className="px-8 py-6">
         {environments.length > 1 && (
           <label className="flex flex-wrap items-center gap-2 mb-3 text-xs">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Environment</span>
+            <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Environment</span>
             <select value={view?.key ?? ''} onChange={e => onEnvironment(e.target.value)} className={cn(inputCls, 'text-xs max-w-full')}>
               <option value="">All environments</option>
               {environments.map(e => <option key={e.key} value={e.key}>{e.label}</option>)}
@@ -176,23 +176,23 @@ function SpecDetailPanel({
           </div>
         </div>
         {environments.length > 1 && (
-          <p className="mt-2 text-[11px] text-[var(--color-muted-foreground)]">
+          <p className="mt-2 text-caption text-[var(--color-muted-foreground)]">
             {view ? 'Passing and Failing are the results of this environment. Coverage and run counts are those of every environment.' : COMBINED_ENVIRONMENTS_NOTE}
           </p>
         )}
         {view && out.noResult > 0 && (
-          <p className="mt-2 text-[11px] text-[var(--color-muted-foreground)]">
+          <p className="mt-2 text-caption text-[var(--color-muted-foreground)]">
             {out.noResult} covered operation{out.noResult === 1 ? ' was' : 's were'} not run in this environment.
           </p>
         )}
         {!view && out.noResult > 0 && (
-          <p className="mt-2 text-[11px] text-[var(--color-muted-foreground)]">
+          <p className="mt-2 text-caption text-[var(--color-muted-foreground)]">
             {out.noResult} covered operation{out.noResult === 1 ? ' has' : 's have'} no recorded result yet; run the scenarios again.
           </p>
         )}
         <div className="flex items-center gap-4 mt-3">
           <div className="flex-1 min-w-0 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Scenario runs</span>
+            <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Scenario runs</span>
             <span className="text-[var(--color-muted-foreground)]">{entry.totalRuns} run{entry.totalRuns !== 1 ? 's' : ''}</span>
             <span className="text-emerald-400">{entry.passedRuns} passed</span>
             {entry.failedRuns > 0 && <span className="text-red-400">{entry.failedRuns} failed</span>}
@@ -246,8 +246,8 @@ function SpecDetailPanel({
               className="w-full px-4 py-2 bg-emerald-500/5 flex items-center gap-2 hover:bg-emerald-500/10 transition-colors"
             >
               {coveredOpen ? <ChevronDown size={11} className="text-emerald-400 shrink-0" /> : <ChevronRight size={11} className="text-emerald-400 shrink-0" />}
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-emerald-400">Covered</span>
-              <span className="text-[10px] text-emerald-400/80 tabular-nums">{covered.length}</span>
+              <span className="text-label font-semibold uppercase tracking-widest text-emerald-400">Covered</span>
+              <span className="text-label text-emerald-400/80 tabular-nums">{covered.length}</span>
             </button>
             {coveredOpen && covered.map(op => (
               <OpRow key={op} op={op} covered={true} lastResult={entry.operationResults?.[op]} />
@@ -265,10 +265,10 @@ function SpecDetailPanel({
             >
               {missedOpen ? <ChevronDown size={11} className="text-amber-400 shrink-0" /> : <ChevronRight size={11} className="text-amber-400 shrink-0" />}
               <AlertCircle size={11} className="text-amber-400 shrink-0" />
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-amber-400">Not covered</span>
-              <span className="text-[10px] text-amber-400/60 tabular-nums">{missed.length}</span>
+              <span className="text-label font-semibold uppercase tracking-widest text-amber-400">Not covered</span>
+              <span className="text-label text-amber-400 tabular-nums">{missed.length}</span>
               {missedOpen && (
-                <span className="ml-auto text-[10px] text-[var(--color-muted-foreground)] italic">
+                <span className="ml-auto text-label text-[var(--color-muted-foreground)] italic">
                   Add these to your scenarios
                 </span>
               )}
@@ -346,7 +346,7 @@ function ExportMenu({ specFile, environment }: { specFile: string; environment: 
 
   return (
     <div ref={ref} className="relative flex items-center gap-2">
-      {error && <span role="alert" className="text-[11px] text-red-400 max-w-[260px] truncate" title={error}>{error}</span>}
+      {error && <span role="alert" className="text-caption text-red-400 max-w-[260px] truncate" title={error}>{error}</span>}
       <button
         type="button"
         onClick={() => setOpen(o => !o)}

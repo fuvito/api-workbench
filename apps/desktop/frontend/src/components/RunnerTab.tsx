@@ -59,7 +59,7 @@ function ExportMenu({ paths }: { paths: string[] }) {
 
   return (
     <div ref={ref} className="relative flex items-center gap-2">
-      {error && <span role="alert" className="text-[11px] text-red-400 max-w-[220px] truncate" title={error}>{error}</span>}
+      {error && <span role="alert" className="text-caption text-red-400 max-w-[220px] truncate" title={error}>{error}</span>}
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
@@ -118,7 +118,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
         <div className="flex items-center gap-4">
           {running ? (
             <>
-              <Loader2 size={16} className="animate-spin text-[var(--color-accent)]" />
+              <Loader2 size={16} className="animate-spin text-[var(--color-accent-text)]" />
               <div>
                 <p className="text-sm font-semibold text-[var(--color-foreground)]">
                   Running {done + 1} / {total}…
@@ -167,7 +167,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
             <button
               type="button"
               onClick={onDismiss}
-              className="text-[10px] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] px-2 py-1 rounded transition-colors"
+              className="text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] px-2 py-1 rounded transition-colors"
             >
               Clear
             </button>
@@ -220,10 +220,10 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
                     {r.name}
                   </span>
                   {r.nothingChecked && (
-                    <span className="ml-2 text-amber-400 text-[10px]">nothing checked: no step was run</span>
+                    <span className="ml-2 text-amber-400 text-label">nothing checked: no step was run</span>
                   )}
                   {r.error && (
-                    <span className="ml-2 text-red-400 text-[10px]">{r.error}</span>
+                    <span className="ml-2 text-red-400 text-label">{r.error}</span>
                   )}
                 </td>
                 <td className="px-6 py-2.5 text-right text-[var(--color-muted-foreground)] tabular-nums">
