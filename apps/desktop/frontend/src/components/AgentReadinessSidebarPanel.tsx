@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { getConformContext } from '@/lib/bridge'
 import type { CliFile } from '@/lib/bridge'
+import { panelTitleCls } from '@/lib/styles'
 
 type Props = {
   workspacePath: string
@@ -24,7 +25,7 @@ export function AgentReadinessSidebarPanel({ workspacePath, selectedSpec, onSele
 
   return (
     <div data-testid="sidebar-agentreadiness" className="flex flex-col flex-1 overflow-auto text-xs">
-      <h3 className="px-3 pt-3 pb-1 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Specs</h3>
+      <h3 className={panelTitleCls}>Specs</h3>
       {error && <p role="alert" className="px-3 py-2 text-red-400">{error}</p>}
       {specs?.length === 0 && <p className="px-3 pb-2 text-[var(--color-muted-foreground)]">No OpenAPI spec was found in this workspace. The page also takes an address or any file.</p>}
       <ul aria-label="Specs to read">

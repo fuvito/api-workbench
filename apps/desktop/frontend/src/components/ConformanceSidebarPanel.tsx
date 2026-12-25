@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getConformContext } from '@/lib/bridge'
 import type { ConformContext } from '@/lib/bridge'
+import { panelTitleCls, panelHeadingCls } from '@/lib/styles'
 
 // What the Check Conformance page last ran, kept by the app for this session.
 export type ConformSummary = {
@@ -26,7 +27,7 @@ type Props = {
   onSelectEnv: (path: string) => void
 }
 
-const heading = 'px-3 pt-3 pb-1 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
+const heading = panelHeadingCls
 
 function row(selected: boolean) {
   return cn(
@@ -55,7 +56,7 @@ export function ConformanceSidebarPanel({ workspacePath, selectedSpec, selectedE
 
       {ctx && (
         <>
-          <h3 className={heading}>Specs</h3>
+          <h3 className={panelTitleCls}>Specs</h3>
           {ctx.specs.length === 0 ? (
             <p className="px-3 pb-2 text-[var(--color-muted-foreground)]">No OpenAPI spec was found in this workspace. Import one from the Requests panel.</p>
           ) : (

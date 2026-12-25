@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { PlayCircle } from 'lucide-react'
-import { cn } from '@/lib/utils'
 import type { ScenarioInfo, TemplateInfo } from '@/lib/bridge'
 import { listTemplates, createFromTemplate } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
@@ -10,6 +9,7 @@ import { ContextMenu } from './ContextMenu'
 import { ScenarioTemplateGallery } from './ScenarioTemplateGallery'
 import { ScenarioRunLog } from './ScenarioRunLog'
 import { buildScenarioMenuItems, buildScenarioFolderMenuItems } from './workspaceMenus'
+import { panelTabCls } from '@/lib/styles'
 
 type ScenariosPanelProps = {
   workspacePath: string
@@ -116,12 +116,7 @@ export function ScenariosPanel({
             key={tab}
             type="button"
             onClick={() => setActiveTab(tab)}
-            className={cn(
-              'px-3 py-1.5 text-label font-semibold uppercase tracking-widest transition-colors border-b-2',
-              activeTab === tab
-                ? 'text-[var(--color-foreground)] border-[var(--color-accent)]'
-                : 'text-[var(--color-muted-foreground)] border-transparent hover:text-[var(--color-foreground)]',
-            )}
+            className={panelTabCls(activeTab === tab)}
           >
             {tab === 'scenarios' ? 'Scenarios' : 'Run Log'}
           </button>

@@ -13,3 +13,15 @@ export const selectCls = inputCls + ' cursor-pointer'
 export const buttonCls =
   'rounded border border-[var(--color-button-border)] text-xs hover:bg-[var(--color-muted)] ' +
   'disabled:opacity-40 disabled:cursor-not-allowed transition-colors'
+
+// Side panel titles. A title that switches views (Requests / History) is a tab. A panel with one title
+// shows it as the same tab, lit, so every panel starts with the same kind of title. Later sections of a
+// panel use the smaller heading.
+export const panelTitleTextCls = 'text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
+export const panelTabCls = (active: boolean) =>
+  'px-3 py-2 text-label font-semibold uppercase tracking-widest transition-colors border-b-2 ' +
+  (active
+    ? 'text-[var(--color-foreground)] border-[var(--color-accent)]'
+    : 'text-[var(--color-muted-foreground)] border-transparent hover:text-[var(--color-foreground)]')
+export const panelTitleCls = 'self-start ' + panelTabCls(true)
+export const panelHeadingCls = 'px-3 pt-3 pb-1 ' + panelTitleTextCls

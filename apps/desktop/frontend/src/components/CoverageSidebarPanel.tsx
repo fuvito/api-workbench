@@ -3,6 +3,7 @@ import { RefreshCw, BarChart2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { AccumulatedCoverage } from '@/lib/bridge'
 import { listAccumulatedCoverage } from '@/lib/bridge'
+import { panelTitleCls } from '@/lib/styles'
 
 type Props = {
   workspacePath: string
@@ -46,10 +47,8 @@ export function CoverageSidebarPanel({ workspacePath, selectedSpecFile, onSelect
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="shrink-0 flex items-center justify-between px-3 py-2">
-        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
-          Contracts
-        </span>
+      <div className="shrink-0 flex items-center justify-between pr-3">
+        <h3 className={panelTitleCls}>Contracts</h3>
         <button
           type="button"
           onClick={refresh}
