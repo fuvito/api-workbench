@@ -46,7 +46,7 @@ export function CliBuilderSidebarPanel({ selected, onSelect }: Props) {
                   )}
                 >
                   <span className="block font-mono font-medium">clrsig {c.name}</span>
-                  <span className="block text-[var(--color-muted-foreground)]">{c.goal}</span>
+                  <span className="block text-caption text-[var(--color-muted-foreground)]">{c.goal}</span>
                 </button>
               </li>
             ))}
