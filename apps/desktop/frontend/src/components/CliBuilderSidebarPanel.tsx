@@ -35,18 +35,18 @@ export function CliBuilderSidebarPanel({ selected, onSelect }: Props) {
           <h4 className={panelHeadingCls}>{sec.name}</h4>
           <ul aria-label={sec.name}>
             {sec.commands.map(c => (
-              <li key={c.name}>
+              <li key={c.name} className="border-b border-[var(--color-border)]">
                 <button
                   type="button"
                   aria-pressed={c.name === selected}
                   onClick={() => onSelect(c.name)}
                   className={cn(
-                    'w-full text-left px-3 py-1.5 hover:bg-[var(--color-muted)]',
+                    'w-full text-left px-3 py-2 hover:bg-[var(--color-muted)]',
                     c.name === selected && 'bg-[var(--color-muted)] border-l-2 border-[var(--color-accent)] pl-[10px]',
                   )}
                 >
-                  <span className="block font-mono font-medium">clrsig {c.name}</span>
-                  <span className="block text-[var(--color-muted-foreground)]">{c.goal}</span>
+                  <span className="block font-mono text-sm font-semibold text-[var(--color-foreground)]">clrsig {c.name}</span>
+                  <span className="block text-caption text-[var(--color-muted-foreground)] mt-0.5">{c.goal}</span>
                 </button>
               </li>
             ))}

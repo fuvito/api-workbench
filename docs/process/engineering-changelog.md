@@ -2596,3 +2596,7 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **Behaviour change.** A group's dot in the list follows the saved settings, not the unsaved edits (the page is the owner of the draft); the dot beside a single setting still follows the edit.
 
 **What guards it.** `SettingsPanel.test.tsx` (renders the list and the page together), `app-shell.spec.ts`, `App.test.tsx`.
+
+## 2026-12-25: calm interface: CLI Command Builder side panel, smaller explanation
+
+Each command in the side panel is one unit: the `clrsig` name in the full text colour, semibold and one size larger, the one-line explanation under it in the named small size (`text-caption`) and muted, and a thin divider between commands. The owner could not tell the commands apart in the list. No behaviour change.
