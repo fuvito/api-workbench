@@ -419,6 +419,9 @@ func fetchSpecWith(src string, read func(kind, path string) ([]byte, error), cli
 		if err != nil {
 			return nil, "", fmt.Errorf("reading response: %w", err)
 		}
+		if openapi.IsWebPage(data) {
+			return nil, "", pageSpecError(src)
+		}
 		ct := resp.Header.Get("Content-Type")
 		if strings.Contains(ct, "json") || strings.HasSuffix(strings.ToLower(src), ".json") {
 			format = "json"

@@ -2689,3 +2689,12 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `SpecPageFinder.test.tsx` (looks only when asked, chooses nothing, marks, nothing found, a failed search), `SpecReportTab.test.tsx` (the screen path), `TestFindSpecBehindPageListsCandidatesAndPicksNone` (service). Bindings generated with `wails generate module`.
 
 **Not done.** Phase 4: `clrsig` lists candidates for a page address and stops.
+
+
+## 2026-12-25: B-228 phase 4: `clrsig` lists the spec files behind a documentation page
+
+**What changed.** `fetchSpecWith`, which every command and the MCP tools use to read a spec by web address, now notices that the answer is a web page and returns `pageSpecError` (`apps/cli/specpage.go`): it looks for the spec behind the page with the same core function as the app and lists the candidates (title, version, number of operations; "not read: on another host"; "Swagger's example (the Petstore)"), saying that `clrsig` does not choose and the command is to be run again with the address the person chooses. Nothing found: the list of what was tried, and the advice from phase 1. A GitHub page address gets the file's address without any search. The error still satisfies `errors.Is(err, openapi.ErrWebPage)`; no new flag, and the exit code is that of any failed spec read.
+
+**What guards it.** `specpage_test.go`: candidates listed and nothing returned as data; nothing found; another host and the Petstore marked; the GitHub address; a real spec address read as before.
+
+**Notes.** The MCP tools take the same path, so an agent that gives a page address gets the list too; the discovery sends at most 12 plain GET requests. B-228 is complete: phases 1 to 4 built, not released.
