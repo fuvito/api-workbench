@@ -2424,3 +2424,13 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 
 **Not done.** No automated test for the map's behaviour in the app repo; the copy is not synced automatically at release (it is in the website's `CLAUDE.md`). The map's text will drift as the product changes.
 
+
+## 2026-12-25: calm interface: proposal accepted, element audit, backlog reviewed
+
+**What changed.** Documents only; no app code. A design proposal for a calmer interface ([2026-12-25-calm-interface.md](../enhancements/2026-12-25-calm-interface.md)): one headline and one main action per screen, details one step away in a detail panel, a Tools entry on the rail, the Workspace page without a side panel, light theme reviewed first, base text 13 to 14 px, and one look per kind of element. Devin's review is in the file; the owner accepted the direction on 2026-12-25 after a static mock-up (kept outside the repository). A companion [element audit](../enhancements/2026-12-25-calm-interface-element-audit.md) measured the dark and light tokens: in dark a field is the same lightness as the page (1.00:1), a field edge is 1.51:1 and a button fill 1.06:1, against the 3:1 that WCAG asks for; one fill (`bg-muted`) is used 198 times for different kinds of element.
+
+**Backlog review.** B-199, B-200, B-201 and B-202 were folded into the proposal's phases; B-190, B-034, B-015, B-017, B-091, B-168, B-192 and B-033 got a dated note where the new look touches them; B-207 was ticked (the Linux packages are assets of the published v0.24.0 release). New items B-230 to B-234 are the phases. The decision logs of the 2026-11-21 rail proposal and the 2026-12-02 left-bar proposal say what the new proposal replaces.
+
+**What guards it.** Nothing yet: the contrast numbers come from the tokens, not from a screen. Phase 1a is to extend `light-contrast.spec.ts` to fields, buttons and focus rings in both themes, and to fail when two kinds of element share a style.
+
+**Not done.** No code, no setting changes, no push. Open owner decisions: whether the new-user test runs on today's app first (proposal decision 9, proposed), and whether the name "Workspace" stays (proposed: yes). The new-user test itself is not run.

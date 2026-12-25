@@ -73,3 +73,4 @@ User guide (Settings), the engineering changelog, the backlog. Tips, the course 
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-02 | Asked whether users could show only what they use (requests, Contract Validation, Spec Conformance, no CLI Command Builder); the rail-only checklist was proposed and **agreed** ("rail only version is awesome") | Owner |
+| 2026-12-25 | The [calm interface proposal](2026-12-25-calm-interface.md) adds a Tools entry on the rail (owner: yes). The setting stores a list of *hidden* sections, so it cannot say "pinned out of Tools" or tell "never chose" from "chose to show all"; phase 1b (backlog B-231) needs new semantics and a rule for settings files that already exist. Decision 4 above (revisit the Workspace page after the new-user test) is changed by the same proposal | Owner, Claude Code |
