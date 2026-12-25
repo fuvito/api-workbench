@@ -241,6 +241,7 @@ describe('CoverageTab — detail', () => {
       quality: { neverExercised: [], happyPathOnly: ['GET /users'], securedNeverAuthed: [], errorsNeverTriggered: [] },
     }))
     render(<CoverageTab workspacePath="/ws" specFile="api.yaml" />)
+    fireEvent.click(await screen.findByText('Error responses never triggered'))
     expect(await screen.findByText('only 2xx seen')).toBeInTheDocument()
   })
 

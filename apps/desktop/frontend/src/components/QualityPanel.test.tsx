@@ -26,6 +26,7 @@ describe('QualityPanel — full view', () => {
     const q = { ...empty, neverExercised: ['GET /never'], happyPathOnly: ['GET /a'], securedNeverAuthed: ['GET /a', 'GET /b'], errorsNeverTriggered: [{ operation: 'GET /a', missing: [404] }] }
     render(<QualityPanel quality={q} />)
     expect(screen.getByText('3 operations with gaps')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Error responses never triggered'))
     expect(screen.getByText('only 2xx seen')).toBeInTheDocument()
     expect(screen.queryByText('Happy-path only')).not.toBeInTheDocument()
   })
@@ -43,8 +44,12 @@ describe('QualityPanel — full view', () => {
     expect(screen.queryByText('Quality signals clear')).not.toBeInTheDocument()
   })
 
-  it('opens the three issue sections by default and shows their operations', () => {
+  it('shows each issue section closed with its count, and its operations once opened', () => {
     render(<QualityPanel quality={full} />)
+    expect(screen.queryByText('/admin')).not.toBeInTheDocument()
+    expect(screen.getByText('Error responses never triggered')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Error responses never triggered'))
+    fireEvent.click(screen.getByText('Secured — never tested with auth'))
     expect(screen.getByText('POST')).toBeInTheDocument()
     expect(screen.getByText('/admin')).toBeInTheDocument()
     expect(screen.getByText('Never triggered:')).toBeInTheDocument()
@@ -52,8 +57,10 @@ describe('QualityPanel — full view', () => {
     expect(screen.getByText('500')).toBeInTheDocument()
   })
 
-  it('collapses an open section when its header is clicked', () => {
+  it('opens a section when its header is clicked, and closes it again', () => {
     render(<QualityPanel quality={full} />)
+    fireEvent.click(screen.getByText('Secured — never tested with auth'))
+    expect(screen.getByText('/admin')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Secured — never tested with auth'))
     expect(screen.queryByText('/admin')).not.toBeInTheDocument()
   })
@@ -65,6 +72,7 @@ describe('QualityPanel — full view', () => {
 
   it('renders operations without a path or with an unknown method', () => {
     render(<QualityPanel quality={{ ...empty, happyPathOnly: ['WEIRD', 'TRACE /x'] }} />)
+    fireEvent.click(screen.getByText('Error responses never triggered'))
     expect(screen.getByText('WEIRD')).toBeInTheDocument()
     expect(screen.getByText('TRACE')).toBeInTheDocument()
   })

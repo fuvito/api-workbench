@@ -61,9 +61,8 @@ function relTime(iso: string): string {
   return `${Math.floor(h / 24)}d ago`
 }
 
-function OpRow({ op, covered, lastResult }: {
+function OpRow({ op, lastResult }: {
   op: string
-  covered: boolean
   lastResult?: { lastPassed: boolean; lastRunAt: string; lastDurationMs?: number; slowestDurationMs?: number; failedIn?: string[] }
 }) {
   const { method, path } = parseOp(op)
@@ -79,11 +78,6 @@ function OpRow({ op, covered, lastResult }: {
         {method}
       </span>
       <span className="font-mono text-[var(--color-foreground)] flex-1 min-w-0 truncate" title={path}>{path}</span>
-      <span className="w-24 shrink-0 text-right">
-        {covered
-          ? <span className="text-emerald-400 font-medium">✓ Covered</span>
-          : <span className="text-[var(--color-muted-foreground)]">—</span>}
-      </span>
       <span className="w-24 shrink-0 text-right">
         {lastResult
           ? lastResult.lastPassed
@@ -110,7 +104,6 @@ function TableHeader() {
     <div className="flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
       <span className="w-16 shrink-0">Method</span>
       <span className="flex-1">Path</span>
-      <span className="w-24 shrink-0 text-right">Coverage</span>
       <span className="w-24 shrink-0 text-right">Last Result</span>
       <span className="w-24 shrink-0 text-right">Last Run</span>
       <span className="w-28 shrink-0 text-right" title="Response time of the last run / the slowest ever recorded">Last / slowest</span>
@@ -250,7 +243,7 @@ function SpecDetailPanel({
               <span className="text-label text-emerald-400/80 tabular-nums">{covered.length}</span>
             </button>
             {coveredOpen && covered.map(op => (
-              <OpRow key={op} op={op} covered={true} lastResult={entry.operationResults?.[op]} />
+              <OpRow key={op} op={op} lastResult={entry.operationResults?.[op]} />
             ))}
           </section>
         )}
@@ -273,7 +266,7 @@ function SpecDetailPanel({
                 </span>
               )}
             </button>
-            {missedOpen && missed.map(op => <OpRow key={op} op={op} covered={false} />)}
+            {missedOpen && missed.map(op => <OpRow key={op} op={op} />)}
           </section>
         )}
 

@@ -159,7 +159,6 @@ export function QualityPanel({ quality, compact = false }: Props) {
             accentText="text-orange-400"
             accentBg="bg-orange-500/5"
             icon={<XCircle size={10} />}
-            defaultOpen
           >
             {errorRows.map(gap => <ErrorGapRow key={gap.operation} gap={gap} onlyHappy={onlyHappy.has(gap.operation)} />)}
           </QualitySection>
@@ -173,7 +172,6 @@ export function QualityPanel({ quality, compact = false }: Props) {
             accentText="text-blue-400"
             accentBg="bg-blue-500/5"
             icon={<Lock size={10} />}
-            defaultOpen
           >
             <ul className="py-1">
               {securedNeverAuthed.map(op => (

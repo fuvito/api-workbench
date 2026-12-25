@@ -2512,3 +2512,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `scenarios.spec.ts` (the path appears once; no Save button on a scenario tab), `AppToolbar.test.tsx`.
 
 **Behaviour change.** The scenario file path is read in the status bar, not above the title.
+
+## 2026-12-25: calm interface, phase 4 (B-234), page 2: Contracts
+
+**What changed.** (1) The operation table lost its **Coverage** column: every row said "✓ Covered" under a group header that already says COVERED, or "—" under NOT COVERED. The grouping carries the fact. (2) The two **quality-signal** groups (Error responses never triggered, Secured, never tested with auth) start closed. Each header still shows its title and its count, and the "N operations with gaps" total above them is unchanged, so the gaps are counted on the page; the rows open on a click. The export files are unchanged (the CSV still has the coverage column).
+
+**What guards it.** `QualityPanel.test.tsx` (closed with count, opens and closes), `CoverageTab.test.tsx`. The screenshot spec for the quality-signals picture opens both groups first.
+
+**Not done.** The four totals tiles keep their sentences; the sidebar list of specs repeats the same numbers as the tab, which is deliberate (it is the way to switch spec).
