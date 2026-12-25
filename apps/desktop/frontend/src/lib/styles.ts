@@ -7,3 +7,9 @@ export const inputCls =
   'placeholder:text-[var(--color-muted-foreground)]'
 
 export const selectCls = inputCls + ' cursor-pointer'
+
+// The secondary button: an edge you can see (the button edge, not the faint panel edge), a hover fill.
+// Add size and layout with cn(): cn(buttonCls, 'px-2.5 py-1')
+export const buttonCls =
+  'rounded border border-[var(--color-button-border)] text-xs hover:bg-[var(--color-muted)] ' +
+  'disabled:opacity-40 disabled:cursor-not-allowed transition-colors'

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { buttonCls as baseButtonCls } from '@/lib/styles'
 import { markTipsSeen, setTipsAtStart, tipOrder, tipsAtStart, tipsSeen } from '@/lib/tips'
 
-const buttonCls = 'flex items-center gap-1 rounded border border-[var(--color-border)] px-3 py-1.5 text-xs hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:cursor-not-allowed'
+const buttonCls = cn(baseButtonCls, 'flex items-center gap-1 px-3 py-1.5')
 
 function Command({ command }: { command: string }) {
   const [done, setDone] = useState(false)

@@ -29,7 +29,7 @@ export function FindingView({ f, context = '' }: { f: ConformFinding; context?: 
         <dt className="text-[var(--color-muted-foreground)]">Why</dt><dd>{f.why}</dd>
         <dt className="text-[var(--color-muted-foreground)]">Fix</dt><dd>{f.fix}</dd>
       </dl>
-      <button type="button" onClick={() => void copy()} className="mt-1.5 rounded border border-[var(--color-border)] px-1.5 py-0.5 text-caption text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]">
+      <button type="button" onClick={() => void copy()} className="mt-1.5 rounded border border-[var(--color-button-border)] px-1.5 py-0.5 text-caption text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]">
         {copied ? 'Copied' : 'Copy as issue'}
       </button>
       {f.detail && (

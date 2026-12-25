@@ -3,6 +3,7 @@ import { Download, FileSearch, Loader2 } from 'lucide-react'
 import { getConformContext, getSpecReport, exportSpecReport, pickSpecFile, saveContentToFile } from '@/lib/bridge'
 import type { CliFile, SpecReport, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
+import { buttonCls as baseButtonCls } from '@/lib/styles'
 import { LargeSpecsNote } from './LargeSpecsNote'
 
 /** A spec another page asks this one to report on. A new id asks again. */
@@ -23,7 +24,7 @@ const DOWNLOADS = [
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 const field = 'rounded bg-[var(--color-section)] px-2 py-1'
-const button = 'rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)] disabled:opacity-50'
+const button = cn(baseButtonCls, 'px-2 py-1')
 
 export function SpecReportTab({ workspacePath = '', request, onSelectionChange }: Props) {
   const [specs, setSpecs] = useState<CliFile[]>([])

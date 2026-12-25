@@ -176,14 +176,14 @@ export function WorkspacePanel({
                   <button
                     type="button"
                     onClick={onImportOpenAPI}
-                    className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+                    className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
                   >
                     Import OpenAPI spec
                   </button>
                   <button
                     type="button"
                     onClick={() => onNewRequestInFolder?.('')}
-                    className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+                    className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
                   >
                     New request
                   </button>

@@ -101,7 +101,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
               {count(overview.requests, 'request')} · {count(overview.scenarios, 'scenario')} · {count(overview.specs.length, 'spec')}
             </p>
           </div>
-          <button type="button" onClick={onRefresh} disabled={loading} className="flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50">
+          <button type="button" onClick={onRefresh} disabled={loading} className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-2.5 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50">
             <RefreshCw size={12} className={cn(loading && 'animate-spin')} aria-hidden /> Refresh
           </button>
           <PanelMenu items={[
@@ -266,16 +266,16 @@ function AttentionCard({ item, index, onOpenScenario, onOpenContracts }: {
         </dl>
         <div className="ml-6 mt-1">
           {item.target.kind === 'scenario' && item.target.path && (
-            <button type="button" onClick={() => onOpenScenario(item.target.path, baseName(item.target.path))} className="rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open scenario</button>
+            <button type="button" onClick={() => onOpenScenario(item.target.path, baseName(item.target.path))} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open scenario</button>
           )}
           {item.target.kind === 'contracts' && (
-            <button type="button" onClick={() => onOpenContracts(item.target.path)} className="rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open Contracts</button>
+            <button type="button" onClick={() => onOpenContracts(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open Contracts</button>
           )}
           {item.target.kind === 'projectfile' && item.target.path && (
-            <button type="button" onClick={() => void openInExplorer(item.target.path)} className="rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Show project file</button>
+            <button type="button" onClick={() => void openInExplorer(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Show project file</button>
           )}
           {item.target.kind === 'environment' && item.target.path && (
-            <button type="button" onClick={() => void openInExplorer(item.target.path)} className="rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Show environment file</button>
+            <button type="button" onClick={() => void openInExplorer(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Show environment file</button>
           )}
         </div>
       </article>
