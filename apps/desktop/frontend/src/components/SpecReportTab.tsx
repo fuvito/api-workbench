@@ -5,6 +5,7 @@ import type { CliFile, SpecReport, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { buttonCls as baseButtonCls } from '@/lib/styles'
 import { LargeSpecsNote } from './LargeSpecsNote'
+import { SpecPageFinder } from './SpecPageFinder'
 
 /** A spec another page asks this one to report on. A new id asks again. */
 export type SpecReportRequest = SpecSource & { id: number; /** Only choose the spec, as the sidebar does: the page reads it when asked */ select?: boolean }
@@ -156,6 +157,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
         )}
 
         {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
+        <SpecPageFinder address={typed} error={error} onChoose={address => { setTyped(address); setChoice(''); setSource(null); setError('') }} />
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
         {report && (
           <div className="flex flex-col gap-3">

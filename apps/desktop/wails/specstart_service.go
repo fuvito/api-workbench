@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/startspec"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -39,6 +40,32 @@ type SpecStartInfoIO struct {
 	Reads      int      `json:"reads"`
 	Servers    []string `json:"servers"`
 	Error      string   `json:"error,omitempty"`
+}
+
+// SpecCandidateIO is a place where the spec behind a documentation page may be.
+type SpecCandidateIO struct {
+	Address    string `json:"address"`
+	From       string `json:"from"`
+	Title      string `json:"title"`
+	Version    string `json:"version"`
+	Operations int    `json:"operations"`
+	Checked    bool   `json:"checked"`
+	OtherHost  bool   `json:"otherHost"`
+	Example    bool   `json:"example"`
+}
+
+// SpecAttemptIO is one request of the search and how it ended.
+type SpecAttemptIO struct {
+	Address string `json:"address"`
+	Result  string `json:"result"`
+}
+
+// SpecDiscoveryIO is what the search for the spec behind a page found. The candidates are for the person to
+// choose from: nothing is picked here.
+type SpecDiscoveryIO struct {
+	Candidates []SpecCandidateIO `json:"candidates"`
+	Tried      []SpecAttemptIO   `json:"tried"`
+	Error      string            `json:"error,omitempty"`
 }
 
 // SpecStartInputIO is what the user chose.
@@ -109,6 +136,27 @@ func (s *SpecStartService) Inspect(source string) SpecStartInfoIO {
 	}
 	if err != nil {
 		out.Error = err.Error()
+	}
+	return out
+}
+
+// FindSpecBehindPage looks for the spec file behind a documentation page (Swagger UI, ReDoc and the like). It
+// lists what it found and picks nothing.
+func (s *SpecStartService) FindSpecBehindPage(address string) SpecDiscoveryIO {
+	out := SpecDiscoveryIO{Candidates: []SpecCandidateIO{}, Tried: []SpecAttemptIO{}}
+	found, err := openapi.FindSpecCandidates(s.context(), nil, address)
+	if err != nil {
+		out.Error = err.Error()
+		return out
+	}
+	for _, c := range found.Candidates {
+		out.Candidates = append(out.Candidates, SpecCandidateIO{
+			Address: c.Address, From: c.From, Title: c.Title, Version: c.Version, Operations: c.Operations,
+			Checked: c.Checked, OtherHost: c.OtherHost, Example: c.Example,
+		})
+	}
+	for _, a := range found.Tried {
+		out.Tried = append(out.Tried, SpecAttemptIO{Address: a.Address, Result: a.Result})
 	}
 	return out
 }

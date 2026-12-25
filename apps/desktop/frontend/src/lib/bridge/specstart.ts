@@ -6,6 +6,7 @@ import {
   Inspect as WailsInspect,
   Preview as WailsPreview,
   Create as WailsCreate,
+  FindSpecBehindPage as WailsFindSpecBehindPage,
 } from '@wailsjs/go/main/SpecStartService'
 
 export interface SpecStartInfo {
@@ -58,6 +59,36 @@ export async function pickSpecStartFile(): Promise<string> {
 
 export async function pickSpecStartFolder(): Promise<string> {
   return WailsPickFolder()
+}
+
+export interface SpecCandidate {
+  address: string
+  from: string
+  title: string
+  version: string
+  operations: number
+  // true when the address was fetched and is an OpenAPI or Swagger document
+  checked: boolean
+  otherHost: boolean
+  // Swagger's own Petstore: what an untouched Swagger UI points at, not the API of the page
+  example: boolean
+}
+
+// one request of the search and how it ended
+export interface SpecAttempt {
+  address: string
+  result: string
+}
+
+export interface SpecDiscovery {
+  candidates: SpecCandidate[]
+  tried: SpecAttempt[]
+  error?: string
+}
+
+// Looks for the spec file behind a documentation page. It lists what it found and chooses nothing.
+export async function findSpecBehindPage(address: string): Promise<SpecDiscovery> {
+  return (await WailsFindSpecBehindPage(address)) as unknown as SpecDiscovery
 }
 
 export async function inspectStartSpec(source: string): Promise<SpecStartInfo> {

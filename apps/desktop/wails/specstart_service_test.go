@@ -97,3 +97,30 @@ func TestStartFromASpecAddressAndWhatGoesWrong(t *testing.T) {
 		}
 	}
 }
+
+// B-228: the service lists what the core found; the frontend chooses.
+func TestFindSpecBehindPageListsCandidatesAndPicksNone(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/docs":
+			_, _ = w.Write([]byte(`<script>SwaggerUIBundle({ url: "/api.json" })</script>`))
+		case "/api.json":
+			_, _ = w.Write([]byte(`{"openapi":"3.0.0","info":{"title":"Shop","version":"2"},"paths":{"/a":{"get":{}}}}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	svc := &SpecStartService{}
+	got := svc.FindSpecBehindPage(srv.URL + "/docs")
+	if got.Error != "" || len(got.Candidates) != 1 || got.Candidates[0].Address != srv.URL+"/api.json" ||
+		got.Candidates[0].Title != "Shop" || got.Candidates[0].Operations != 1 || !got.Candidates[0].Checked {
+		t.Errorf("%+v", got)
+	}
+	if len(got.Tried) == 0 {
+		t.Error("what was tried must be listed")
+	}
+	if bad := svc.FindSpecBehindPage("not an address"); bad.Error == "" || bad.Candidates == nil || bad.Tried == nil {
+		t.Errorf("a bad address is an error with empty lists, not null: %+v", bad)
+	}
+}

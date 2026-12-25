@@ -16,7 +16,7 @@ func TestAWebPageIsSaidToBeOne(t *testing.T) {
 	} {
 		for _, format := range []string{"json", "yaml"} {
 			_, err := ParseBytes([]byte(data), format)
-			if !errors.Is(err, ErrWebPage) || !strings.Contains(err.Error(), "Raw button") || strings.Contains(err.Error(), "line ") {
+			if !errors.Is(err, ErrWebPage) || !strings.Contains(err.Error(), "(HTML)") || !strings.Contains(err.Error(), "Raw button") || !strings.Contains(err.Error(), "Network tab") || !strings.Contains(err.Error(), "link to the spec under the page's title") || strings.Contains(err.Error(), "line ") {
 				t.Errorf("%s as %s: %v", name, format, err)
 			}
 		}

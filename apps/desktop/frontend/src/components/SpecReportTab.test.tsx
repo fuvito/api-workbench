@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { SpecReportTab } from './SpecReportTab'
 import { SpecReportSidebarPanel } from './SpecReportSidebarPanel'
 
-const bridge = vi.hoisted(() => ({ getConformContext: vi.fn(), getSpecReport: vi.fn(), exportSpecReport: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn() }))
+const bridge = vi.hoisted(() => ({ getConformContext: vi.fn(), getSpecReport: vi.fn(), exportSpecReport: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(), findSpecBehindPage: vi.fn() }))
 vi.mock('@/lib/bridge', () => bridge)
 
 const refused = {
@@ -48,6 +48,22 @@ describe('SpecReportTab', () => {
     bridge.getConformContext.mockResolvedValue({ specs, specsTooLarge: ['specs/huge.yaml'] })
     render(<SpecReportTab />)
     expect(await screen.findByText(/Left out, larger than 64 MB: specs\/huge\.yaml/)).toBeInTheDocument()
+  })
+
+  it('offers to find the spec behind a documentation page, and puts the chosen address in the field without reading it', async () => {
+    bridge.getSpecReport.mockResolvedValue({ error: 'this is a web page (HTML), not an OpenAPI document. Give the address of the file itself' })
+    bridge.findSpecBehindPage.mockResolvedValue({ tried: [], candidates: [
+      { address: 'https://docs.test/openapi.json', from: 'a usual address', title: 'Shop', version: '1', operations: 4, checked: true, otherHost: false, example: false },
+    ] })
+    render(<SpecReportTab />)
+    const field = screen.getByLabelText('Or any spec, by address or file')
+    fireEvent.change(field, { target: { value: 'https://docs.test/docs' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Find the spec behind this page' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Use this address' }))
+    expect(field).toHaveValue('https://docs.test/openapi.json')
+    expect(bridge.getSpecReport).toHaveBeenCalledTimes(1) // nothing is read until the button is pressed
+    expect(screen.queryByTestId('spec-page-finder')).not.toBeInTheDocument()
   })
 
   it('takes an address or a picked file, and downloads the whole report', async () => {

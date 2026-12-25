@@ -6,6 +6,10 @@ export function Create(arg1) {
   return window['go']['main']['SpecStartService']['Create'](arg1);
 }
 
+export function FindSpecBehindPage(arg1) {
+  return window['go']['main']['SpecStartService']['FindSpecBehindPage'](arg1);
+}
+
 export function Inspect(arg1) {
   return window['go']['main']['SpecStartService']['Inspect'](arg1);
 }
