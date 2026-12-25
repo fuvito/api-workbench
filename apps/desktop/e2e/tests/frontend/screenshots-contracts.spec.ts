@@ -118,6 +118,8 @@ for (const theme of ['dark', 'light'] as const) {
 
   test(`${tag} contracts quality signals`, async ({ page }) => {
     await openContracts(page, theme)
+    await page.getByText('Error responses never triggered').click()
+    await page.getByText('Secured — never tested with auth').click()
     await page.getByText('Quality Signals').scrollIntoViewIfNeeded()
     await page.getByText('Quality Signals').evaluate(el => el.scrollIntoView({ block: 'start' }))
     await page.screenshot({ path: shot(`11-contracts-quality-signals${suffix}.png`), animations: 'disabled' })
