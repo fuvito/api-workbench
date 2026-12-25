@@ -3,6 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import { WorkspacePanel } from './WorkspacePanel'
 import * as bridge from '@/lib/bridge'
 import type { FileNode } from '@/lib/bridge'
+import { pickFromMenu } from './pickFromMenu'
 
 vi.mock('@/lib/bridge', () => ({ openInExplorer: vi.fn() }))
 
@@ -99,13 +100,13 @@ describe('WorkspacePanel — tree', () => {
   it('paste-to-root is only offered when a request is on the clipboard', () => {
     const onPasteToRoot = vi.fn()
     setup({ onPasteToRoot, clipboard: { op: 'copy', kind: 'scenario', srcPath: '/x' } })
-    expect(screen.queryByTitle('Paste here (workspace root)')).not.toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: 'Paste here (workspace root)' })).not.toBeInTheDocument()
   })
 
   it('pastes to the root for a request clipboard', () => {
     const onPasteToRoot = vi.fn()
     setup({ onPasteToRoot, clipboard: { op: 'copy', kind: 'request', srcPath: '/x' } })
-    fireEvent.click(screen.getByTitle('Paste here (workspace root)'))
+    pickFromMenu('Paste here (workspace root)')
     expect(onPasteToRoot).toHaveBeenCalledTimes(1)
   })
 })

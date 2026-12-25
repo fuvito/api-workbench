@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { WorkspaceScenarioSection } from './WorkspaceScenarioSection'
 import type { ScenarioInfo } from '@/lib/bridge'
+import { pickFromMenu } from './pickFromMenu'
 
 const scenarios: ScenarioInfo[] = [
   { title: 'Root smoke', path: '/ws/scenarios/smoke.yaml', stepCount: 3 },
@@ -277,8 +278,8 @@ describe('WorkspaceScenarioSection — root toolbar', () => {
   it('refreshes and opens the template gallery', () => {
     const onRefresh = vi.fn()
     const { props } = setup({ onRefresh })
-    fireEvent.click(screen.getByTitle('Refresh scenarios'))
-    fireEvent.click(screen.getByTitle('New scenario from template'))
+    pickFromMenu('Refresh scenarios')
+    pickFromMenu('New scenario from template')
     expect(onRefresh).toHaveBeenCalledTimes(1)
     expect(props.onOpenTemplateGallery).toHaveBeenCalledTimes(1)
   })
@@ -297,7 +298,7 @@ describe('WorkspaceScenarioSection — root toolbar', () => {
   it('creates a root folder inline', () => {
     const onNewFolder = vi.fn()
     setup({ onNewFolder })
-    fireEvent.click(screen.getByTitle('New folder'))
+    pickFromMenu('New folder')
     const input = inlineInput()
     fireEvent.change(input, { target: { value: 'group' } })
     fireEvent.keyDown(input, { key: 'Enter' })
@@ -313,7 +314,7 @@ describe('WorkspaceScenarioSection — root toolbar', () => {
 
   it('shows the toolbar actions without hovering anything', () => {
     setup({ onNewScenario: vi.fn(), onNewFolder: vi.fn(), onRefresh: vi.fn(), onRunAllScenarios: vi.fn() })
-    for (const t of ['Run all scenarios', 'Refresh scenarios', 'New scenario from template', 'New folder', 'New scenario']) {
+    for (const t of ['Run all scenarios', 'New scenario', 'More actions']) {
       expect(screen.getByTitle(t).className).not.toContain('opacity-0')
     }
   })

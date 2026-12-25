@@ -283,7 +283,7 @@ export function Sidebar({
                           type="button"
                           onClick={() => onRerun(entry)}
                           title="Re-run this request"
-                          className="shrink-0 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
+                          className="shrink-0 w-7 flex items-center justify-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
                         >
                           <RotateCcw size={10} />
                         </button>

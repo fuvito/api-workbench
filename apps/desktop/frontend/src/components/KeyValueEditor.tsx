@@ -181,7 +181,7 @@ export function KeyValueEditor({
             type="button"
             onClick={() => remove(pair.id)}
             aria-label="Remove row"
-            className="shrink-0 w-4 flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-destructive-text)] transition-colors opacity-0 group-hover:opacity-100"
+            className="shrink-0 w-4 flex items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-destructive-text)] transition-colors opacity-0 group-hover:opacity-100 focus-within:opacity-100"
           >
             <X size={11} />
           </button>

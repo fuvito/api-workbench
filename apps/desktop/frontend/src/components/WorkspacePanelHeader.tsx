@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { ChevronDown, FolderPlus, FolderSymlink, Upload, RefreshCw, Clipboard } from 'lucide-react'
+import { ChevronDown, FilePlus, FolderPlus, FolderSymlink, Upload, RefreshCw, Clipboard } from 'lucide-react'
+import { PanelMenu } from './PanelMenu'
 
 type Props = {
   importing?: boolean
@@ -9,6 +10,7 @@ type Props = {
   onImportInsomnia?: () => void
   onRefresh?: () => void
   onOpenWorkspace: () => void
+  onNewRequest?: () => void
   onPasteToRoot?: () => void
   openImportMenu?: boolean
   onImportMenuOpened?: () => void
@@ -17,7 +19,7 @@ type Props = {
 export function WorkspacePanelHeader({
   importing,
   onCreateFolder, onImportOpenAPI, onImportPostman, onImportInsomnia,
-  onRefresh, onOpenWorkspace, onPasteToRoot, openImportMenu, onImportMenuOpened,
+  onRefresh, onOpenWorkspace, onNewRequest, onPasteToRoot, openImportMenu, onImportMenuOpened,
 }: Props) {
   const [importMenuOpen, setImportMenuOpen] = useState(false)
   const importMenuRef = useRef<HTMLDivElement>(null)
@@ -40,15 +42,15 @@ export function WorkspacePanelHeader({
   return (
     <div className="px-2 py-2 flex items-center gap-1 justify-end">
       <div className="flex items-center gap-1 shrink-0">
-        {onCreateFolder && (
+        {onNewRequest && (
           <button
             type="button"
-            onClick={() => onCreateFolder('')}
-            className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
-            title="New folder"
-            aria-label="New folder"
+            onClick={onNewRequest}
+            className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors"
+            title="New request"
+            aria-label="New request"
           >
-            <FolderPlus size={12} />
+            <FilePlus size={13} />
           </button>
         )}
         <div ref={importMenuRef} className="relative">
@@ -87,37 +89,12 @@ export function WorkspacePanelHeader({
             </ul>
           )}
         </div>
-        {onPasteToRoot && (
-          <button
-            type="button"
-            onClick={onPasteToRoot}
-            className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors"
-            title="Paste here (workspace root)"
-            aria-label="Paste here (workspace root)"
-          >
-            <Clipboard size={12} />
-          </button>
-        )}
-        {onRefresh && (
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
-            title="Refresh file tree"
-            aria-label="Refresh file tree"
-          >
-            <RefreshCw size={12} />
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={onOpenWorkspace}
-          className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
-          title="Switch workspace folder"
-          aria-label="Switch workspace folder"
-        >
-          <FolderSymlink size={12} />
-        </button>
+        <PanelMenu items={[
+          ...(onCreateFolder ? [{ label: 'New folder', icon: FolderPlus, onSelect: () => onCreateFolder('') }] : []),
+          ...(onPasteToRoot ? [{ label: 'Paste here (workspace root)', icon: Clipboard, onSelect: onPasteToRoot }] : []),
+          ...(onRefresh ? [{ label: 'Refresh file tree', icon: RefreshCw, onSelect: onRefresh }] : []),
+          { label: 'Switch workspace folder', icon: FolderSymlink, onSelect: onOpenWorkspace },
+        ]} />
       </div>
     </div>
   )

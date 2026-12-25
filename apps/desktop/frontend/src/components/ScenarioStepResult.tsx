@@ -246,7 +246,7 @@ export function StepDetailPanel({ step, result, onRunFrom }: { step: StepDetail;
                     type="button"
                     onClick={() => navigator.clipboard.writeText(v)}
                     title={`Copy value of ${k}`}
-                    className="shrink-0 opacity-0 group-hover/extract:opacity-100 transition-opacity p-0.5 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                    className="shrink-0 opacity-0 group-hover/extract:opacity-100 focus-within:opacity-100 transition-opacity p-0.5 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
                   >
                     <Copy size={10} />
                   </button>

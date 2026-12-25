@@ -138,6 +138,7 @@ export function WorkspacePanel({
             onRefresh={onRefresh}
             onOpenWorkspace={onOpenWorkspace}
             onPasteToRoot={clipboard?.kind === 'request' ? onPasteToRoot : undefined}
+            onNewRequest={onNewRequestInFolder && fileTree.length > 0 ? () => onNewRequestInFolder('') : undefined}
           />
           {fileTree.length > 0 && (
             <div className="flex items-center gap-1.5 px-2 py-1.5">

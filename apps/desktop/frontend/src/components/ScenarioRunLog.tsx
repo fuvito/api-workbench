@@ -106,7 +106,7 @@ function FullStepRow({ step, index }: { step: StepResult; index: number }) {
               <button
                 type="button"
                 onClick={() => navigator.clipboard.writeText(v)}
-                className="shrink-0 opacity-0 group-hover/ext:opacity-100 p-0.5 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+                className="shrink-0 opacity-0 group-hover/ext:opacity-100 focus-within:opacity-100 p-0.5 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
               >
                 <Copy size={9} />
               </button>

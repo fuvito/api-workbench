@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { ScenariosPanel } from './ScenariosPanel'
 import * as bridge from '@/lib/bridge'
 import type { ScenarioInfo, TemplateInfo } from '@/lib/bridge'
+import { pickFromMenu } from './pickFromMenu'
 
 vi.mock('@/lib/bridge', () => ({
   listTemplates: vi.fn(),
@@ -163,19 +164,19 @@ describe('ScenariosPanel', () => {
   describe('templates', () => {
     it('loads and shows the gallery, caching the list for next time', async () => {
       setup()
-      fireEvent.click(screen.getByTitle('New scenario from template'))
+      pickFromMenu('New scenario from template')
       expect(await screen.findByText('Pagination')).toBeInTheDocument()
       expect(b.listTemplates).toHaveBeenCalledTimes(1)
       fireEvent.click(screen.getAllByRole('button').find(b => b.querySelector('svg.lucide-x'))!)
       expect(screen.queryByText('Scenario templates')).not.toBeInTheDocument()
-      fireEvent.click(screen.getByTitle('New scenario from template'))
+      pickFromMenu('New scenario from template')
       expect(await screen.findByText('Pagination')).toBeInTheDocument()
       expect(b.listTemplates).toHaveBeenCalledTimes(1)
     })
 
     it('creates a scenario from a template and reports the new file', async () => {
       const p = setup()
-      fireEvent.click(screen.getByTitle('New scenario from template'))
+      pickFromMenu('New scenario from template')
       await screen.findByText('Pagination')
       fireEvent.click(screen.getByRole('button', { name: /Use this template/ }))
       fireEvent.click(screen.getByRole('button', { name: 'Create' }))
@@ -187,7 +188,7 @@ describe('ScenariosPanel', () => {
     it('shows and dismisses a template error', async () => {
       b.createFromTemplate.mockResolvedValue({ path: '', error: 'name taken' } as never)
       const p = setup()
-      fireEvent.click(screen.getByTitle('New scenario from template'))
+      pickFromMenu('New scenario from template')
       await screen.findByText('Pagination')
       fireEvent.click(screen.getByRole('button', { name: /Use this template/ }))
       fireEvent.click(screen.getByRole('button', { name: 'Create' }))
@@ -200,7 +201,7 @@ describe('ScenariosPanel', () => {
     it('does not report a file when the result has no path', async () => {
       b.createFromTemplate.mockResolvedValue({ path: '', error: '' } as never)
       const p = setup()
-      fireEvent.click(screen.getByTitle('New scenario from template'))
+      pickFromMenu('New scenario from template')
       await screen.findByText('Pagination')
       fireEvent.click(screen.getByRole('button', { name: /Use this template/ }))
       fireEvent.click(screen.getByRole('button', { name: 'Create' }))
