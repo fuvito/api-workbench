@@ -1,3 +1,4 @@
+import { sectionCaptionCls } from '@/lib/styles'
 type Props = {
   description: string
   specFile: string
@@ -8,7 +9,7 @@ export function ScenarioMetaSection({ description, specFile, onChange }: Props) 
   return (
     <div className="shrink-0 flex gap-6 px-4 py-3 bg-[var(--color-section)]">
       <div className="flex-1 flex flex-col gap-1 min-w-0">
-        <label className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <label className={sectionCaptionCls}>
           Description
         </label>
         <input
@@ -19,7 +20,7 @@ export function ScenarioMetaSection({ description, specFile, onChange }: Props) 
         />
       </div>
       <div className="flex-1 flex flex-col gap-1 min-w-0">
-        <label className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <label className={sectionCaptionCls}>
           Spec file
         </label>
         <input

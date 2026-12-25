@@ -1,7 +1,7 @@
 import { useId, useState, useMemo, useRef } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls as baseInputCls } from '@/lib/styles'
+import { inputCls as baseInputCls, sectionCaptionCls } from '@/lib/styles'
 import type { KVPair } from '@/types'
 import { suggest } from '@/lib/dynamicFunctions'
 
@@ -146,10 +146,10 @@ export function KeyValueEditor({
             onChange={e => onChange(pairs.map(p => ({ ...p, enabled: e.target.checked })))}
             className="shrink-0 accent-[var(--color-accent)] w-3.5 h-3.5 focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--color-background)]"
           />
-          <span className="flex-1 text-label text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">
+          <span className={cn(sectionCaptionCls, 'flex-1')}>
             {keyPlaceholder}
           </span>
-          <span className="flex-1 text-label text-[var(--color-muted-foreground)] uppercase tracking-widest font-semibold">
+          <span className={cn(sectionCaptionCls, 'flex-1')}>
             {valuePlaceholder}
           </span>
           <span className="w-4 shrink-0" />

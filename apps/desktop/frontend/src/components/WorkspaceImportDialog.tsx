@@ -3,6 +3,7 @@ import { Upload, CheckCircle, AlertCircle, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScanImportResult, ApplyImportResult } from '@/lib/bridge'
 import { applyWorkspaceImport } from '@/lib/bridge'
+import { sectionCaptionCls } from '@/lib/styles'
 
 type Strategy = 'skip' | 'overwrite' | 'rename'
 
@@ -73,7 +74,7 @@ export function WorkspaceImportDialog({ scan, onClose, onComplete }: Props) {
               {/* Strategy selector */}
               {hasConflicts && (
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-medium text-[var(--color-muted-foreground)] uppercase tracking-wide">For existing files:</span>
+                  <span className={sectionCaptionCls}>For existing files:</span>
                   {(['skip', 'overwrite', 'rename'] as Strategy[]).map(s => (
                     <label key={s} className="flex items-center gap-2.5 cursor-pointer">
                       <input

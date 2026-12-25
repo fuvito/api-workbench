@@ -3,7 +3,7 @@ import { Plus, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioResult, StepDetail } from '@/lib/bridge'
 import { StepListRow } from './ScenarioStepList'
-import { countCls } from '@/lib/styles'
+import { countCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
 
 type Props = {
   widthPct: number
@@ -54,7 +54,7 @@ export function StepListPanel({
           )}
         >
           <SlidersHorizontal size={14} className={cn('shrink-0', setupSelected ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]')} />
-          <span className={cn('text-xs font-bold uppercase tracking-wider', setupSelected ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-foreground)]')}>
+          <span className={cn(sectionCaptionTypeCls, setupSelected ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-foreground)]')}>
             Setup
           </span>
           {variableCount > 0 && (
@@ -73,7 +73,7 @@ export function StepListPanel({
       )}
 
       <div className="shrink-0 flex items-center gap-2 px-3 py-2 bg-[var(--color-background)]">
-        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className={sectionCaptionCls}>
           Steps
         </span>
         {steps.length > 0 && (

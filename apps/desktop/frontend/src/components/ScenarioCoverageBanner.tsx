@@ -2,6 +2,7 @@ import { RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioCoverage, AccumulatedCoverage } from '@/lib/bridge'
 import { QualityPanel } from './QualityPanel'
+import { sectionCaptionCls } from '@/lib/styles'
 
 type Props = {
   coverage?: ScenarioCoverage
@@ -22,7 +23,7 @@ export function CoverageBanner({ coverage, accumulated, onReset }: Props) {
   return (
     <div className="shrink-0 px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-card)] flex flex-col gap-1.5">
       <div className="flex items-center gap-2">
-        <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+        <span className={sectionCaptionCls}>
           {accumulated ? 'Accumulated Coverage' : 'Spec Coverage'}
         </span>
         <span className={cn('text-xs font-semibold', color)}>

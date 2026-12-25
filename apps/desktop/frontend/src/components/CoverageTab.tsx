@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import type { AccumulatedCoverage } from '@/lib/bridge'
 import { getAccumulatedCoverage, resetAccumulatedCoverage, saveContentToFile, openInSystemViewer, exportCoverageReport } from '@/lib/bridge'
 import { QualityPanel } from './QualityPanel'
-import { inputCls } from '@/lib/styles'
+import { inputCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
 import { parseOp, specLabel, operationOutcomes, share } from '@/lib/coverage-report'
 
 type Props = {
@@ -39,7 +39,7 @@ function StatTile({ label, count, total, hint, tone }: {
       aria-label={label}
       className={cn('rounded border-l-4 bg-[var(--color-section)] px-4 py-3', active ? t.edge : 'border-l-transparent')}
     >
-      <div className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">{label}</div>
+      <div className={sectionCaptionCls}>{label}</div>
       <div className="flex items-baseline gap-2 mt-1">
         <span className={cn('text-3xl font-bold tabular-nums', active ? t.value : t.idle)}>{count}</span>
         <span className="text-sm tabular-nums text-[var(--color-muted-foreground)]">{share(count, total)}%</span>
@@ -101,7 +101,7 @@ function OpRow({ op, lastResult }: {
 
 function TableHeader() {
   return (
-    <div className="flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
+    <div className={cn(sectionCaptionCls, 'flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10')}>
       <span className="w-16 shrink-0">Method</span>
       <span className="flex-1">Path</span>
       <span className="w-24 shrink-0 text-right">Last Result</span>
@@ -150,7 +150,7 @@ function SpecDetailPanel({
       <div className="px-8 py-6">
         {environments.length > 1 && (
           <label className="flex flex-wrap items-center gap-2 mb-3 text-xs">
-            <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Environment</span>
+            <span className={sectionCaptionCls}>Environment</span>
             <select value={view?.key ?? ''} onChange={e => onEnvironment(e.target.value)} className={cn(inputCls, 'text-xs max-w-full')}>
               <option value="">All environments</option>
               {environments.map(e => <option key={e.key} value={e.key}>{e.label}</option>)}
@@ -185,7 +185,7 @@ function SpecDetailPanel({
         )}
         <div className="flex items-center gap-4 mt-3">
           <div className="flex-1 min-w-0 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-            <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Scenario runs</span>
+            <span className={sectionCaptionCls}>Scenario runs</span>
             <span className="text-[var(--color-muted-foreground)]">{entry.totalRuns} run{entry.totalRuns !== 1 ? 's' : ''}</span>
             <span className="text-emerald-400">{entry.passedRuns} passed</span>
             {entry.failedRuns > 0 && <span className="text-red-400">{entry.failedRuns} failed</span>}
@@ -239,7 +239,7 @@ function SpecDetailPanel({
               className="w-full px-4 py-2 bg-emerald-500/5 flex items-center gap-2 hover:bg-emerald-500/10 transition-colors"
             >
               {coveredOpen ? <ChevronDown size={11} className="text-emerald-400 shrink-0" /> : <ChevronRight size={11} className="text-emerald-400 shrink-0" />}
-              <span className="text-label font-semibold uppercase tracking-widest text-emerald-400">Covered</span>
+              <span className={cn(sectionCaptionTypeCls, 'text-emerald-400')}>Covered</span>
               <span className="text-label text-emerald-400/80 tabular-nums">{covered.length}</span>
             </button>
             {coveredOpen && covered.map(op => (
@@ -258,7 +258,7 @@ function SpecDetailPanel({
             >
               {missedOpen ? <ChevronDown size={11} className="text-amber-400 shrink-0" /> : <ChevronRight size={11} className="text-amber-400 shrink-0" />}
               <AlertCircle size={11} className="text-amber-400 shrink-0" />
-              <span className="text-label font-semibold uppercase tracking-widest text-amber-400">Not covered</span>
+              <span className={cn(sectionCaptionTypeCls, 'text-amber-400')}>Not covered</span>
               <span className="text-label text-amber-400 tabular-nums">{missed.length}</span>
               {missedOpen && (
                 <span className="ml-auto text-label text-[var(--color-muted-foreground)] italic">

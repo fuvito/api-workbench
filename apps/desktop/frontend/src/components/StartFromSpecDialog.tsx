@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FileCode, FolderOpen, Loader2, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls, primaryButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { inputCls } from '@/lib/styles'
 import { createFromSpec, inspectStartSpec, pickSpecStartFile, pickSpecStartFolder, previewSpecStart } from '@/lib/bridge'
 import type { SpecStartInfo, SpecStartResult } from '@/lib/bridge'
@@ -17,7 +17,7 @@ type Props = {
   onOpen: (folder: string, next: SpecStartNext) => void
 }
 
-const labelCls = 'text-xs font-medium text-[var(--color-muted-foreground)] uppercase tracking-wide'
+const labelCls = sectionCaptionCls
 const sideCls = cn(baseButtonCls, 'shrink-0 flex items-center gap-1.5 px-2.5 py-1')
 const primaryCls = cn(primaryButtonCls, 'px-3 py-1.5 text-xs')
 const secondaryCls = cn(baseButtonCls, 'px-3 py-1.5')

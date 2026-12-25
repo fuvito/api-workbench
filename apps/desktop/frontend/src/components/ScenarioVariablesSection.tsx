@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight, Plus, X, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls, countCls } from '@/lib/styles'
+import { inputCls, countCls, sectionCaptionCls } from '@/lib/styles'
 import { VarValueInput } from '@/components/KeyValueEditor'
 import type { ScenarioVariable } from '@/lib/bridge'
 
@@ -24,7 +24,7 @@ export function ScenarioVariablesSection({ variables, onChange, defaultOpen }: P
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]"
+        className={cn(sectionCaptionCls, 'flex items-center gap-1.5 hover:text-[var(--color-foreground)]')}
       >
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
         Variables

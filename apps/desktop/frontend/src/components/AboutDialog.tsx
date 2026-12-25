@@ -4,7 +4,7 @@ import { FEEDBACK_URL, openExternal } from '@/lib/external'
 import { parseChangelog } from '@/lib/changelog'
 // the one copy of the release notes; Vite puts its text into the build
 import changelog from '../../../wails/help/changelog.md?raw'
-import { badgeCls } from '@/lib/styles'
+import { badgeCls, sectionCaptionCls } from '@/lib/styles'
 
 const RELEASE_NOTES = parseChangelog(changelog)
 
@@ -140,7 +140,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
               {/* Privacy */}
               <div>
-                <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-2 uppercase tracking-wide">Privacy</h3>
+                <h3 className={cn(sectionCaptionCls, 'mb-2')}>Privacy</h3>
                 <div className="flex items-center gap-2 mb-2">
                   <span className={badgeCls('good')}>
                     No data leaves your device
@@ -156,7 +156,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
               {/* License */}
               <div>
-                <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-2 uppercase tracking-wide">License</h3>
+                <h3 className={cn(sectionCaptionCls, 'mb-2')}>License</h3>
                 <pre className="text-label font-mono text-[var(--color-muted-foreground)] leading-relaxed whitespace-pre-wrap bg-[var(--color-muted)] rounded p-3">
                   {MIT_LICENSE}
                 </pre>
@@ -164,7 +164,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
               {/* Third-party */}
               <div>
-                <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-2 uppercase tracking-wide">Third-party Notices</h3>
+                <h3 className={cn(sectionCaptionCls, 'mb-2')}>Third-party Notices</h3>
                 <div className="flex flex-col divide-y divide-[var(--color-border)]">
                   {THIRD_PARTY.map(dep => (
                     <div key={dep.name} className="flex items-baseline gap-3 py-1.5 text-xs">

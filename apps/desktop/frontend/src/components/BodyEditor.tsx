@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { FolderOpen, X, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls, selectCls } from '@/lib/styles'
+import { inputCls, selectCls, sectionCaptionCls } from '@/lib/styles'
 import { BODY_TYPES } from '@/lib/httpUtils'
 import { formatJsonWithPlaceholders } from '@/lib/jsonFormat'
 import type { BodyState, BodyType } from '@/types'
@@ -107,9 +107,9 @@ function MultipartEditor({ fields, onChange, onPickFile }: MultipartEditorProps)
     <div className="flex flex-col gap-1">
       <div className="grid gap-1" style={{ gridTemplateColumns: '16px 1fr 70px 1fr 20px' }}>
         <span />
-        <span className="text-label font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Name</span>
-        <span className="text-label font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Type</span>
-        <span className="text-label font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] px-1">Value</span>
+        <span className={cn(sectionCaptionCls, 'px-1')}>Name</span>
+        <span className={cn(sectionCaptionCls, 'px-1')}>Type</span>
+        <span className={cn(sectionCaptionCls, 'px-1')}>Value</span>
         <span />
       </div>
 

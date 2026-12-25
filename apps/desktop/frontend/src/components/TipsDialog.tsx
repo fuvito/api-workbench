@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls, primaryButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { markTipsSeen, setTipsAtStart, tipOrder, tipsAtStart, tipsSeen } from '@/lib/tips'
 
 const buttonCls = cn(baseButtonCls, 'flex items-center gap-1 px-3 py-1.5')
@@ -82,13 +82,13 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
           )}
           {tip.commands.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <p className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">In a terminal</p>
+              <p className={sectionCaptionCls}>In a terminal</p>
               {tip.commands.map(c => <Command key={c} command={c} />)}
             </div>
           )}
           {picture && !broken[picture] && (
             <figure className="flex flex-col gap-1">
-              <figcaption className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">In the app (sample data)</figcaption>
+              <figcaption className={sectionCaptionCls}>In the app (sample data)</figcaption>
               <img src={picture} alt={tip.alt} onError={() => setBroken(prev => ({ ...prev, [picture]: true }))} className="max-h-56 w-auto max-w-full self-start rounded-lg border border-[var(--color-border)] object-contain" />
             </figure>
           )}

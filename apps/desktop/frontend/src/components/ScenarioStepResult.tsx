@@ -6,12 +6,13 @@ import { cn } from '@/lib/utils'
 import { methodClass } from '@/lib/methodColors'
 import { FailureExplanation } from './FailureExplanation'
 import type { StepDetail, StepResult } from '@/lib/bridge'
+import { sectionCaptionCls } from '@/lib/styles'
 
 const OPERATOR_LABEL: Record<string, string> = {
   eq: '=', ne: '≠', contains: '∋', matches: '~', gt: '>', lt: '<',
 }
 
-const sectionLabelCls = 'text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] mb-1.5'
+const sectionLabelCls = cn(sectionCaptionCls, 'mb-1.5')
 
 function assertionSummary(a: { type: string; path?: string; operator?: string; expected?: unknown; schema?: string }): string {
   const op = OPERATOR_LABEL[a.operator ?? 'eq'] ?? a.operator ?? '='
@@ -51,7 +52,7 @@ function CollapsibleSection({ title, badge, defaultOpen = true, children }: {
         {open
           ? <ChevronDown size={13} className="shrink-0 text-[var(--color-muted-foreground)]" />
           : <ChevronRight size={13} className="shrink-0 text-[var(--color-muted-foreground)]" />}
-        <span className="flex-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-foreground)]">{title}</span>
+        <span className={cn(sectionLabelCls, 'flex-1')}>{title}</span>
         {badge && <span className="shrink-0">{badge}</span>}
       </button>
       {open && <div className="px-4 pb-4 pt-2">{children}</div>}

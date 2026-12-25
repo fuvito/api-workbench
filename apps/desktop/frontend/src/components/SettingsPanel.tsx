@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import { inputCls as baseInputCls, primaryButtonCls } from '@/lib/styles'
+import { inputCls as baseInputCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { settingChanged, chooseSettingsGroup, useSettingsGroup } from '@/lib/settingsGroups'
 import type { AppSettings } from '@/lib/bridge'
 
@@ -85,7 +85,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
           <div className="flex-1 min-w-0 overflow-auto px-5 pb-5">
           {/* Appearance */}
           <section role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance" hidden={group !== 'appearance'}>
-            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Appearance</h3>
+            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Appearance</h3>
             <div className="flex flex-col gap-3">
 
               <Row label="Theme" changed={isChanged('theme')}>
@@ -114,7 +114,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
 
           {/* Left bar */}
           <section role="tabpanel" id="settings-panel-leftbar" aria-labelledby="settings-tab-leftbar" hidden={group !== 'leftbar'}>
-            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Show in the left bar</h3>
+            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Show in the left bar</h3>
             <div className="flex flex-col gap-2.5">
               <p className="text-caption text-[var(--color-muted-foreground)]">
                 Nothing is switched off: a hidden page still opens from a link. Workspace, Settings and Help are always shown. Tools are under the Tools entry unless you tick "On the bar". Applied when you save.
@@ -185,7 +185,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
 
           {/* Network */}
           <section role="tabpanel" id="settings-panel-network" aria-labelledby="settings-tab-network" hidden={group !== 'network'}>
-            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Network</h3>
+            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Network</h3>
             <div className="flex flex-col gap-3">
 
               <Row label="Default timeout (ms)" changed={isChanged('defaultTimeoutMs')}>
@@ -265,7 +265,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
           </section>
           {/* Dev servers */}
           <section role="tabpanel" id="settings-panel-servers" aria-labelledby="settings-tab-servers" hidden={group !== 'servers'}>
-            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Dev servers</h3>
+            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Dev servers</h3>
             <div className="flex flex-col gap-3">
               <Row label="Demo Server port" changed={isChanged('demoServerPort')}>
                 <input
@@ -299,7 +299,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
           </section>
           {/* Privacy */}
           <section role="tabpanel" id="settings-panel-privacy" aria-labelledby="settings-tab-privacy" hidden={group !== 'privacy'}>
-            <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Privacy</h3>
+            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Privacy</h3>
             <div className="flex flex-col gap-3">
 
               <Row label="Usage telemetry" changed={isChanged('telemetryEnabled')}>

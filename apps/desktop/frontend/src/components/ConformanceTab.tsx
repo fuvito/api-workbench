@@ -10,7 +10,7 @@ import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/
 import { FindingView } from '@/components/FindingView'
 import type { ConformSummary } from '@/components/ConformanceSidebarPanel'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
-import { primaryButtonCls, badgeCls } from '@/lib/styles'
+import { primaryButtonCls, badgeCls, sectionCaptionTypeCls } from '@/lib/styles'
 
 const inputClass =
   'w-full rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-1 text-xs text-[var(--color-foreground)] outline-none focus:border-[var(--color-accent)]'
@@ -714,7 +714,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                                 onClick={() => setSelectedKey(k => (k === key ? null : key))}
                                 className={cn('w-full flex items-baseline gap-2 rounded px-3 py-2 text-left text-xs hover:bg-[var(--color-muted)]', selectedKey === key ? 'bg-[var(--color-muted)]' : 'bg-red-500/10')}
                               >
-                                <span className="w-20 shrink-0 text-label font-bold uppercase text-red-400">{op.status === 'error' ? 'No answer' : op.status === 'blocked' ? 'Not sent' : 'Failed'}</span>
+                                <span className={cn(sectionCaptionTypeCls, 'w-20 shrink-0 text-red-400')}>{op.status === 'error' ? 'No answer' : op.status === 'blocked' ? 'Not sent' : 'Failed'}</span>
                                 <span className="font-mono font-semibold shrink-0">{op.method}</span>
                                 <span className="font-mono shrink-0 max-w-[40%] truncate">{shownPath(op)}</span>
                                 <span className="min-w-0 flex-1 truncate text-[var(--color-muted-foreground)]">{oneLineReason(op)}</span>

@@ -4,7 +4,7 @@ import {
   Loader2, Play, RefreshCw, Search, Square, X, XCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls, primaryButtonCls, badgeCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls, badgeCls, sectionCaptionCls } from '@/lib/styles'
 import {
   checkSandboxServer, chooseSandboxFolder, getSandbox, getSandboxCLI, runSandboxExample, sandboxCommandHelp,
   stopSandboxRun,
@@ -38,7 +38,7 @@ const START_STEPS = [
 
 const nameOf = (e: SandboxExample) => e.id.slice(e.id.indexOf('/') + 1)
 const cardCls = 'rounded-lg bg-[var(--color-background)]'
-const labelCls = 'text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]'
+const labelCls = sectionCaptionCls
 const buttonCls = cn(baseButtonCls, 'flex items-center gap-1.5 px-2.5 py-1')
 
 function CopyButton({ text, label }: { text: string; label: string }) {

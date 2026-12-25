@@ -10,7 +10,7 @@ import { HighlightedInput } from '@/components/HighlightedInput'
 import { VarValueInput } from '@/components/KeyValueEditor'
 import { AuthEditor } from '@/components/AuthEditor'
 import { authPayloadToState, authStateToPayload } from '@/lib/httpUtils'
-import { inputCls as baseInputCls, selectCls as baseSelectCls, countCls } from '@/lib/styles'
+import { inputCls as baseInputCls, selectCls as baseSelectCls, countCls, sectionCaptionCls } from '@/lib/styles'
 import type { StepDetail, AssertionDetail, ExtractionDetail } from '@/lib/bridge'
 
 const ASSERTION_TYPES = ['status', 'jsonpath', 'header', 'schema', 'duration']
@@ -20,7 +20,7 @@ const EXTRACTION_SOURCES = ['jsonpath', 'header', 'status']
 
 const inputCls = cn(baseInputCls, 'px-2 py-1')
 const selectCls = cn(baseSelectCls, 'px-2 py-1')
-const sectionLabelCls = 'text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] mb-1.5'
+const sectionLabelCls = cn(sectionCaptionCls, 'mb-1.5')
 const addBtnCls = 'flex items-center gap-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors mt-1'
 
 export function AssertionRow({ assertion, onChange, onRemove }: {
@@ -191,7 +191,7 @@ function EditorSection({ title, count, addLabel, onAdd, badge, children }: {
           type="button"
           onClick={() => setOpen(o => !o)}
           aria-expanded={open}
-          className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
+          className={cn(sectionLabelCls, 'flex items-center gap-1 hover:text-[var(--color-foreground)] transition-colors')}
         >
           {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
           {title}
