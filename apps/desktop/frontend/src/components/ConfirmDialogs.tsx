@@ -52,6 +52,54 @@ export function DeleteRequestDialog({
   )
 }
 
+export function ClearHistoryDialog({
+  count,
+  onCancel,
+  onConfirm,
+}: {
+  count: number
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60"
+      onClick={onCancel}
+    >
+      <div
+        role="dialog"
+        aria-label="Clear request history"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-80 shadow-2xl flex flex-col gap-4"
+        onClick={e => e.stopPropagation()}
+      >
+        <div>
+          <h3 className="text-sm font-semibold text-[var(--color-foreground)]">Clear request history</h3>
+          <p className="text-xs text-[var(--color-muted-foreground)] mt-1">
+            This removes {count === 1 ? 'the 1 request' : `all ${count} requests`} from the history of this workspace.
+            Your saved requests and the scenario run log are not touched. This cannot be undone.
+          </p>
+        </div>
+        <div className="flex gap-2 justify-end">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="px-3 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-700 transition-colors"
+          >
+            Clear history
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function DeleteFolderDialog({
   folderPath,
   onCancel,

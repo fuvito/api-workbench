@@ -2620,3 +2620,10 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `buttonLook.test.ts`: no component may spell the accent fill with white text, except the five files that hold selected-state toggles.
 
 **Behaviour change.** Several buttons that had a weaker disabled look now fade the same way; the Conformance "Run" button has the same bold weight as the others (it was medium).
+
+
+## 2026-12-25: calm interface: clearing the request history asks in a dialog
+
+**What changed.** "Clear history…" (in the History panel's `…` menu) opens the same kind of dialog as the delete dialogs, naming how many requests go and saying what is not touched (saved requests, the scenario run log), instead of two small text links in the panel strip. `ClearHistoryDialog` in `ConfirmDialogs.tsx`; guarded by `Sidebar.test.tsx` and `dialogLook.test.ts`.
+
+**Open question for the owner.** The scenario run log has no clear action. Nothing in the code or the notes records a reason: `Store.Clear` was written for the request history only. The run log is also evidence (the guide says a cleared failure "stays in the run log") and feeds the "changed since that run" notes and the Workspace page's last results, so clearing it changes what the app says. Needs a decision before it is built.
