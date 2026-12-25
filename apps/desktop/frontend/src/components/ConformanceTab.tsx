@@ -10,7 +10,7 @@ import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/
 import { FindingView } from '@/components/FindingView'
 import type { ConformSummary } from '@/components/ConformanceSidebarPanel'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
-import { primaryButtonCls } from '@/lib/styles'
+import { primaryButtonCls, badgeCls } from '@/lib/styles'
 
 const inputClass =
   'w-full rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-1 text-xs text-[var(--color-foreground)] outline-none focus:border-[var(--color-accent)]'
@@ -65,7 +65,7 @@ function ProblemCard({ op }: { op: ConformOperation }) {
   return (
     <article aria-label={`${op.method} ${shownPath(op)} fails`} className="rounded bg-red-500/10 p-4 flex flex-col gap-3">
       <header className="flex flex-wrap items-baseline gap-x-2 text-xs">
-        <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-label font-bold text-red-400">
+        <span className={badgeCls('bad')}>
           {op.status === 'error' ? 'NO ANSWER' : op.status === 'blocked' ? 'NOT SENT' : 'FAILED'}
         </span>
         <span className="font-mono font-semibold">{op.method}</span>

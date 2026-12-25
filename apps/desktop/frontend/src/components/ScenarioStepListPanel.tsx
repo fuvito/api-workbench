@@ -3,6 +3,7 @@ import { Plus, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioResult, StepDetail } from '@/lib/bridge'
 import { StepListRow } from './ScenarioStepList'
+import { countCls } from '@/lib/styles'
 
 type Props = {
   widthPct: number
@@ -57,7 +58,7 @@ export function StepListPanel({
             Setup
           </span>
           {variableCount > 0 && (
-            <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-label text-[var(--color-muted-foreground)]">
+            <span className={countCls}>
               {variableCount} {variableCount === 1 ? 'variable' : 'variables'}
             </span>
           )}
@@ -76,7 +77,7 @@ export function StepListPanel({
           Steps
         </span>
         {steps.length > 0 && (
-          <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-label text-[var(--color-muted-foreground)]">{steps.length}</span>
+          <span className={countCls}>{steps.length}</span>
         )}
       </div>
 

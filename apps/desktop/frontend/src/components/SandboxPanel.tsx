@@ -4,7 +4,7 @@ import {
   Loader2, Play, RefreshCw, Search, Square, X, XCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls, primaryButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls, badgeCls } from '@/lib/styles'
 import {
   checkSandboxServer, chooseSandboxFolder, getSandbox, getSandboxCLI, runSandboxExample, sandboxCommandHelp,
   stopSandboxRun,
@@ -318,7 +318,7 @@ export function SandboxPanel({ onClose }: { onClose: () => void }) {
           <div className="min-w-0 flex-1">
             <h1 className="flex items-center gap-2 text-sm font-semibold">
               API Sandbox
-              <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-label font-medium uppercase tracking-wide text-violet-400">development only</span>
+              <span className={badgeCls('dev')}>development only</span>
             </h1>
             <p className="truncate text-xs text-[var(--color-muted-foreground)]">Run the sandbox’s command examples with the real clrsig, and read what happens.</p>
           </div>

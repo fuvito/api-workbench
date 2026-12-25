@@ -1,7 +1,9 @@
+import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import type { ConformFinding } from '@/lib/bridge'
 import { findingWhere, issueText } from '@/lib/conformHelpers'
 import { APP_VERSION } from '@/components/AboutDialog'
+import { badgeCls } from '@/lib/styles'
 
 // One explained violation: what the spec expected, what came back, where, why it fails and how to fix it.
 // Shared by the Check Conformance page and the scenario result.
@@ -17,7 +19,7 @@ export function FindingView({ f, context = '' }: { f: ConformFinding; context?: 
   return (
     <div className="rounded bg-[var(--color-section)] p-3">
       <p className="text-xs font-semibold text-[var(--color-foreground)]">
-        {f.severity === 'warning' && <span data-testid="finding-warning" className="mr-1.5 rounded border border-amber-500/50 bg-amber-500/10 px-1 py-px text-label font-medium uppercase text-amber-400">Warning</span>}
+        {f.severity === 'warning' && <span data-testid="finding-warning" className={cn(badgeCls('warn'), 'mr-1.5')}>Warning</span>}
         {f.summary}
       </p>
       <dl className="mt-1.5 grid grid-cols-[5.5rem_1fr] gap-x-2 gap-y-1 text-xs">

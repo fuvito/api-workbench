@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { ChevronDown, ChevronRight, Lock, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { QualityReport, QualityGap } from '@/lib/bridge'
+import { badgeCls } from '@/lib/styles'
 
 function parseOp(op: string): { method: string; path: string } {
   const idx = op.indexOf(' ')
@@ -39,7 +40,7 @@ function ErrorGapRow({ gap, onlyHappy }: { gap: QualityGap; onlyHappy: boolean }
       </span>
       <span className="font-mono text-[var(--color-foreground)] flex-1 min-w-0 truncate mt-0.5" title={path}>{path}</span>
       {onlyHappy && (
-        <span className="shrink-0 rounded bg-amber-500/10 px-1 py-0.5 text-label text-amber-400" title="Only 2xx responses have been observed">only 2xx seen</span>
+        <span className={cn(badgeCls('warn'), 'shrink-0')} title="Only 2xx responses have been observed">only 2xx seen</span>
       )}
       <span className="shrink-0 text-[var(--color-muted-foreground)] text-label mt-0.5">
         {gap.missing.length > 0 && 'Never triggered: '}{gap.missing.map(c => (

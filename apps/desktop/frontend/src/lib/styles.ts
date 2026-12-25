@@ -32,3 +32,20 @@ export const panelTabCls = (active: boolean) =>
     : 'text-[var(--color-muted-foreground)] border-transparent hover:text-[var(--color-foreground)]')
 export const panelTitleCls = 'self-start ' + panelTabCls(true)
 export const panelHeadingCls = 'px-3 pt-3 pb-1 ' + panelTitleTextCls
+
+// A count: a small number in a pill (steps, variables, headers).
+export const countCls = 'px-1.5 rounded-full bg-[var(--color-muted)] text-label text-[var(--color-muted-foreground)] normal-case tracking-normal'
+
+// A badge: a short word that says what kind or what state something is. One shape, six tones, sentence
+// case. The colours are the ones of results (green passed, amber warning, red failed); accent marks
+// what is current or new, violet what is only for development.
+export type BadgeTone = 'neutral' | 'info' | 'good' | 'warn' | 'bad' | 'dev'
+const BADGE_TONES: Record<BadgeTone, string> = {
+  neutral: 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]',
+  info: 'bg-[var(--color-accent)]/15 text-[var(--color-accent-text)]',
+  good: 'bg-emerald-500/15 text-emerald-400',
+  warn: 'bg-amber-500/15 text-amber-400',
+  bad: 'bg-red-500/15 text-red-400',
+  dev: 'bg-violet-500/15 text-violet-400',
+}
+export const badgeCls = (tone: BadgeTone) => 'rounded px-1.5 py-0.5 text-label font-medium ' + BADGE_TONES[tone]

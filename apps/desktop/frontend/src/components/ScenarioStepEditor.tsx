@@ -10,7 +10,7 @@ import { HighlightedInput } from '@/components/HighlightedInput'
 import { VarValueInput } from '@/components/KeyValueEditor'
 import { AuthEditor } from '@/components/AuthEditor'
 import { authPayloadToState, authStateToPayload } from '@/lib/httpUtils'
-import { inputCls as baseInputCls, selectCls as baseSelectCls } from '@/lib/styles'
+import { inputCls as baseInputCls, selectCls as baseSelectCls, countCls } from '@/lib/styles'
 import type { StepDetail, AssertionDetail, ExtractionDetail } from '@/lib/bridge'
 
 const ASSERTION_TYPES = ['status', 'jsonpath', 'header', 'schema', 'duration']
@@ -196,7 +196,7 @@ function EditorSection({ title, count, addLabel, onAdd, badge, children }: {
           {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
           {title}
           {count > 0 && (
-            <span className="px-1.5 rounded-full bg-[var(--color-border)] text-label normal-case tracking-normal">{badge ?? count}</span>
+            <span className={countCls}>{badge ?? count}</span>
           )}
         </button>
         {!open && addLabel && onAdd && (

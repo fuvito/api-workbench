@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { inputCls, selectCls, primaryButtonCls } from '@/lib/styles'
+import { inputCls, selectCls, primaryButtonCls, badgeCls } from '@/lib/styles'
 import { HTTP_METHODS, HTTP_REQUEST_HEADERS } from '@/lib/httpUtils'
 import { methodClass } from '@/lib/methodColors'
 import type { HttpMethod } from '@/lib/httpUtils'
@@ -238,7 +238,7 @@ export function RequestEditor({
           >
             {tab}
             {tabBadge[tab] && (
-              <span className="text-label font-semibold px-1 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent-text)]">
+              <span className={badgeCls('info')}>
                 {tabBadge[tab]}
               </span>
             )}

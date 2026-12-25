@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronRight, Plus, X, Lock } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls } from '@/lib/styles'
+import { inputCls, countCls } from '@/lib/styles'
 import { VarValueInput } from '@/components/KeyValueEditor'
 import type { ScenarioVariable } from '@/lib/bridge'
 
@@ -29,7 +29,7 @@ export function ScenarioVariablesSection({ variables, onChange, defaultOpen }: P
         {open ? <ChevronDown size={11} /> : <ChevronRight size={11} />}
         Variables
         {variables.length > 0 && (
-          <span className="px-1.5 rounded-full bg-[var(--color-muted)] text-label normal-case tracking-normal">{variables.length}</span>
+          <span className={countCls}>{variables.length}</span>
         )}
       </button>
 
