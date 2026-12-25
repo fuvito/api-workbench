@@ -2552,3 +2552,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `buttonLook.test.ts` fails if the shared style uses the panel edge, or if any component draws a rounded, padded, hover-filled button with the panel edge. Together with `dialogLook.test.ts` (dialogs and menus) and `hoverOnlyControls.test.ts`, three kinds of element are now held to one look each.
 
 **Not done.** Chips, tags, badges and tabs do not have named styles or guard tests yet; the primary (accent) button is still written inline in about thirty places; about 75 uppercase labels remain.
+
+## 2026-12-25: calm interface, phase 4 (B-234), CLI Command Builder: the command on one line
+
+**What changed.** The page's own "What do you want to do?" list repeated the command list of the sidebar and took the top of the form. Once a command is chosen (the default is `clrsig run`), the page shows it on one line with **Change command**, which opens the grouped list; choosing a command, in the list or in the sidebar, folds it again. **Also exists** (the commands with no form) moved out of the list and stays on the page either way. The fields, their hints and "Part by part" are unchanged.
+
+**What guards it.** `CliBuilderTab.test.tsx` (one line, no radios until Change command, every goal still reachable), `cli-builder.spec.ts` (headings, the narrow window) and `workspace.spec.ts` (the sidebar choice shows on the line).
+
+**Not done.** The one-sentence hint under every field and the "Part by part" list repeat each other; shortening them is backlog item B-201 and needs the owner's decision, because the owner's rule for failures is what, where, why and how to fix.

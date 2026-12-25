@@ -217,7 +217,7 @@ test.describe('Workspace page', () => {
     await expect(side.getByRole('button', { name: /clrsig run/ })).toBeVisible()
     await expect(side.getByRole('button', { name: /clrsig run/ })).toHaveAttribute('aria-pressed', 'true')
     await side.getByRole('button', { name: /clrsig conform/ }).click()
-    await expect(page.getByRole('radio', { name: /check an API against its OpenAPI spec/i })).toHaveAttribute('aria-checked', 'true')
+    await expect(page.getByTestId('cli-command-summary')).toContainText(/check an API against its OpenAPI spec/i)
     await expect(side.getByRole('button', { name: /clrsig conform/ })).toHaveAttribute('aria-pressed', 'true')
   })
 
