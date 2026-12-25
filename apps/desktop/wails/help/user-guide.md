@@ -1194,7 +1194,7 @@ Open via **Settings** at the bottom of the Activity Rail (the icon bar on the fa
 
 ![The Settings page](../../../../docs/images/09-settings.png)
 
-The settings are in five groups, listed on the left: **Appearance**, **Left bar**, **Network**, **Dev servers** and **Privacy**. Choose a group to see its settings; the page opens on the group you used last, and a small dot beside a group (or a setting) means it differs from the default. **Save** saves every group and **Cancel** discards every group; moving between groups changes nothing by itself. If Save finds a problem (a proxy address that is not an address, a port that is out of range or in use), it opens the group that has it. The table below follows the groups.
+The settings are in five groups, listed in the side panel: **Appearance**, **Left bar**, **Network**, **Dev servers** and **Privacy**. Choose a group to see its settings; the page opens on the group you used last, and a small dot beside a group (or a setting) means it differs from the default (a group's dot follows the saved settings; a setting's dot follows what you are editing). **Save** saves every group and **Cancel** discards every group; moving between groups changes nothing by itself. If Save finds a problem (a proxy address that is not an address, a port that is out of range or in use), it opens the group that has it. The table below follows the groups.
 
 | Setting | Description |
 |---|---|

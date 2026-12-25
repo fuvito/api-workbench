@@ -1,13 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { SettingsPanel, portProblem } from './SettingsPanel'
+import { SettingsSidebarPanel } from './SettingsSidebarPanel'
+import { resetSettingsGroup } from '@/lib/settingsGroups'
 import type { AppSettings } from '@/lib/bridge'
 
 const defaults: AppSettings = { theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false, telemetryEnabled: false }
 
 function setup(settings: AppSettings = defaults, withPreview = true) {
   const h = { onSave: vi.fn(), onReset: vi.fn(), onClose: vi.fn(), onPreview: withPreview ? vi.fn() : undefined }
-  render(<SettingsPanel settings={settings} {...h} />)
+  // the list of groups is in the side panel, the chosen group's settings are on the page
+  render(<><SettingsSidebarPanel settings={settings} /><SettingsPanel settings={settings} {...h} /></>)
   return h
 }
 
@@ -17,7 +20,7 @@ const showGroup = (name: string) => fireEvent.click(screen.getByRole('tab', { na
 const selectedGroup = () => screen.getByRole('tab', { selected: true }).textContent
 
 // the dialog remembers the group it was left on: each test starts from nothing
-beforeEach(() => localStorage.clear())
+beforeEach(() => { localStorage.clear(); resetSettingsGroup() })
 
 describe('SettingsPanel', () => {
   it('starts from the supplied settings and flags nothing as modified at defaults', () => {
@@ -294,10 +297,12 @@ describe('SettingsPanel Dev server ports', () => {
       showGroup('Privacy')
       expect(first.onSave).not.toHaveBeenCalled()
       cleanup()
+      resetSettingsGroup() // a new start of the app reads what was remembered
       setup()
       expect(selectedGroup()).toBe('Privacy')
       cleanup()
       localStorage.setItem('ui.settingsGroup', 'a-group-that-is-gone')
+      resetSettingsGroup()
       setup()
       expect(selectedGroup()).toBe('Appearance')
     })

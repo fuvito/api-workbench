@@ -8,6 +8,7 @@ import {ActivityRail} from '@/components/ActivityRail'
 import {StatusBar} from '@/components/StatusBar'
 import {LandingPage} from '@/components/LandingPage'
 import {SettingsPanel} from '@/components/SettingsPanel'
+import {SettingsSidebarPanel} from '@/components/SettingsSidebarPanel'
 import {HelpPanel} from '@/components/HelpPanel'
 import {SandboxPanel} from '@/components/SandboxPanel'
 import {TipsDialog} from '@/components/TipsDialog'
@@ -784,7 +785,7 @@ export default function App() {
             />
 
             {/* The Workspace page has no side panel: it would only repeat the page. */}
-            {sidebarOpen && railTab !== 'workspace' && railTab !== 'settings' && (
+            {sidebarOpen && railTab !== 'workspace' && (
               <>
                 <aside
                   data-testid="sidebar"
@@ -853,6 +854,7 @@ export default function App() {
                     }
                     specReportPanel={<SpecReportSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={specReportSel} onSelectSpec={specPath => openSpecReport({ specPath, select: true })} />}
                     agentReadinessPanel={<AgentReadinessSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={agentSel} onSelectSpec={specPath => openAgentReadiness({ specPath, select: true })} />}
+                    settingsPanel={<SettingsSidebarPanel settings={settings.settings} />}
                     cliPanel={<CliBuilderSidebarPanel selected={cliCommand} onSelect={name => openCliBuilder({ command: name })} />}
                     clipboard={fileClipboard}
                     onCopyFile={path => setFileClipboard({ op: 'copy', kind: 'request', srcPath: path })}
@@ -1135,7 +1137,12 @@ export default function App() {
           />
         </>
       ) : tabs.activeTab?.kind === 'settings' ? (
-        settingsPage(tabs.activeTab.id)
+        <div className="flex flex-1 overflow-hidden">
+          <aside className="shrink-0 flex flex-col bg-[var(--color-chrome)] overflow-hidden" style={{ width: sidebarWidth }}>
+            <SettingsSidebarPanel settings={settings.settings} />
+          </aside>
+          <div className="flex-1 min-w-0 flex flex-col">{settingsPage(tabs.activeTab.id)}</div>
+        </div>
       ) : (
         <LandingPage
           recentWorkspaces={workspace.recentWorkspaces}

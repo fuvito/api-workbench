@@ -116,7 +116,8 @@ test.describe('App shell', () => {
     await gotoApp(page)
     await page.locator('button[aria-label="Settings"]').click()
     const dialog = page.getByTestId('settings-page')
-    const list = dialog.getByRole('tablist', { name: 'Settings groups' })
+    // the groups are listed in the side panel, their settings are on the page
+    const list = page.getByTestId('sidebar-settings').getByRole('tablist', { name: 'Settings groups' })
     const groups = ['Appearance', 'Left bar', 'Network', 'Dev servers', 'Privacy']
     await expect(list.getByRole('tab')).toHaveCount(groups.length)
     for (const name of groups) {

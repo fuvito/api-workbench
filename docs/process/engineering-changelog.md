@@ -2588,3 +2588,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **Not done.** No "discard changes?" question when the tab is closed with edits: closing is Cancel, as the dialog's close icon was, and the edits survive switching to another tab but not closing. The screenshot `09-settings.png` is regenerated at the release.
 
 **Behaviour change.** Settings no longer covers the window; the tab can stay open while other tabs are used. A saved or cancelled page closes its tab.
+
+## 2026-12-25: calm interface: Settings has a side panel like the other pages
+
+**What changed.** The list of groups moved from inside the Settings page to a side panel titled **Settings**, in the same title style as the other panels (`SettingsSidebarPanel`); the page shows the chosen group only, without a headline of its own. The chosen group is held in one small store (`lib/settingsGroups.ts`) that both read and that remembers it in `ui.settingsGroup`. With no workspace open, the landing window shows the same side panel beside the page.
+
+**Behaviour change.** A group's dot in the list follows the saved settings, not the unsaved edits (the page is the owner of the draft); the dot beside a single setting still follows the edit.
+
+**What guards it.** `SettingsPanel.test.tsx` (renders the list and the page together), `app-shell.spec.ts`, `App.test.tsx`.

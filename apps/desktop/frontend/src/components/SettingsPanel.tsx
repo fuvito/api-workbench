@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { inputCls as baseInputCls } from '@/lib/styles'
+import { settingChanged, chooseSettingsGroup, useSettingsGroup } from '@/lib/settingsGroups'
 import type { AppSettings } from '@/lib/bridge'
 
 export type { AppSettings }
@@ -11,11 +12,6 @@ type SettingsPanelProps = {
   onReset: () => void
   onClose: () => void
   onPreview?: (s: AppSettings) => void
-}
-
-const DEFAULTS: AppSettings = {
-  theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false,
-  telemetryEnabled: false, demoServerPort: 0, conformanceServerPort: 0,
 }
 
 // The sections of the left bar a user may hide, in the bar's order (the Go core keeps only these names).
@@ -40,59 +36,17 @@ const LEFT_BAR_PRESETS = [
   { label: 'Spec Conformance', hide: ['scenarios', 'agentreadiness', 'cli'] },
 ]
 
-// The groups of the dialog, in the order of the list. `keys` are the settings of a group, so that a
-// group whose settings differ from the defaults can be marked.
-const GROUPS: { id: string; label: string; keys: (keyof AppSettings)[] }[] = [
-  { id: 'appearance', label: 'Appearance', keys: ['theme', 'fontSize'] },
-  { id: 'leftbar', label: 'Left bar', keys: ['hiddenSections', 'pinnedTools'] },
-  { id: 'network', label: 'Network', keys: ['defaultTimeoutMs', 'proxyUrl', 'tlsSkipVerify', 'clientCertFile', 'clientKeyFile', 'caFile'] },
-  { id: 'servers', label: 'Dev servers', keys: ['demoServerPort', 'conformanceServerPort'] },
-  { id: 'privacy', label: 'Privacy', keys: ['telemetryEnabled'] },
-]
-
-const GROUP_KEY = 'ui.settingsGroup'
-
-// The group used last time; the first one when nothing, or something unknown, was remembered.
-function rememberedGroup(): string {
-  try {
-    const id = localStorage.getItem(GROUP_KEY)
-    if (id && GROUPS.some(g => g.id === id)) return id
-  } catch { /* storage may be blocked: start on the first group */ }
-  return GROUPS[0].id
-}
-
 export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }: SettingsPanelProps) {
   const [local, setLocal] = useState<AppSettings>({ ...settings })
   const [proxyError, setProxyError] = useState('')
   const [portError, setPortError] = useState('')
   const hidden = local.hiddenSections ?? []
   const pinned = local.pinnedTools ?? []
-  const [group, setGroup] = useState(rememberedGroup)
-
-  function chooseGroup(id: string) {
-    setGroup(id)
-    try { localStorage.setItem(GROUP_KEY, id) } catch { /* remembering is a convenience */ }
-  }
-
-  // Up and Down (and Home and End) move between the groups, as on any vertical tab list.
-  function onGroupKey(e: React.KeyboardEvent, index: number) {
-    const next = e.key === 'ArrowDown' ? (index + 1) % GROUPS.length
-      : e.key === 'ArrowUp' ? (index - 1 + GROUPS.length) % GROUPS.length
-      : e.key === 'Home' ? 0
-      : e.key === 'End' ? GROUPS.length - 1
-      : -1
-    if (next < 0) return
-    e.preventDefault()
-    chooseGroup(GROUPS[next].id)
-    document.getElementById(`settings-tab-${GROUPS[next].id}`)?.focus()
-  }
-
-  function groupChanged(keys: (keyof AppSettings)[]): boolean {
-    return keys.some(k => (k === 'hiddenSections' ? hidden.length > 0 : k === 'pinnedTools' ? pinned.length > 0 : isChanged(k)))
-  }
+  const group = useSettingsGroup()
+  const chooseGroup = chooseSettingsGroup
 
   function isChanged<K extends keyof AppSettings>(key: K): boolean {
-    return (local[key] ?? DEFAULTS[key] ?? '') !== (DEFAULTS[key] ?? '') // an unset optional setting is its default
+    return settingChanged(local, key)
   }
 
   function set<K extends keyof AppSettings>(key: K, value: AppSettings[K]) {
@@ -126,44 +80,8 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
   return (
     <div data-testid="settings-page" className="flex flex-col h-full overflow-auto px-6 py-4">
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0">
-        <h2 className="text-base font-semibold text-[var(--color-foreground)] pb-2">Settings</h2>
-
-        {/* Body: the groups on the left, one group at a time on the right */}
+        {/* Body: the groups are listed in the side panel; this is the chosen group */}
         <div className="flex flex-1 min-h-0">
-          <div
-            role="tablist"
-            aria-label="Settings groups"
-            aria-orientation="vertical"
-            className="w-40 shrink-0 flex flex-col gap-0.5 p-2 overflow-auto"
-          >
-            {GROUPS.map(({ id, label, keys }, index) => {
-              const selected = id === group
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  role="tab"
-                  id={`settings-tab-${id}`}
-                  aria-selected={selected}
-                  aria-controls={`settings-panel-${id}`}
-                  tabIndex={selected ? 0 : -1}
-                  onClick={() => chooseGroup(id)}
-                  onKeyDown={e => onGroupKey(e, index)}
-                  className={cn(
-                    'flex items-center justify-between gap-2 rounded px-3 py-1.5 text-left text-xs transition-colors',
-                    selected
-                      ? 'bg-[var(--color-muted)] text-[var(--color-foreground)] font-medium'
-                      : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
-                  )}
-                >
-                  {label}
-                  {groupChanged(keys) && (
-                    <span aria-hidden="true" title="Some settings in this group differ from the defaults" className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] shrink-0" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
           <div className="flex-1 min-w-0 overflow-auto px-5 pb-5">
           {/* Appearance */}
           <section role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance" hidden={group !== 'appearance'}>
