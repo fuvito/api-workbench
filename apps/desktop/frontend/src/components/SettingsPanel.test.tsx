@@ -88,11 +88,10 @@ describe('SettingsPanel', () => {
     expect(h.onSave).toHaveBeenCalled()
   })
 
-  it('cancel and the close icon close without saving', () => {
+  it('cancel closes without saving', () => {
     const h = setup()
     fireEvent.click(screen.getByText('Cancel'))
-    fireEvent.click(screen.getByLabelText('Close settings'))
-    expect(h.onClose).toHaveBeenCalledTimes(2)
+    expect(h.onClose).toHaveBeenCalledTimes(1)
     expect(h.onSave).not.toHaveBeenCalled()
   })
 

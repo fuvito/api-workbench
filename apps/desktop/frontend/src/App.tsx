@@ -203,10 +203,24 @@ export default function App() {
     if (id) {
       if (id !== tabs.activeTabId) tabs.switchTo(id)
     } else if (icon === 'workspace') tabs.openWorkspaceTab()
+    else if (icon === 'settings') tabs.openSettingsTab()
     else if (icon === 'conformance') tabs.openConformanceTab()
     else if (icon === 'specreport') tabs.openSpecReportTab()
     else if (icon === 'agentreadiness') tabs.openAgentReadinessTab()
     else if (icon === 'cli') openCliBuilder()
+  }
+
+  // The Settings page: a tab beside the work, or the whole window when no workspace is open.
+  function settingsPage(tabId: string) {
+    return (
+      <SettingsPanel
+        settings={settings.settings}
+        onSave={settings.handleSaveSettings}
+        onReset={async () => { if (await settings.handleResetSettings()) tabs.handleCloseTab(tabId) }}
+        onPreview={settings.applySettings}
+        onClose={() => { settings.applySettings(settings.settings); tabs.handleCloseTab(tabId) }}
+      />
+    )
   }
 
   function handleToggleRailExpanded() {
@@ -522,7 +536,7 @@ export default function App() {
     name: t.name,
     method: t.method,
     isDirty: isTabDirty(t),
-    kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace',
+    kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace' | 'settings',
     filePath: t.kind === 'scenario' ? (t.scenarioPath ?? null) : (t.filePath ?? null),
   }))
 
@@ -731,15 +745,6 @@ export default function App() {
       )}
 
       {/* Overlays */}
-      {settings.showSettings && (
-        <SettingsPanel
-          settings={settings.settings}
-          onSave={settings.handleSaveSettings}
-          onReset={settings.handleResetSettings}
-          onPreview={settings.applySettings}
-          onClose={() => { settings.applySettings(settings.settings); settings.setShowSettings(false) }}
-        />
-      )}
       {showEnvEditor && (
         <EnvironmentEditor
           envPath={editingEnvPath}
@@ -770,7 +775,7 @@ export default function App() {
               expanded={railExpanded}
               onTabClick={handleRailTabClick}
               onToggleExpanded={handleToggleRailExpanded}
-              onShowSettings={() => settings.setShowSettings(true)}
+              onShowSettings={() => showRailIcon('settings')}
               onShowHelp={() => setShowHelp(true)}
               demoRunning={demo.demoRunning}
               onStopDemo={demo.handleStopDemo}
@@ -779,7 +784,7 @@ export default function App() {
             />
 
             {/* The Workspace page has no side panel: it would only repeat the page. */}
-            {sidebarOpen && railTab !== 'workspace' && (
+            {sidebarOpen && railTab !== 'workspace' && railTab !== 'settings' && (
               <>
                 <aside
                   data-testid="sidebar"
@@ -953,6 +958,17 @@ export default function App() {
                   </div>
                 ))}
 
+                {/* Settings tab (single instance): edits stay while another tab is shown */}
+                {tabList.filter(t => t.kind === 'settings').map(t => (
+                  <div
+                    key={t.id}
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
+                  >
+                    {settingsPage(t.id)}
+                  </div>
+                ))}
+
                 {/* Workspace tab (single instance) */}
                 {tabList.filter(t => t.kind === 'workspace').map(t => (
                   <div
@@ -1118,6 +1134,8 @@ export default function App() {
             onStopDemo={demo.handleStopDemo}
           />
         </>
+      ) : tabs.activeTab?.kind === 'settings' ? (
+        settingsPage(tabs.activeTab.id)
       ) : (
         <LandingPage
           recentWorkspaces={workspace.recentWorkspaces}

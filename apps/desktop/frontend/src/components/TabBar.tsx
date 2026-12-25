@@ -1,6 +1,6 @@
 import { methodClass } from '@/lib/methodColors'
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { X, Plus, BarChart2, Play, Terminal, ShieldCheck, FileSearch, LayoutDashboard, Bot } from 'lucide-react'
+import { X, Plus, BarChart2, Play, Terminal, ShieldCheck, FileSearch, LayoutDashboard, Bot, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ContextMenu } from '@/components/ContextMenu'
 
@@ -9,7 +9,7 @@ export type TabInfo = {
   name: string | null
   method: string
   isDirty: boolean
-  kind?: 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace'
+  kind?: 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace' | 'settings'
   filePath?: string | null
 }
 
@@ -152,6 +152,8 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
                     ? (tab.name ?? 'Agent Readiness')
                   : tab.kind === 'workspace'
                     ? (tab.name ?? 'Workspace')
+                  : tab.kind === 'settings'
+                    ? (tab.name ?? 'Settings')
                   : tab.kind === 'runner'
                     ? (tab.name ?? 'Run Results')
                     : tab.kind === 'scenario'
@@ -255,6 +257,7 @@ const TAB_KIND_ICON = {
   specreport: { icon: FileSearch, color: 'text-amber-400', label: 'Spec Report' },
   agentreadiness: { icon: Bot, color: 'text-sky-400', label: 'Agent Readiness' },
   workspace: { icon: LayoutDashboard, color: 'text-sky-400', label: 'Workspace' },
+  settings: { icon: Settings, color: 'text-sky-400', label: 'Settings' },
 } as const
 
 function TabKindIcon({ kind }: { kind: keyof typeof TAB_KIND_ICON }) {

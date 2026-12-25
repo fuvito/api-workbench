@@ -6,7 +6,6 @@ export function useSettings() {
   const [settings, setSettings] = useState<AppSettings>({
     theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, proxyUrl: '', tlsSkipVerify: false, telemetryEnabled: false,
   })
-  const [showSettings, setShowSettings] = useState(false)
 
   function applySettings(s: AppSettings) {
     const root = document.documentElement
@@ -48,14 +47,15 @@ export function useSettings() {
       const defaults = await resetSettings()
       setSettings(defaults)
       applySettings(defaults)
-      setShowSettings(false)
+      return true
     } catch (err) {
       console.error('reset settings:', err)
+      return false
     }
   }
 
   return {
-    settings, showSettings, setShowSettings,
+    settings,
     applySettings, loadSettings,
     handleToggleTheme, handleSaveSettings, handleResetSettings,
   }

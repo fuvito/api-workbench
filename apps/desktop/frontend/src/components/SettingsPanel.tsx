@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { inputCls as baseInputCls } from '@/lib/styles'
 import type { AppSettings } from '@/lib/bridge'
@@ -125,18 +124,9 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className={cn(
-        'w-[640px] max-w-[95vw] h-[min(520px,90vh)] rounded-lg bg-[var(--color-section)]',
-        'shadow-2xl flex flex-col',
-      )}>
-        {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3">
-          <span className="text-sm font-semibold text-[var(--color-foreground)]">Settings</span>
-          <button type="button" onClick={onClose} aria-label="Close settings" className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors">
-            <X size={15} />
-          </button>
-        </div>
+    <div data-testid="settings-page" className="flex flex-col h-full overflow-auto px-6 py-4">
+      <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0">
+        <h2 className="text-base font-semibold text-[var(--color-foreground)] pb-2">Settings</h2>
 
         {/* Body: the groups on the left, one group at a time on the right */}
         <div className="flex flex-1 min-h-0">
@@ -174,7 +164,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
               )
             })}
           </div>
-          <div className="flex-1 min-w-0 overflow-auto p-5">
+          <div className="flex-1 min-w-0 overflow-auto px-5 pb-5">
           {/* Appearance */}
           <section role="tabpanel" id="settings-panel-appearance" aria-labelledby="settings-tab-appearance" hidden={group !== 'appearance'}>
             <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Appearance</h3>
@@ -415,7 +405,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center justify-between pt-3">
           <button
             type="button"
             onClick={onReset}

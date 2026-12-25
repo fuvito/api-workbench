@@ -2576,3 +2576,15 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `panelTitleLook.test.ts`: the type, the padding and the single-title-is-a-tab rule are fixed in `lib/styles.ts`, and the seven panels may not spell their own uppercase labels (the request history's date headings keep their own edge but must use the same letter-spacing).
 
 **Behaviour change.** Single titles now have an underline and sit about 2 px higher or lower than before, depending on the panel.
+
+## 2026-12-25: calm interface: Settings is a page, not a dialog
+
+**What changed.** Settings opens as a tab (kind `settings`, one at a time, a page tab like Workspace) from the rail's Settings entry and from View → Settings…. The content is unchanged (five groups, live preview, Save, Cancel, Reset to defaults); the dialog frame and its close icon are gone, and the page is left-aligned with a headline. With no workspace open the page takes the whole window (there are no tabs on the landing page) and Cancel returns to it. The rail's Settings entry lights up while the page is shown and the side panel is hidden, as for Workspace. `useSettings` lost `showSettings`; `handleResetSettings` returns whether it worked, so a failed reset keeps the page open.
+
+**Why.** Every other large surface is a page; Settings was the only large modal. It needed the space (the Left bar group barely fitted 900×600) and blocked the app while open.
+
+**What guards it.** `SettingsPanel.test.tsx`, `App.test.tsx` (View menu, landing page, Cancel), `useSettings.test.ts`, `app-shell.spec.ts` (every group fits 900×600 with Save, Cancel and Reset in view; Left bar round trip).
+
+**Not done.** No "discard changes?" question when the tab is closed with edits: closing is Cancel, as the dialog's close icon was, and the edits survive switching to another tab but not closing. The screenshot `09-settings.png` is regenerated at the release.
+
+**Behaviour change.** Settings no longer covers the window; the tab can stay open while other tabs are used. A saved or cancelled page closes its tab.

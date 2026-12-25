@@ -21,10 +21,9 @@ beforeEach(() => {
 })
 
 describe('useSettings', () => {
-  it('starts with light defaults and a closed dialog', () => {
+  it('starts with light defaults', () => {
     const { result } = renderHook(() => useSettings())
     expect(result.current.settings).toMatchObject({ theme: 'light', fontSize: 14, defaultTimeoutMs: 30000, telemetryEnabled: false })
-    expect(result.current.showSettings).toBe(false)
   })
 
   it('loadSettings applies theme and font size to the document', async () => {
@@ -76,23 +75,22 @@ describe('useSettings', () => {
     expect(document.documentElement.classList.contains('light')).toBe(true)
   })
 
-  it('handleResetSettings restores defaults and closes the dialog', async () => {
+  it('handleResetSettings restores defaults and says it worked', async () => {
     vi.mocked(resetSettings).mockResolvedValue(dark)
     const { result } = renderHook(() => useSettings())
-    act(() => result.current.setShowSettings(true))
-    expect(result.current.showSettings).toBe(true)
-    await act(() => result.current.handleResetSettings())
+    let ok = false
+    await act(async () => { ok = await result.current.handleResetSettings() })
     expect(result.current.settings).toEqual(dark)
-    expect(result.current.showSettings).toBe(false)
+    expect(ok).toBe(true)
   })
 
-  it('handleResetSettings keeps the dialog open if the reset fails', async () => {
+  it('handleResetSettings says it failed, so the page stays open', async () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.mocked(resetSettings).mockRejectedValue(new Error('nope'))
     const { result } = renderHook(() => useSettings())
-    act(() => result.current.setShowSettings(true))
-    await act(() => result.current.handleResetSettings())
-    expect(result.current.showSettings).toBe(true)
+    let ok = true
+    await act(async () => { ok = await result.current.handleResetSettings() })
+    expect(ok).toBe(false)
     err.mockRestore()
   })
 })
