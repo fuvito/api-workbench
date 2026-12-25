@@ -145,7 +145,7 @@ function ScenarioRow({
           onClick={() => onSelectScenario?.(s.path, s.title)}
           onDoubleClick={e => { e.stopPropagation(); onRenamingChange(s.path) }}
           onContextMenu={e => { e.preventDefault(); e.stopPropagation(); onScenarioContextMenu(e, s.path, s.title) }}
-          title="Click to open · Double-click to rename"
+          title={`${s.title} · Click to open · Double-click to rename`}
         >
           <span className="truncate flex-1">{s.title}</span>
           {dirtyScenarioPaths?.has(s.path) && (
@@ -260,6 +260,7 @@ function FolderRow({
         ) : (
           <span
             className="flex-1 min-w-0 text-xs text-[var(--color-muted-foreground)] group-hover:text-[var(--color-foreground)] truncate"
+            title={node.name}
             onDoubleClick={e => { e.stopPropagation(); onRenamingFolderChange(node.relPath) }}
           >
             {node.name}

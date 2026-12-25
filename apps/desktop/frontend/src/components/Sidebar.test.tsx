@@ -1,3 +1,4 @@
+import { pickFromMenu } from './pickFromMenu'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Sidebar, type SidebarProps } from './Sidebar'
@@ -119,7 +120,7 @@ describe('Sidebar — history', () => {
   it('shows an empty state with no entries and no clear control', () => {
     setupHistory()
     expect(screen.getByText('No requests yet')).toBeInTheDocument()
-    expect(screen.queryByText('Clear history')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
   })
 
   it('renders entries with method, status, duration and url', () => {
@@ -128,6 +129,7 @@ describe('Sidebar — history', () => {
     expect(screen.getByText('201')).toBeInTheDocument()
     expect(screen.getByText('7ms')).toBeInTheDocument()
     expect(screen.getByText('https://x/y')).toBeInTheDocument()
+    expect(screen.getByText('https://x/y')).toHaveAttribute('title', 'https://x/y') // the line is cut short in a narrow panel
     expect(screen.getByText(/auth not stored/)).toBeInTheDocument()
   })
 
@@ -182,7 +184,7 @@ describe('Sidebar — history', () => {
 
   it('requires confirmation before clearing history', () => {
     const p = setupHistory({ history: [entry()] })
-    fireEvent.click(screen.getByText('Clear history'))
+    pickFromMenu('Clear history')
     expect(p.onClearHistory).not.toHaveBeenCalled()
     expect(screen.getByText('Clear all history?')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
@@ -192,10 +194,10 @@ describe('Sidebar — history', () => {
 
   it('cancelling the confirmation leaves history intact', () => {
     const p = setupHistory({ history: [entry()] })
-    fireEvent.click(screen.getByText('Clear history'))
+    pickFromMenu('Clear history')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(p.onClearHistory).not.toHaveBeenCalled()
-    expect(screen.getByText('Clear history')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument()
   })
 })
 

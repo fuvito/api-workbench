@@ -121,6 +121,11 @@ describe('WorkspaceScenarioSection — tree', () => {
       expect(other.className).not.toContain('border-[var(--color-accent)]')
     })
 
+    it('every name that can be cut short carries its full name as a tooltip', () => {
+      setup()
+      expect(screen.getByText('Root smoke').closest('button')).toHaveAttribute('title', expect.stringContaining('Root smoke'))
+    })
+
     it('marks scenarios with unsaved changes with the amber dot', () => {
       setup({ dirtyScenarioPaths: new Set(['/ws/scenarios/smoke.yaml']) })
       const smoke = screen.getByText('Root smoke').closest('[draggable]') as HTMLElement

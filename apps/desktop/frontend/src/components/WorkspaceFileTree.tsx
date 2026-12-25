@@ -151,7 +151,7 @@ export function TreeNode({
               <span
                 className="truncate text-xs text-[var(--color-muted-foreground)] group-hover:text-[var(--color-foreground)] select-none"
                 onDoubleClick={depth > 0 ? () => setLocalRenaming(true) : undefined}
-                title={depth > 0 ? 'Double-click to rename' : undefined}
+                title={depth > 0 ? `${node.name} · Double-click to rename` : node.name}
               >
                 {node.name}
               </span>
