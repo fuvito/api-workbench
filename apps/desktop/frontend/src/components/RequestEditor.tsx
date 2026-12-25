@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
-import { inputCls, selectCls } from '@/lib/styles'
+import { inputCls, selectCls, primaryButtonCls } from '@/lib/styles'
 import { HTTP_METHODS, HTTP_REQUEST_HEADERS } from '@/lib/httpUtils'
 import { methodClass } from '@/lib/methodColors'
 import type { HttpMethod } from '@/lib/httpUtils'
@@ -178,7 +178,7 @@ export function RequestEditor({
             disabled={!url.trim()}
             title="Send (Ctrl+Enter)"
             className={cn(
-              'bg-[var(--color-accent)] text-white text-xs font-semibold rounded px-4 py-1.5',
+              primaryButtonCls, 'text-xs px-4 py-1.5',
               'transition-opacity disabled:opacity-40 hover:opacity-90 shrink-0',
             )}
           >

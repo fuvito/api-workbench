@@ -11,6 +11,7 @@ import type { HistoryEntry, FileNode, ScenarioInfo } from '@/lib/bridge'
 import type { FileClipboard, RunAllEntry, RunAllState, FolderRunState, SidebarRequest } from '@/types'
 import { panelTabCls } from '@/lib/styles'
 import { PanelMenu } from '@/components/PanelMenu'
+import { ClearHistoryDialog } from '@/components/ConfirmDialogs'
 
 export type { RunAllEntry, RunAllState, FolderRunState }
 
@@ -204,26 +205,13 @@ export function Sidebar({
             <div className="flex flex-col flex-1 overflow-hidden">
           {history.length > 0 && (
             <div className="flex items-center justify-end px-2 py-1.5 shrink-0 gap-2">
-              {confirmingClear ? (
-                <>
-                  <span className="text-label text-[var(--color-muted-foreground)]">Clear all history?</span>
-                  <button
-                    type="button"
-                    onClick={() => { setConfirmingClear(false); onClearHistory() }}
-                    className="text-label text-red-400 hover:text-red-300 transition-colors font-semibold"
-                  >
-                    Clear
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingClear(false)}
-                    className="text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </>
-              ) : (
-                <PanelMenu items={[{ label: 'Clear history', onSelect: () => setConfirmingClear(true) }]} />
+              <PanelMenu items={[{ label: 'Clear history…', onSelect: () => setConfirmingClear(true) }]} />
+              {confirmingClear && (
+                <ClearHistoryDialog
+                  count={history.length}
+                  onCancel={() => setConfirmingClear(false)}
+                  onConfirm={() => { setConfirmingClear(false); onClearHistory() }}
+                />
               )}
             </div>
           )}

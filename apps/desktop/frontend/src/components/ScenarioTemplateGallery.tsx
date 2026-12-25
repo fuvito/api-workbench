@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Search, X, BookOpen, Play, Loader2, Globe, CheckCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { TemplateInfo } from '@/lib/bridge'
+import { primaryButtonCls } from '@/lib/styles'
 
 type Props = {
   templates: TemplateInfo[]
@@ -90,7 +91,7 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
           <button
             type="button"
             onClick={confirm}
-            className="shrink-0 px-2 py-1 rounded text-xs bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity"
+            className={cn(primaryButtonCls, 'shrink-0 px-2 py-1 text-xs')}
           >
             Create
           </button>

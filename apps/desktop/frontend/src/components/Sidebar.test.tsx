@@ -1,6 +1,6 @@
 import { pickFromMenu } from './pickFromMenu'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import { Sidebar, type SidebarProps } from './Sidebar'
 import type { HistoryEntry } from '@/lib/bridge'
 
@@ -184,18 +184,21 @@ describe('Sidebar — history', () => {
 
   it('requires confirmation before clearing history', () => {
     const p = setupHistory({ history: [entry()] })
-    pickFromMenu('Clear history')
+    pickFromMenu('Clear history…')
     expect(p.onClearHistory).not.toHaveBeenCalled()
-    expect(screen.getByText('Clear all history?')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    const dialog = screen.getByRole('dialog', { name: 'Clear request history' })
+    expect(dialog).toHaveTextContent('the 1 request')
+    expect(dialog).toHaveTextContent('scenario run log are not touched')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clear history' }))
     expect(p.onClearHistory).toHaveBeenCalledTimes(1)
-    expect(screen.queryByText('Clear all history?')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Clear request history' })).not.toBeInTheDocument()
   })
 
   it('cancelling the confirmation leaves history intact', () => {
     const p = setupHistory({ history: [entry()] })
-    pickFromMenu('Clear history')
+    pickFromMenu('Clear history…')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.queryByRole('dialog', { name: 'Clear request history' })).not.toBeInTheDocument()
     expect(p.onClearHistory).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'More actions' })).toBeInTheDocument()
   })

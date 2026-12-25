@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { exportRunReport, saveContentToFile, openInSystemViewer } from '@/lib/bridge'
 import type { RunReportFormat } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
+import { primaryButtonCls } from '@/lib/styles'
 
 type RunnerTabProps = {
   runAllState: RunAllState | null
@@ -96,7 +97,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
           <button
             type="button"
             onClick={onRunAll}
-            className="px-4 py-1.5 bg-[var(--color-accent)] text-white text-xs font-semibold rounded hover:opacity-90 transition-opacity"
+            className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}
           >
             Run All Scenarios
           </button>
@@ -158,7 +159,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
             <button
               type="button"
               onClick={onRunAll}
-              className="px-3 py-1 text-xs font-medium bg-[var(--color-accent)] text-white rounded hover:opacity-90 transition-opacity"
+              className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}
             >
               Run Again
             </button>

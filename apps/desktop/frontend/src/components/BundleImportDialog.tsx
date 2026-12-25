@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileUp, AlertTriangle, XCircle, FolderOpen, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls } from '@/lib/styles'
+import { inputCls, primaryButtonCls } from '@/lib/styles'
 import { pickBundleFile, previewBundle, importBundle, bundleImportCommand } from '@/lib/bridge'
 import type { BundlePreview, BundleImportResult, BundleStrategy, BundleEntry, BundleCommand } from '@/lib/bridge'
 
@@ -293,8 +293,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
                 onClick={handleImport}
                 disabled={!canImport}
                 className={cn(
-                  'px-4 py-1.5 text-sm rounded font-medium bg-[var(--color-accent)] text-white transition-opacity',
-                  canImport ? 'hover:opacity-90' : 'opacity-40 cursor-not-allowed',
+                  primaryButtonCls, 'px-4 py-1.5 text-sm',
                 )}
               >
                 {importing ? 'Importing…' : writing > 0 ? `Import ${writing} file${writing !== 1 ? 's' : ''}` : 'Import'}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { X, Eye, EyeOff, Trash2, Lock, CopyPlus, ShieldCheck, CheckCircle2, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { inputCls as baseInputCls } from '@/lib/styles'
+import { inputCls as baseInputCls, primaryButtonCls } from '@/lib/styles'
 import { getEnvironment, saveEnvironment, deleteEnvironment, getEnvironmentRaw, saveEnvironmentRaw, validateEnvironmentYAML, parseEnvironmentYAML } from '@/lib/bridge'
 import type { EnvInfo } from '@/lib/bridge'
 import { pushExtensions } from '@/components/scenario-yaml'
@@ -459,7 +459,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
               disabled={saving || loading}
               className={cn(
                 'text-xs rounded px-4 py-1.5 font-semibold',
-                'bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity',
+                primaryButtonCls,
                 'disabled:opacity-40',
               )}
             >
