@@ -148,7 +148,7 @@ test.describe('App shell', () => {
     await expect(url).toBeVisible()
     const box = await url.boundingBox()
     expect(box!.width).toBeGreaterThanOrEqual(250)
-    await expect(page.getByPlaceholder('default')).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Options/ })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
   })
 })

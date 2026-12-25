@@ -31,6 +31,10 @@ const base: RequestEditorProps = {
 
 const kv = (name: string, enabled = true) => ({ id: name, name, value: 'v', enabled })
 
+function openOptions() {
+  fireEvent.click(screen.getByRole('button', { name: /^Options/ }))
+}
+
 describe('URL bar', () => {
   it('reports method and url changes', () => {
     const h = setup()
@@ -63,6 +67,7 @@ describe('URL bar', () => {
 
   it('treats the timeout field as optional', () => {
     const h = setup()
+    openOptions()
     const timeout = screen.getByPlaceholderText('default') as HTMLInputElement
     expect(timeout.value).toBe('')
     fireEvent.change(timeout, { target: { value: '5000' } })
@@ -71,6 +76,8 @@ describe('URL bar', () => {
 
   it('shows and clears a configured timeout', () => {
     const h = setup({ timeoutMs: 2500 })
+    expect(screen.getByTestId('request-options-summary')).toHaveTextContent('2500 ms')
+    openOptions()
     const timeout = screen.getByDisplayValue('2500')
     fireEvent.change(timeout, { target: { value: '' } })
     expect(h.onTimeoutChange).toHaveBeenLastCalledWith(0)
@@ -249,16 +256,29 @@ describe('tabs', () => {
   })
 })
 
+describe('Options popover', () => {
+  it('says nothing next to the button while everything is at its default, and closes on Escape', () => {
+    setup()
+    expect(screen.queryByTestId('request-options-summary')).not.toBeInTheDocument()
+    openOptions()
+    expect(screen.getByRole('dialog', { name: 'Request options' })).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: 'Request options' })).not.toBeInTheDocument()
+  })
+})
+
 describe('No redirects option', () => {
   it('is hidden unless the parent handles it', () => {
     setup()
-    expect(screen.queryByLabelText('No redirects')).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /^No redirects/ })).not.toBeInTheDocument()
   })
 
   it('reflects and reports the choice', () => {
     const onNoFollowRedirectsChange = vi.fn()
     setup({ noFollowRedirects: true, onNoFollowRedirectsChange })
-    const box = screen.getByLabelText('No redirects') as HTMLInputElement
+    expect(screen.getByTestId('request-options-summary')).toHaveTextContent('no redirects')
+    openOptions()
+    const box = screen.getByRole('checkbox', { name: /^No redirects/ }) as HTMLInputElement
     expect(box.checked).toBe(true)
     fireEvent.click(box)
     expect(onNoFollowRedirectsChange).toHaveBeenCalledWith(false)

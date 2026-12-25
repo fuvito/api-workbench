@@ -257,7 +257,7 @@ Secret values are also kept out of **reports**: wherever one would appear (an as
 
 ### Timeout
 
-The per-request timeout field (bottom-left of the editor) overrides the global default from Settings. Leave it at `0` to use the global default.
+The per-request timeout is in the **Options** button next to Send; it overrides the global default from Settings. Leave it empty to use the global default. When a timeout or **No redirects** is set, its value is written on the button itself (for example `Options 5000 ms · no redirects`), so a closed popover never hides it.
 
 ### Response panel
 
@@ -521,7 +521,7 @@ Keep the client secret out of the file: in the environment, give `clientSecret` 
 | `validateSpec` | With `specFile` set, validate this step's response against the spec (default `true`). `false` opts the step out. |
 | `timeoutMs` | Timeout for this step in milliseconds; overrides the request's own `timeout` and the global default. |
 | `retry.maxAttempts`, `retry.delayMs` | Re-send the step after a network error or a `5xx` response, up to `maxAttempts` attempts in total (1–10) with `delayMs` between them (at most 60000). A failed assertion or a `4xx` is never retried. Reports show the attempt count. |
-| request `followRedirects: false` | Return a `3xx` response as it is instead of following it, so a redirect declared in the spec can be checked. In the app: **No redirects** next to the timeout, or **Don't follow redirects** in a step's advanced options. |
+| request `followRedirects: false` | Return a `3xx` response as it is instead of following it, so a redirect declared in the spec can be checked. In the app: **No redirects** under **Options** next to Send, or **Don't follow redirects** in a step's advanced options. |
 
 ### Assertion types
 

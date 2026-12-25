@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { inputCls, selectCls } from '@/lib/styles'
 import { HTTP_METHODS, HTTP_REQUEST_HEADERS } from '@/lib/httpUtils'
@@ -46,6 +46,21 @@ export function RequestEditor({
   onTimeoutChange, noFollowRedirects = false, onNoFollowRedirectsChange, onPickFile, onSend, onCancel, onCreateVariable,
 }: RequestEditorProps) {
   const [activeTab, setActiveTab] = useState<RequestEditorTab>('Query Params')
+
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  const optionsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!optionsOpen) return
+    function onDown(e: MouseEvent) {
+      if (optionsRef.current && !optionsRef.current.contains(e.target as Node)) setOptionsOpen(false)
+    }
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setOptionsOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [optionsOpen])
+  // A value that differs from the default is always on the bar, so a closed popover never hides it.
+  const optionsSummary = [timeoutMs > 0 ? `${timeoutMs} ms` : '', noFollowRedirects ? 'no redirects' : ''].filter(Boolean).join(' · ')
 
   const urlVarNames = [...new Set(
     [...url.matchAll(/\{\{([^}]+)\}\}/g)].map(m => m[1])
@@ -100,36 +115,53 @@ export function RequestEditor({
           envVarNames={envVarNames}
         />
 
-        <div className="flex items-center gap-1 shrink-0" title="Per-request timeout — 0 uses the global default from Settings">
-          <input
-            type="number"
-            min={0}
-            step={1000}
-            value={timeoutMs || ''}
-            onChange={e => onTimeoutChange(e.target.value === '' ? 0 : Number(e.target.value))}
-            placeholder="default"
-            className={cn(
-              'w-20 text-right',
-              inputCls, 'px-2 py-1',
-            )}
-          />
-          <span className="text-label text-[var(--color-muted-foreground)]">ms</span>
-        </div>
-
-        {onNoFollowRedirectsChange && (
-          <label
-            className="flex items-center gap-1 shrink-0 text-label text-[var(--color-muted-foreground)] cursor-pointer"
-            title="Return a 3xx response as it is instead of following the redirect (so a redirect declared in the spec can be checked)"
+        <div ref={optionsRef} className="relative shrink-0">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={optionsOpen}
+            onClick={() => setOptionsOpen(o => !o)}
+            title="Timeout and redirects for this request"
+            className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] px-2.5 py-1 text-xs hover:bg-[var(--color-card)]"
           >
-            <input
-              type="checkbox"
-              checked={noFollowRedirects}
-              onChange={e => onNoFollowRedirectsChange(e.target.checked)}
-              className="accent-[var(--color-accent)]"
-            />
-            No redirects
-          </label>
-        )}
+            Options
+            {optionsSummary && <span data-testid="request-options-summary" className="text-[var(--color-accent-text)] font-medium">{optionsSummary}</span>}
+          </button>
+          {optionsOpen && (
+            <div role="dialog" aria-label="Request options" className="absolute right-0 top-full z-30 mt-1 w-72 rounded border border-[var(--color-border)] bg-[var(--color-card)] p-3 shadow-xl flex flex-col gap-3">
+              <div className="flex flex-col gap-1" title="Per-request timeout: 0 uses the global default from Settings">
+                <label htmlFor="request-timeout" className="text-xs font-medium">Timeout</label>
+                <div className="flex items-center gap-1">
+                  <input
+                    id="request-timeout"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    value={timeoutMs || ''}
+                    onChange={e => onTimeoutChange(e.target.value === '' ? 0 : Number(e.target.value))}
+                    placeholder="default"
+                    className={cn('w-28 text-right', inputCls, 'px-2 py-1')}
+                  />
+                  <span className="text-label text-[var(--color-muted-foreground)]">ms (empty uses the default from Settings)</span>
+                </div>
+              </div>
+              {onNoFollowRedirectsChange && (
+                <label
+                  className="flex items-start gap-2 text-xs cursor-pointer"
+                  title="Return a 3xx response as it is instead of following the redirect (so a redirect declared in the spec can be checked)"
+                >
+                  <input
+                    type="checkbox"
+                    checked={noFollowRedirects}
+                    onChange={e => onNoFollowRedirectsChange(e.target.checked)}
+                    className="mt-0.5 accent-[var(--color-accent)]"
+                  />
+                  <span>No redirects<span className="block text-caption text-[var(--color-muted-foreground)]">Return a 3xx response as it is instead of following it.</span></span>
+                </label>
+              )}
+            </div>
+          )}
+        </div>
 
         {loading ? (
           <button

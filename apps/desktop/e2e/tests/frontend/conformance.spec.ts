@@ -137,7 +137,7 @@ test.describe('Check Conformance page', () => {
     await page.getByRole('button', { name: 'Add these to Variable overrides' }).click()
     await expect(page.getByLabel('Variable overrides')).toHaveValue('id=')
     await page.getByLabel('Variable overrides').fill('id=1')
-    await page.getByRole('button', { name: 'Run conformance check' }).click()
+    await page.getByRole('button', { name: 'Run again' }).click()
     await expect(page.getByRole('region', { name: 'Missing values' })).toHaveCount(0)
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations break the spec')
   })

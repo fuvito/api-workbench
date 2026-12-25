@@ -2464,3 +2464,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **Not done.** The same detail panel for the Workspace page and other pages; "Run again" as a second button is not duplicated near the verdict (it is the run row above the results). The generic detail panel component is not extracted yet: it is used once, in this page. The published pictures still show the old page.
 
 **Behaviour change.** The failure cards no longer all show open; the detail of one failure shows at a time.
+
+## 2026-12-25: calm interface, phase 3 (B-233), part 1: the request bar
+
+**What changed.** The request bar had five controls in one row (method, URL, a timeout box, a No redirects tick, Send). The timeout and No redirects now sit under one **Options** button in a small popover (Escape or a click outside closes it). A value that differs from the default is written on the button (`Options 5000 ms · no redirects`), so a closed popover hides nothing that was set. Method, URL and Send stay in the row; the URL keeps the width.
+
+**What guards it.** `RequestEditor.test.tsx` (summary on the button, popover opens and closes, timeout and redirect change callbacks), `request-editor.spec.ts`, `app-shell.spec.ts` (narrow window).
+
+**Not done in phase 3.** Save and a `…` menu in the request header, the response header's hover-only controls, and the unresolved-variable warning review. The pictures of the request page still show the old bar.
