@@ -190,8 +190,18 @@ describe('WorkspaceTab', () => {
 
   it('closes the workspace', async () => {
     show(base)
-    fireEvent.click(await screen.findByRole('button', { name: 'Close workspace' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'More actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Close workspace' }))
     expect(handlers.onCloseWorkspace).toHaveBeenCalled()
+  })
+
+  it('keeps Refresh in view and puts Show in file manager and Close workspace in the menu', async () => {
+    show(base)
+    expect(await screen.findByRole('button', { name: /Refresh/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Close workspace' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Show in file manager' }))
+    expect(bridge.openInExplorer).toHaveBeenCalledWith(base.path)
   })
 
   it('reports a failed read instead of staying blank', async () => {

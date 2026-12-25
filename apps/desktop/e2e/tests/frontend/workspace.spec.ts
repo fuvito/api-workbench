@@ -93,7 +93,8 @@ test.describe('Workspace page', () => {
     await gotoApp(page)
     await page.getByPlaceholder('https://api.example.com/endpoint').fill('https://example.com/a')
     await page.getByRole('button', { name: 'Workspace', exact: true }).click()
-    await page.getByRole('button', { name: 'Close workspace' }).click()
+    await page.getByTestId('workspace-page').getByRole('button', { name: 'More actions' }).click()
+    await page.getByRole('menuitem', { name: 'Close workspace' }).click()
     await expect(page.getByText(/No environment will be remembered for this workspace\./)).toBeVisible()
   })
 

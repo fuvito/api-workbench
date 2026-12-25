@@ -2496,3 +2496,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `PanelMenu.test.tsx`, `WorkspacePanelHeader.test.tsx`, `WorkspaceScenarioSection.test.tsx`, `ScenariosPanel.test.tsx`, `WorkspacePanel.test.tsx` and `App.test.tsx` (through the `pickFromMenu` test helper), and the browser suite.
 
 **Not done.** The title row ("Requests / History", "Scenarios / Run Log") is unchanged; the search icon of the original idea was not added (the filter box is already visible). The Contracts, Check Conformance and tool panels have no header actions to fold.
+
+## 2026-12-25: calm interface, phase 2 (B-232), part 2: the Workspace page header
+
+**What changed.** The Workspace page header had three equal buttons: Refresh, Show in file manager and Close workspace. Refresh stays in view; Show in file manager and Close workspace moved into the shared `…` menu (`PanelMenu`), so the one destructive-looking action no longer sits beside a harmless one. The page's order and content are unchanged: the questions card, Needs attention, Specs, Last results, Project file and Environment all stay on the page (none is on a click), so nothing on the never-hidden list moved.
+
+**What guards it.** `WorkspaceTab.test.tsx` (Refresh in view, menu items work), `workspace.spec.ts`.
+
+**Not done.** Merging Project file and Environment into one card, and a one-line verdict at the top of the page, were considered and not built: they change what the page says, which needs the owner's look at the running app first.
