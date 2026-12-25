@@ -8,6 +8,7 @@ import {ActivityRail} from '@/components/ActivityRail'
 import {StatusBar} from '@/components/StatusBar'
 import {LandingPage} from '@/components/LandingPage'
 import {SettingsPanel} from '@/components/SettingsPanel'
+import {SettingsSidebarPanel} from '@/components/SettingsSidebarPanel'
 import {HelpPanel} from '@/components/HelpPanel'
 import {SandboxPanel} from '@/components/SandboxPanel'
 import {TipsDialog} from '@/components/TipsDialog'
@@ -203,10 +204,24 @@ export default function App() {
     if (id) {
       if (id !== tabs.activeTabId) tabs.switchTo(id)
     } else if (icon === 'workspace') tabs.openWorkspaceTab()
+    else if (icon === 'settings') tabs.openSettingsTab()
     else if (icon === 'conformance') tabs.openConformanceTab()
     else if (icon === 'specreport') tabs.openSpecReportTab()
     else if (icon === 'agentreadiness') tabs.openAgentReadinessTab()
     else if (icon === 'cli') openCliBuilder()
+  }
+
+  // The Settings page: a tab beside the work, or the whole window when no workspace is open.
+  function settingsPage(tabId: string) {
+    return (
+      <SettingsPanel
+        settings={settings.settings}
+        onSave={settings.handleSaveSettings}
+        onReset={async () => { if (await settings.handleResetSettings()) tabs.handleCloseTab(tabId) }}
+        onPreview={settings.applySettings}
+        onClose={() => { settings.applySettings(settings.settings); tabs.handleCloseTab(tabId) }}
+      />
+    )
   }
 
   function handleToggleRailExpanded() {
@@ -522,7 +537,7 @@ export default function App() {
     name: t.name,
     method: t.method,
     isDirty: isTabDirty(t),
-    kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace',
+    kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace' | 'settings',
     filePath: t.kind === 'scenario' ? (t.scenarioPath ?? null) : (t.filePath ?? null),
   }))
 
@@ -731,15 +746,6 @@ export default function App() {
       )}
 
       {/* Overlays */}
-      {settings.showSettings && (
-        <SettingsPanel
-          settings={settings.settings}
-          onSave={settings.handleSaveSettings}
-          onReset={settings.handleResetSettings}
-          onPreview={settings.applySettings}
-          onClose={() => { settings.applySettings(settings.settings); settings.setShowSettings(false) }}
-        />
-      )}
       {showEnvEditor && (
         <EnvironmentEditor
           envPath={editingEnvPath}
@@ -770,7 +776,7 @@ export default function App() {
               expanded={railExpanded}
               onTabClick={handleRailTabClick}
               onToggleExpanded={handleToggleRailExpanded}
-              onShowSettings={() => settings.setShowSettings(true)}
+              onShowSettings={() => showRailIcon('settings')}
               onShowHelp={() => setShowHelp(true)}
               demoRunning={demo.demoRunning}
               onStopDemo={demo.handleStopDemo}
@@ -848,6 +854,7 @@ export default function App() {
                     }
                     specReportPanel={<SpecReportSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={specReportSel} onSelectSpec={specPath => openSpecReport({ specPath, select: true })} />}
                     agentReadinessPanel={<AgentReadinessSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={agentSel} onSelectSpec={specPath => openAgentReadiness({ specPath, select: true })} />}
+                    settingsPanel={<SettingsSidebarPanel settings={settings.settings} />}
                     cliPanel={<CliBuilderSidebarPanel selected={cliCommand} onSelect={name => openCliBuilder({ command: name })} />}
                     clipboard={fileClipboard}
                     onCopyFile={path => setFileClipboard({ op: 'copy', kind: 'request', srcPath: path })}
@@ -950,6 +957,17 @@ export default function App() {
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
                     <AgentReadinessTab workspacePath={workspace.workspacePath} request={agentRequest} onSelectionChange={setAgentSel} />
+                  </div>
+                ))}
+
+                {/* Settings tab (single instance): edits stay while another tab is shown */}
+                {tabList.filter(t => t.kind === 'settings').map(t => (
+                  <div
+                    key={t.id}
+                    className="absolute inset-0 overflow-hidden"
+                    style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
+                  >
+                    {settingsPage(t.id)}
                   </div>
                 ))}
 
@@ -1118,6 +1136,13 @@ export default function App() {
             onStopDemo={demo.handleStopDemo}
           />
         </>
+      ) : tabs.activeTab?.kind === 'settings' ? (
+        <div className="flex flex-1 overflow-hidden">
+          <aside className="shrink-0 flex flex-col bg-[var(--color-chrome)] overflow-hidden" style={{ width: sidebarWidth }}>
+            <SettingsSidebarPanel settings={settings.settings} />
+          </aside>
+          <div className="flex-1 min-w-0 flex flex-col">{settingsPage(tabs.activeTab.id)}</div>
+        </div>
       ) : (
         <LandingPage
           recentWorkspaces={workspace.recentWorkspaces}

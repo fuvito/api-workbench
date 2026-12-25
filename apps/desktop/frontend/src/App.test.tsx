@@ -255,7 +255,11 @@ describe('App — menus and dialogs', () => {
     await screen.findByRole('button', { name: /New Workspace/ })
     fireEvent.mouseDown(screen.getByRole('menuitem', { name: 'View' }))
     fireEvent.mouseDown(screen.getByRole('menuitem', { name: 'Settings…' }))
-    expect(await screen.findByText(/Settings/i, { selector: 'h2, h3, span' })).toBeInTheDocument()
+    // no workspace is open: the page takes the window, and Cancel gives the landing page back
+    expect(await screen.findByTestId('settings-page')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /New Workspace/ })).toBeNull()
+    fireEvent.click(screen.getByText('Cancel'))
+    expect(await screen.findByRole('button', { name: /New Workspace/ })).toBeInTheDocument()
   })
 
   it('toggles the theme and persists the saved settings', async () => {

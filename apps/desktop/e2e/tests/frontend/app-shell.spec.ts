@@ -89,8 +89,8 @@ test.describe('App shell', () => {
     })
     await gotoApp(page)
     const rail = (name: string) => page.locator(`button[aria-label="${name}"]`)
-    // the page has another Save (the request's), so the dialog is found by its section
-    const save = () => page.locator('div.fixed').filter({ hasText: 'Show in the left bar' }).getByRole('button', { name: 'Save', exact: true }).click()
+    // the request has a Save too: the one of the Settings page is found by its page
+    const save = () => page.getByTestId('settings-page').getByRole('button', { name: 'Save', exact: true }).click()
     await expect(rail('CLI Command Builder')).toBeVisible()
 
     await rail('Settings').click()
@@ -115,8 +115,9 @@ test.describe('App shell', () => {
     await page.setViewportSize({ width: 900, height: 600 })
     await gotoApp(page)
     await page.locator('button[aria-label="Settings"]').click()
-    const dialog = page.locator('div.fixed').filter({ hasText: 'Reset to defaults' })
-    const list = dialog.getByRole('tablist', { name: 'Settings groups' })
+    const dialog = page.getByTestId('settings-page')
+    // the groups are listed in the side panel, their settings are on the page
+    const list = page.getByTestId('sidebar-settings').getByRole('tablist', { name: 'Settings groups' })
     const groups = ['Appearance', 'Left bar', 'Network', 'Dev servers', 'Privacy']
     await expect(list.getByRole('tab')).toHaveCount(groups.length)
     for (const name of groups) {

@@ -113,7 +113,7 @@ export function buildAppMenus({
     items: [
       { kind: 'action', label: settings.settings.theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme', onClick: settings.handleToggleTheme },
       { kind: 'separator' },
-      { kind: 'action', label: 'Settings…', onClick: () => settings.setShowSettings(true) },
+      { kind: 'action', label: 'Settings…', onClick: () => tabs.openSettingsTab() },
     ],
   }
   const recentWorkspacesSubmenu = {
