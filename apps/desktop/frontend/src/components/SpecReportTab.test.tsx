@@ -59,6 +59,10 @@ describe('SpecReportTab', () => {
     fireEvent.click(show)
     expect(await screen.findByTestId('spec-report-verdict')).toBeInTheDocument()
     expect(bridge.getSpecReport).toHaveBeenLastCalledWith({ specPath: 'https://specs.test/api.json' })
+    // the form folds into one line once a report shows; Check again reads the same spec again
+    expect(screen.getByTestId('spec-read-summary')).toHaveTextContent('https://specs.test/api.json')
+    expect(screen.queryByLabelText('Or any spec, by address or file')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Change spec' }))
     fireEvent.click(screen.getByRole('button', { name: 'Browse…' }))
     await waitFor(() => expect(screen.getByLabelText('Or any spec, by address or file')).toHaveValue('/elsewhere/big.json'))
     expect(bridge.getSpecReport).toHaveBeenCalledTimes(1)

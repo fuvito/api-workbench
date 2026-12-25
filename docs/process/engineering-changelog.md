@@ -2528,3 +2528,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `SettingsPanel.test.tsx` (names and behaviour of the boxes are unchanged) and the browser suite.
 
 **Not done.** The Network group's placeholders are cut off at the narrowest window; they are examples, not content.
+
+## 2026-12-25: calm interface, phase 4 (B-234), pages 4 and 5: Spec Report and Agent Readiness
+
+**What changed.** Both pages kept their spec form (list, address, Browse, button) above the report after a report was showing. Like Check Conformance, the form now folds into one line (the spec that was read, **Show report again** or **Check again**, **Change spec**) while a report shows, and returns when the spec is changed. The report, the verdict, the counts and the downloads are unchanged.
+
+**What guards it.** `SpecReportTab.test.tsx` and `AgentReadinessTab.test.tsx` (the line, the form gone, Change spec brings it back) and the browser suite.
+
+**Looked at and left alone.** The CLI Command Builder: the command appears in the side panel's list and again in the page's "What do you want to do?" chooser, and every field has a hint sentence under it. Folding the chooser changes the page's main control, and the hints are backlog item B-201, which the owner has to decide. Both are in the proposal's open list, not changed here.

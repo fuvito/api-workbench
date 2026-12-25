@@ -45,6 +45,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
   const [source, setSource] = useState<SpecSource | null>(null)
   const [report, setReport] = useState<AgentReadiness | null>(null)
   const [error, setError] = useState('')
+  const [changing, setChanging] = useState(false)
 
   const readSpecs = useCallback(() => {
     getConformContext().then(c => { setSpecs(c.specs); setTooLarge(c.specsTooLarge ?? []) }).catch(() => setSpecs([]))
@@ -66,6 +67,8 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
   const chosen = specs.some(f => f.path === choice) ? choice : ''
   // an address or file typed wins over the list: it is what the button reads
   const toRead = typed.trim() || chosen
+  const folded = !!report && !changing
+  const readLabel = typed.trim() || (specs.find(f => f.path === chosen)?.label ?? chosen)
   useEffect(() => { onSelectionChange?.(chosen) }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -74,7 +77,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
     if (!source) return
     let current = true
     getAgentReadiness(source)
-      .then(r => { if (current) { if (r.error) setError(r.error); else setReport(r) } })
+      .then(r => { if (current) { if (r.error) setError(r.error); else { setReport(r); setChanging(false) } } })
       .catch(e => { if (current) setError(String(e)) })
     return () => { current = false }
   }, [source])
@@ -121,6 +124,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">
+        {!folded && (
         <form className="shrink-0 flex flex-col gap-3 max-w-3xl" onSubmit={e => { e.preventDefault(); if (toRead) setSource({ specPath: toRead }) }}>
           <label className="flex flex-col gap-1">
             <span className="font-medium">Spec in this workspace</span>
@@ -153,6 +157,14 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
             <button type="submit" disabled={!toRead} className={cn(button, 'font-medium')}>Check readiness</button>
           </div>
         </form>
+        )}
+        {folded && (
+          <div data-testid="spec-read-summary" className="shrink-0 flex flex-wrap items-center gap-2">
+            <span className="font-mono break-all">{readLabel}</span>
+            <button type="button" onClick={() => { if (toRead) setSource({ specPath: toRead }) }} className={cn(button, 'font-medium')}>Check again</button>
+            <button type="button" onClick={() => setChanging(true)} className={button}>Change spec</button>
+          </div>
+        )}
 
         {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
