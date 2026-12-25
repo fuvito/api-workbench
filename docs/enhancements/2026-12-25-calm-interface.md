@@ -255,9 +255,13 @@ All in the existing Tailwind theme variables, so it is one file for the foundati
 - Neutral failure cards with a red marker: agree. Always pair the colour with an icon or a word.
 - Reduced motion: the frontend's own code has no `prefers-reduced-motion` handling yet, so this is new work and should also cover the existing pulse and slide animations.
 
-### 5.5a Panels, buttons and fields must look like what they are
+### 5.5a Every kind of element has its own look
 
-Owner feedback (2026-12-25, after seeing the mock-up): in the dark theme it is sometimes hard to tell panels, buttons and editable text apart. Calming the app must not make that worse, so it is a requirement, not a polish item. Three kinds of thing, each with its own look, in both themes:
+Owner feedback (2026-12-25, after seeing the mock-up): in the dark theme it is sometimes hard to tell panels, buttons and editable text apart, and these were *examples*: the problem is general. Calming the app must not make it worse, so it is a requirement, not a polish item. The rule: **one look per kind of element, and a look is never shared between two kinds**, so a person can tell what a thing is, and whether they can use it, without reading it.
+
+The mock-up's "Look key" screen is the full vocabulary (14 kinds): panel/card, button, text action, field, dropdown, checkbox/switch, tab, filter chip, status badge, fact tag, link, selected row, disabled, heading/label. The first draft of that screen failed its own rule in dark: the fact tag ("Timeout 5 s"), the filter chip, the dropdown and the flat card all looked like rounded outlined boxes. The fix is to separate them by *shape and edge*, not only colour: a fact tag is tinted with no edge and a small radius, a chip is the only round outlined thing, a field is the only inset thing, a card has no edge. When a new kind of element is added later, it must get a look no other kind uses.
+
+The three the owner named, in detail:
 
 - **Surface (panel, card):** flat, a step lighter or darker than its neighbour. No edge of its own, no shadow, never looks clickable.
 - **Button:** raised. A filled background and a visible edge. The main action is the only strongly coloured one; the secondary is a neutral fill; a text action has a hover fill and always a verb or an arrow, so it is never mistaken for a label.
