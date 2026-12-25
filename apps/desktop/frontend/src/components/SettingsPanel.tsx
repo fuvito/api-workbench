@@ -209,7 +209,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
             <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Show in the left bar</h3>
             <div className="flex flex-col gap-2.5">
               <p className="text-caption text-[var(--color-muted-foreground)]">
-                Choose what the left bar lists. Nothing is switched off: a hidden page still opens from a link, and Workspace, Settings and Help are always shown. Spec Report, Agent Readiness and CLI Command Builder are under the Tools entry unless you tick "On the bar". Applied when you save.
+                Nothing is switched off: a hidden page still opens from a link. Workspace, Settings and Help are always shown. Tools are under the Tools entry unless you tick "On the bar". Applied when you save.
               </p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {LEFT_BAR_SECTIONS.filter(({ id }) => !TOOL_IDS.includes(id)).map(({ id, label }) => (
