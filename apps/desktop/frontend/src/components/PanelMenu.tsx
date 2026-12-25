@@ -4,6 +4,7 @@ import { MoreHorizontal } from 'lucide-react'
 
 export type PanelMenuItem = {
   label: string
+  hint?: string
   icon?: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>
   onSelect: () => void
 }
@@ -37,6 +38,7 @@ export function PanelMenu({ items, label = 'More actions' }: { items: PanelMenuI
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-[var(--color-muted)]">
               {item.icon && <item.icon size={13} aria-hidden />}
               <span className="flex-1">{item.label}</span>
+              {item.hint && <span className="text-caption text-[var(--color-muted-foreground)]">{item.hint}</span>}
             </button>
           ))}
         </div>
