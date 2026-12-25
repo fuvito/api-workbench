@@ -209,12 +209,26 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
             <h3 className="text-caption font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)] mb-3">Show in the left bar</h3>
             <div className="flex flex-col gap-2.5">
               <p className="text-caption text-[var(--color-muted-foreground)]">
-                Choose what the left bar lists. Nothing is switched off: a hidden page still opens from a link, and Workspace, Settings and Help are always shown. Spec Report, Agent Readiness and CLI Command Builder are under the Tools entry unless you tick "On the bar". Applied when you save.
+                Nothing is switched off: a hidden page still opens from a link. Workspace, Settings and Help are always shown. Tools are under the Tools entry unless you tick "On the bar". Applied when you save.
               </p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-                {LEFT_BAR_SECTIONS.map(({ id, label }) => (
-                  <div key={id} className="flex items-center gap-2">
-                    <label className="flex items-center gap-2 text-xs text-[var(--color-foreground)] cursor-pointer">
+                {LEFT_BAR_SECTIONS.filter(({ id }) => !TOOL_IDS.includes(id)).map(({ id, label }) => (
+                  <label key={id} className="flex items-center gap-2 text-xs text-[var(--color-foreground)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={!hidden.includes(id)}
+                      onChange={e => set('hiddenSections', e.target.checked ? hidden.filter(h => h !== id) : [...hidden, id])}
+                      className="accent-[var(--color-accent)]"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              <h4 className="mt-1 text-caption font-semibold text-[var(--color-muted-foreground)]">Tools</h4>
+              <ul className="flex flex-col divide-y divide-[var(--color-border)] rounded border border-[var(--color-border)]">
+                {LEFT_BAR_SECTIONS.filter(({ id }) => TOOL_IDS.includes(id)).map(({ id, label }) => (
+                  <li key={id} className="flex items-center gap-2 px-3 py-1.5">
+                    <label className="flex flex-1 items-center gap-2 text-xs text-[var(--color-foreground)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={!hidden.includes(id)}
@@ -223,22 +237,20 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
                       />
                       {label}
                     </label>
-                    {TOOL_IDS.includes(id) && (
-                      <label className="ml-auto flex items-center gap-1.5 text-caption text-[var(--color-muted-foreground)] cursor-pointer">
-                        <input
-                          type="checkbox"
-                          aria-label={`${label}: on the bar`}
-                          checked={pinned.includes(id)}
-                          disabled={hidden.includes(id)}
-                          onChange={e => set('pinnedTools', e.target.checked ? [...pinned, id] : pinned.filter(p => p !== id))}
-                          className="accent-[var(--color-accent)]"
-                        />
-                        On the bar
-                      </label>
-                    )}
-                  </div>
+                    <label className="flex items-center gap-1.5 text-caption text-[var(--color-muted-foreground)] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        aria-label={`${label}: on the bar`}
+                        checked={pinned.includes(id)}
+                        disabled={hidden.includes(id)}
+                        onChange={e => set('pinnedTools', e.target.checked ? [...pinned, id] : pinned.filter(p => p !== id))}
+                        className="accent-[var(--color-accent)]"
+                      />
+                      On the bar
+                    </label>
+                  </li>
                 ))}
-              </div>
+              </ul>
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Left bar presets">
                 {LEFT_BAR_PRESETS.map(({ label, hide }) => {
                   const current = LEFT_BAR_SECTIONS.every(({ id }) => hide.includes(id) === hidden.includes(id))
