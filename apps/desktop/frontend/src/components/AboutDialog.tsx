@@ -4,6 +4,7 @@ import { FEEDBACK_URL, openExternal } from '@/lib/external'
 import { parseChangelog } from '@/lib/changelog'
 // the one copy of the release notes; Vite puts its text into the build
 import changelog from '../../../wails/help/changelog.md?raw'
+import { badgeCls } from '@/lib/styles'
 
 const RELEASE_NOTES = parseChangelog(changelog)
 
@@ -116,7 +117,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                     <span className="text-sm font-bold text-[var(--color-foreground)]">v{rel.version}</span>
                     <span className="text-xs text-[var(--color-muted-foreground)]">{rel.date}</span>
                     {idx === 0 && (
-                      <span className="text-label px-1.5 py-0.5 rounded bg-[var(--color-accent)]/15 text-[var(--color-accent-text)] font-semibold uppercase tracking-wide">
+                      <span className={badgeCls('info')}>
                         Latest
                       </span>
                     )}
@@ -141,7 +142,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
               <div>
                 <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-2 uppercase tracking-wide">Privacy</h3>
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-label px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">
+                  <span className={badgeCls('good')}>
                     No data leaves your device
                   </span>
                 </div>

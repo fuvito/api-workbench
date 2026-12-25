@@ -5,6 +5,7 @@ import { openInExplorer } from '@/lib/bridge'
 import type { AttentionItem, DashEnvResult, DashSpec, EnvironmentSource, WorkspaceOverview } from '@/lib/bridge'
 import { COMBINED_ENVIRONMENTS_NOTE, RUN_STATUS_LABEL, runEnvironmentLabel } from '@/lib/runEnvironment'
 import { WorkspaceStart, type StartAction } from '@/components/WorkspaceStart'
+import { badgeCls } from '@/lib/styles'
 
 type Props = {
   // The snapshot is read by the app (useWorkspaceOverview) and shared with the Workspace sidebar.
@@ -93,7 +94,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
             <h1 className="text-lg font-semibold truncate">
               {overview.name || 'Workspace'}
               {overview.temporary && (
-                <span className="ml-2 align-middle rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-label font-medium uppercase tracking-wide text-amber-400">temporary</span>
+                <span className={cn(badgeCls('warn'), 'ml-2 align-middle')}>temporary</span>
               )}
             </h1>
             <p className="text-xs text-[var(--color-muted-foreground)] truncate" title={overview.path}>{overview.path}</p>
@@ -142,7 +143,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                     <li key={sp.path || sp.ref} className="px-4 py-3 text-xs flex flex-col gap-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono truncate flex-1" title={sp.ref}>{sp.ref}</span>
-                        <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-label', sp.state === 'missing' ? 'bg-red-500/10 text-red-400' : sp.state === 'found' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-[var(--color-muted)] text-[var(--color-muted-foreground)]')}>
+                        <span className={cn(badgeCls(sp.state === 'missing' ? 'bad' : sp.state === 'found' ? 'good' : 'neutral'), 'shrink-0')}>
                           {SPEC_STATE_LABEL[sp.state]}
                         </span>
                       </div>

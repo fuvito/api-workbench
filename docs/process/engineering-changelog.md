@@ -2637,3 +2637,13 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** that test, `ScenarioRunLog.test.tsx` (dialog, cancel, failure message, no action on an empty log), `bridge.test.ts`.
 
 **Not done.** No retention limit (the log still only grows until it is cleared); the saved full results of single scenario runs (shown when a step is opened) are a separate cache and are not removed.
+
+## 2026-12-25: calm interface: one style for badges and for count pills
+
+**What changed.** Short status words ("Latest", "experimental", "development only", "temporary", "Warning", the failure status of an operation, a spec's found / missing, the tags of a template) were drawn 12 ways: with and without a border, uppercase or not, bold or medium, three padding sizes, tints from 5 to 20 %. Now one `badgeCls(tone)` in `lib/styles.ts`: one shape, sentence case, six tones (neutral, info = accent, good, warn, bad, dev). The small numbers in a pill (steps, variables, the step editor's sections) are one `countCls`. The tooltip "Copied!" and the error strips are not badges and keep their own look.
+
+**What guards it.** `badgeLook.test.ts`: the tones share one shape without border or uppercase, and no component may draw a tinted `<span>` badge or a count pill by hand.
+
+**Behaviour change.** The words that were uppercase are now sentence case ("Latest", "experimental", "development only", "temporary", "Warning"); the failure status keeps the text it had in the code. The "No data leaves your device" pill is a rounded rectangle like the other badges. The pale green uses the 400 shade like the other results so it is readable in the light theme.
+
+**Not done.** The 66 other uppercase labels (section captions) are not touched; tabs are still drawn by `panelTabCls` and a few page tab bars of their own.

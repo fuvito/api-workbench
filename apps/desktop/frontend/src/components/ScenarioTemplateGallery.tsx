@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { Search, X, BookOpen, Play, Loader2, Globe, CheckCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { TemplateInfo } from '@/lib/bridge'
-import { primaryButtonCls } from '@/lib/styles'
+import { primaryButtonCls, badgeCls } from '@/lib/styles'
 
 type Props = {
   templates: TemplateInfo[]
@@ -55,7 +55,7 @@ function TemplateCard({ t, onUse }: { t: TemplateInfo; onUse: (id: string, name:
 
       <div className="flex items-center gap-1.5 flex-wrap">
         {t.tags?.map(tag => (
-          <span key={tag} className="text-label px-1.5 py-0.5 rounded bg-[var(--color-muted)] text-[var(--color-muted-foreground)]">
+          <span key={tag} className={badgeCls('neutral')}>
             {tag}
           </span>
         ))}

@@ -3,7 +3,7 @@ import { Bot, Download, Loader2 } from 'lucide-react'
 import { getConformContext, getAgentReadiness, exportAgentReadiness, pickSpecFile, saveContentToFile } from '@/lib/bridge'
 import type { AgentGroup, AgentReadiness, CliFile, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, badgeCls } from '@/lib/styles'
 import { LargeSpecsNote } from './LargeSpecsNote'
 
 /** A spec another page asks this one to read. A new id asks again. */
@@ -115,7 +115,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
         <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
           <Bot size={15} className="text-sky-400" aria-hidden />
           Agent Readiness
-          <span className="rounded bg-[var(--color-muted)] px-1.5 py-0.5 text-label font-medium uppercase tracking-wide text-[var(--color-muted-foreground)]">experimental</span>
+          <span className={badgeCls('neutral')}>experimental</span>
         </h1>
         <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
           Is an OpenAPI spec described well enough to offer its operations to AI agents as tools, for MCP and other tool-calling?
