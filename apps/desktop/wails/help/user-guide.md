@@ -281,7 +281,7 @@ Open the **Requests** panel and switch to its **History** view (next to the requ
 
 - **Click an entry** to restore its method, URL, headers, body, and auth into the editor. A confirmation dialog appears first if the current tab has unsaved changes. Auth is restored only when its values were `{{variable}}` references at the time the request was sent — literal tokens are never written to the history database.
 - **Re-run button (↺):** hover over any entry to reveal a re-run button on the right edge. Clicking it restores the request *and* immediately sends it, so you can replay a previous call in one click.
-- **Clear history** shows a confirmation prompt before removing all entries.
+- **Clear history…** (in the panel's **…** menu) asks in a dialog before removing all entries of this workspace. Your saved requests and the scenario run log are not touched.
 
 For a name that cannot be looked up, a refused connection, a TLS or certificate problem and a timeout, a plain explanation with what to check is shown above the unchanged error, on the request screen, in a scenario step, and in scenario reports. Its ID (`CS-NET-001` to `CS-NET-004`) is listed in **What We Check**.
 
@@ -579,6 +579,7 @@ The same scenario often runs against several environments, so the app keeps a cu
 - An environment whose file is gone keeps its line, marked **environment file not found**. Scenarios that no longer exist are not counted.
 - **Contracts keeps results per environment too:** across all environments an operation is Failing if its latest run in any of them failed (see Contracts). Runs of `clrsig` are not in the run log, but their coverage is recorded when they are given `--workspace`.
 - **What the log keeps:** the environment's file and name, `scheme://host:port` of the requests (`[redacted]` if it holds a known secret value), the first step, whether the run was cancelled, the seed of random values, and a keyed mark that says whether the scenario or spec changed. It keeps **no environment or variable values**, and for a run that sent nothing a fixed reason instead of the error text. The mark's key is `~/.clrsig/history.key`; it does not protect against someone who can read that folder.
+- **Clearing the run log:** the **…** menu of the **Run Log** has **Clear run log…**. It removes the recorded runs of this workspace, after a dialog. The Workspace page then shows no last results, and no "changed since that run" notes, until the scenarios run again. It does **not** clear coverage, the Contracts page, Check Conformance results or your scenario files: those are kept separately and do not come from the run log.
 
 ### Running all scenarios (Run All)
 

@@ -2626,4 +2626,14 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 
 **What changed.** "Clear history…" (in the History panel's `…` menu) opens the same kind of dialog as the delete dialogs, naming how many requests go and saying what is not touched (saved requests, the scenario run log), instead of two small text links in the panel strip. `ClearHistoryDialog` in `ConfirmDialogs.tsx`; guarded by `Sidebar.test.tsx` and `dialogLook.test.ts`.
 
-**Open question for the owner.** The scenario run log has no clear action. Nothing in the code or the notes records a reason: `Store.Clear` was written for the request history only. The run log is also evidence (the guide says a cleared failure "stays in the run log") and feeds the "changed since that run" notes and the Workspace page's last results, so clearing it changes what the app says. Needs a decision before it is built.
+**Open question, decided the same day (owner: "yes, let's do it").** The scenario run log had no clear action; nothing recorded a reason, `Store.Clear` was written for the request history only. See the next entry.
+
+## 2026-12-25: the scenario run log can be cleared
+
+**What changed.** Run Log has **Clear run log…** in its `…` menu (only when there are runs). A dialog names how many runs go and what happens: the Workspace page then shows no last results and no "changed since that run" notes until the scenarios run again. It also says what is **not** cleared: coverage, the Contracts page, Check Conformance results and the scenario files. Go: `Store.ClearScenarioRuns(workspacePath)` (one workspace; an empty path is refused so it can never clear every workspace) and the `ScenarioService.ClearScenarioRunHistory` binding (generated Wails files updated by hand in the same form the generator writes).
+
+**Why the dialog can say that.** Only the Run Log list and the Workspace page's last results read the `scenario_runs` table. Coverage is kept in its own store, conformance runs in `conform_runs` and `conform_coverage`, and the request history in `history`; none is touched. `TestClearScenarioRuns_OneWorkspaceOnly_NothingElse` proves it: it clears one workspace's runs and checks the other workspace's runs, the request history and the conformance coverage are still there.
+
+**What guards it.** that test, `ScenarioRunLog.test.tsx` (dialog, cancel, failure message, no action on an empty log), `bridge.test.ts`.
+
+**Not done.** No retention limit (the log still only grows until it is cleared); the saved full results of single scenario runs (shown when a step is opened) are a separate cache and are not removed.

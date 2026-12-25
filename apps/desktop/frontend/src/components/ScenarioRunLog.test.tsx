@@ -1,11 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { pickFromMenu } from './pickFromMenu'
 import { ScenarioRunLog } from './ScenarioRunLog'
 import * as bridge from '@/lib/bridge'
 import type { ScenarioRunEntry, ScenarioResult, StepResult } from '@/lib/bridge'
 
 vi.mock('@/lib/bridge', () => ({
   getScenarioRunHistory: vi.fn(),
+  clearScenarioRunHistory: vi.fn(),
   loadScenarioResult: vi.fn(),
 }))
 
@@ -61,6 +63,48 @@ describe('ScenarioRunLog', () => {
     render(<ScenarioRunLog workspacePath="/ws" />)
     expect(await screen.findByText('No runs yet')).toBeInTheDocument()
     expect(b.getScenarioRunHistory).toHaveBeenCalledWith(200)
+  })
+
+  it('clears the run log only after a dialog that says what is and is not cleared', async () => {
+    b.getScenarioRunHistory.mockResolvedValueOnce([run(), run({ id: 2 })]).mockResolvedValue([])
+    b.clearScenarioRunHistory.mockResolvedValue(2)
+    render(<ScenarioRunLog workspacePath="/ws" />)
+    await screen.findAllByText('Login flow')
+    pickFromMenu('Clear run log…')
+    expect(b.clearScenarioRunHistory).not.toHaveBeenCalled()
+    const dialog = screen.getByRole('dialog', { name: 'Clear run log' })
+    expect(dialog).toHaveTextContent('all 2 recorded scenario runs')
+    expect(dialog).toHaveTextContent('Not cleared: coverage, the Contracts page, Check Conformance results')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clear run log' }))
+    await waitFor(() => expect(b.clearScenarioRunHistory).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText('No runs yet')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Clear run log' })).not.toBeInTheDocument()
+  })
+
+  it('cancelling the dialog keeps the log, and there is nothing to clear in an empty log', async () => {
+    b.getScenarioRunHistory.mockResolvedValue([run()])
+    render(<ScenarioRunLog workspacePath="/ws" />)
+    await screen.findByText('Login flow')
+    pickFromMenu('Clear run log…')
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(b.clearScenarioRunHistory).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog', { name: 'Clear run log' })).not.toBeInTheDocument()
+  })
+
+  it('has no clear action while the log is empty', async () => {
+    render(<ScenarioRunLog workspacePath="/ws" />)
+    await screen.findByText('No runs yet')
+    expect(screen.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
+  })
+
+  it('says so when the log could not be cleared', async () => {
+    b.getScenarioRunHistory.mockResolvedValue([run()])
+    b.clearScenarioRunHistory.mockRejectedValue(new Error('database is locked'))
+    render(<ScenarioRunLog workspacePath="/ws" />)
+    await screen.findByText('Login flow')
+    pickFromMenu('Clear run log…')
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Clear run log' })).getByRole('button', { name: 'Clear run log' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The run log was not cleared: database is locked')
   })
 
   it('lists runs with name, duration and step counts', async () => {

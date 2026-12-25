@@ -3,6 +3,7 @@ package history
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -286,6 +287,20 @@ func (s *Store) RecordScenarioRun(rec ScenarioRunRecord) (int64, error) {
 		return 0, err
 	}
 	return res.LastInsertId()
+}
+
+// ClearScenarioRuns deletes the scenario runs of one workspace and returns how many there were. It never
+// clears every workspace at once: an empty path is refused. Request history, conformance runs and
+// coverage are other tables and are not touched.
+func (s *Store) ClearScenarioRuns(workspacePath string) (int64, error) {
+	if workspacePath == "" {
+		return 0, errors.New("history: no workspace to clear the run log of")
+	}
+	res, err := s.db.Exec(`DELETE FROM scenario_runs WHERE workspace_path = ?`, workspacePath)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
 }
 
 // RecentScenarioRuns returns up to limit scenario run records for workspacePath, most recent first.

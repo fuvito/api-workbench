@@ -6,6 +6,8 @@ export function CancelFolderRun():Promise<void>;
 
 export function CancelScenario():Promise<void>;
 
+export function ClearScenarioRunHistory():Promise<number>;
+
 export function CopyScenario(arg1:string,arg2:string):Promise<string>;
 
 export function CreateFromTemplate(arg1:string,arg2:string):Promise<main.CreateScenarioResultIO>;

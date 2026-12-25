@@ -88,6 +88,7 @@ const passthrough: Array<[string, unknown, string, unknown[]]> = [
   ['loadScenario', ScenarioService, 'LoadScenario', ['/s']],
   ['runScenario', ScenarioService, 'RunScenario', ['/s', '/e', 2]],
   ['cancelScenario', ScenarioService, 'CancelScenario', []],
+  ['clearScenarioRunHistory', ScenarioService, 'ClearScenarioRunHistory', []],
   ['loadScenarioRaw', ScenarioService, 'LoadScenarioRaw', ['/s']],
   ['saveScenarioRaw', ScenarioService, 'SaveScenarioRaw', ['/s', 'yaml']],
   ['validateScenarioYAML', ScenarioService, 'ValidateScenarioYAML', ['yaml']],

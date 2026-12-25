@@ -29,6 +29,7 @@ import {
   ExportCoverageReport as WailsExportCoverageReport,
   ExportRunReport as WailsExportRunReport,
   ListDynamicFunctions as WailsListDynamicFunctions,
+  ClearScenarioRunHistory as WailsClearScenarioRunHistory,
   GetScenarioRunHistory as WailsGetScenarioRunHistory,
   CancelScenario as WailsCancelScenario,
 } from '@wailsjs/go/main/ScenarioService'
@@ -383,6 +384,11 @@ export interface ScenarioRunEntry {
   stepFailed: number
   stepSkipped: number
   steps: StepRunEntry[]
+}
+
+// Deletes the run log of the open workspace; resolves to how many runs were removed.
+export async function clearScenarioRunHistory(): Promise<number> {
+  return WailsClearScenarioRunHistory()
 }
 
 export async function getScenarioRunHistory(limit = 100): Promise<ScenarioRunEntry[]> {

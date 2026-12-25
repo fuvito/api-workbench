@@ -100,6 +100,58 @@ export function ClearHistoryDialog({
   )
 }
 
+export function ClearRunLogDialog({
+  count,
+  onCancel,
+  onConfirm,
+}: {
+  count: number
+  onCancel: () => void
+  onConfirm: () => void
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60"
+      onClick={onCancel}
+    >
+      <div
+        role="dialog"
+        aria-label="Clear run log"
+        className="bg-[var(--color-section)] rounded-lg p-5 w-96 max-w-[95vw] shadow-2xl flex flex-col gap-4"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold text-[var(--color-foreground)]">Clear run log</h3>
+          <p className="text-xs text-[var(--color-muted-foreground)]">
+            This removes {count === 1 ? 'the 1 recorded scenario run' : `all ${count} recorded scenario runs`} of this workspace.
+            The Workspace page then shows no last results, and no "changed since that run" notes, until the scenarios are run again.
+          </p>
+          <p className="text-xs text-[var(--color-muted-foreground)]">
+            Not cleared: coverage, the Contracts page, Check Conformance results, and your scenario files.
+          </p>
+          <p className="text-xs text-[var(--color-muted-foreground)]">This cannot be undone.</p>
+        </div>
+        <div className="flex gap-2 justify-end">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="px-3 py-1 text-xs rounded bg-red-600 text-white hover:bg-red-700 transition-colors"
+          >
+            Clear run log
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function DeleteFolderDialog({
   folderPath,
   onCancel,
