@@ -20,6 +20,10 @@ test.describe('Check Conformance page', () => {
     await expect(summary).toContainText('read requests only')
 
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations break the spec')
+    // One line per failure, visible at once; its details open beside the list.
+    const line = page.getByRole('region', { name: 'Problems' }).getByRole('button', { name: /^GET \/items\/\{\{id\}\}: / })
+    await expect(line).toContainText('"price" is text, the spec says number')
+    await line.click()
     const problem = page.getByRole('article', { name: 'GET /items/{{id}} fails' })
     await expect(problem).toContainText('"price" is text, the spec says number')
     await expect(problem).toContainText('Send a number from the server')
@@ -122,6 +126,9 @@ test.describe('Check Conformance page', () => {
     await page.getByRole('button', { name: 'Run conformance check' }).click()
 
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations could not be checked')
+    const line = page.getByRole('region', { name: 'Problems' }).getByRole('button', { name: /^GET \/items\/\{\{id\}\}: / })
+    await expect(line).toContainText('Not sent')
+    await line.click()
     await expect(page.getByRole('article', { name: 'GET /items/{{id}} fails' })).toContainText('NOT SENT')
     await expect(page.getByRole('region', { name: 'Passing operations' })).not.toContainText('/items/{{id}}')
     await expect(page.getByRole('region', { name: 'Missing values' })).toContainText('no value for {{id}}')

@@ -50,6 +50,15 @@ function isWrite(method: string): boolean {
 // An operation is named as the spec writes it, like in the reports the page exports.
 const shownPath = (op: ConformOperation) => op.specPath || op.path
 
+const opKey = (op: ConformOperation) => `${op.method} ${shownPath(op)}`
+
+function oneLineReason(op: ConformOperation): string {
+  const findings = op.findings ?? []
+  const first = findings[0]?.summary ?? op.error ?? op.violations[0] ?? ''
+  const more = Math.max(findings.length, op.violations.length) - 1
+  return more > 0 ? `${first} (+${more} more)` : first
+}
+
 function ProblemCard({ op }: { op: ConformOperation }) {
   const findings = op.findings ?? []
   return (
@@ -215,6 +224,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<ConformProgress | null>(null)
   const [output, setOutput] = useState<ConformRunOutput | null>(null)
+  const [formOpen, setFormOpen] = useState(true)
+  const [selectedKey, setSelectedKey] = useState<string | null>(null)
 
   const [defaultsApplied, setDefaultsApplied] = useState(false)
   const [defaultsNote, setDefaultsNote] = useState('')
@@ -275,6 +286,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
 
   useEffect(() => {
     setOutput(null)
+    setFormOpen(true)
+    setSelectedKey(null)
     setConfirmedRemote(false)
     if (!specPath) { setInfo(null); setBaseUrl(''); return }
     let current = true
@@ -290,6 +303,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
   if (loadError) return <div className="p-6 text-sm text-red-400" role="alert">Could not load the page: {loadError}</div>
   if (!ctx) return <div className="p-6 text-sm text-[var(--color-muted-foreground)]">Loading…</div>
 
+  const selectedOp = output?.operations.find(o => opKey(o) === selectedKey) ?? null
+  const folded = !!output && !output.error && !formOpen
   const remote = baseUrl !== '' && !isLocalUrl(baseUrl)
   const writes = info?.writes ?? 0
   const reads = info?.reads ?? 0
@@ -327,8 +342,9 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
     setOutput(null)
     setRecorded(null)
     setConfirmRecord(false)
+    setSelectedKey(null)
     try {
-      setOutput(await runConformance({
+      const result = await runConformance({
         specPath, baseUrl, envPath, allowWrites, confirmedRemote,
         tags: splitList(tagsText), paths: splitList(pathsText), negative, failFast, failOnWarning, setupScenario: setupPath, baselinePath,
         timeoutMs: timeoutBad || !timeoutText ? 0 : timeoutMs,
@@ -336,7 +352,9 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         maxResponseTimeFor: pathLimits.lines,
         recordCoverage: recordCoverage && !filtered,
         vars: parsedVars.vars,
-      }))
+      })
+      setOutput(result)
+      if (!result.error) setFormOpen(false)
     } catch (e) {
       setOutput({ error: String(e), specTitle: '', baseUrl, writes: allowWrites, durationMs: 0, operations: [], total: 0, covered: 0, notCovered: 0, passing: 0, failing: 0, probes: [], warnings: [] })
     } finally {
@@ -374,6 +392,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
 
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">
       <div className="shrink-0 @3xl:shrink @3xl:flex-1 min-w-0 @3xl:overflow-y-auto px-8 py-6 flex flex-col gap-6">
+        {!folded && (
+          <>
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="conf-spec" className="text-xs font-medium">Spec <span className="text-red-400">*</span></label>
@@ -538,6 +558,21 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             </label>
           </div>
         </details>
+          </>
+        )}
+
+        {folded && (
+          <div data-testid="conform-run-summary" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            <span className="font-medium">{ctx.specs.find(f => f.path === specPath)?.label ?? specPath}</span>
+            <span aria-hidden className="text-[var(--color-muted-foreground)]">·</span>
+            <span>{envPath ? (ctx.environments.find(f => f.path === envPath)?.label ?? envPath) : `Active environment${ctx.activeEnvironment ? ` (${ctx.activeEnvironment})` : ''}`}</span>
+            <span aria-hidden className="text-[var(--color-muted-foreground)]">·</span>
+            <span className="font-mono">{baseUrl}</span>
+            <span aria-hidden className="text-[var(--color-muted-foreground)]">·</span>
+            <span className={allowWrites ? 'font-medium text-amber-400' : ''}>{allowWrites ? 'reads and writes' : 'read requests only'}</span>
+            <button type="button" onClick={() => setFormOpen(true)} className="rounded border border-[var(--color-button-border)] px-2 py-0.5 text-caption hover:bg-[var(--color-muted)]">Change what is checked</button>
+          </div>
+        )}
 
         <div className="flex items-center gap-2">
           {!running ? (
@@ -547,7 +582,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               onClick={run}
               className="flex items-center gap-1.5 rounded bg-[var(--color-accent)] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
             >
-              <Play size={12} aria-hidden /> Run conformance check
+              <Play size={12} aria-hidden /> {output && !output.error ? 'Run again' : 'Run conformance check'}
             </button>
           ) : (
             <button
@@ -655,6 +690,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                           const lines = missing.filter(m => !have.has(m)).map(m => `${m}=`)
                           if (lines.length) setVarsText(t => (t.trim() ? t.replace(/\n*$/, '\n') : '') + lines.join('\n'))
                           setOptionsOpen(true)
+                          setFormOpen(true)
                         }}
                         className="mt-2 rounded border border-amber-500/50 px-2 py-1 text-xs hover:bg-amber-500/20"
                       >
@@ -664,8 +700,28 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
                   )}
 
                   {problems.length > 0 && (
-                    <div role="region" aria-label="Problems" className="flex flex-col gap-4">
-                      {problems.map(op => <ProblemCard key={`${op.method} ${shownPath(op)}`} op={op} />)}
+                    <div role="region" aria-label="Problems">
+                      <ul className="flex flex-col gap-1">
+                        {problems.map(op => {
+                          const key = opKey(op)
+                          return (
+                            <li key={key}>
+                              <button
+                                type="button"
+                                aria-pressed={selectedKey === key}
+                                aria-label={`${key}: ${oneLineReason(op)}`}
+                                onClick={() => setSelectedKey(k => (k === key ? null : key))}
+                                className={cn('w-full flex items-baseline gap-2 rounded px-3 py-2 text-left text-xs hover:bg-[var(--color-muted)]', selectedKey === key ? 'bg-[var(--color-muted)]' : 'bg-red-500/10')}
+                              >
+                                <span className="w-20 shrink-0 text-label font-bold uppercase text-red-400">{op.status === 'error' ? 'No answer' : op.status === 'blocked' ? 'Not sent' : 'Failed'}</span>
+                                <span className="font-mono font-semibold shrink-0">{op.method}</span>
+                                <span className="font-mono shrink-0 max-w-[40%] truncate">{shownPath(op)}</span>
+                                <span className="min-w-0 flex-1 truncate text-[var(--color-muted-foreground)]">{oneLineReason(op)}</span>
+                              </button>
+                            </li>
+                          )
+                        })}
+                      </ul>
                     </div>
                   )}
 
@@ -776,6 +832,15 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
         )}
         {recorded?.warning && (
           <p data-testid="baseline-warning" role="alert" className="text-caption text-amber-400">{recorded.warning}</p>
+        )}
+        {selectedOp && (
+          <section aria-label="Details" className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold">Details</h2>
+              <button type="button" onClick={() => setSelectedKey(null)} aria-label="Close details" className="rounded border border-[var(--color-button-border)] px-2 py-0.5 text-caption hover:bg-[var(--color-muted)]">Close</button>
+            </div>
+            <ProblemCard op={selectedOp} />
+          </section>
         )}
         {output && !output.error ? (
           <>

@@ -2454,3 +2454,13 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **Not done in phase 1b.** The shared side panel header (title or switch, Run all, `+`, a menu) is not built yet. The published pictures and the tip pictures still show the old rail. The user guide is updated; the website and course notes are not checked.
 
 **Behaviour change.** Everyone sees a Tools entry instead of three tool icons until they pin them. The Workspace page loses its side panel.
+
+## 2026-12-25: calm interface, phase 2 (B-232), part 1: Check Conformance after a run
+
+**What changed.** After a successful run the Check Conformance form folds into one line (spec, environment, address, reads only or reads and writes) with **Change what is checked**; the run button reads **Run again**. A failure is one line in the list (status, operation, first thing wrong, "+N more"); clicking it opens the full explanation (`ProblemCard`: expected, got, where, why, fix, copy as issue) in the right-hand panel above the totals, and **Close** hides it. Blocked and not-answered operations are in the same list, tagged as such. Nothing that was visible is hidden: the verdict, every failing line, the reason counts, the skipped count, the missing-values notice, warnings, and the active environment and write mode (in the folded line) stay on the page. Only the detail text of each failure moved behind a click.
+
+**What guards it.** `ConformanceTab.test.tsx` (fold, Run again repeats the same choices, Change restores the form, one line per failure with its reason, details open on click) and `conformance.spec.ts`.
+
+**Not done.** The same detail panel for the Workspace page and other pages; "Run again" as a second button is not duplicated near the verdict (it is the run row above the results). The generic detail panel component is not extracted yet: it is used once, in this page. The published pictures still show the old page.
+
+**Behaviour change.** The failure cards no longer all show open; the detail of one failure shows at a time.
