@@ -74,9 +74,15 @@ export interface SpecCandidate {
   example: boolean
 }
 
+// one request of the search and how it ended
+export interface SpecAttempt {
+  address: string
+  result: string
+}
+
 export interface SpecDiscovery {
   candidates: SpecCandidate[]
-  tried: { address: string; result: string }[]
+  tried: SpecAttempt[]
   error?: string
 }
 
