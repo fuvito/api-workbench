@@ -158,7 +158,7 @@ export function TreeNode({
             )}
           </div>
           {!isRenaming && (
-            <div className="flex items-center gap-0.5 mr-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+            <div className="flex items-center gap-0.5 mr-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
               {onNewRequestInFolder && (
                 <button
                   type="button"
@@ -272,7 +272,7 @@ export function TreeNode({
         </button>
       )}
       {!isRenaming && (onDuplicateFile || onDelete) && (
-        <div className="flex items-center mr-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        <div className="flex items-center mr-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
           {onDuplicateFile && (
             <button
               type="button"

@@ -2480,3 +2480,11 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 **What guards it.** `AppToolbar.test.tsx` (every menu item calls its action and closes the menu; none on scenario and runner tabs) and `tabs.spec.ts`.
 
 **Findings, not done.** The response header has no hover-only controls. The hover-only controls are in the file and scenario tree rows (`WorkspaceFileTree`, `WorkspaceScenarioSection`), the tab close button and a few small rows; they also have context menus, but a keyboard user cannot reach the icons. That is a separate item for phase 4. The unresolved-variable warning under the URL is unchanged on purpose (it is on the never-hidden list).
+
+## 2026-12-25: calm interface, phase 4 (B-234), part 1: hover-only icons reachable by keyboard
+
+**What changed.** Ten places show an icon only while the pointer is over a row (file and folder rows, scenario rows and their step list, the scenario run log, the tab close button, key-value rows, the request history row). Each now also shows it while focus is inside, so a keyboard user who tabs onto the icon sees it. Nothing changes for a pointer user.
+
+**What guards it.** `hoverOnlyControls.test.ts` scans every component and fails if a class list shows an icon on hover without `focus-within:opacity-100`.
+
+**Not done.** The rest of phase 4 (the other pages), the shared side-panel header and the Workspace page's calmer shape.

@@ -158,7 +158,7 @@ function ScenarioRow({
         </button>
       )}
       {!renamingScenarioPath && (onDuplicateScenario || onDeleteScenario) && (
-        <div className="flex items-center shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           {onDuplicateScenario && (
             <button
               type="button"
@@ -266,7 +266,7 @@ function FolderRow({
         )}
 
         {!renamingFolderPath && (
-          <div className="flex items-center shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
             {onRunFolder && (
               <button
                 type="button"

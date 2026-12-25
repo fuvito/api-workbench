@@ -164,7 +164,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
                 title="Close tab"
                 className={cn(
                   'shrink-0 rounded p-0.5 transition-opacity',
-                  tab.isDirty ? 'opacity-100' : 'opacity-0 group-hover:opacity-100',
+                  tab.isDirty ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100',
                   'hover:bg-[var(--color-muted)]',
                 )}
               >
