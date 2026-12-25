@@ -62,16 +62,16 @@ describe('ActivityRail', () => {
     }
   })
 
-  it('lights each section in its own colour, so no two icons look the same when lit', () => {
+  it('lights every section in the one accent colour: colour means state elsewhere (pass, fail), not place', () => {
     const lit = (tab: React.ComponentProps<typeof ActivityRail>['activeTab'], name: string) => {
       const { unmount } = setup({ activeTab: tab })
       const cls = screen.getByRole('button', { name }).className
       unmount()
-      return cls.split(/\s+/).find(c => /^text-[a-z]+-\d+$/.test(c))
+      return cls.split(/\s+/).filter(c => c.startsWith('text-')).join(' ')
     }
-    const colours = [lit('explorer', 'Requests'), lit('scenarios', 'Scenarios'), lit('conformance', 'Check Conformance'), lit('coverage', 'Contracts')]
-    expect(colours.every(Boolean)).toBe(true)
-    expect(new Set(colours).size).toBe(colours.length)
+    const lights = [lit('explorer', 'Requests'), lit('scenarios', 'Scenarios'), lit('conformance', 'Check Conformance'), lit('coverage', 'Contracts'), lit('agentreadiness', 'Agent Readiness')]
+    expect(new Set(lights).size).toBe(1)
+    expect(lights[0]).toContain('--color-accent-text')
   })
 
   it('keeps both purposes together above Contracts, then Spec Report and Agent Readiness, each set apart by a line, with the tools below', () => {

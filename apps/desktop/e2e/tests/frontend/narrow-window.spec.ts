@@ -129,7 +129,8 @@ test.describe('scenario and request editors at 900 px with long names', () => {
 
   test('the request tabs stay on one line and Auth can be reached', async ({ page }) => {
     const params = page.getByRole('button', { name: 'Query Params' })
-    expect((await params.boundingBox())!.height, '"Query Params" wraps').toBeLessThanOrEqual(32)
+    // one line is about 32 px at 14 px text; a wrapped label is over 50
+    expect((await params.boundingBox())!.height, '"Query Params" wraps').toBeLessThanOrEqual(40)
     const auth = page.getByRole('button', { name: 'Auth', exact: true })
     await auth.click()
     await expect(auth).toBeInViewport({ ratio: 0.95 })

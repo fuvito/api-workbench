@@ -266,7 +266,7 @@ export function BundleImportDialog({ onClose, onComplete }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 text-sm rounded font-medium bg-[var(--color-muted)] hover:bg-[var(--color-border)] text-[var(--color-foreground)] transition-colors"
+              className="px-4 py-1.5 text-sm rounded font-medium border border-[var(--color-button-border)] bg-[var(--color-muted)] hover:bg-[var(--color-border)] text-[var(--color-foreground)] transition-colors"
             >
               Done
             </button>

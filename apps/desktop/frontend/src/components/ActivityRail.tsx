@@ -11,18 +11,17 @@ type NavItem = {
   icon: React.ComponentType<{ size?: number; className?: string }>
   label: string
   title: string
-  activeColor: string
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { tab: 'explorer',  icon: FolderOpen, label: 'Requests',  title: 'Requests',  activeColor: 'text-sky-400' },
-  { tab: 'scenarios', icon: Play,       label: 'Scenarios', title: 'Scenarios', activeColor: 'text-violet-400' },
+  { tab: 'explorer',  icon: FolderOpen, label: 'Requests',  title: 'Requests' },
+  { tab: 'scenarios', icon: Play,       label: 'Scenarios', title: 'Scenarios' },
   // beside Scenarios: the two purposes are equal, and Contracts shows what their runs covered
-  { tab: 'conformance', icon: ShieldCheck, label: 'Check Conformance', title: 'Check Conformance', activeColor: 'text-orange-400' },
-  { tab: 'coverage',  icon: BarChart2,  label: 'Contracts', title: 'Contracts', activeColor: 'text-emerald-400' },
+  { tab: 'conformance', icon: ShieldCheck, label: 'Check Conformance', title: 'Check Conformance' },
+  { tab: 'coverage',  icon: BarChart2,  label: 'Contracts', title: 'Contracts' },
   // the report on a spec document, and Agent Readiness, are not the two purposes: each is set apart by a line
-  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report', activeColor: 'text-amber-400' },
-  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', title: 'Agent Readiness', activeColor: 'text-sky-400' },
+  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report' },
+  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', title: 'Agent Readiness' },
 ]
 
 type ActivityRailProps = {
@@ -68,7 +67,7 @@ export function ActivityRail({
                 'relative flex items-center h-9 transition-colors',
                 expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
                 active
-                  ? 'text-sky-400 bg-[var(--color-chrome)]'
+                  ? 'text-[var(--color-accent-text)] bg-[var(--color-chrome)]'
                   : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
               )}
             >
@@ -81,7 +80,7 @@ export function ActivityRail({
           )
         })()}
         <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />
-        {NAV_ITEMS.filter(({ tab }) => listed(tab)).map(({ tab, icon: Icon, label, title, activeColor }) => {
+        {NAV_ITEMS.filter(({ tab }) => listed(tab)).map(({ tab, icon: Icon, label, title }) => {
           const active = activeTab === tab
           return (
             <Fragment key={tab}>
@@ -96,7 +95,7 @@ export function ActivityRail({
                 'relative flex items-center h-9 transition-colors',
                 expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
                 active
-                  ? cn(activeColor, 'bg-[var(--color-chrome)]')
+                  ? 'text-[var(--color-accent-text)] bg-[var(--color-chrome)]'
                   : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
               )}
             >
@@ -147,7 +146,7 @@ export function ActivityRail({
               'relative flex items-center h-9 transition-colors',
               expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
               active
-                ? 'text-sky-400 bg-[var(--color-chrome)]'
+                ? 'text-[var(--color-accent-text)] bg-[var(--color-chrome)]'
                 : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]',
             )}
           >

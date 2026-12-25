@@ -132,7 +132,7 @@ export function LandingPage({
                     type="button"
                     onClick={() => onOpenRecentWorkspace(p)}
                     title={p}
-                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-left text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors group"
+                    className="w-full flex items-center gap-2 px-2 py-1.5 [@media(max-height:760px)]:py-0.5 rounded text-left text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors group"
                   >
                     <FolderOpen size={12} className="shrink-0 opacity-50" />
                     <div className="flex-1 min-w-0">

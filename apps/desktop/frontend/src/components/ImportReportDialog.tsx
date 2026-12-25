@@ -36,7 +36,7 @@ export function ImportReportDialog({ report, onClose }: { report: CollectionImpo
             type="button"
             autoFocus
             onClick={onClose}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
+            className="px-3 py-1 text-xs rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-[var(--color-foreground)] hover:bg-[var(--color-border)] transition-colors"
           >
             Close
           </button>
