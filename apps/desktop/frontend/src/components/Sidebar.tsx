@@ -9,6 +9,7 @@ import { CoverageSidebarPanel } from '@/components/CoverageSidebarPanel'
 import type { RailTab } from '@/components/ActivityRail'
 import type { HistoryEntry, FileNode, ScenarioInfo } from '@/lib/bridge'
 import type { FileClipboard, RunAllEntry, RunAllState, FolderRunState, SidebarRequest } from '@/types'
+import { panelTabCls } from '@/lib/styles'
 
 export type { RunAllEntry, RunAllState, FolderRunState }
 
@@ -153,12 +154,7 @@ export function Sidebar({
                 type="button"
                 onClick={() => changeRequestsView(v)}
                 aria-pressed={requestsView === v}
-                className={cn(
-                  'px-3 py-1.5 text-label font-semibold uppercase tracking-widest transition-colors border-b-2',
-                  requestsView === v
-                    ? 'text-[var(--color-foreground)] border-[var(--color-accent)]'
-                    : 'text-[var(--color-muted-foreground)] border-transparent hover:text-[var(--color-foreground)]',
-                )}
+                className={panelTabCls(requestsView === v)}
               >
                 {v === 'requests' ? 'Requests' : 'History'}
               </button>
@@ -249,7 +245,7 @@ export function Sidebar({
             )}
             {history.length > 0 && groupHistoryByDate(history).map(group => (
               <div key={group.label}>
-                <p className="sticky top-0 px-3 py-0.5 text-label uppercase tracking-wider font-semibold text-[var(--color-muted-foreground)] border-b border-[var(--color-border)] bg-[var(--color-card)]">
+                <p className="sticky top-0 px-3 py-0.5 text-label uppercase tracking-widest font-semibold text-[var(--color-muted-foreground)] border-b border-[var(--color-border)] bg-[var(--color-card)]">
                   {group.label}
                 </p>
                 <ul>

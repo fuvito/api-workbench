@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils'
 import { getCliCatalog } from '@/lib/bridge'
 import type { CliCommand } from '@/lib/bridge'
 import { groupBySection } from '@/lib/cliSections'
+import { panelTitleCls, panelHeadingCls } from '@/lib/styles'
 
 type Props = {
   // The command selected on the CLI Builder page ('' until it has loaded).
@@ -26,12 +27,12 @@ export function CliBuilderSidebarPanel({ selected, onSelect }: Props) {
 
   return (
     <div data-testid="sidebar-cli" className="flex flex-col flex-1 overflow-auto text-xs">
-      <h3 className="px-3 pt-3 pb-1 text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">Commands</h3>
+      <h3 className={panelTitleCls}>Commands</h3>
       {error && <p role="alert" className="px-3 py-2 text-red-400">{error}</p>}
       {!catalog && !error && <p className="px-3 py-3 text-[var(--color-muted-foreground)]">Loading…</p>}
       {catalog && groupBySection(catalog).map(sec => (
         <section key={sec.name} aria-label={sec.name}>
-          <h4 className="px-3 pt-2 pb-0.5 text-label font-semibold uppercase tracking-wide text-[var(--color-muted-foreground)]">{sec.name}</h4>
+          <h4 className={panelHeadingCls}>{sec.name}</h4>
           <ul aria-label={sec.name}>
             {sec.commands.map(c => (
               <li key={c.name}>
