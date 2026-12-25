@@ -1,4 +1,5 @@
-import { FolderOpen, Save, FilePlus, CopyPlus } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { FolderOpen, Save, FilePlus, CopyPlus, MoreHorizontal } from 'lucide-react'
 import { cn, shortenPath } from '@/lib/utils'
 import { SnippetButton } from '@/components/SnippetButton'
 import { isTabDirty } from '@/lib/tabState'
@@ -19,6 +20,18 @@ export function AppToolbar({
   activeTab, activeTabId, updateTab,
   onOpenRequest, onSaveRequest, onNewRequest, onDuplicateTab,
 }: AppToolbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menuOpen) return
+    function onDown(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false)
+    }
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') setMenuOpen(false) }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('keydown', onKey) }
+  }, [menuOpen])
   return (
     <header className="flex items-center gap-2 px-3 py-1.5 bg-[var(--color-chrome)] shrink-0">
       <div className="min-w-0 flex-1 flex items-center gap-1.5">
@@ -89,32 +102,38 @@ export function AppToolbar({
 
       <div className="ml-auto flex items-center gap-1 shrink-0">
         {activeTab.kind !== 'scenario' && activeTab.kind !== 'runner' && (
-          <button type="button" onClick={onOpenRequest} title="Open request file"
-            className="p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
-            <FolderOpen size={13} />
-          </button>
-        )}
-        {activeTab.kind !== 'scenario' && activeTab.kind !== 'runner' && (
           <button type="button" onClick={onSaveRequest} title="Save request (Ctrl+S)"
-            className="flex items-center gap-1 px-2 py-1 rounded text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] text-xs text-[var(--color-foreground)] hover:bg-[var(--color-card)] transition-colors">
             <Save size={13} />
             <span>Save</span>
           </button>
         )}
-        {activeTab.kind !== 'scenario' && activeTab.kind !== 'runner' && (
-          <button type="button" onClick={onNewRequest} title="New request tab (Ctrl+N)"
-            className="flex items-center gap-1 px-2 py-1 rounded text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
-            <FilePlus size={13} />
-            <span>New</span>
-          </button>
-        )}
-        {activeTab.kind !== 'scenario' && activeTab.kind !== 'runner' && (
-          <button type="button" onClick={onDuplicateTab} title="Duplicate tab"
-            className="p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
-            <CopyPlus size={13} />
-          </button>
-        )}
         {activeTab.kind !== 'scenario' && activeTab.kind !== 'runner' && <SnippetButton tab={activeTab} />}
+        {activeTab.kind !== 'scenario' && activeTab.kind !== 'runner' && (
+          <div ref={menuRef} className="relative">
+            <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-label="More request actions" title="More: open a file, new request, duplicate"
+              onClick={() => setMenuOpen(o => !o)}
+              className="p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
+              <MoreHorizontal size={14} />
+            </button>
+            {menuOpen && (
+              <div role="menu" aria-label="More request actions" className="absolute right-0 top-full z-30 mt-1 w-56 rounded border border-[var(--color-border)] bg-[var(--color-card)] py-1 shadow-xl">
+                {[
+                  { label: 'Open request file…', icon: FolderOpen, run: onOpenRequest },
+                  { label: 'New request', hint: 'Ctrl+N', icon: FilePlus, run: onNewRequest },
+                  { label: 'Duplicate tab', icon: CopyPlus, run: onDuplicateTab },
+                ].map(item => (
+                  <button key={item.label} type="button" role="menuitem" onClick={() => { setMenuOpen(false); item.run() }}
+                    className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-[var(--color-muted)]">
+                    <item.icon size={13} aria-hidden />
+                    <span className="flex-1">{item.label}</span>
+                    {item.hint && <span className="text-caption text-[var(--color-muted-foreground)]">{item.hint}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </header>
   )

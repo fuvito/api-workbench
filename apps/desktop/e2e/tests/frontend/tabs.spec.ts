@@ -13,10 +13,10 @@ test.describe('Tabs', () => {
     await expect(tab).toContainText('New Request')
   })
 
-  test('can open a new blank tab via toolbar button', async ({ page }) => {
+  test('can open a new blank tab via the toolbar menu', async ({ page }) => {
     await gotoApp(page)
-    // AppToolbar "New" button (has visible "New" text label)
-    await page.getByRole('button', { name: 'New', exact: true }).click()
+    await page.getByRole('button', { name: 'More request actions' }).click()
+    await page.getByRole('menuitem', { name: /^New request/ }).click()
     await expect(page.getByRole('tab')).toHaveCount(2)
   })
 
