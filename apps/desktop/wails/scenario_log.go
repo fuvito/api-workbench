@@ -173,6 +173,17 @@ func (s *ScenarioService) logRun(rec history.ScenarioRunRecord) (int64, []string
 	return id, notes
 }
 
+// ClearScenarioRunHistory deletes the run log of the current workspace. Coverage, conformance results
+// and the scenario files are not touched. It returns how many runs were removed.
+func (s *ScenarioService) ClearScenarioRunHistory() (int64, error) {
+	store, err := openRunLog()
+	if err != nil {
+		return 0, err
+	}
+	defer store.Close()
+	return store.ClearScenarioRuns(s.workspace.workspacePath)
+}
+
 // GetScenarioRunHistory returns recent scenario runs for the current workspace.
 func (s *ScenarioService) GetScenarioRunHistory(limit int) []ScenarioRunEntryIO {
 	if limit <= 0 {

@@ -4,7 +4,9 @@ import { useState, useEffect, useCallback } from 'react'
 import { CheckCircle2, XCircle, MinusCircle, ChevronDown, ChevronRight, RefreshCw, ScrollText, Copy } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioRunEntry, ScenarioResult, StepResult } from '@/lib/bridge'
-import { getScenarioRunHistory, loadScenarioResult } from '@/lib/bridge'
+import { clearScenarioRunHistory, getScenarioRunHistory, loadScenarioResult } from '@/lib/bridge'
+import { PanelMenu } from './PanelMenu'
+import { ClearRunLogDialog } from './ConfirmDialogs'
 import { StepExchange } from './StepExchange'
 
 type Props = {
@@ -270,6 +272,8 @@ function RunRow({ run, onSelectScenario }: { run: ScenarioRunEntry; onSelectScen
 export function ScenarioRunLog({ workspacePath, refreshTrigger, onSelectScenario }: Props) {
   const [runs, setRuns] = useState<ScenarioRunEntry[]>([])
   const [loading, setLoading] = useState(false)
+  const [confirmingClear, setConfirmingClear] = useState(false)
+  const [clearError, setClearError] = useState('')
 
   const refresh = useCallback(async () => {
     if (!workspacePath) { setRuns([]); return }
@@ -284,6 +288,17 @@ export function ScenarioRunLog({ workspacePath, refreshTrigger, onSelectScenario
 
   // eslint-disable-next-line react/set-state-in-effect
   useEffect(() => { refresh() }, [refresh, refreshTrigger])
+
+  async function clearLog() {
+    setConfirmingClear(false)
+    try {
+      await clearScenarioRunHistory()
+      setClearError('')
+    } catch (err) {
+      setClearError(`The run log was not cleared: ${err instanceof Error ? err.message : String(err)}`)
+    }
+    await refresh()
+  }
 
   if (!workspacePath) {
     return (
@@ -300,15 +315,22 @@ export function ScenarioRunLog({ workspacePath, refreshTrigger, onSelectScenario
         <span className="text-label font-semibold uppercase tracking-widest text-[var(--color-muted-foreground)]">
           Run Log
         </span>
-        <button
-          type="button"
-          onClick={refresh}
-          title="Refresh"
-          className="p-1 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
-        >
-          <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={refresh}
+            title="Refresh"
+            className="p-1 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+          >
+            <RefreshCw size={11} className={loading ? 'animate-spin' : ''} />
+          </button>
+          {runs.length > 0 && <PanelMenu items={[{ label: 'Clear run log…', onSelect: () => setConfirmingClear(true) }]} />}
+        </div>
       </div>
+      {clearError && <p role="alert" className="px-3 py-1 text-caption text-red-400">{clearError}</p>}
+      {confirmingClear && (
+        <ClearRunLogDialog count={runs.length} onCancel={() => setConfirmingClear(false)} onConfirm={() => void clearLog()} />
+      )}
 
       <div className="flex-1 overflow-y-auto">
         {runs.length === 0 && !loading ? (

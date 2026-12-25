@@ -304,6 +304,45 @@ func TestClear(t *testing.T) {
 	}
 }
 
+func TestClearScenarioRuns_OneWorkspaceOnly_NothingElse(t *testing.T) {
+	store, err := history.Open(filepath.Join(t.TempDir(), "c.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	for _, ws := range []string{"/a", "/a", "/b"} {
+		if _, err := store.RecordScenarioRun(history.ScenarioRunRecord{WorkspacePath: ws, ScenarioPath: "/s.yaml", Title: "s", Status: history.RunPassed}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := store.Record(ws, "GET", "http://x", 200, "OK", 1, 1, nil, "none", "", ""); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := store.RecordConformRun("spec.yaml", "hash", []history.ConformOp{{OperationID: "op", Method: "GET", Path: "/x", Covered: true}}); err != nil {
+		t.Fatal(err)
+	}
+
+	n, err := store.ClearScenarioRuns("/a")
+	if err != nil || n != 2 {
+		t.Fatalf("cleared %d, err %v; want 2", n, err)
+	}
+	if a, _ := store.AllScenarioRuns("/a"); len(a) != 0 {
+		t.Errorf("/a run log should be empty, got %d", len(a))
+	}
+	if b, _ := store.AllScenarioRuns("/b"); len(b) != 1 {
+		t.Errorf("/b run log should be untouched, got %d", len(b))
+	}
+	if h, _ := store.Recent("/a", 10); len(h) != 2 {
+		t.Errorf("the request history is another log and must stay, got %d", len(h))
+	}
+	if rep, err := store.CumulativeCoverage("hash"); err != nil || rep == nil || rep.RunCount != 1 {
+		t.Errorf("conformance coverage must stay: %+v, %v", rep, err)
+	}
+	if _, err := store.ClearScenarioRuns(""); err == nil {
+		t.Error("an empty workspace path must be refused, not clear everything")
+	}
+}
+
 func TestOpen_ReopenIsIdempotentAndFailsOnBadPath(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "r.db")
 	for i := 0; i < 2; i++ {
