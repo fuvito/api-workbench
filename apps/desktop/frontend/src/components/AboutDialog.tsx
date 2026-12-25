@@ -43,7 +43,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="bg-[var(--color-section)] rounded-xl shadow-2xl flex flex-col w-[520px] max-h-[90vh]"
+        className="bg-[var(--color-section)] rounded-lg shadow-2xl flex flex-col w-[520px] max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header band with icon */}

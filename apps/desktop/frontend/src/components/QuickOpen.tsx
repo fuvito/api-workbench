@@ -119,7 +119,7 @@ export function QuickOpen({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-black/50"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-black/60"
       onClick={onClose}
     >
       <div

@@ -110,10 +110,10 @@ export function SnippetButton({ tab }: { tab: TabState }) {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
           onClick={e => { if (e.target === e.currentTarget) setOpen(false) }}
         >
-          <div className="bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl shadow-2xl w-[640px] max-h-[80vh] flex flex-col">
+          <div className="bg-[var(--color-section)] rounded-lg shadow-2xl w-[640px] max-h-[80vh] flex flex-col">
 
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border)]">

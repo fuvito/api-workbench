@@ -32,7 +32,7 @@ export function PanelMenu({ items, label = 'More actions' }: { items: PanelMenuI
         <MoreHorizontal size={14} />
       </button>
       {open && (
-        <div role="menu" aria-label={label} className="absolute right-0 top-full z-30 mt-1 w-56 rounded border border-[var(--color-border)] bg-[var(--color-card)] py-1 shadow-xl">
+        <div role="menu" aria-label={label} className="absolute right-0 top-full z-30 mt-1 w-56 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] py-1 shadow-xl">
           {items.map(item => (
             <button key={item.label} type="button" role="menuitem" onClick={() => { setOpen(false); item.onSelect() }}
               className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs hover:bg-[var(--color-muted)]">

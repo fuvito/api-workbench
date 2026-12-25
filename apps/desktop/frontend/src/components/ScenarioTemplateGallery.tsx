@@ -134,7 +134,7 @@ export function ScenarioTemplateGallery({ templates, loading, onUse, onClose }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
       onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
     >
       <div className="relative flex flex-col w-[720px] max-w-[95vw] max-h-[82vh] rounded-lg bg-[var(--color-section)] shadow-2xl overflow-hidden">

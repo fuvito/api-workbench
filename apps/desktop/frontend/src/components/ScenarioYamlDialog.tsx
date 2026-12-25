@@ -101,8 +101,8 @@ export function ScenarioYamlDialog({ theme, initialContent, onSave, onClose }: P
       </div>
 
       {confirmClose && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40" onClick={e => e.stopPropagation()}>
-          <div className="bg-[var(--color-section)] rounded-lg shadow-xl px-6 py-5 flex flex-col gap-4 max-w-sm w-full mx-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60" onClick={e => e.stopPropagation()}>
+          <div className="bg-[var(--color-section)] rounded-lg shadow-2xl px-6 py-5 flex flex-col gap-4 max-w-sm w-full mx-4">
             <p className="text-sm text-[var(--color-foreground)]">You have unsaved YAML edits. Close and discard them?</p>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setConfirmClose(false)} className="px-3 py-1.5 text-sm rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">Cancel</button>

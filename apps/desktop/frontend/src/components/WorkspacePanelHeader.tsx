@@ -67,7 +67,7 @@ export function WorkspacePanelHeader({
             <ChevronDown size={9} />
           </button>
           {importMenuOpen && (
-            <ul className="absolute right-0 top-full mt-1 w-44 bg-[var(--color-card)] border border-[var(--color-border)] rounded shadow-xl py-1 z-50">
+            <ul className="absolute right-0 top-full mt-1 w-44 bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-xl py-1 z-50">
               <li>
                 <button type="button" onMouseDown={() => { setImportMenuOpen(false); onImportOpenAPI() }}
                   className="w-full text-left px-3 py-1.5 text-xs text-[var(--color-foreground)] hover:bg-[var(--color-muted)] cursor-pointer">
