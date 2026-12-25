@@ -10,6 +10,7 @@ import type { RailTab } from '@/components/ActivityRail'
 import type { HistoryEntry, FileNode, ScenarioInfo } from '@/lib/bridge'
 import type { FileClipboard, RunAllEntry, RunAllState, FolderRunState, SidebarRequest } from '@/types'
 import { panelTabCls } from '@/lib/styles'
+import { PanelMenu } from '@/components/PanelMenu'
 
 export type { RunAllEntry, RunAllState, FolderRunState }
 
@@ -222,13 +223,7 @@ export function Sidebar({
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmingClear(true)}
-                  className="text-label text-[var(--color-muted-foreground)] hover:text-red-400 transition-colors"
-                >
-                  Clear history
-                </button>
+                <PanelMenu items={[{ label: 'Clear history', onSelect: () => setConfirmingClear(true) }]} />
               )}
             </div>
           )}
@@ -240,7 +235,7 @@ export function Sidebar({
                 <p className="text-caption text-[var(--color-muted-foreground)]">Send a request to see it here</p>
               </div>
             ) : (
-              <p className="px-3 py-1.5 text-label text-[var(--color-muted-foreground)] italic border-b border-[var(--color-border)]">
+              <p className="px-3 py-1.5 text-caption text-[var(--color-muted-foreground)] border-b border-[var(--color-border)]">
                 Restores method, URL, headers, and body · auth not stored
               </p>
             )}
@@ -271,7 +266,7 @@ export function Sidebar({
                             {entry.durationMs}ms
                           </span>
                         </div>
-                        <span className="text-label text-[var(--color-muted-foreground)] truncate font-mono w-full">
+                        <span className="text-caption text-[var(--color-muted-foreground)] truncate font-mono w-full" title={entry.url}>
                           {entry.url}
                         </span>
                       </button>

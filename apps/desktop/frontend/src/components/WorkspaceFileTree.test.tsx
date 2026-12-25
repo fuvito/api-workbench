@@ -150,8 +150,8 @@ describe('TreeNode — directories', () => {
 
   it('only allows renaming a non-root folder by double-click', () => {
     renderTree()
-    expect(screen.getByText('requests')).not.toHaveAttribute('title')
-    expect(screen.getByText('users')).toHaveAttribute('title', 'Double-click to rename')
+    expect(screen.getByText('requests')).toHaveAttribute('title', 'requests') // the root: its name only
+    expect(screen.getByText('users')).toHaveAttribute('title', 'users · Double-click to rename')
   })
 
   it('renames a folder inline and reports the new name', () => {

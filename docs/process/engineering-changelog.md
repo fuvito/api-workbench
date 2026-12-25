@@ -2600,3 +2600,14 @@ The website now serves the map at `/learn/map/` (Learn menu, "Product map"). The
 ## 2026-12-25: calm interface: CLI Command Builder side panel, smaller explanation
 
 Each command in the side panel is one unit: the `clrsig` name in the full text colour, semibold and one size larger, the one-line explanation under it in the named small size (`text-caption`) and muted, and a thin divider between commands. The owner could not tell the commands apart in the list. No behaviour change.
+
+
+## 2026-12-25: calm interface: names that are cut short, and the History panel
+
+**Names.** A name cut short with an ellipsis in a side panel now always carries its full name as a tooltip: scenario rows and scenario folders (the tooltip said only "Click to open · Double-click to rename"), request folders (said only "Double-click to rename"; the root had none) and the URL line of each history entry. File rows already had it. The panel can also be widened by dragging its edge.
+
+**History panel.** "Clear history" moved from a bare text link into the `…` menu that the other panels use (the confirmation "Clear all history?" is unchanged, so it is still two steps); the note "Restores method, URL, headers, and body · auth not stored" is no longer italic and uses the caption size; the URL line of an entry uses the caption size instead of the smallest label size.
+
+**What guards it.** `Sidebar.test.tsx` (menu, confirmation, tooltip), `WorkspaceFileTree.test.tsx`, `WorkspaceScenarioSection.test.tsx`.
+
+**Not done.** The history rows keep their layout (method, status, time, URL); not seen on a screenshot because the mock app has no history entries.
