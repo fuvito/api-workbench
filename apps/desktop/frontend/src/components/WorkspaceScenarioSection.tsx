@@ -540,11 +540,11 @@ export function WorkspaceScenarioSection({
                       <p className="text-xs text-[var(--color-muted-foreground)]">No scenarios yet</p>
                       <div className="flex flex-col gap-1.5 w-full">
                         <button type="button" onClick={() => setCreatingScenario(true)}
-                          className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
+                          className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
                           New scenario
                         </button>
                         <button type="button" onClick={onOpenTemplateGallery}
-                          className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
+                          className="w-full text-xs py-1.5 px-3 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors">
                           Browse templates
                         </button>
                       </div>

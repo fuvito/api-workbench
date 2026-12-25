@@ -3,6 +3,7 @@ import { Bot, Download, Loader2 } from 'lucide-react'
 import { getConformContext, getAgentReadiness, exportAgentReadiness, pickSpecFile, saveContentToFile } from '@/lib/bridge'
 import type { AgentGroup, AgentReadiness, CliFile, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
+import { buttonCls as baseButtonCls } from '@/lib/styles'
 import { LargeSpecsNote } from './LargeSpecsNote'
 
 /** A spec another page asks this one to read. A new id asks again. */
@@ -30,7 +31,7 @@ const DIMENSIONS: { id: AgentGroup['dimension']; label: string; question: string
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 const field = 'rounded bg-[var(--color-section)] px-2 py-1'
-const button = 'rounded border border-[var(--color-border)] px-2 py-1 hover:bg-[var(--color-muted)] disabled:opacity-50'
+const button = cn(baseButtonCls, 'px-2 py-1')
 
 const severityColor = { failure: 'text-red-400', warning: 'text-amber-400', note: 'text-sky-400' } as const
 const verdictColor = { 'not-ready': 'text-red-400', 'needs-work': 'text-amber-400', ready: 'text-emerald-400' } as const

@@ -343,7 +343,7 @@ function ExportMenu({ specFile, environment }: { specFile: string; environment: 
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[var(--color-border)] text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[var(--color-button-border)] text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
       >
         <Download size={12} />
         Export
@@ -451,7 +451,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
                 type="button"
                 onClick={refresh}
                 title="Refresh"
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[var(--color-border)] text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-[var(--color-button-border)] text-xs font-medium text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
               >
                 <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
                 Refresh

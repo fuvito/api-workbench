@@ -117,7 +117,7 @@ function ExportMenu({ disabled }: { disabled: boolean }) {
         type="button"
         disabled={disabled}
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:hover:bg-transparent"
+        className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:hover:bg-transparent"
       >
         <Download size={12} aria-hidden /> Export report
       </button>
@@ -383,7 +383,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               tags: splitList(tagsText), paths: splitList(pathsText), negative, failFast, failOnWarning, setupPath, timeoutText, maxResponseText, allowWrites,
             }))}
             title="Open the CLI Command Builder with the choices on this page"
-            className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--color-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
+            className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
           >
             <Terminal size={12} aria-hidden /> Get CLI command
           </button>
@@ -588,7 +588,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             <button
               type="button"
               onClick={() => cancelConformance()}
-              className="flex items-center gap-1.5 rounded border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-muted)]"
+              className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-muted)]"
             >
               <Square size={12} aria-hidden /> Cancel
             </button>
@@ -810,7 +810,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             disabled={!output || !!output.error || filtered}
             title={filtered ? 'Not available while tags or path prefixes are set: a baseline from a limited run would drop the other operations' : 'Save the violations of this run as the baseline'}
             onClick={() => (baselineExists ? setConfirmRecord(true) : void record())}
-            className="rounded border border-[var(--color-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50"
+            className="rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50"
           >
             Record as baseline
           </button>
@@ -821,7 +821,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             <p>Replace <span className="font-mono">{recordLabel}</span> with the violations of this run? Entries for violations that are fixed now are dropped.</p>
             <div className="mt-2 flex gap-2">
               <button type="button" onClick={() => void record()} className="rounded border border-amber-500/50 px-2 py-0.5 hover:bg-amber-500/20">Replace</button>
-              <button type="button" onClick={() => setConfirmRecord(false)} className="rounded border border-[var(--color-border)] px-2 py-0.5 hover:bg-[var(--color-muted)]">Cancel</button>
+              <button type="button" onClick={() => setConfirmRecord(false)} className="rounded border border-[var(--color-button-border)] px-2 py-0.5 hover:bg-[var(--color-muted)]">Cancel</button>
             </div>
           </div>
         )}

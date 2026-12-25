@@ -121,7 +121,7 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
               onClick={() => browse(false)}
               title="Browse for a file"
               aria-label={`Browse for ${input.label} (file)`}
-              className="shrink-0 px-2 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
+              className="shrink-0 px-2 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
             >
               <FileText size={13} />
             </button>
@@ -130,7 +130,7 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
               onClick={() => browse(true)}
               title="Browse for a folder"
               aria-label={`Browse for ${input.label} (folder)`}
-              className="shrink-0 px-2 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
+              className="shrink-0 px-2 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
             >
               <FolderOpen size={13} />
             </button>
@@ -141,7 +141,7 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
             onClick={() => browse(input.kind === 'dir')}
             title={`Browse for ${input.label}`}
             aria-label={`Browse for ${input.label}`}
-            className="shrink-0 px-2 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
+            className="shrink-0 px-2 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
           >
             <FolderOpen size={13} />
           </button>
@@ -404,7 +404,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                           type="button"
                           aria-label={`Copy ${line}`}
                           onClick={() => { void navigator.clipboard?.writeText(line).catch(() => undefined) }}
-                          className="shrink-0 px-1.5 py-0.5 rounded border border-[var(--color-border)] text-caption hover:bg-[var(--color-muted)]"
+                          className="shrink-0 px-1.5 py-0.5 rounded border border-[var(--color-button-border)] text-caption hover:bg-[var(--color-muted)]"
                         >
                           Copy
                         </button>
@@ -443,7 +443,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 onClick={browseRunFrom}
                 aria-label="Browse for the run-from folder"
                 title="Browse"
-                className="shrink-0 px-2 rounded border border-[var(--color-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
+                className="shrink-0 px-2 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
               >
                 <FolderOpen size={13} />
               </button>
@@ -486,7 +486,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 type="button"
                 onClick={copy}
                 disabled={!result?.valid}
-                className="ml-auto flex items-center gap-1.5 rounded border border-[var(--color-border)] px-3 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:cursor-not-allowed"
+                className="ml-auto flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-3 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                 {copied ? 'Copied' : 'Copy'}

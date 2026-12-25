@@ -114,7 +114,7 @@ export function ScenarioHeaderBar({
           onClick={onShowCoverage}
           title="Spec coverage: open the details in Setup"
           className={cn(
-            'shrink-0 text-xs px-2 py-0.5 rounded border border-[var(--color-border)] hover:bg-[var(--color-muted)] transition-colors',
+            'shrink-0 text-xs px-2 py-0.5 rounded border border-[var(--color-button-border)] hover:bg-[var(--color-muted)] transition-colors',
             coverage.percent >= 100 ? 'text-emerald-400' : coverage.percent >= 50 ? 'text-amber-400' : 'text-red-400',
           )}
         >
