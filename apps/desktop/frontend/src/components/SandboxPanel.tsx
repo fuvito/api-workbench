@@ -4,7 +4,7 @@ import {
   Loader2, Play, RefreshCw, Search, Square, X, XCircle,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls } from '@/lib/styles'
 import {
   checkSandboxServer, chooseSandboxFolder, getSandbox, getSandboxCLI, runSandboxExample, sandboxCommandHelp,
   stopSandboxRun,
@@ -181,7 +181,7 @@ function ExampleDetail({ example, source, run, running, busy, onRun, onStop }: {
         </p>
       ) : (
         <div className="flex items-center gap-2">
-          <button type="button" onClick={onRun} disabled={busy} className="flex items-center gap-1.5 rounded bg-[var(--color-accent)] px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
+          <button type="button" onClick={onRun} disabled={busy} className={cn(primaryButtonCls, 'flex items-center gap-1.5 px-4 py-1.5 text-sm')}>
             {running ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Play size={14} aria-hidden />}
             {running ? 'Running…' : run ? 'Run again' : 'Run'}
           </button>

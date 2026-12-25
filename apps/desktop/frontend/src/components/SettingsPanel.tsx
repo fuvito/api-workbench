@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import { inputCls as baseInputCls } from '@/lib/styles'
+import { inputCls as baseInputCls, primaryButtonCls } from '@/lib/styles'
 import { settingChanged, chooseSettingsGroup, useSettingsGroup } from '@/lib/settingsGroups'
 import type { AppSettings } from '@/lib/bridge'
 
@@ -351,7 +351,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
               onClick={handleSave}
               className={cn(
                 'text-xs rounded px-4 py-1.5 font-semibold',
-                'bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity',
+                primaryButtonCls,
               )}
             >
               Save

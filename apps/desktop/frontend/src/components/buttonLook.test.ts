@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buttonCls } from '@/lib/styles'
+import { buttonCls, primaryButtonCls } from '@/lib/styles'
 
 const sources = Object.entries(
   import.meta.glob('./*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>,
@@ -21,4 +21,26 @@ describe('secondary buttons', () => {
     )
     expect(bad).toEqual([])
   })
+})
+
+// The main action is filled with the accent, in one style (primaryButtonCls). The lines below are the
+// buttons that are only selected or not (a choice of one among several): a different kind of element.
+const SELECTED_STATE = new Set(['./CliBuilderTab.tsx', './ConfirmDialogs.tsx', './SandboxPanel.tsx', './ScenarioTemplateGallery.tsx', './SnippetButton.tsx'])
+
+describe('primary buttons', () => {
+  it('the shared style is filled with the accent and says how it is disabled', () => {
+    expect(primaryButtonCls).toContain('bg-[var(--color-accent)]')
+    expect(primaryButtonCls).toContain('text-white')
+    expect(primaryButtonCls).toContain('disabled:opacity-40')
+  })
+
+  it('are not spelled again in a component', () => {
+    const bad = sources.flatMap(([file, text]) =>
+      text.split('\n')
+        .filter(l => l.includes('bg-[var(--color-accent)]') && l.includes('text-white') && !SELECTED_STATE.has(file))
+        .map(l => `${file}: ${l.trim().slice(0, 80)}`),
+    )
+    expect(bad).toEqual([])
+  })
+
 })

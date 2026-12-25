@@ -1,5 +1,6 @@
 import { FileCode, FolderOpen, FolderPlus, Play, Clock, ChevronRight, Loader2, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { primaryButtonCls } from '@/lib/styles'
 
 type Props = {
   recentWorkspaces: string[]
@@ -40,8 +41,8 @@ export function LandingPage({
               type="button"
               onClick={() => onOpenRecentWorkspace(recentWorkspaces[0])}
               className={cn(
-                'flex items-center gap-2.5 px-4 py-2.5 [@media(max-height:760px)]:py-1.5 rounded-lg text-sm font-semibold',
-                'bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity',
+                'flex items-center gap-2.5 px-4 py-2.5 [@media(max-height:760px)]:py-1.5 text-sm',
+                primaryButtonCls, 'rounded-lg',
               )}
             >
               <RotateCcw size={15} className="shrink-0" />
@@ -54,7 +55,7 @@ export function LandingPage({
             className={cn(
               'flex items-center gap-2.5 px-4 py-2.5 [@media(max-height:760px)]:py-1.5 rounded-lg text-sm',
               recentWorkspaces.length === 0
-                ? 'bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity font-semibold'
+                ? cn(primaryButtonCls, 'rounded-lg')
                 : 'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:bg-[var(--color-border)] transition-colors',
             )}
           >

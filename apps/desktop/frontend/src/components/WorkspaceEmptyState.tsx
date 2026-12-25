@@ -1,5 +1,6 @@
 import { Play, Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { primaryButtonCls } from '@/lib/styles'
 
 type Props = {
   onTryDemo?: () => void
@@ -23,7 +24,7 @@ export function WorkspaceEmptyState({ onTryDemo, demoStarting, onNewWorkspace, o
             disabled={demoStarting}
             className={cn(
               'w-full flex items-center justify-center gap-1.5 text-xs rounded px-3 py-1.5 font-semibold',
-              'bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-50',
+              primaryButtonCls,
             )}
           >
             {demoStarting ? (
@@ -42,7 +43,7 @@ export function WorkspaceEmptyState({ onTryDemo, demoStarting, onNewWorkspace, o
         onClick={onNewWorkspace}
         className={cn(
           'text-xs rounded px-3 py-1.5 font-semibold',
-          'bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity',
+          primaryButtonCls,
         )}
       >
         New Workspace

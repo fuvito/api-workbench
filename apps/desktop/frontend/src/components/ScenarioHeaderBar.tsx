@@ -1,6 +1,7 @@
 import { Play, Loader2, CheckCircle2, Save, X, Clock, FileCode, Square, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioResult, EnvInfo } from '@/lib/bridge'
+import { primaryButtonCls } from '@/lib/styles'
 
 type Props = {
   title: string
@@ -142,8 +143,7 @@ export function ScenarioHeaderBar({
             onClick={onSave}
             disabled={saving}
             className={cn(
-              'shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-opacity bg-[var(--color-accent)] text-white',
-              saving ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90',
+              primaryButtonCls, 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs',
             )}
           >
             {saving
@@ -174,8 +174,7 @@ export function ScenarioHeaderBar({
           disabled={running || !detailLoaded || noSteps}
           title={noSteps ? 'Add a step to run' : undefined}
           className={cn(
-            'shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-opacity bg-[var(--color-accent)] text-white',
-            (running || !detailLoaded || noSteps) ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90',
+            primaryButtonCls, 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs',
           )}
         >
           {running

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import { inputCls } from '@/lib/styles'
+import { inputCls, primaryButtonCls } from '@/lib/styles'
 import type { ScenarioInfo } from '@/lib/bridge'
 
 export function DeleteRequestDialog({
@@ -158,7 +158,7 @@ export function NewFolderDialog({
             type="button"
             onClick={onConfirm}
             disabled={!value.trim()}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-40"
+            className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}
           >
             Create
           </button>
@@ -221,7 +221,7 @@ export function ImportFromURLDialog({
             type="button"
             onClick={onConfirm}
             disabled={!value.trim()}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-40"
+            className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}
           >
             Import
           </button>
@@ -444,7 +444,7 @@ export function NewScenarioFromResponseDialog({
                 Cancel
               </button>
               <button type="button" onClick={onConfirm} disabled={!value.trim()}
-                className="px-3 py-1 text-xs rounded bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-40">
+                className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}>
                 Create
               </button>
             </div>
@@ -473,7 +473,7 @@ export function NewScenarioFromResponseDialog({
                 const s = scenarios.find(x => x.path === selectedPath)
                 if (s) onAddToExisting!(s.path, s.title)
               }} disabled={!selectedPath}
-                className="px-3 py-1 text-xs rounded bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity disabled:opacity-40">
+                className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}>
                 Add step
               </button>
             </div>
@@ -531,7 +531,7 @@ export function CloseDirtyTabDialog({
           <button
             type="button"
             onClick={onSave}
-            className="px-3 py-1 text-xs rounded bg-[var(--color-accent)] text-white hover:opacity-90 transition-opacity"
+            className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}
           >
             Save & Close
           </button>

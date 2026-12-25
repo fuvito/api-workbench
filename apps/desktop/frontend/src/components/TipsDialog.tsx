@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls } from '@/lib/styles'
 import { markTipsSeen, setTipsAtStart, tipOrder, tipsAtStart, tipsSeen } from '@/lib/tips'
 
 const buttonCls = cn(baseButtonCls, 'flex items-center gap-1 px-3 py-1.5')
@@ -103,7 +103,7 @@ export function TipsDialog({ theme, onClose }: { theme: string; onClose: () => v
           <div className="ml-auto flex items-center gap-2">
             <button type="button" disabled={index === 0} onClick={() => setIndex(index - 1)} className={buttonCls}><ChevronLeft size={13} aria-hidden /> Previous</button>
             <button type="button" disabled={last} onClick={() => setIndex(index + 1)} className={buttonCls}>Next <ChevronRight size={13} aria-hidden /></button>
-            <button type="button" onClick={onClose} className="rounded bg-[var(--color-accent)] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-90">Close</button>
+            <button type="button" onClick={onClose} className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}>Close</button>
           </div>
         </footer>
       </div>

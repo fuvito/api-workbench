@@ -3,6 +3,7 @@ import { X, ShieldCheck, Save, Loader2, CheckCircle2 } from 'lucide-react'
 import { validateScenarioYAML } from '@/lib/bridge'
 import { YamlEditorPane } from './ScenarioYamlPane'
 import { cn } from '@/lib/utils'
+import { primaryButtonCls } from '@/lib/styles'
 
 type Props = {
   theme: 'dark' | 'light'
@@ -71,8 +72,7 @@ export function ScenarioYamlDialog({ theme, initialContent, onSave, onClose }: P
             onClick={handleSave}
             disabled={saving || !isDirty}
             className={cn(
-              'flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-opacity bg-[var(--color-accent)] text-white',
-              (saving || !isDirty) ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90',
+              primaryButtonCls, 'flex items-center gap-1.5 px-3 py-1.5 text-xs',
             )}
           >
             {saving

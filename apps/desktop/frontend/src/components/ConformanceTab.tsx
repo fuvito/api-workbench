@@ -10,6 +10,7 @@ import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/
 import { FindingView } from '@/components/FindingView'
 import type { ConformSummary } from '@/components/ConformanceSidebarPanel'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
+import { primaryButtonCls } from '@/lib/styles'
 
 const inputClass =
   'w-full rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-1 text-xs text-[var(--color-foreground)] outline-none focus:border-[var(--color-accent)]'
@@ -580,7 +581,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               type="button"
               disabled={!canRun}
               onClick={run}
-              className="flex items-center gap-1.5 rounded bg-[var(--color-accent)] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
+              className={cn(primaryButtonCls, 'flex items-center gap-1.5 px-3 py-1.5 text-xs')}
             >
               <Play size={12} aria-hidden /> {output && !output.error ? 'Run again' : 'Run conformance check'}
             </button>

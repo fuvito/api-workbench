@@ -14,6 +14,13 @@ export const buttonCls =
   'rounded border border-[var(--color-button-border)] text-xs hover:bg-[var(--color-muted)] ' +
   'disabled:opacity-40 disabled:cursor-not-allowed transition-colors'
 
+// The main action of a screen or dialog: filled with the accent. One per screen. Add size and layout with
+// cn(): cn(primaryButtonCls, 'px-4 py-1.5 text-xs'). A button that is only on or off is not this: it is
+// a toggle, with its own selected look.
+export const primaryButtonCls =
+  'rounded bg-[var(--color-accent)] text-white font-semibold hover:opacity-90 ' +
+  'disabled:opacity-40 disabled:cursor-not-allowed transition-opacity'
+
 // Side panel titles. A title that switches views (Requests / History) is a tab. A panel with one title
 // shows it as the same tab, lit, so every panel starts with the same kind of title. Later sections of a
 // panel use the smaller heading.
