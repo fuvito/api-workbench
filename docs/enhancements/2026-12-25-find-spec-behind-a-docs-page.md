@@ -1,6 +1,6 @@
 # Find the spec behind a documentation page (B-228)
 
-**Status:** Accepted (2026-12-25), phase 1 in progress
+**Status:** In progress: phases 1 and 2 built (2026-12-25), 3 and 4 to do
 **Owner request:** 2026-12-03, "add this to the backlog, we will work on this".
 
 ## 1. Summary

@@ -2669,3 +2669,14 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `TestAWebPageIsSaidToBeOne` checks both pieces of advice; `what-we-check.md` CS-SPEC-004 updated.
 
 **Not done.** Phases 2 to 4 (discovery in the core, the list in the app, candidates in `clrsig`).
+
+
+## 2026-12-25: B-228 phase 2: the core finds the spec behind a documentation page
+
+**What changed.** `openapi.FindSpecCandidates(ctx, client, pageAddress)` (`packages/core/openapi/discover.go`). It reads the page and up to three of its scripts from the page's own host for Swagger UI's `url` / `urls` and ReDoc's `spec-url`, follows a `configUrl` (Springdoc's `swagger-config`), then tries seven usual addresses (`/openapi.json`, `/v3/api-docs`, `/swagger.json` and so on) on the page's host. A candidate on the page's host is fetched and kept only when it is an OpenAPI 3 or Swagger 2 document; it carries title, version and the number of operations. A candidate on another host is listed, marked `OtherHost`, and **never fetched**; the Petstore example is marked `Example`. `Discovery.Tried` lists every request and its result, for the message when nothing is found. It never picks one.
+
+**Limits, as in the proposal.** GET only, no cookies or credentials; page and scripts read up to 2 MB; at most 12 requests and 30 seconds in all; at most 5 redirects; http and https only. A page on a public host cannot make it connect to a private or loopback address (checked when the connection is made, so a name that resolves to one is refused too); a page that is itself private may.
+
+**What guards it.** `discover_test.go` against local servers that play Swagger UI (inline, `urls` list, `swagger-initializer.js`), ReDoc, Springdoc, FastAPI and a page that names nothing; another host is listed and not fetched; nothing found says what was tried; the request, size and private-address limits; a redirect off the host is shown; no credentials are sent.
+
+**Not done.** Nothing calls it yet: the list in the app (phase 3) and the candidates in `clrsig` (phase 4). A spec embedded in a script and Stoplight Elements are out of the first version.
