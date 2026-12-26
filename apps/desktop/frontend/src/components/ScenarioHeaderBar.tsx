@@ -47,7 +47,7 @@ export function ScenarioHeaderBar({
         value={title}
         onChange={e => onTitleChange(e.target.value)}
         placeholder="Scenario title"
-        className="flex-1 min-w-[8rem] bg-transparent border-b border-[var(--color-border)] hover:border-[var(--color-muted-foreground)] focus:border-[var(--color-accent)] outline-none text-sm font-semibold text-[var(--color-foreground)] py-0.5 transition-colors"
+        className="flex-1 min-w-[8rem] bg-transparent border-b border-[var(--color-border)] hover:border-[var(--color-muted-foreground)] focus:border-[var(--color-accent)] outline-none text-lg font-semibold text-[var(--color-foreground)] py-0.5 transition-colors"
       />
 
       <button

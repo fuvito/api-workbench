@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LargeSpecsNote } from './LargeSpecsNote'
-import { ShieldCheck, Terminal, Play, Square, AlertTriangle, Download } from 'lucide-react'
+import { Terminal, Play, Square, AlertTriangle, Download } from 'lucide-react'
+import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import {
   getConformContext, inspectConformSpec, runConformance, cancelConformance,
@@ -10,7 +11,7 @@ import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/
 import { FindingView } from '@/components/FindingView'
 import type { ConformSummary } from '@/components/ConformanceSidebarPanel'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
-import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls, pageTitleTextCls } from '@/lib/styles'
 
 const inputClass = cn(inputCls, 'w-full px-2 py-1')
 
@@ -365,13 +366,9 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2 flex items-start gap-3">
         <div className="flex-1 min-w-0">
-          <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
-            <ShieldCheck size={15} className="text-emerald-400" aria-hidden />
-            Check Conformance
-          </h1>
-          <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
+          <PageHeader title="Check an API against its spec">
             Spec Conformance: call every operation in an OpenAPI spec and check that each response matches what the spec declares.
-          </p>
+          </PageHeader>
           {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
         </div>
         {onOpenCliBuilder && (
@@ -656,7 +653,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
               return (
                 <>
                   <div>
-                    <h2 data-testid="conform-headline" className={cn('text-sm font-semibold', accepted || nothingChecked ? 'text-amber-400' : problems.length > 0 || output.failed ? 'text-red-400' : 'text-emerald-400')}>
+                    <h2 data-testid="conform-headline" className={cn(pageTitleTextCls, accepted || nothingChecked ? 'text-amber-400' : problems.length > 0 || output.failed ? 'text-red-400' : 'text-emerald-400')}>
                       {headline}{accepted ? ' (all known to the baseline)' : ''}
                     </h2>
                     {notRun.length > 0 && (

@@ -5,7 +5,7 @@ import { openInExplorer } from '@/lib/bridge'
 import type { AttentionItem, DashEnvResult, DashSpec, EnvironmentSource, WorkspaceOverview } from '@/lib/bridge'
 import { COMBINED_ENVIRONMENTS_NOTE, RUN_STATUS_LABEL, runEnvironmentLabel } from '@/lib/runEnvironment'
 import { WorkspaceStart, type StartAction } from '@/components/WorkspaceStart'
-import { badgeCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { badgeCls, sectionCaptionCls, sectionCaptionTypeCls, pageTitleCls } from '@/lib/styles'
 
 type Props = {
   // The snapshot is read by the app (useWorkspaceOverview) and shared with the Workspace sidebar.
@@ -91,10 +91,10 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
       <div className="p-6 flex flex-col gap-6">
         <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
           <div className="flex-1 min-w-[12rem]">
-            <h1 className="text-lg font-semibold truncate">
+            <h1 className={cn(pageTitleCls, 'truncate')}>
               {overview.name || 'Workspace'}
               {overview.temporary && (
-                <span className={cn(badgeCls('warn'), 'ml-2 align-middle')}>temporary</span>
+                <span className={badgeCls('warn') + ' ml-2 align-middle tracking-normal'}>temporary</span>
               )}
             </h1>
             <p className="text-xs text-[var(--color-muted-foreground)] truncate" title={overview.path}>{overview.path}</p>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Terminal, Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
+import { Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
+import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import { buttonCls, inputCls, sectionCaptionCls } from '@/lib/styles'
 import { splitHelp } from '@/lib/helpText'
@@ -352,13 +353,9 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
   return (
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2">
-        <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
-          <Terminal size={15} className="text-sky-400" aria-hidden />
-          CLI Command Builder
-        </h1>
-        <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
-          Build a <code>clrsig</code> command for your terminal or CI pipeline. Every part is checked and explained.
-        </p>
+        <PageHeader title="Build a clrsig command">
+          For your terminal or CI pipeline. Every part is checked and explained.
+        </PageHeader>
       </div>
 
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">

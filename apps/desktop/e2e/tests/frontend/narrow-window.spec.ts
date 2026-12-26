@@ -46,7 +46,7 @@ test.describe('main pages at 900 px with long names', () => {
     await page.getByRole('button', { name: new RegExp(LONG) }).first().click()
     const refresh = page.getByRole('button', { name: 'Refresh', exact: true }).last()
     await expect(refresh).toBeInViewport()
-    const heading = page.locator('span.font-semibold[title="' + LONG + '.yaml"]')
+    const heading = page.getByRole('heading', { level: 1, name: LONG + '.yaml' })
     const exportButton = page.getByRole('button', { name: /^Export/ })
     await expect(heading).toBeVisible()
     await expect(exportButton).toBeVisible()

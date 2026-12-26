@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Bot, Download, Loader2 } from 'lucide-react'
+import { Download, Loader2 } from 'lucide-react'
+import { PageHeader } from '@/components/PageHeader'
 import { getAgentReadiness, exportAgentReadiness, saveContentToFile } from '@/lib/bridge'
 import type { AgentGroup, AgentReadiness, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
@@ -71,15 +72,10 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
   return (
     <div data-testid="agent-readiness-page" className="flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2">
-        <h1 className="flex items-center gap-2 text-sm font-semibold text-[var(--color-foreground)]">
-          <Bot size={15} className="text-sky-400" aria-hidden />
-          Agent Readiness
-          <span className={badgeCls('neutral')}>experimental</span>
-        </h1>
-        <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
-          Is an OpenAPI spec described well enough to offer its operations to AI agents as tools (MCP and the like)? Only the
-          spec is read: nothing is sent to the API, and no language model is used.
-        </p>
+        <PageHeader title={<>Is your spec ready for AI agents? <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>}>
+          Are its operations described well enough to offer to AI agents as tools (MCP and the like)? Only the spec is read:
+          nothing is sent to the API, and no language model is used.
+        </PageHeader>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">

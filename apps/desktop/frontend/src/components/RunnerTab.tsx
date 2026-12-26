@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, XCircle, Loader2, Play, Download } from 'lucide-react'
+import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import { exportRunReport, saveContentToFile, openInSystemViewer } from '@/lib/bridge'
 import type { RunReportFormat } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
-import { primaryButtonCls } from '@/lib/styles'
+import { primaryButtonCls, pageTitleTextCls } from '@/lib/styles'
 
 type RunnerTabProps = {
   runAllState: RunAllState | null
@@ -92,7 +93,9 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
     return (
       <div className="flex flex-col items-center justify-center flex-1 gap-4 p-8 text-center">
         <Play size={32} className="text-[var(--color-muted-foreground)] opacity-40" />
-        <p className="text-sm text-[var(--color-muted-foreground)]">No run in progress.</p>
+        <div>
+          <PageHeader title="Run all scenarios">No run in progress.</PageHeader>
+        </div>
         {onRunAll && (
           <button
             type="button"
@@ -134,7 +137,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
                 : <XCircle size={18} className={cn('shrink-0', failed > 0 ? 'text-red-400' : 'text-amber-400')} />
               }
               <div>
-                <p className={cn('text-sm font-semibold', allPassed ? 'text-emerald-400' : failed > 0 ? 'text-red-400' : 'text-amber-400')}>
+                <p className={cn(pageTitleTextCls, allPassed ? 'text-emerald-400' : failed > 0 ? 'text-red-400' : 'text-amber-400')}>
                   {allPassed ? 'All passed' : [failed > 0 && `${failed} failed`, nothingChecked > 0 && `${nothingChecked} checked nothing`].filter(Boolean).join(', ')}
                 </p>
                 <p className="text-xs text-[var(--color-muted-foreground)]">

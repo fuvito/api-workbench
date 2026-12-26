@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/PageHeader'
 import { COMBINED_ENVIRONMENTS_NOTE } from '@/lib/runEnvironment'
 import { methodClass } from '@/lib/methodColors'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -6,7 +7,7 @@ import { cn } from '@/lib/utils'
 import type { AccumulatedCoverage } from '@/lib/bridge'
 import { getAccumulatedCoverage, resetAccumulatedCoverage, saveContentToFile, openInSystemViewer, exportCoverageReport } from '@/lib/bridge'
 import { QualityPanel } from './QualityPanel'
-import { inputCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { inputCls, sectionCaptionCls, sectionCaptionTypeCls, pageTitleCls } from '@/lib/styles'
 import { parseOp, specLabel, operationOutcomes, share } from '@/lib/coverage-report'
 
 type Props = {
@@ -433,17 +434,14 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
   return (
     <div className="@container flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="shrink-0 flex items-center gap-3 px-8 pt-6 pb-2">
-        <BarChart2 size={15} className="text-emerald-400 shrink-0" />
+      <div className="shrink-0 flex items-start gap-3 px-8 pt-6 pb-2">
         {specFile ? (
           <>
-            <div className="flex-1 min-w-0 flex items-baseline gap-1.5">
-              <span className="text-sm font-semibold text-[var(--color-foreground)] min-w-0 truncate" title={specLabel(specFile)}>{specLabel(specFile)}</span>
-              {specFile !== specLabel(specFile) && (
-                <span className="hidden @3xl:inline text-xs text-[var(--color-muted-foreground)] truncate" title={specFile}>
-                  ({specFile})
-                </span>
-              )}
+            <div className="flex-1 min-w-0">
+              <h1 className={cn(pageTitleCls, 'truncate')} title={specLabel(specFile)}>{specLabel(specFile)}</h1>
+              <p className="mt-1 text-sm text-[var(--color-muted-foreground)] truncate" title={specFile}>
+                What your runs have covered of this spec{specFile !== specLabel(specFile) && <> ({specFile})</>}
+              </p>
             </div>
             <div className="shrink-0 flex items-center gap-2">
               {specEntry && <ExportMenu specFile={specFile} environment={environment} />}
@@ -459,7 +457,9 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
             </div>
           </>
         ) : (
-          <span className="text-sm font-semibold text-[var(--color-foreground)]">Contracts</span>
+          <div className="flex-1 min-w-0">
+            <PageHeader title="See what your runs cover">Which operations of a spec your scenarios have called, and how that went.</PageHeader>
+          </div>
         )}
       </div>
 

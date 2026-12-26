@@ -5,7 +5,7 @@ test.describe('CLI Command Builder', () => {
     await gotoApp(page)
 
     await openTool(page, 'CLI Command Builder')
-    await expect(page.getByRole('heading', { name: 'CLI Command Builder' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Build a clrsig command' })).toBeVisible()
     await expect(page.getByRole('tab', { name: /CLI Command Builder/ })).toBeVisible()
 
     const command = page.getByTestId('cli-command')

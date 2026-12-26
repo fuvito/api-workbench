@@ -4,7 +4,7 @@ test.describe('Check Conformance page', () => {
   test('runs a read-only check and shows the totals and the violation', async ({ page }) => {
     await gotoApp(page)
     await page.getByRole('button', { name: 'Check Conformance' }).click()
-    await expect(page.getByRole('heading', { name: 'Check Conformance' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Check an API against its spec' })).toBeVisible()
     await expect(page.getByRole('tab', { name: /Check Conformance/ })).toBeVisible()
 
     const run = page.getByRole('button', { name: 'Run conformance check' })
@@ -68,7 +68,7 @@ test.describe('Check Conformance page', () => {
     expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Contracts'])
     await openTool(page, 'Agent Readiness')
     const report = page.getByTestId('agent-readiness-page')
-    await expect(report.getByRole('heading', { name: /Agent Readiness/ })).toBeVisible()
+    await expect(report.getByRole('heading', { name: /ready for AI agents/ })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Tools: Agent Readiness' })).toHaveAttribute('aria-current', 'page')
     await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
     // choosing a spec reads nothing: the button does
@@ -182,7 +182,7 @@ test.describe('Check Conformance page', () => {
     await page.getByLabel(/Also run negative probes/).check()
     await page.getByRole('button', { name: 'Get CLI command' }).click()
 
-    await expect(page.getByRole('heading', { name: 'CLI Command Builder' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Build a clrsig command' })).toBeVisible()
     const command = page.getByTestId('cli-command')
     await expect(command).toContainText('clrsig conform specs/shop.yaml')
     await expect(command).toContainText('--base-url http://localhost:8120')
@@ -200,7 +200,7 @@ test.describe('Check Conformance page', () => {
     await page.getByRole('menuitem', { name: 'Start Conformance Server' }).click()
 
     // The Check Conformance page opens and the server shows in the status bar.
-    await expect(page.getByRole('heading', { name: 'Check Conformance' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Check an API against its spec' })).toBeVisible()
     await expect(page.getByText('Conformance :8120')).toBeVisible()
 
     await page.getByRole('menuitem', { name: 'Help' }).click()

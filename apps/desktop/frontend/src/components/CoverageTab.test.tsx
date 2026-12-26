@@ -53,7 +53,7 @@ describe('CoverageTab — empty states', () => {
   it('asks to select a spec when none is chosen', () => {
     render(<CoverageTab workspacePath="/ws" />)
     expect(screen.getByText('Select a spec from the sidebar')).toBeInTheDocument()
-    expect(screen.getByText('Contracts')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'See what your runs cover' })).toBeInTheDocument()
     expect(b.getAccumulatedCoverage).not.toHaveBeenCalled()
   })
 

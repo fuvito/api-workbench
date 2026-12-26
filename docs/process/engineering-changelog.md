@@ -2763,3 +2763,9 @@ Also: the search for a spec behind a page no longer requests the page a second t
 OpenAI's `openapi.yaml` (3.1.0) was refused whole for one `optional: true`. For 3.1 and later, keywords of a schema that the library does not know are set aside while the document is validated, put back, and named by the Spec Report and `validate --spec` as warnings. **Behaviour change:** such a spec now loads and runs; a misspelt keyword in a 3.1 schema, which used to refuse the spec, is now only listed. Run and check reports do not repeat it. 3.0 is unchanged.
 
 **What guards it.** `keywords_test.go`.
+
+## 2026-12-26: Large headlines on the main pages
+
+The pages had their name in small type where the calm-interface mock-up has a headline. Check Conformance ("Check an API against its spec"), Spec Report, Agent Readiness, CLI Command Builder, Settings and Contracts now start with a large headline and a grey sentence (`PageHeader.tsx`); the Workspace name, the answer of a conformance run and of Run all are the same size, and a scenario's title is a little larger. Names in the left bar and on tabs are unchanged. The request editor has no headline. On a window under 700 px high, Settings leaves the grey sentence out so that no group scrolls.
+
+**What guards it.** The browser tests for Settings at 900 x 600 and for long names on Contracts. **Not done.** Screenshots of the website and the course still show the old headings.
