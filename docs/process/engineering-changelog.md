@@ -2698,3 +2698,12 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `specpage_test.go`: candidates listed and nothing returned as data; nothing found; another host and the Petstore marked; the GitHub address; a real spec address read as before.
 
 **Notes.** The MCP tools take the same path, so an agent that gives a page address gets the list too; the discovery sends at most 12 plain GET requests. B-228 is complete: phases 1 to 4 built, not released.
+
+
+## 2026-12-25: Spec Report page made clearer
+
+**What changed.** The form asks "Where is the spec?" first, with one choice at a time: In this workspace, Web address, File on disk. Only the field for that choice shows, each with a visible border and its own label, so it is clear whether a link is pasted or a file is loaded (before, one input held both an address and a picked path, next to a Browse button). **Show report** is the one main button, at the bottom right of the form card. The result is its own bordered card: a green or red verdict band with the downloads on it, then the findings. The long explanations were cut to one line each; the line-number note moved under the findings. Names of the page and its buttons are unchanged, except Browse… which is now Choose file….
+
+**What guards it.** `SpecReportTab.test.tsx` (the three sources, the page finder only under Web address), `conformance.spec.ts` (address path in the browser).
+
+**Not done.** The same one-source-at-a-time form for Agent Readiness and Start from a spec; they have the same two-fields shape.
