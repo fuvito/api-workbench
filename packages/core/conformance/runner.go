@@ -167,6 +167,9 @@ type ConformResult struct {
 
 	// FailOn is the lowest severity that fails the run: failure (the default) or warning.
 	FailOn checks.Severity
+	// UncheckedPatterns is how many "pattern" rules of the spec could not be read, so nothing was compared
+	// with them.
+	UncheckedPatterns int
 }
 
 // Counts returns (passed, failed, skipped) operation counts.
@@ -273,9 +276,11 @@ func (r *Runner) Run(ctx context.Context, spec *openapi.Spec, baseURL string, en
 		SpecTitle:   title,
 		SpecVersion: version,
 		BaseURL:     baseURL,
-		StartedAt:   time.Now(),
-		Secrets:     variables.SecretValues(env),
-		Names:       variables.Names(env),
+
+		UncheckedPatterns: len(spec.UncheckedPatterns()),
+		StartedAt:         time.Now(),
+		Secrets:           variables.SecretValues(env),
+		Names:             variables.Names(env),
 	}
 
 	resolver := variables.NewResolver(env)

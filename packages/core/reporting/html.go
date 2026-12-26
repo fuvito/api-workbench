@@ -321,6 +321,9 @@ func conformDoc(result *conformance.ConformResult, cov *conformance.CoverageRepo
 	if line := result.Filters.Line(); line != "" {
 		doc.Subtitle += ". " + x.text(line)
 	}
+	if line := openapi.UncheckedPatternsLine(result.UncheckedPatterns); line != "" {
+		doc.Subtitle += ". " + line
+	}
 	ops := htmlSection{Heading: "Operations"}
 	if n, missing := result.BlockedSummary(); n > 0 {
 		ops.Footer = x.text(conformance.MissingValuesAdvice(n, missing))

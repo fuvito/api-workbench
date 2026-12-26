@@ -51,6 +51,9 @@ func ConformTextExplained(result *conformance.ConformResult, coverage *conforman
 	if line := result.Filters.Line(); line != "" {
 		fmt.Fprintln(&b, x.text(line))
 	}
+	if line := openapi.UncheckedPatternsLine(result.UncheckedPatterns); line != "" {
+		fmt.Fprintln(&b, line)
+	}
 	fmt.Fprintln(&b)
 
 	sent, unanswered, firstErr := 0, 0, ""
@@ -203,6 +206,8 @@ type JSONConformReport struct {
 	DurationMs int64 `json:"durationMs"`
 	// Scope is set when the run checked only the operations a change touched.
 	Scope *conformance.Scope `json:"scope,omitempty"`
+	// UncheckedPatterns is how many "pattern" rules of the spec could not be read and were not checked.
+	UncheckedPatterns int `json:"uncheckedPatterns,omitempty"`
 	// MissingValues lists the placeholders that kept operations from being sent (each once).
 	MissingValues []string        `json:"missingValues,omitempty"`
 	Operations    []JSONConformOp `json:"operations"`
@@ -318,8 +323,10 @@ func ConformJSON(result *conformance.ConformResult, coverage *conformance.Covera
 		SpecVersion: result.SpecVersion,
 		BaseURL:     x.text(result.BaseURL),
 		Scope:       result.Scope,
-		Passed:      failed == 0 && outcome != conformance.OutcomeNothingChecked,
-		DurationMs:  result.Duration.Milliseconds(),
+
+		UncheckedPatterns: result.UncheckedPatterns,
+		Passed:            failed == 0 && outcome != conformance.OutcomeNothingChecked,
+		DurationMs:        result.Duration.Milliseconds(),
 	}
 	_, report.MissingValues = result.BlockedSummary()
 	if !result.Filters.IsZero() {

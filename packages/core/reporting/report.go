@@ -2,6 +2,7 @@ package reporting
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -126,7 +127,8 @@ func notComparedNote(sr scenario.StepResult) string {
 // it, or, as information, that the run had none. It is empty when every response was compared.
 func SpecLine(result *scenario.Result) string {
 	if !result.RanWithoutSpec() {
-		return notComparedLine(result)
+		lines := []string{notComparedLine(result), openapi.UncheckedPatternsLine(result.UncheckedPatterns)}
+		return strings.Join(slices.DeleteFunc(lines, func(l string) bool { return l == "" }), ". ")
 	}
 	if passed, failed := result.AssertionCounts(); passed+failed == 0 {
 		return "Spec: none used, and there are no assertions: no status, header or body was checked"
