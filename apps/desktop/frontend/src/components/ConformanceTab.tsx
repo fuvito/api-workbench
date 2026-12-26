@@ -89,7 +89,7 @@ const EXPORTS: { format: ConformReportFormat; label: string; file: string }[] = 
   { format: 'markdown', label: 'Markdown', file: 'conformance.md' },
 ]
 
-function ExportMenu({ disabled }: { disabled: boolean }) {
+function ExportMenu() {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState('')
 
@@ -115,13 +115,12 @@ function ExportMenu({ disabled }: { disabled: boolean }) {
       {error && <span role="alert" className="text-caption text-red-400 truncate max-w-[16rem]" title={error}>{error}</span>}
       <button
         type="button"
-        disabled={disabled}
         onClick={() => setOpen(o => !o)}
-        className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] disabled:opacity-40 disabled:hover:bg-transparent"
+        className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"
       >
         <Download size={12} aria-hidden /> Export report
       </button>
-      {open && !disabled && (
+      {open && (
         <div className="absolute right-0 top-full mt-1 z-50 min-w-[9rem] rounded border border-[var(--color-border)] bg-[var(--color-card)] shadow-lg py-1 text-xs">
           {EXPORTS.map(item => (
             <button key={item.format} type="button" onClick={() => run(item)} className="w-full text-left px-3 py-1.5 hover:bg-[var(--color-muted)]">
@@ -804,18 +803,21 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
       </div>
 
       <aside role="region" aria-label="Summary" className="@3xl:w-80 shrink-0 @3xl:overflow-y-auto bg-[var(--color-section)] p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-end gap-2">
-          <button
-            type="button"
-            disabled={!output || !!output.error || filtered}
-            title={filtered ? 'Not available while tags or path prefixes are set: a baseline from a limited run would drop the other operations' : 'Save the violations of this run as the baseline'}
-            onClick={() => (baselineExists ? setConfirmRecord(true) : void record())}
-            className="rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50"
-          >
-            Record as baseline
-          </button>
-          <ExportMenu disabled={!output || !!output.error} />
-        </div>
+        {/* nothing to record or export until a run has answered */}
+        {output && !output.error && (
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              disabled={filtered}
+              title={filtered ? 'Not available while tags or path prefixes are set: a baseline from a limited run would drop the other operations' : 'Save the violations of this run as the baseline'}
+              onClick={() => (baselineExists ? setConfirmRecord(true) : void record())}
+              className="rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50"
+            >
+              Record as baseline
+            </button>
+            <ExportMenu />
+          </div>
+        )}
         {confirmRecord && (
           <div role="alertdialog" aria-label="Replace the baseline" className="rounded bg-amber-500/10 p-3 text-xs">
             <p>Replace <span className="font-mono">{recordLabel}</span> with the violations of this run? Entries for violations that are fixed now are dropped.</p>
@@ -856,7 +858,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
           </>
         ) : (
           <p className="text-xs text-[var(--color-muted-foreground)]">
-            After a run, the four totals appear here: how many operations were reached (Covered), how many were not (Not covered), and how many of the reached ones match the spec (Passing) or do not (Failing).
+            After a run, the totals appear here: Covered, Not covered, Passing and Failing.
           </p>
         )}
       </aside>

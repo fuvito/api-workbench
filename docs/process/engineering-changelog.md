@@ -2733,3 +2733,9 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `TestAPatternGoCannotReadIsSkippedAndSaid`, `TestReportsSayThatAPatternWasNotChecked`.
 
 **Behaviour change and risk.** Such a spec now loads and can pass, with those rules not compared; the note says so. JUnit and GitHub annotation output do not carry the note. Keys of `patternProperties` (3.1) are not examined. `diff` never compared patterns.
+
+## 2026-12-25: Check Conformance shows no dead buttons before a run
+
+**What changed.** **Record as baseline** and **Export report** appear in the Summary panel only once a run has answered (before, they were there but disabled), and the text that waits there is one line. Names are unchanged.
+
+**What guards it.** `ConformanceTab.test.tsx`.
