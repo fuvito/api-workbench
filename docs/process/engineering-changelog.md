@@ -2757,3 +2757,9 @@ A workspace's spec list stopped at 40 files in path order, so a spec sorted late
 **What guards it.** `unchecked_pattern_test.go`.
 
 Also: the search for a spec behind a page no longer requests the page a second time when a script names it (`discover_test.go`). Checked against real sites the same day: GitHub's 3.0 and 3.1 specs load; a Swashbuckle page's spec is found; pages that build the address in script (the Swagger Petstore) are not, by design. OpenAI's 3.1 spec does not load (B-237).
+
+## 2026-12-26: A 3.1 spec with an unknown schema keyword now loads (B-237, CS-SPEC-012)
+
+OpenAI's `openapi.yaml` (3.1.0) was refused whole for one `optional: true`. For 3.1 and later, keywords of a schema that the library does not know are set aside while the document is validated, put back, and named by the Spec Report and `validate --spec` as warnings. **Behaviour change:** such a spec now loads and runs; a misspelt keyword in a 3.1 schema, which used to refuse the spec, is now only listed. Run and check reports do not repeat it. 3.0 is unchanged.
+
+**What guards it.** `keywords_test.go`.

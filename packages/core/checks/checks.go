@@ -82,6 +82,7 @@ var all = []Check{
 	{"CS-SPEC-008", "Success response without a schema", Note, AreaSpec},
 	{"CS-SPEC-009", "Secured operation without a 401 or 403", Note, AreaSpec},
 	{"CS-SPEC-011", "Pattern that cannot be checked", Warning, AreaSpec},
+	{"CS-SPEC-012", "Schema keyword that is not read", Warning, AreaSpec},
 
 	{"CS-AGENT-001", "Generic operationId", Warning, AreaAgent},
 	{"CS-AGENT-002", "Operation without a summary", Warning, AreaAgent},

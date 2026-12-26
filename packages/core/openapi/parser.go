@@ -70,6 +70,7 @@ func ParseBytes(data []byte, format string) (*Spec, error) {
 	}
 
 	unchecked := dropUnreadablePatterns(doc)
+	_, restoreKeywords := setAsideUnknownKeywords(doc)
 	restore := setAsideNonJSONExamples(doc)
 	err = doc.Validate(context.Background())
 	var ignored string
@@ -78,6 +79,7 @@ func ParseBytes(data []byte, format string) (*Spec, error) {
 		ignored, twins, err = acceptHarmlessFaults(doc, err)
 	}
 	restore()
+	restoreKeywords()
 	if err != nil {
 		return nil, fmt.Errorf("invalid OpenAPI spec: %w", err)
 	}

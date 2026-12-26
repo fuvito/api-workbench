@@ -157,6 +157,14 @@ func validationFaults(data []byte) (issues []SpecIssue, doc *openapi3.T) {
 			Why:  "Clear Signal cannot read this regular expression (for example a lookbehind), so no value is compared with it. The spec is not at fault and still loads.",
 			Fix:  "Nothing to do for other tools. To have it checked here, write the pattern without lookarounds and backreferences."})
 	}
+	unknown, restoreKeywords := setAsideUnknownKeywords(doc)
+	defer restoreKeywords()
+	for _, k := range unknown {
+		issues = append(issues, SpecIssue{Check: "CS-SPEC-012", Severity: SpecWarning, Where: k.Where, Operation: k.Operation,
+			What: redact.Credentials(fmt.Sprintf("%s: the keyword %q is not read", k.Where, k.Keyword)),
+			Why:  "OpenAPI 3.1 allows a schema keyword of your own, so the spec loads, but no value is compared with it. A misspelt keyword looks the same.",
+			Fix:  "If it is meant to be there, nothing to do (a name starting with x- is not listed). If it is a typing mistake, correct it."})
+	}
 	restore := setAsideNonJSONExamples(doc)
 	defer restore()
 	all := messages(doc.Validate(context.Background(), openapi3.EnableMultiError()))
