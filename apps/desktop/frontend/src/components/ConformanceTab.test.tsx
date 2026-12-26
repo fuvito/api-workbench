@@ -826,6 +826,13 @@ describe('baselines', () => {
     expect(await screen.findByText(/Left out, larger than 64 MB: specs\/huge\.yaml/)).toBeInTheDocument()
   })
 
+  it('says how many specs the list left out', async () => {
+    const context = await bridge.getConformContext()
+    bridge.getConformContext.mockResolvedValue({ ...context, specsLeftOut: 3 })
+    render(<ConformanceTab />)
+    expect(await screen.findByText(/3 more spec files are not listed/)).toBeInTheDocument()
+  })
+
   it('asks for the Spec Report page about the chosen spec, also for one that is refused', async () => {
     bridge.inspectConformSpec.mockResolvedValue({ error: 'parsing spec: invalid OpenAPI spec', title: '', version: '', serverUrl: '', reads: 0, writes: 0, lint: [] })
     const onOpenSpecReport = vi.fn()

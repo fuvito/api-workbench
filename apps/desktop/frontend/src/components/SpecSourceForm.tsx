@@ -36,13 +36,14 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
 }) {
   const [specs, setSpecs] = useState<CliFile[]>([])
   const [tooLarge, setTooLarge] = useState<string[]>([])
+  const [leftOut, setLeftOut] = useState(0)
   const [where, setWhere] = useState<SpecWhere>('workspace')
   const [typed, setTyped] = useState('')
   const [picked, setPicked] = useState('')
   const [choice, setChoice] = useState('')
 
   const readSpecs = useCallback(() => {
-    getConformContext().then(c => { setSpecs(c.specs); setTooLarge(c.specsTooLarge ?? []) }).catch(() => setSpecs([]))
+    getConformContext().then(c => { setSpecs(c.specs); setTooLarge(c.specsTooLarge ?? []); setLeftOut(c.specsLeftOut ?? 0) }).catch(() => setSpecs([]))
   }, [])
   useEffect(() => { readSpecs() }, [workspacePath, readSpecs])
 
@@ -81,7 +82,7 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
   }
 
   return {
-    specs, tooLarge, readSpecs, where, chooseWhere, typed, picked, chosen, toRead, readLabel, browse,
+    specs, tooLarge, leftOut, readSpecs, where, chooseWhere, typed, picked, chosen, toRead, readLabel, browse,
     setTyped: (v: string) => edit(setTyped, v),
     setChoice: (v: string) => edit(setChoice, v),
   }
@@ -143,7 +144,7 @@ export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit 
               <option value="">{s.specs.length === 0 ? 'No spec found in the workspace' : 'Choose a spec…'}</option>
               {s.specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
             </select>
-            <LargeSpecsNote names={s.tooLarge} />
+            <LargeSpecsNote names={s.tooLarge} leftOut={s.leftOut} />
           </>
         )}
         {s.where === 'address' && (

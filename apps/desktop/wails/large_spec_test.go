@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -46,5 +47,21 @@ func TestLargeSpecsAreListedAndRead(t *testing.T) {
 	}
 	if info := NewSpecStartService(ws).Inspect(large); info.Error != "" || info.Operations != 1 {
 		t.Errorf("start from a spec: %+v", info)
+	}
+}
+
+func TestSpecListSaysHowManyAreLeftOut(t *testing.T) {
+	root := t.TempDir()
+	for i := 0; i < maxListedSpecs+3; i++ {
+		p := filepath.Join(root, fmt.Sprintf("spec-%04d.yaml", i))
+		if err := os.WriteFile(p, []byte("openapi: 3.0.3\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ws := NewWorkspaceService()
+	ws.workspacePath = root
+	ctx := NewConformanceService(ws, nil).GetConformContext()
+	if len(ctx.Specs) != maxListedSpecs || ctx.SpecsLeftOut != 3 {
+		t.Errorf("listed %d, left out %d", len(ctx.Specs), ctx.SpecsLeftOut)
 	}
 }

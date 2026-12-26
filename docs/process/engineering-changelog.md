@@ -2743,3 +2743,9 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 ## 2026-12-25: Release 0.30.0 prepared
 
 Version, release notes and published pictures. The picture scripts were updated for the new screens (Tools menu, spec form, folded Check Conformance).
+
+## 2026-12-26: The spec list no longer drops files without a word (B-236)
+
+A workspace's spec list stopped at 40 files in path order, so a spec sorted late (`specs/ok.yaml` beside the sandbox's other specs) was missing from Check Conformance and Spec Report. It now lists up to 500 and says how many more there are. The CLI Command Builder's file list has the higher limit but no note.
+
+**What guards it.** `large_spec_test.go`, `ConformanceTab.test.tsx`.

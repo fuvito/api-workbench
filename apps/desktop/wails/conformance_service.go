@@ -73,6 +73,8 @@ type ConformContextIO struct {
 	Environments []CliFileIO `json:"environments"`
 	// SpecsTooLarge are the workspace specs left out of Specs because of their size.
 	SpecsTooLarge []string `json:"specsTooLarge"`
+	// SpecsLeftOut counts the specs left out of Specs because the list is full.
+	SpecsLeftOut int `json:"specsLeftOut"`
 	// ActiveEnvironment is the file "Active environment" refers to ("" when none is selected), so
 	// the page can put it in a command line.
 	ActiveEnvironment string `json:"activeEnvironment"`
@@ -211,7 +213,7 @@ func (s *ConformanceService) GetConformContext() ConformContextIO {
 	ws := s.ws.GetWorkspacePath()
 	out := ConformContextIO{Workspace: ws, Specs: []CliFileIO{}, SpecsTooLarge: []string{}, Environments: []CliFileIO{}, Scenarios: []CliFileIO{}, Baselines: []CliFileIO{}, ActiveEnvironment: s.ws.activeEnvPath, ProjectDefaults: projectDefaults(ws)}
 	if ws != "" {
-		out.Specs, out.SpecsTooLarge = findSpecs(ws)
+		out.Specs, out.SpecsTooLarge, out.SpecsLeftOut = findSpecs(ws)
 		out.Environments = listFiles(ws, "environments")
 		out.Scenarios = listFiles(ws, "scenarios")
 		out.Baselines = findBaselines(ws)

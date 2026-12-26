@@ -403,7 +403,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             {ctx.specs.length === 0 && (
               <p className="text-caption text-[var(--color-muted-foreground)]">No OpenAPI spec was found in this workspace. Import one from the Requests panel.</p>
             )}
-            <LargeSpecsNote names={ctx.specsTooLarge} />
+            <LargeSpecsNote names={ctx.specsTooLarge} leftOut={ctx.specsLeftOut} />
             {info?.error && <p role="alert" className="text-caption text-red-400">{info.error}</p>}
             {specPath && onOpenSpecReport && (
               <button type="button" onClick={() => onOpenSpecReport(specPath)} className="self-start text-caption underline text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">

@@ -189,7 +189,7 @@ func (s *CliBuilderService) GetCliContext() CliContextIO {
 	ctx.Scenarios = listFiles(ws, "scenarios")
 	ctx.ScenarioFolders = scenarioFolders(ws)
 	ctx.Environments = listFiles(ws, "environments")
-	ctx.Specs, _ = findSpecs(ws)
+	ctx.Specs, _, _ = findSpecs(ws)
 	ctx.Requests = listFiles(ws, "requests")
 	return ctx
 }
@@ -344,6 +344,8 @@ func scenarioFolders(workspace string) []CliFileIO {
 	return out
 }
 
+const maxListedSpecs = 500
+
 var dataExts = map[string]bool{".yaml": true, ".yml": true, ".json": true}
 
 // listFiles returns the YAML/JSON files under workspace/sub (recursively), sorted.
@@ -365,9 +367,10 @@ var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true,
 
 // findSpecs finds OpenAPI / Swagger documents in the workspace by looking at the start of
 // each YAML/JSON file. It stays shallow and bounded so a large repository does not stall the UI.
-// A spec too large to be read is named in tooLarge, so that it does not go missing without a word.
-func findSpecs(workspace string) (out []CliFileIO, tooLarge []string) {
-	const maxDepth, maxFiles, sniff = 4, 40, 4096
+// A spec too large to be read is named in tooLarge, and those past maxListedSpecs are counted in
+// leftOut, so that none goes missing without a word.
+func findSpecs(workspace string) (out []CliFileIO, tooLarge []string, leftOut int) {
+	const maxDepth, sniff = 4, 4096
 	out, tooLarge = []CliFileIO{}, []string{}
 	_ = filepath.WalkDir(workspace, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -379,7 +382,7 @@ func findSpecs(workspace string) (out []CliFileIO, tooLarge []string) {
 			}
 			return nil
 		}
-		if len(out) >= maxFiles || !dataExts[strings.ToLower(filepath.Ext(path))] {
+		if !dataExts[strings.ToLower(filepath.Ext(path))] {
 			return nil
 		}
 		info, err := d.Info()
@@ -398,6 +401,8 @@ func findSpecs(workspace string) (out []CliFileIO, tooLarge []string) {
 			strings.Contains(head, "swagger:") || strings.Contains(head, `"swagger"`) {
 			if info.Size() > startspec.MaxSpecBytes {
 				tooLarge = append(tooLarge, relLabel(workspace, path))
+			} else if len(out) >= maxListedSpecs {
+				leftOut++
 			} else {
 				out = append(out, CliFileIO{Path: path, Label: relLabel(workspace, path)})
 			}
@@ -405,7 +410,7 @@ func findSpecs(workspace string) (out []CliFileIO, tooLarge []string) {
 		return nil
 	})
 	sort.Slice(out, func(i, j int) bool { return out[i].Label < out[j].Label })
-	return out, tooLarge
+	return out, tooLarge, leftOut
 }
 
 func relLabel(base, path string) string {
