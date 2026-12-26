@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Terminal, Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls, sectionCaptionCls } from '@/lib/styles'
+import { buttonCls, inputCls, sectionCaptionCls } from '@/lib/styles'
 import { splitHelp } from '@/lib/helpText'
 import { groupBySection } from '@/lib/cliSections'
 import {
@@ -32,8 +32,7 @@ function defaultShell(): CliShell {
   return typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('win') ? 'powershell' : 'bash'
 }
 
-const inputClass =
-  'w-full rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-1 text-xs text-[var(--color-foreground)] outline-none focus:border-[var(--color-accent)]'
+const inputClass = cn(inputCls, 'w-full px-2 py-1')
 
 function MessageLine({ m }: { m: CliMessage }) {
   const Icon = m.severity === 'error' ? XCircle : m.severity === 'warning' ? AlertTriangle : CheckCircle2

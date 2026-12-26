@@ -10,10 +10,9 @@ import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/
 import { FindingView } from '@/components/FindingView'
 import type { ConformSummary } from '@/components/ConformanceSidebarPanel'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
-import { primaryButtonCls, badgeCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls } from '@/lib/styles'
 
-const inputClass =
-  'w-full rounded border border-[var(--color-border)] bg-[var(--color-background)] px-2 py-1 text-xs text-[var(--color-foreground)] outline-none focus:border-[var(--color-accent)]'
+const inputClass = cn(inputCls, 'w-full px-2 py-1')
 
 function Tile({ label, value, total, tone }: { label: string; value: number; total: number; tone: 'neutral' | 'good' | 'bad' | 'warn' }) {
   const active = value > 0

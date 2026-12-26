@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download, FileSearch, Loader2 } from 'lucide-react'
-import { getConformContext, getSpecReport, exportSpecReport, pickSpecFile, saveContentToFile } from '@/lib/bridge'
-import type { CliFile, SpecReport, SpecSource } from '@/lib/bridge'
+import { getSpecReport, exportSpecReport, saveContentToFile } from '@/lib/bridge'
+import type { SpecReport, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls } from '@/lib/styles'
-import { LargeSpecsNote } from './LargeSpecsNote'
 import { SpecPageFinder } from './SpecPageFinder'
+import { SpecReadSummary, SpecSourceForm, specButton as button, useSpecSource } from './SpecSourceForm'
+import type { SpecRequest } from './SpecSourceForm'
 
 /** A spec another page asks this one to report on. A new id asks again. */
-export type SpecReportRequest = SpecSource & { id: number; /** Only choose the spec, as the sidebar does: the page reads it when asked */ select?: boolean }
+export type SpecReportRequest = SpecRequest
 
 type Props = {
   workspacePath?: string
@@ -24,44 +24,14 @@ const DOWNLOADS = [
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-const field = 'rounded bg-[var(--color-section)] px-2 py-1'
-const button = cn(baseButtonCls, 'px-2 py-1')
-
 export function SpecReportTab({ workspacePath = '', request, onSelectionChange }: Props) {
-  const [specs, setSpecs] = useState<CliFile[]>([])
-  const [tooLarge, setTooLarge] = useState<string[]>([])
-  const [typed, setTyped] = useState('')
-  // the workspace spec chosen in the list or the sidebar: it is read when the button is pressed
-  const [choice, setChoice] = useState('')
   // a new object for each request, so asking again reads the spec again
   const [source, setSource] = useState<SpecSource | null>(null)
   const [report, setReport] = useState<SpecReport | null>(null)
   const [error, setError] = useState('')
   const [changing, setChanging] = useState(false)
-
-  const readSpecs = useCallback(() => {
-    getConformContext().then(c => { setSpecs(c.specs); setTooLarge(c.specsTooLarge ?? []) }).catch(() => setSpecs([]))
-  }, [])
-  useEffect(() => { readSpecs() }, [workspacePath, readSpecs])
-
-  useEffect(() => {
-    if (!request) return
-    setTyped('')
-    if (request.select) {
-      setChoice(request.specPath ?? '')
-      setSource(null)
-      return
-    }
-    setChoice(request.specPath ?? '')
-    setSource({ specPath: request.specPath, scenarioPath: request.scenarioPath })
-  }, [request?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const chosen = specs.some(f => f.path === choice) ? choice : ''
-  // an address or file typed wins over the list: it is what the button reads
-  const toRead = typed.trim() || chosen
+  const spec = useSpecSource({ workspacePath, request, onSelectionChange, onAsk: setSource, onError: setError })
   const folded = !!report && !changing
-  const readLabel = typed.trim() || (specs.find(f => f.path === chosen)?.label ?? chosen)
-  useEffect(() => { onSelectionChange?.(chosen) }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setReport(null)
@@ -73,20 +43,6 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
       .catch(e => { if (current) setError(String(e)) })
     return () => { current = false }
   }, [source])
-
-  async function browse() {
-    try {
-      const picked = await pickSpecFile()
-      if (picked.error) setError(picked.error)
-      else if (picked.path) {
-        setTyped(picked.path)
-        setChoice('')
-        setSource(null)
-      }
-    } catch (e) {
-      setError(String(e))
-    }
-  }
 
   async function download(item: typeof DOWNLOADS[number]) {
     if (!source) return
@@ -100,6 +56,8 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
     }
   }
 
+  const verdictBad = !!report && (!report.loads || report.errors > 0)
+
   return (
     <div data-testid="spec-report-page" className="flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2">
@@ -108,94 +66,60 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
           Spec Report
         </h1>
         <p className="mt-0.5 text-xs text-[var(--color-muted-foreground)]">
-          What is wrong, doubtful or worth a look in an OpenAPI document. Nothing is sent to the API it describes; to check
-          that an API behaves as its spec says, use Check Conformance.
+          What is wrong or doubtful in an OpenAPI document. Nothing is sent to the API it describes.
         </p>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">
-        {!folded && (
-        <form className="shrink-0 flex flex-col gap-3 max-w-3xl" onSubmit={e => { e.preventDefault(); if (toRead) setSource({ specPath: toRead }) }}>
-          <label className="flex flex-col gap-1">
-            <span className="font-medium">Spec in this workspace</span>
-            <select
-              value={chosen}
-              onFocus={readSpecs}
-              onChange={e => { setTyped(''); setChoice(e.target.value); setSource(null) }}
-              className={field}
-            >
-              <option value="">{specs.length === 0 ? 'No spec found in the workspace' : 'Choose a spec…'}</option>
-              {specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
-            </select>
-          </label>
-          <LargeSpecsNote names={tooLarge} />
-          <div className="flex flex-col gap-1">
-            <label htmlFor="spec-report-address" className="font-medium">Or any spec, by address or file</label>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                id="spec-report-address"
-                value={typed}
-                onChange={e => { setTyped(e.target.value); setChoice(''); setSource(null) }}
-                placeholder="https://example.com/openapi.json, or choose a file"
-                className={cn(field, 'flex-1 min-w-[12rem] font-mono')}
-              />
-              <button type="button" onClick={() => void browse()} className={button}>Browse…</button>
-            </div>
-            <span className="text-caption text-[var(--color-muted-foreground)]">Up to 64 MB. A workspace is not needed. Nothing is read until you press the button.</span>
-          </div>
-          <div>
-            <button type="submit" disabled={!toRead} className={cn(button, 'font-medium')}>Show report</button>
-          </div>
-        </form>
-        )}
-        {folded && (
-          <div data-testid="spec-read-summary" className="shrink-0 flex flex-wrap items-center gap-2">
-            <span className="font-mono break-all">{readLabel}</span>
-            <button type="button" onClick={() => { if (toRead) setSource({ specPath: toRead }) }} className={cn(button, 'font-medium')}>Show report again</button>
-            <button type="button" onClick={() => setChanging(true)} className={button}>Change spec</button>
-          </div>
-        )}
+        {!folded && <SpecSourceForm label="Spec to report on" idPrefix="spec-report" submitLabel="Show report" source={spec} onSubmit={() => setSource({ specPath: spec.toRead })} />}
+        {folded && <SpecReadSummary label={spec.readLabel} again="Show report again" onAgain={() => setSource({ specPath: spec.toRead })} onChange={() => setChanging(true)} />}
 
         {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
-        <SpecPageFinder address={typed} error={error} onChoose={address => { setTyped(address); setChoice(''); setSource(null); setError('') }} />
+        {spec.where === 'address' && (
+          <SpecPageFinder address={spec.typed} error={error} onChoose={address => { spec.setTyped(address); setError('') }} />
+        )}
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
         {report && (
-          <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <p data-testid="spec-report-verdict" className={cn('flex-1 min-w-[16rem] font-semibold text-sm', !report.loads || report.errors > 0 ? 'text-red-400' : 'text-emerald-400')}>
+          <section data-testid="spec-report-result" aria-label="Result" className="flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
+            <div className={cn('flex flex-wrap items-center gap-2 px-4 py-3 border-l-4', verdictBad ? 'border-l-red-400 bg-red-400/10' : 'border-l-emerald-400 bg-emerald-400/10')}>
+              <p data-testid="spec-report-verdict" className={cn('flex-1 min-w-[12rem] font-semibold text-sm', verdictBad ? 'text-red-400' : 'text-emerald-400')}>
                 {!report.loads ? 'The spec does not load' : report.errors > 0 ? 'The spec loads, with errors' : 'The spec loads'}
                 : {plural(report.errors, 'error')}, {plural(report.warnings, 'warning')}{report.possible > 0 && `, ${plural(report.possible, 'possible problem')}`}
               </p>
-              {DOWNLOADS.map(item => (
-                <button key={item.format} type="button" onClick={() => void download(item)} className={cn(button, 'flex items-center gap-1.5')}>
-                  <Download size={12} aria-hidden /> {item.label}
-                </button>
-              ))}
+              <div className="flex gap-2 shrink-0">
+                {DOWNLOADS.map(item => (
+                  <button key={item.format} type="button" onClick={() => void download(item)} className={cn(button, 'flex items-center gap-1.5 whitespace-nowrap')}>
+                    <Download size={12} aria-hidden /> {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="font-mono text-[var(--color-muted-foreground)] break-all">{report.source}</p>
-            {!report.loads && <p className="text-[var(--color-muted-foreground)]">These were found in one pass; there may be more. Correct them and read the report again.</p>}
-            <p className="text-[var(--color-muted-foreground)]">A line number is where the operation, path or component starts.</p>
-            {report.possible > 0 && <p className="text-sky-400">Possible problems may or may not be errors: they are often intended, and they change neither the verdict nor an exit code.</p>}
-            {report.groups.map(g => (
-              <details key={report.source + g.severity + g.check} open={g.severity === 'error'} className="rounded bg-[var(--color-section)] px-4 py-3">
-                <summary className="cursor-pointer font-medium">
-                  <span className={g.severity === 'error' ? 'text-red-400' : g.severity === 'possible' ? 'text-sky-400' : 'text-amber-400'}>{plural(g.total, g.severity === 'possible' ? 'possible problem' : g.severity)}</span>
-                  <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}
-                </summary>
-                <p className="mt-1 text-[var(--color-muted-foreground)]">Why: {g.why}{g.fix && ` Fix: ${g.fix}`}</p>
-                <ul className="mt-2 flex flex-col gap-1.5">
-                  {g.items.map((i, k) => (
-                    <li key={k} className="break-words">
-                      {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
-                      {i.what}
-                      {!g.fix && <span className="block text-[var(--color-muted-foreground)]">Fix: {i.fix}</span>}
-                    </li>
-                  ))}
-                </ul>
-                {g.total > g.items.length && <p className="mt-2 text-amber-400">{g.total - g.items.length} more are in the downloaded report.</p>}
-              </details>
-            ))}
-          </div>
+            <div className="flex flex-col gap-3 px-4 py-4">
+              <p className="font-mono text-[var(--color-muted-foreground)] break-all">{report.source}</p>
+              {!report.loads && <p className="text-[var(--color-muted-foreground)]">These were found in one pass; there may be more. Correct them and read the report again.</p>}
+              {report.possible > 0 && <p className="text-sky-400">Possible problems may or may not be errors: they are often intended, and they change neither the verdict nor an exit code.</p>}
+              {report.groups.map(g => (
+                <details key={report.source + g.severity + g.check} open={g.severity === 'error'} className="rounded border border-[var(--color-border)] bg-[var(--color-section)] px-4 py-3">
+                  <summary className="cursor-pointer font-medium">
+                    <span className={g.severity === 'error' ? 'text-red-400' : g.severity === 'possible' ? 'text-sky-400' : 'text-amber-400'}>{plural(g.total, g.severity === 'possible' ? 'possible problem' : g.severity)}</span>
+                    <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}
+                  </summary>
+                  <p className="mt-1 text-[var(--color-muted-foreground)]">Why: {g.why}{g.fix && ` Fix: ${g.fix}`}</p>
+                  <ul className="mt-2 flex flex-col gap-1.5">
+                    {g.items.map((i, k) => (
+                      <li key={k} className="break-words">
+                        {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
+                        {i.what}
+                        {!g.fix && <span className="block text-[var(--color-muted-foreground)]">Fix: {i.fix}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                  {g.total > g.items.length && <p className="mt-2 text-amber-400">{g.total - g.items.length} more are in the downloaded report.</p>}
+                </details>
+              ))}
+              <p className="text-caption text-[var(--color-muted-foreground)]">A line number is where the operation, path or component starts.</p>
+            </div>
+          </section>
         )}
       </div>
     </div>

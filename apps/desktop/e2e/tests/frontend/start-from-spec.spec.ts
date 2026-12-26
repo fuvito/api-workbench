@@ -10,6 +10,7 @@ test.describe('Start from a spec', () => {
     const dialog = page.getByRole('dialog', { name: 'Start from a spec' })
     await expect(dialog).toBeVisible()
 
+    await dialog.getByRole('radio', { name: 'File on disk' }).click()
     await dialog.getByRole('button', { name: /Choose file/ }).click()
     await expect(dialog.getByTestId('spec-info')).toContainText('40 operations, 22 of them reading')
     await dialog.getByRole('button', { name: /Choose folder/ }).click()
