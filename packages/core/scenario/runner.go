@@ -88,6 +88,9 @@ type Result struct {
 	ToolVersion string
 	// HasSpec says that the run had a spec to compare responses with.
 	HasSpec bool
+	// UncheckedPatterns is how many "pattern" rules of that spec could not be read, so nothing was compared
+	// with them.
+	UncheckedPatterns int
 	// SetupError is set when the scenario could not start because a variable or function in it
 	// failed (an unknown function, a bad argument, …); no step was sent.
 	SetupError string
@@ -145,6 +148,9 @@ func (r *Runner) RunFrom(ctx context.Context, s *domain.Scenario, env *domain.En
 		Secrets:   variables.SecretValues(env),
 		Names:     variableNames(s, env),
 		HasSpec:   r.spec != nil,
+	}
+	if r.spec != nil {
+		result.UncheckedPatterns = len(r.spec.UncheckedPatterns())
 	}
 
 	eng := r.engine

@@ -80,7 +80,7 @@ describe('ConformanceTab', () => {
   it('keeps the totals and the export button in the Summary panel, not in the report', async () => {
     await chooseSpec()
     const summary = screen.getByRole('region', { name: 'Summary' })
-    expect(within(summary).getByRole('button', { name: /Export report/ })).toBeDisabled()
+    expect(within(summary).queryByRole('button', { name: /Export report/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     await screen.findByRole('region', { name: 'Conformance results' })
     for (const label of ['Covered', 'Not covered', 'Passing', 'Failing']) expect(within(summary).getByText(label)).toBeInTheDocument()
@@ -837,7 +837,7 @@ describe('baselines', () => {
 
   it('records the run as a baseline, asking first before replacing one', async () => {
     await chooseSpec()
-    expect(screen.getByRole('button', { name: 'Record as baseline' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Record as baseline' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     await screen.findByTestId('conform-headline')
     fireEvent.click(screen.getByRole('button', { name: 'Record as baseline' }))

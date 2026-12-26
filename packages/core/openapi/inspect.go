@@ -151,6 +151,12 @@ func validationFaults(data []byte) (issues []SpecIssue, doc *openapi3.T) {
 			issues = []SpecIssue{refusal(fmt.Sprintf("the document could not be examined further: %v", p))}
 		}
 	}()
+	for _, p := range dropUnreadablePatterns(doc) {
+		issues = append(issues, SpecIssue{Check: "CS-SPEC-011", Severity: SpecWarning, Where: p.Where, Operation: p.Operation,
+			What: redact.Credentials(fmt.Sprintf("%s: pattern %q is not checked", p.Where, p.Pattern)),
+			Why:  "Clear Signal cannot read this regular expression (for example a lookbehind), so no value is compared with it. The spec is not at fault and still loads.",
+			Fix:  "Nothing to do for other tools. To have it checked here, write the pattern without lookarounds and backreferences."})
+	}
 	restore := setAsideNonJSONExamples(doc)
 	defer restore()
 	all := messages(doc.Validate(context.Background(), openapi3.EnableMultiError()))

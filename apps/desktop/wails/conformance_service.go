@@ -580,6 +580,9 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	for _, ref := range variables.MissingEnv(env) {
 		res.Warnings = append(res.Warnings, variables.EnvRefMessage(ref))
 	}
+	if line := openapi.UncheckedPatternsLine(len(spec.UncheckedPatterns())); line != "" {
+		res.Warnings = append(res.Warnings, line)
+	}
 	if out.NothingSelected != "" {
 		res.Warnings = append(res.Warnings, "Nothing was checked: "+out.NothingSelected)
 	}

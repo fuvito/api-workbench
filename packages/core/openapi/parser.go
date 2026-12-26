@@ -22,6 +22,8 @@ type Spec struct {
 	// acceptHarmlessFaults).
 	ignoredExample string
 	twinPaths      [][2]string
+	// uncheckedPatterns are the patterns taken out of doc because Go cannot read them
+	uncheckedPatterns []UncheckedPattern
 }
 
 // IgnoredExampleProblem is empty unless the spec has an example or default that does not fit its schema; then
@@ -67,6 +69,7 @@ func ParseBytes(data []byte, format string) (*Spec, error) {
 		return nil, fmt.Errorf("loading spec: %w", explainExternalRef(err))
 	}
 
+	unchecked := dropUnreadablePatterns(doc)
 	restore := setAsideNonJSONExamples(doc)
 	err = doc.Validate(context.Background())
 	var ignored string
@@ -79,7 +82,7 @@ func ParseBytes(data []byte, format string) (*Spec, error) {
 		return nil, fmt.Errorf("invalid OpenAPI spec: %w", err)
 	}
 
-	return &Spec{doc: doc, ignoredExample: ignored, twinPaths: twins}, nil
+	return &Spec{doc: doc, ignoredExample: ignored, twinPaths: twins, uncheckedPatterns: unchecked}, nil
 }
 
 // Document is the parsed OpenAPI document, for packages that read the spec itself (such as the

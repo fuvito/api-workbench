@@ -44,6 +44,8 @@ type JSONReport struct {
 	// SpecUsed says whether there was a spec to compare responses with; without one only the
 	// assertions were checked.
 	SpecUsed bool `json:"specUsed"`
+	// UncheckedPatterns is how many "pattern" rules of the spec could not be read and were not checked.
+	UncheckedPatterns int `json:"uncheckedPatterns,omitempty"`
 
 	Scenario   string                `json:"scenario"`
 	Passed     bool                  `json:"passed"`
@@ -147,10 +149,12 @@ func JSON(result *scenario.Result) ([]byte, error) {
 			Total: passedSteps + failedSteps + skippedSteps, Passed: passedSteps, Failed: failedSteps,
 			Skipped: skippedSteps, NotCompared: notCompared,
 		},
-		Scenario:   result.Scenario.Title,
-		Passed:     result.Passed && !result.NothingChecked(),
-		SpecUsed:   result.HasSpec,
-		DurationMs: result.Duration.Milliseconds(),
+		Scenario: result.Scenario.Title,
+		Passed:   result.Passed && !result.NothingChecked(),
+		SpecUsed: result.HasSpec,
+
+		UncheckedPatterns: result.UncheckedPatterns,
+		DurationMs:        result.Duration.Milliseconds(),
 	}
 
 	if result.UsedRandomness {
