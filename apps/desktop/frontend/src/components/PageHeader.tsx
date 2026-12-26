@@ -6,7 +6,7 @@ export function PageHeader({ title, children }: { title: ReactNode; children: Re
   return (
     <>
       <h1 className={pageTitleCls}>{title}</h1>
-      <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">{children}</p>
+      <p className="mt-1 text-sm text-[var(--color-muted-foreground)] [@media(max-height:700px)]:hidden">{children}</p>
     </>
   )
 }

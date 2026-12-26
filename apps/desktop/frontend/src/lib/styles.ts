@@ -22,7 +22,7 @@ export const primaryButtonCls =
   'disabled:opacity-40 disabled:cursor-not-allowed transition-opacity'
 
 // The headline of a main page, and of a result that is the answer of a page.
-export const pageTitleTextCls = 'text-2xl font-bold tracking-tight'
+export const pageTitleTextCls = 'text-2xl font-bold tracking-tight [@media(max-height:700px)]:text-lg'
 export const pageTitleCls = pageTitleTextCls + ' text-[var(--color-foreground)]'
 
 // Side panel titles. A title that switches views (Requests / History) is a tab. A panel with one title

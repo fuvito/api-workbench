@@ -81,7 +81,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
   return (
     <div data-testid="settings-page" className="flex flex-col h-full overflow-auto px-6 py-4">
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0">
-        <div className="shrink-0 px-5 pb-3 [&>p]:[@media(max-height:700px)]:hidden">
+        <div className="shrink-0 px-5 pb-3 [@media(max-height:700px)]:hidden">
           <PageHeader title="Set up Clear Signal">Choose how the app looks and behaves, then save.</PageHeader>
         </div>
         {/* Body: the groups are listed in the side panel; this is the chosen group */}
