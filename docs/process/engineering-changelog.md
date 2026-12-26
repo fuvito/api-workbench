@@ -2749,3 +2749,11 @@ Version, release notes and published pictures. The picture scripts were updated 
 A workspace's spec list stopped at 40 files in path order, so a spec sorted late (`specs/ok.yaml` beside the sandbox's other specs) was missing from Check Conformance and Spec Report. It now lists up to 500 and says how many more there are. The CLI Command Builder's file list has the higher limit but no note.
 
 **What guards it.** `large_spec_test.go`, `ConformanceTab.test.tsx`.
+
+## 2026-12-26: Skipped patterns reach conformance JUnit and GitHub annotations; flaky network test (B-235)
+
+`clrsig conform --format junit` and `--format github`, and `run --format github`, said nothing about a pattern that could not be read (CS-SPEC-011), so a pipeline reading only those could miss it. JUnit now has a skipped case "patterns not checked" (the test count goes up by one in that situation only), GitHub a warning. In `TestExplainRealNetworkErrors` a server started after the "nobody listening" one was closed could be given its port.
+
+**What guards it.** `unchecked_pattern_test.go`.
+
+Also: the search for a spec behind a page no longer requests the page a second time when a script names it (`discover_test.go`). Checked against real sites the same day: GitHub's 3.0 and 3.1 specs load; a Swashbuckle page's spec is found; pages that build the address in script (the Swagger Petstore) are not, by design. OpenAI's 3.1 spec does not load (B-237).

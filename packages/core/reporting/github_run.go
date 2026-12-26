@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/fuvito/api-workbench/packages/core/conformance"
+	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/scenario"
 )
 
@@ -53,6 +54,9 @@ func RunGitHub(runs []GitHubRun) string {
 		}
 		if r.NothingChecked() {
 			annotate("warning", run.File, 0, name, "NOTHING CHECKED: no step of this scenario was run, so it proves nothing.")
+		}
+		if line := openapi.UncheckedPatternsLine(r.UncheckedPatterns); line != "" {
+			annotate("warning", run.File, 0, "CS-SPEC-011 "+name, line)
 		}
 		if r.SetupError != "" {
 			annotate("error", run.File, 0, name, "The scenario could not start: "+x.text(r.SetupError))

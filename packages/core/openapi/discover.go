@@ -102,6 +102,8 @@ func FindSpecCandidates(ctx context.Context, client *http.Client, pageAddress st
 		return f.result(), nil
 	}
 	f.host = final.Host
+	// A script that names the page itself must not have it fetched again.
+	f.seen = map[string]bool{page.String(): true, final.String(): true}
 	pageText := string(body)
 
 	var named []string // addresses the page or its scripts name, in the order read

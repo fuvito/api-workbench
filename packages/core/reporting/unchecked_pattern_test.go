@@ -28,4 +28,17 @@ func TestReportsSayThatAPatternWasNotChecked(t *testing.T) {
 	if err != nil || !strings.Contains(string(data), `"uncheckedPatterns": 2`) {
 		t.Errorf("check json: %v %s", err, data)
 	}
+	xmlDoc, err := ConformJUnit(check, nil)
+	if err != nil || !strings.Contains(string(xmlDoc), `name="patterns not checked"`) || !strings.Contains(string(xmlDoc), want) {
+		t.Errorf("check junit: %v %s", err, xmlDoc)
+	}
+	if out := ConformGitHub(check, nil, nil); !strings.Contains(out, "::warning title=CS-SPEC-011::") || !strings.Contains(out, want) {
+		t.Errorf("check annotations: %s", out)
+	}
+	if out := RunGitHub([]GitHubRun{{Result: run, File: "s.yaml"}}); !strings.Contains(out, "::warning file=s.yaml,title=CS-SPEC-011") || !strings.Contains(out, want) {
+		t.Errorf("run annotations: %s", out)
+	}
+	if out := ConformGitHub(&conformance.ConformResult{SpecTitle: "T"}, nil, nil); strings.Contains(out, "CS-SPEC-011") {
+		t.Errorf("warned with every pattern read: %s", out)
+	}
 }

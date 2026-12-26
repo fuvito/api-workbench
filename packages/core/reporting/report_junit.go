@@ -295,6 +295,15 @@ func ConformJUnit(result *conformance.ConformResult, neg *conformance.NegativeRe
 	if line := result.Filters.Line(); line != "" {
 		suite.Properties = &jUnitProperties{Property: []jUnitProperty{{Name: "filters", Value: x.text(line)}}}
 	}
+	// CI views seldom show properties, so a skipped rule is also a skipped case of its own.
+	if line := openapi.UncheckedPatternsLine(result.UncheckedPatterns); line != "" {
+		if suite.Properties == nil {
+			suite.Properties = &jUnitProperties{}
+		}
+		suite.Properties.Property = append(suite.Properties.Property, jUnitProperty{Name: "spec", Value: line})
+		suite.Tests++
+		suite.Cases = append(suite.Cases, jUnitCase{Name: "patterns not checked", ClassName: result.SpecTitle, Time: secStr(0), Skipped: &struct{}{}, SystemOut: line})
+	}
 
 	report := jUnitTestSuites{
 		Name:       result.SpecTitle,

@@ -26,8 +26,6 @@ func failing(t *testing.T, ctx context.Context, url string, timeout time.Duratio
 // The errors come from real connections, so that a change in how Go or the system words or types
 // them is noticed.
 func TestExplainRealNetworkErrors(t *testing.T) {
-	closed := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
-	closed.Close()
 	plain := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
 	defer plain.Close()
 	untrusted := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
@@ -44,6 +42,9 @@ func TestExplainRealNetworkErrors(t *testing.T) {
 	}))
 	defer slow.Close()
 	defer close(release)
+	// Closed after the others have started, so that none of them can be given its port.
+	closed := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	closed.Close()
 
 	for name, c := range map[string]struct {
 		url     string

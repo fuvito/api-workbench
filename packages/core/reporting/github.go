@@ -6,6 +6,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/conformance"
+	"github.com/fuvito/api-workbench/packages/core/openapi"
 )
 
 // Locator says where an annotation for an operation points: a file (relative to the repository,
@@ -86,6 +87,10 @@ func ConformGitHub(result *conformance.ConformResult, neg *conformance.NegativeR
 			}
 			annotate(level, file, line, strings.TrimSpace(id+" "+p.Method+" "+p.Path), msg)
 		}
+	}
+
+	if line := openapi.UncheckedPatternsLine(result.UncheckedPatterns); line != "" {
+		annotate("warning", "", 0, "CS-SPEC-011", line)
 	}
 
 	passed, failed, notSent, skipped := conformCounts(result)

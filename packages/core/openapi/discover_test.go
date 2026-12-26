@@ -234,3 +234,22 @@ func TestARedirectOffTheHostIsShownAsAnotherHost(t *testing.T) {
 		t.Errorf("%+v", d.Candidates)
 	}
 }
+
+func TestFindSpecCandidatesDoesNotFetchThePageTwice(t *testing.T) {
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		hits++
+		_, _ = w.Write([]byte(`<html><script>ui({ url: "/" })</script></html>`))
+	}))
+	defer srv.Close()
+	if _, err := FindSpecCandidates(context.Background(), nil, srv.URL+"/"); err != nil {
+		t.Fatal(err)
+	}
+	if hits != 1 {
+		t.Errorf("the page was fetched %d times", hits)
+	}
+}
