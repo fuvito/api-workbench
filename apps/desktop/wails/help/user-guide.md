@@ -1,6 +1,6 @@
 # Clear Signal User Guide
 
-**Version:** 0.29.0
+**Version:** 0.30.0
 
 ---
 
@@ -696,7 +696,7 @@ The tab refreshes automatically whenever you switch to it and after any scenario
 
 ### The Check Conformance page
 
-Open it from **Check Conformance** (shield icon) in the Activity Rail. Spec Conformance without a terminal: choose a spec, a base URL (it starts as the spec's first server) and an environment, then **Run conformance check**. Every operation is called once and its response is checked against the spec. The Summary panel on the right holds **Export report** and the four totals (Covered, Not covered, Passing, Failing). An operation whose request still has a `{{placeholder}}` with no value is not sent: it shows as **NOT SENT**, is counted under Not covered, never as Passing, the headline says "N could not be checked", and a **Missing values** box lists every name once with a button that adds them to *Variable overrides*. **After a run** the form folds into one line (spec, environment, address, and whether writes are on) with **Change what is checked**, and **Run again** repeats the run. Each failure is one line in the list: its status, the operation and the first thing wrong. Click a line to open its full explanation (expected, got, where, why, fix) beside the list; the verdict, every failing line, the counts and the warnings are always on the page.
+Open it from **Check Conformance** (shield icon) in the Activity Rail. Spec Conformance without a terminal: choose a spec, a base URL (it starts as the spec's first server) and an environment, then **Run conformance check**. Every operation is called once and its response is checked against the spec. After a run, the Summary panel on the right holds **Export report**, **Record as baseline** and the four totals (Covered, Not covered, Passing, Failing). An operation whose request still has a `{{placeholder}}` with no value is not sent: it shows as **NOT SENT**, is counted under Not covered, never as Passing, the headline says "N could not be checked", and a **Missing values** box lists every name once with a button that adds them to *Variable overrides*. **After a run** the form folds into one line (spec, environment, address, and whether writes are on) with **Change what is checked**, and **Run again** repeats the run. Each failure is one line in the list: its status, the operation and the first thing wrong. Click a line to open its full explanation (expected, got, where, why, fix) beside the list; the verdict, every failing line, the counts and the warnings are always on the page.
 
 ![Check Conformance: four totals and every operation with its violations](../../../../docs/images/15-conformance-results.png)
 
@@ -724,7 +724,7 @@ You do not have to assemble a command by hand. The **CLI Command Builder** is a 
 
 ![The CLI Command Builder: the clrsig run command it built from the form, and an explanation of every part](../../../../docs/images/13-cli-builder-command.png)
 
-**Open it** from the terminal icon (**CLI Command Builder**) near the bottom of the Activity Rail, or from the terminal button in a scenario's header bar, which opens it with that scenario already chosen.
+**Open it** from **Tools → CLI Command Builder** at the bottom of the Activity Rail, or from the terminal button in a scenario's header bar, which opens it with that scenario already chosen.
 
 1. **Pick what you want to do.** The page shows the chosen command on one line; **Change command** opens the list (the sidebar lists the same commands and chooses one in one click). The list is under headings: **Run and check** (run scenarios, check an API against its OpenAPI spec, check scenario files for mistakes without sending anything), **Changes** (detect breaking changes between two specs, find which of your scenarios a spec change breaks) **Coverage** (list coverage per spec, show what your tests have not proven about one, forget what was recorded for one) and **Files and setup** (check, run, import and export a bundle; make one request file per operation of a spec; send one saved request; set up a project with `init`; get a GitHub Actions workflow; see what a command takes from the project file with `config show`; bring in a Postman or Insomnia export with `import`). At the bottom, **Also exists** lists `mcp` (lets an AI assistant use clrsig) and `telemetry` (opt in or out of usage telemetry) with what they are for and a command to copy; they have no form because there is nothing to build or check. The heading of the command you chose is open; click another heading to see its commands. The sidebar lists the same commands under the same headings.
 2. **Fill in the fields.** Each one says in plain words what it is and what is expected. Choose files from the **Workspace…** list (it shows the scenarios, environments and OpenAPI documents found in your workspace), browse for any other file, or type a path or web address. Less common options are under **More options**. Each field shows the first sentence of its explanation; **More** under it shows the rest.
@@ -1123,7 +1123,7 @@ The CLI is the natural integration point for pipelines. Build it as part of your
 The quickest route needs no Go toolchain — use the published Action:
 
 ```yaml
-- uses: fuvito/api-workbench@v0.29.0
+- uses: fuvito/api-workbench@v0.30.0
   with:
     command: conform
     spec: openapi.yaml

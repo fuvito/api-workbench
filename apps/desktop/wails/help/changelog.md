@@ -3,6 +3,16 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.30.0 — 2026-12-25
+
+- Changed, in the app: a calmer look in both themes. Panels, buttons and fields are easier to tell apart, text is larger (14 px), Spec Report, Agent Readiness and the CLI Command Builder are under **Tools** in the left bar (each can be pinned to it), Settings is a page in its own tab, and less-used actions are in **…** menus. Nothing was removed
+- Changed, in the app: Check Conformance folds its form after a run and lists one line for each failure, with the details beside the list
+- Changed, in the app: Spec Report, Agent Readiness and Start from a spec ask where the spec is (in the workspace, at a web address, or a file) and show only that field. **Browse…** is now **Choose file…**
+- New: given the address of a documentation page (Swagger UI, ReDoc), the app can look for the spec behind it and `clrsig` lists what it finds. Neither chooses for you
+- New: **Clear run log…** in the Run Log, and **Clear history…** now asks first. Coverage, Contracts, check results and your files are not touched
+- Fixed: a spec with a regular expression Go cannot read (a lookbehind, for example) is no longer refused. Only that rule is not checked (CS-SPEC-011), and results say so
+- No project file format or exit code changed. A spec that did not load before may now load and pass with those rules not compared
+
 ## 0.29.0 — 2026-12-18
 
 - New, experimental: `clrsig agent-readiness` reads an OpenAPI spec and says whether its operations are described well enough to be offered to AI agents as tools, for MCP and other tool-calling. It sends nothing and uses no language model. 22 checks (`CS-AGENT-001` to `022`) ask four questions: can an agent tell the operations apart, build a valid request, read a result and an error, and what can a call change. The verdict is not ready, needs work, or ready as far as a spec can show. Each operation gets a safety class (read-only, changes data, destructive, cannot tell), and those that change or destroy data are marked "a person should confirm". It is not part of the 1.x promise: its checks and report may change

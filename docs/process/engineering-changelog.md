@@ -2739,3 +2739,7 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What changed.** **Record as baseline** and **Export report** appear in the Summary panel only once a run has answered (before, they were there but disabled), and the text that waits there is one line. Names are unchanged.
 
 **What guards it.** `ConformanceTab.test.tsx`.
+
+## 2026-12-25: Release 0.30.0 prepared
+
+Version, release notes and published pictures. The picture scripts were updated for the new screens (Tools menu, spec form, folded Check Conformance).

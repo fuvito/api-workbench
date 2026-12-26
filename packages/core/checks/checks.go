@@ -81,6 +81,7 @@ var all = []Check{
 	{"CS-SPEC-007", "Component nothing refers to", Note, AreaSpec},
 	{"CS-SPEC-008", "Success response without a schema", Note, AreaSpec},
 	{"CS-SPEC-009", "Secured operation without a 401 or 403", Note, AreaSpec},
+	{"CS-SPEC-011", "Pattern that cannot be checked", Warning, AreaSpec},
 
 	{"CS-AGENT-001", "Generic operationId", Warning, AreaAgent},
 	{"CS-AGENT-002", "Operation without a summary", Warning, AreaAgent},
@@ -114,6 +115,7 @@ var all = []Check{
 	{"CS-NC-007", "Operation skipped by a filter or read-only", Note, AreaNotChecked},
 	{"CS-NC-008", "Response without a Content-Type", Note, AreaNotChecked},
 	{"CS-NC-009", "Declared media type without a decoder", Note, AreaNotChecked},
+	{"CS-NC-010", "Pattern that cannot be read", Note, AreaNotChecked},
 }
 
 var (
