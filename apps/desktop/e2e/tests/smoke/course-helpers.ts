@@ -38,7 +38,8 @@ export async function openOptions(page: Page) {
 
 export async function runConform(page: Page) {
   const main = page.getByRole('main')
-  await main.getByRole('button', { name: 'Run conformance check' }).click()
+  await main.getByRole('button', { name: /Run conformance check|Run again/ }).click()
+  await page.waitForTimeout(500)
   await main.getByRole('region', { name: 'Conformance results' }).waitFor({ timeout: 120_000 })
   await page.waitForTimeout(800)
 }

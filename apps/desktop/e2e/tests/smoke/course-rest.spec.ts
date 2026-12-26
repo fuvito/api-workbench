@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test'
 import { shot, openWs, conformPage, runConform, openOptions } from './course-helpers'
 
-test.describe.configure({ mode: 'serial' })
-test.setTimeout(60_000)
+test.describe.configure({ mode: "default" })
+test.use({ actionTimeout: 15_000 })
+test.setTimeout(45_000)
 const WS = 'C:/temp/course-ws'
 const top = (l: any) => l.evaluate((e: Element) => e.scrollIntoView({ block: 'start' }))
 
@@ -28,7 +29,7 @@ test('ch09 contract-fail', async ({ page }) => {
   const res = main.getByRole('region', { name: 'Conformance results' })
   await top(res.getByRole('heading').first())
   await shot(page, 'ch09-violations-first')
-  await top(res.getByRole('article', { name: /resp-001-undeclared-status/ }))
+  await res.getByRole('button', { name: /resp-001-undeclared-status/ }).click()
   await page.waitForTimeout(300)
   await shot(page, 'ch09-one-failure')
 })
@@ -52,6 +53,7 @@ test('ch10 wrong requests', async ({ page }) => {
   await dumpRes(page)
   await top(main.getByRole('region', { name: 'Conformance results' }).getByRole('heading').first())
   await shot(page, 'ch10-request-does-not-fit')
+  await main.getByRole('button', { name: 'Change what is checked' }).click()
   await main.getByRole('combobox', { name: 'Environment' }).selectOption('environments/conform-fail-missing-value.yaml')
   await runConform(page)
   await dumpRes(page)
@@ -153,7 +155,8 @@ test('ch04 environment editor', async ({ page }) => {
   await openWs(page, WS)
   await page.locator('footer select[aria-label="Environment"]').selectOption({ label: 'my-env' })
   await page.getByRole('button', { name: 'Edit environment: my-env' }).click()
-  test.setTimeout(60_000)
+  test.use({ actionTimeout: 15_000 })
+test.setTimeout(45_000)
   const dlg = page
   await dlg.locator('input[value="baseUrl"]').first().waitFor()
   for (const n of ['token', 'apiKey', 'basicPass']) {

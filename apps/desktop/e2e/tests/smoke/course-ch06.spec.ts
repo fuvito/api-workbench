@@ -28,6 +28,10 @@ test('ch06 contract validation server walkthrough', async ({ page }) => {
   await page.goto(BASE + '/')
   await page.getByRole('menubar').waitFor({ timeout: 30_000 })
 
+  await page.evaluate(async () => { try { await (window as any).go.main.ContractServerService.Stop() } catch {} })
+  await page.reload()
+  await page.getByRole('menubar').waitFor({ timeout: 30_000 })
+
   // Help → Dev Servers → Start Contract Validation Server
   await page.getByRole('menubar').getByRole('menuitem', { name: 'Help', exact: true }).click()
   const devServers = page.getByRole('menuitem', { name: 'Dev Servers' })
@@ -94,7 +98,8 @@ test('ch06 contract validation server walkthrough', async ({ page }) => {
     fs.writeFileSync(scenPath, out)
     console.log('[edit] currency assertion added to', scenPath)
   }
-  await page.locator('button[title="Refresh scenarios"]').click()
+  await page.getByRole('button', { name: /More|actions/i }).first().click()
+  await page.getByRole('menuitem', { name: 'Refresh scenarios' }).click()
   await page.getByRole('button', { name: /1-harmless-and-unnoticed/ }).click()
   await page.getByRole('option', { name: /List products/ }).waitFor({ timeout: 15_000 })
   await page.getByRole('button', { name: 'Run', exact: true }).click()
