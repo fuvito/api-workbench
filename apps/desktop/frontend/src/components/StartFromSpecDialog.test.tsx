@@ -32,14 +32,18 @@ function setup(suggestedFolder?: string) {
   render(<StartFromSpecDialog suggestedFolder={suggestedFolder} {...h} />)
   const click = async (name: RegExp | string) => { await act(async () => { fireEvent.click(screen.getByRole('button', { name })) }) }
   const type = (label: RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
-  return { ...h, click, type }
+  const pickFile = async () => {
+    fireEvent.click(screen.getByRole('radio', { name: 'File on disk' }))
+    await click(/Choose file/)
+  }
+  return { ...h, click, type, pickFile }
 }
 
 describe('StartFromSpecDialog', () => {
   it('goes from a spec file to a workspace, writing nothing before Create', async () => {
     const d = setup()
     expect(screen.getByRole('button', { name: 'Preview' })).toBeDisabled()
-    await d.click(/Choose file/)
+    await d.pickFile()
     expect(b.inspectStartSpec).toHaveBeenCalledWith('/downloads/pets.yaml')
     expect(screen.getByTestId('spec-info')).toHaveTextContent('Pets 1: 3 operations, 2 of them reading.')
     expect(screen.getByLabelText(/Server the requests/)).toHaveValue('https://pets.test')
@@ -62,7 +66,7 @@ describe('StartFromSpecDialog', () => {
 
   it('asks for a new preview when something changes, so Create never makes what was not shown', async () => {
     const d = setup('/work/pets')
-    await d.click(/Choose file/)
+    await d.pickFile()
     expect(screen.getByLabelText(/Folder for the workspace/)).toHaveValue('/work/pets')
     await d.click('Preview')
     expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled()
@@ -74,12 +78,12 @@ describe('StartFromSpecDialog', () => {
   it('shows why a spec or a folder cannot be used, and keeps the form', async () => {
     b.inspectStartSpec.mockResolvedValueOnce({ title: '', version: '', operations: 0, reads: 0, servers: [], error: 'this is a Swagger 2.0 spec' })
     const d = setup('/work/pets')
-    d.type(/OpenAPI spec/, 'old.yaml')
+    d.type(/Web address of the spec/, 'old.yaml')
     await d.click('Read spec')
     expect(screen.getByRole('alert')).toHaveTextContent('Swagger 2.0')
     expect(screen.queryByLabelText(/Server the requests/)).not.toBeInTheDocument()
 
-    d.type(/OpenAPI spec/, 'pets.yaml')
+    d.type(/Web address of the spec/, 'pets.yaml')
     await d.click('Read spec')
     b.previewSpecStart.mockResolvedValueOnce({ ...made, created: [], error: 'choose a folder' })
     await d.click('Preview')
@@ -108,7 +112,7 @@ describe('StartFromSpecDialog', () => {
     b.previewSpecStart.mockResolvedValue(withSmoke)
     b.createFromSpec.mockResolvedValue(withSmoke)
     const d = setup('/work/pets')
-    await d.click(/Choose file/)
+    await d.pickFile()
     expect(screen.getByRole('checkbox', { name: /smoke scenarios/ })).toBeChecked()
     await d.click('Preview')
     const summary = screen.getByTestId('smoke-summary')
@@ -123,7 +127,7 @@ describe('StartFromSpecDialog', () => {
 
   it('makes no smoke scenarios when unticked, and offers no run when none were made', async () => {
     const d = setup('/work/pets')
-    await d.click(/Choose file/)
+    await d.pickFile()
     await d.click('Preview')
     expect(screen.getByTestId('smoke-summary')).toHaveTextContent('No smoke scenarios')
     fireEvent.click(screen.getByRole('checkbox', { name: /smoke scenarios/ }))

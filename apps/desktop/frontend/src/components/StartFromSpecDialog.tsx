@@ -6,6 +6,7 @@ import { inputCls } from '@/lib/styles'
 import { createFromSpec, inspectStartSpec, pickSpecStartFile, pickSpecStartFolder, previewSpecStart } from '@/lib/bridge'
 import type { SpecStartInfo, SpecStartResult } from '@/lib/bridge'
 import { SpecPageFinder } from './SpecPageFinder'
+import { SpecWhereSwitch } from './SpecSourceForm'
 
 /** What to do with the workspace once it is open. */
 export type SpecStartNext = { check?: boolean; run?: string[] }
@@ -19,6 +20,11 @@ type Props = {
 }
 
 const labelCls = sectionCaptionCls
+// no workspace list here: the dialog makes a new workspace
+const WHERE: { id: 'address' | 'file'; label: string }[] = [
+  { id: 'address', label: 'Web address' },
+  { id: 'file', label: 'File on disk' },
+]
 const sideCls = cn(baseButtonCls, 'shrink-0 flex items-center gap-1.5 px-2.5 py-1')
 const primaryCls = cn(primaryButtonCls, 'px-3 py-1.5 text-xs')
 const secondaryCls = cn(baseButtonCls, 'px-3 py-1.5')
@@ -88,6 +94,7 @@ function Smoke({ result, made }: { result: SpecStartResult; made: boolean }) {
 // A workspace made from an OpenAPI spec. The dialog only asks and shows: what is made, and that nothing is
 // replaced, is decided by the core. Nothing is written before Create, and nothing is sent to the API.
 export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: Props) {
+  const [where, setWhere] = useState<'address' | 'file'>('address')
   const [source, setSource] = useState('')
   const [info, setInfo] = useState<SpecStartInfo | null>(null)
   const [server, setServer] = useState('')
@@ -183,17 +190,34 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
               </p>
 
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="start-source" className={labelCls}>OpenAPI spec (file or web address)</label>
-                <div className="flex gap-2">
-                  <input id="start-source" value={source} spellCheck={false} placeholder="https://api.example.com/openapi.yaml"
-                    onChange={e => { setSource(e.target.value); setInfo(null) }}
-                    onKeyDown={e => { if (e.key === 'Enter' && source.trim()) void read(source) }}
-                    className={cn(inputCls, 'flex-1 min-w-0 text-xs font-mono')} />
-                  <button type="button" onClick={() => void chooseFile()} disabled={!!busy} className={sideCls}><FolderOpen size={12} aria-hidden /> Choose file…</button>
-                  <button type="button" onClick={() => void read(source)} disabled={!!busy || !source.trim()} className={sideCls}>Read spec</button>
-                </div>
+                <span id="start-where" className={labelCls}>Where is the spec?</span>
+                <SpecWhereSwitch labelledBy="start-where" options={WHERE} value={where} onChange={next => { setWhere(next); setSource(''); setInfo(null) }} />
+                {where === 'address' ? (
+                  <>
+                    <label htmlFor="start-source" className="text-xs font-medium">Web address of the spec</label>
+                    <div className="flex gap-2">
+                      <input id="start-source" value={source} spellCheck={false} placeholder="https://api.example.com/openapi.yaml"
+                        onChange={e => { setSource(e.target.value); setInfo(null) }}
+                        onKeyDown={e => { if (e.key === 'Enter' && source.trim()) void read(source) }}
+                        className={cn(inputCls, 'flex-1 min-w-0 px-2.5 py-1.5 font-mono')} />
+                      <button type="button" onClick={() => void read(source)} disabled={!!busy || !source.trim()} className={sideCls}>Read spec</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-xs font-medium">File on this computer</span>
+                    <div className="flex gap-2">
+                      <output data-testid="start-file" className={cn(inputCls, 'flex-1 min-w-0 truncate px-2.5 py-1.5 font-mono', !source && 'text-[var(--color-muted-foreground)]')}>
+                        {source || 'No file chosen'}
+                      </output>
+                      <button type="button" onClick={() => void chooseFile()} disabled={!!busy} className={sideCls}><FolderOpen size={12} aria-hidden /> Choose file…</button>
+                    </div>
+                  </>
+                )}
                 {info?.error && <p role="alert" className="text-xs text-red-400">{info.error}</p>}
-                <SpecPageFinder address={source} error={info?.error ?? ''} onChoose={address => { setSource(address); setInfo(null) }} />
+                {where === 'address' && (
+                  <SpecPageFinder address={source} error={info?.error ?? ''} onChoose={address => { setSource(address); setInfo(null) }} />
+                )}
                 {info && !info.error && (
                   <p data-testid="spec-info" className="text-xs">
                     <b>{info.title || 'Untitled'}</b> {info.version}: {info.operations} {info.operations === 1 ? 'operation' : 'operations'}, {info.reads} of them reading.

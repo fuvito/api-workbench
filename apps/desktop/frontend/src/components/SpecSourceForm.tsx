@@ -3,7 +3,7 @@ import { FolderOpen } from 'lucide-react'
 import { getConformContext, pickSpecFile } from '@/lib/bridge'
 import type { CliFile, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, inputCls, primaryButtonCls, sectionCaptionCls, selectCls } from '@/lib/styles'
 import { LargeSpecsNote } from './LargeSpecsNote'
 
 /** A spec another page asks a spec page to read. A new id asks again. */
@@ -17,7 +17,7 @@ const WHERE: { id: SpecWhere; label: string }[] = [
   { id: 'file', label: 'File on disk' },
 ]
 
-export const specField = 'rounded border border-[var(--color-button-border)] bg-[var(--color-background)] px-2.5 py-1.5 focus:outline-none focus:border-[var(--color-accent)]'
+const fieldCls = cn(inputCls, 'px-2.5 py-1.5')
 export const specButton = cn(baseButtonCls, 'px-2.5 py-1.5')
 export const specCard = 'rounded-lg border border-[var(--color-border)] bg-[var(--color-section)]'
 
@@ -89,6 +89,31 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
 
 export type SpecSourceState = ReturnType<typeof useSpecSource>
 
+/** Where the spec comes from, as one choice of a few. */
+export function SpecWhereSwitch<T extends SpecWhere>({ labelledBy, options, value, onChange }: {
+  labelledBy: string
+  options: { id: T; label: string }[]
+  value: T
+  onChange: (next: T) => void
+}) {
+  return (
+    <div role="radiogroup" aria-labelledby={labelledBy} className="inline-flex self-start rounded border border-[var(--color-button-border)] overflow-hidden">
+      {options.map(w => (
+        <button
+          key={w.id}
+          type="button"
+          role="radio"
+          aria-checked={value === w.id}
+          onClick={() => onChange(w.id)}
+          className={cn('px-3 py-1.5 text-xs transition-colors', value === w.id ? 'bg-[var(--color-muted)] font-semibold ring-2 ring-inset ring-[var(--color-accent)]' : 'hover:bg-[var(--color-muted)]')}
+        >
+          {w.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** The form that asks where the spec is, then which one, with the one main button. */
 export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit }: {
   label: string
@@ -106,20 +131,7 @@ export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit 
     >
       <div className="flex flex-col gap-2">
         <span id={`${idPrefix}-where`} className={sectionCaptionCls}>1. Where is the spec?</span>
-        <div role="radiogroup" aria-labelledby={`${idPrefix}-where`} className="inline-flex self-start rounded border border-[var(--color-button-border)] overflow-hidden">
-          {WHERE.map(w => (
-            <button
-              key={w.id}
-              type="button"
-              role="radio"
-              aria-checked={s.where === w.id}
-              onClick={() => s.chooseWhere(w.id)}
-              className={cn('px-3 py-1.5 transition-colors', s.where === w.id ? 'bg-[var(--color-muted)] font-semibold ring-2 ring-inset ring-[var(--color-accent)]' : 'hover:bg-[var(--color-muted)]')}
-            >
-              {w.label}
-            </button>
-          ))}
-        </div>
+        <SpecWhereSwitch labelledBy={`${idPrefix}-where`} options={WHERE} value={s.where} onChange={s.chooseWhere} />
       </div>
 
       <div className="flex flex-col gap-1.5">
@@ -127,7 +139,7 @@ export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit 
         {s.where === 'workspace' && (
           <>
             <label htmlFor={`${idPrefix}-workspace`} className="font-medium">Spec in this workspace</label>
-            <select id={`${idPrefix}-workspace`} value={s.chosen} onFocus={s.readSpecs} onChange={e => s.setChoice(e.target.value)} className={specField}>
+            <select id={`${idPrefix}-workspace`} value={s.chosen} onFocus={s.readSpecs} onChange={e => s.setChoice(e.target.value)} className={cn(selectCls, 'px-2.5 py-1.5')}>
               <option value="">{s.specs.length === 0 ? 'No spec found in the workspace' : 'Choose a spec…'}</option>
               {s.specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
             </select>
@@ -143,7 +155,7 @@ export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit 
               spellCheck={false}
               onChange={e => s.setTyped(e.target.value)}
               placeholder="https://example.com/openapi.json"
-              className={cn(specField, 'font-mono')}
+              className={cn(fieldCls, 'font-mono')}
             />
             <span className="text-caption text-[var(--color-muted-foreground)]">Paste the address of the spec file itself.</span>
           </>
@@ -152,7 +164,7 @@ export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit 
           <>
             <span className="font-medium">File on this computer</span>
             <div className="flex items-center gap-2">
-              <output data-testid="spec-source-file" className={cn(specField, 'flex-1 min-w-0 truncate font-mono', !s.picked && 'text-[var(--color-muted-foreground)]')}>
+              <output data-testid="spec-source-file" className={cn(fieldCls, 'flex-1 min-w-0 truncate font-mono', !s.picked && 'text-[var(--color-muted-foreground)]')}>
                 {s.picked || 'No file chosen'}
               </output>
               <button type="button" onClick={() => void s.browse()} className={cn(specButton, 'flex items-center gap-1.5 shrink-0')}>

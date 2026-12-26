@@ -2716,3 +2716,12 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `AgentReadinessTab.test.tsx`, `SpecReportTab.test.tsx`, the browser tests.
 
 **Not done.** Start from a spec (a dialog with its own address field) and the plain, borderless fields on Check Conformance and the CLI Command Builder.
+
+
+## 2026-12-25: One field style, and Start from a spec asks where the spec is
+
+**What changed.** Check Conformance, the CLI Command Builder and the spec form had field styles of their own with a faint edge or none that could be told from the page; all now use `inputCls` / `selectCls` from `lib/styles`. Start from a spec asks **Web address** or **File on disk** (`SpecWhereSwitch`, shared with the spec pages) and shows only that field; choosing a file reads it at once, as before. The user guide says the same.
+
+**What guards it.** `fieldLook.test.ts` (no component declares a field style of its own), `StartFromSpecDialog.test.tsx`, `start-from-spec.spec.ts`.
+
+**Behaviour change.** In the dialog a file is picked after choosing **File on disk**: one more click than before.
