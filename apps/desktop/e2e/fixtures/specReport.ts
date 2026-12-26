@@ -60,7 +60,8 @@ export async function showSpecReport(page: Page) {
   }, REPORT)
   await openTool(page, 'Spec Report')
   const report = page.getByTestId('spec-report-page')
-  await report.getByLabel('Or any spec, by address or file').fill('/work/fixtures/refused-spec-two-faults.yaml')
+  await report.getByRole('radio', { name: 'Web address' }).click()
+  await report.getByLabel('Web address of the spec').fill('https://api.example.com/openapi.yaml')
   await report.getByRole('button', { name: 'Show report' }).click()
   await report.getByText('Success response without a schema').click()
 }

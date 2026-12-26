@@ -5,7 +5,7 @@
  *
  * Run with: pnpm test -- --grep @screenshot-workspace
  */
-import { test, expect, gotoApp } from '../../fixtures/test.js'
+import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 import { tipImage } from '../../fixtures/tipImage.js'
 import { useRealCliCatalog } from '../../fixtures/realCatalog.js'
 import type { Page } from '@playwright/test'
@@ -117,7 +117,7 @@ for (const theme of ['dark', 'light'] as const) {
   test(`${tag} cli builder sidebar`, async ({ page }) => {
     await useRealCliCatalog(page)
     await openWorkspacePage(page, theme)
-    await page.locator('button[aria-label="CLI Command Builder"]').click()
+    await openTool(page, 'CLI Command Builder')
     await page.getByTestId('sidebar-cli').getByRole('button', { name: /clrsig conform/ }).click()
     // wait for the command of the chosen one: until then the box holds a placeholder or the earlier command
     await expect(page.getByTestId('cli-command')).toContainText('clrsig conform')

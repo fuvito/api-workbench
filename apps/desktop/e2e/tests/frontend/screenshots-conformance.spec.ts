@@ -357,9 +357,13 @@ for (const theme of ['dark', 'light'] as const) {
 
   test(`${tag} check conformance page`, async ({ page }) => {
     await openConformance(page, theme)
+    // one line per failure; its details open beside the list
+    await page.getByRole('region', { name: 'Problems' }).getByRole('button').first().click()
+    await page.getByTestId('finding-where').first().waitFor({ timeout: 5_000 })
     await page.screenshot({ path: shot(`15-conformance-results${suffix}.png`), animations: 'disabled' })
     await tipImage(page.getByTestId('finding-where').first().locator('xpath=ancestor::div[1]'), 'finding', theme)
     // the tip shows the choice as it is until someone changes it
+    await page.getByRole('button', { name: 'Change what is checked' }).click()
     await page.getByRole('checkbox', { name: /Also send write requests/ }).uncheck()
     await tipImage(page.getByTestId('conform-send-note').locator('xpath=..'), 'read-only', theme)
   })

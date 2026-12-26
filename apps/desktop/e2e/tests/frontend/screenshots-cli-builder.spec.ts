@@ -5,7 +5,7 @@
  *
  * Run with: pnpm test -- --grep @screenshot-cli
  */
-import { test, gotoApp } from '../../fixtures/test.js'
+import { test, gotoApp, openTool } from '../../fixtures/test.js'
 import { tipImage } from '../../fixtures/tipImage.js'
 import { useRealCliCatalog } from '../../fixtures/realCatalog.js'
 import type { Page } from '@playwright/test'
@@ -32,7 +32,7 @@ async function openBuilder(page: Page, theme: 'dark' | 'light') {
   )
   await useRealCliCatalog(page)
   await gotoApp(page)
-  await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+  await openTool(page, 'CLI Command Builder')
   await page.getByLabel('Choose Scenario or folder from the workspace').selectOption('/workspace/scenarios')
   await page.getByLabel('Choose Environment from the workspace').selectOption('/workspace/environments/ci.yaml')
   await page.getByLabel('Coverage report').check()
@@ -64,7 +64,7 @@ for (const theme of ['dark', 'light'] as const) {
     )
     await useRealCliCatalog(page)
     await gotoApp(page)
-    await page.getByRole('button', { name: 'CLI Command Builder' }).click()
+    await openTool(page, 'CLI Command Builder')
     await page.getByLabel('Coverage report').check()
     await page.getByText('Scenario or folder is required').waitFor({ timeout: 5_000 })
     await page.screenshot({ path: shot(`14-cli-builder-problems${suffix}.png`), animations: 'disabled' })
