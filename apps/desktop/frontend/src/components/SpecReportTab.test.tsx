@@ -83,7 +83,7 @@ describe('SpecReportTab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change spec' }))
     fireEvent.click(screen.getByRole('radio', { name: 'File on disk' }))
     fireEvent.click(screen.getByRole('button', { name: 'Choose file…' }))
-    await waitFor(() => expect(screen.getByTestId('spec-report-file')).toHaveTextContent('/elsewhere/big.json'))
+    await waitFor(() => expect(screen.getByTestId('spec-source-file')).toHaveTextContent('/elsewhere/big.json'))
     expect(bridge.getSpecReport).toHaveBeenCalledTimes(1)
     fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
     await waitFor(() => expect(bridge.getSpecReport).toHaveBeenLastCalledWith({ specPath: '/elsewhere/big.json' }))

@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Download, FileSearch, FolderOpen, Loader2 } from 'lucide-react'
-import { getConformContext, getSpecReport, exportSpecReport, pickSpecFile, saveContentToFile } from '@/lib/bridge'
-import type { CliFile, SpecReport, SpecSource } from '@/lib/bridge'
+import { useEffect, useState } from 'react'
+import { Download, FileSearch, Loader2 } from 'lucide-react'
+import { getSpecReport, exportSpecReport, saveContentToFile } from '@/lib/bridge'
+import type { SpecReport, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
-import { LargeSpecsNote } from './LargeSpecsNote'
 import { SpecPageFinder } from './SpecPageFinder'
+import { SpecReadSummary, SpecSourceForm, specButton as button, useSpecSource } from './SpecSourceForm'
+import type { SpecRequest } from './SpecSourceForm'
 
 /** A spec another page asks this one to report on. A new id asks again. */
-export type SpecReportRequest = SpecSource & { id: number; /** Only choose the spec, as the sidebar does: the page reads it when asked */ select?: boolean }
+export type SpecReportRequest = SpecRequest
 
 type Props = {
   workspacePath?: string
@@ -24,55 +24,14 @@ const DOWNLOADS = [
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-const field = 'rounded border border-[var(--color-button-border)] bg-[var(--color-background)] px-2.5 py-1.5 focus:outline-none focus:border-[var(--color-accent)]'
-const button = cn(baseButtonCls, 'px-2.5 py-1.5')
-
-// where the spec comes from: one at a time, so it is clear what the button will read
-type Where = 'workspace' | 'address' | 'file'
-const WHERE: { id: Where; label: string }[] = [
-  { id: 'workspace', label: 'In this workspace' },
-  { id: 'address', label: 'Web address' },
-  { id: 'file', label: 'File on disk' },
-]
-
 export function SpecReportTab({ workspacePath = '', request, onSelectionChange }: Props) {
-  const [specs, setSpecs] = useState<CliFile[]>([])
-  const [tooLarge, setTooLarge] = useState<string[]>([])
-  const [where, setWhere] = useState<Where>('workspace')
-  const [typed, setTyped] = useState('')
-  const [picked, setPicked] = useState('')
-  // the workspace spec chosen in the list or the sidebar: it is read when the button is pressed
-  const [choice, setChoice] = useState('')
   // a new object for each request, so asking again reads the spec again
   const [source, setSource] = useState<SpecSource | null>(null)
   const [report, setReport] = useState<SpecReport | null>(null)
   const [error, setError] = useState('')
   const [changing, setChanging] = useState(false)
-
-  const readSpecs = useCallback(() => {
-    getConformContext().then(c => { setSpecs(c.specs); setTooLarge(c.specsTooLarge ?? []) }).catch(() => setSpecs([]))
-  }, [])
-  useEffect(() => { readSpecs() }, [workspacePath, readSpecs])
-
-  useEffect(() => {
-    if (!request) return
-    setWhere('workspace')
-    setTyped('')
-    setPicked('')
-    if (request.select) {
-      setChoice(request.specPath ?? '')
-      setSource(null)
-      return
-    }
-    setChoice(request.specPath ?? '')
-    setSource({ specPath: request.specPath, scenarioPath: request.scenarioPath })
-  }, [request?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const chosen = specs.some(f => f.path === choice) ? choice : ''
-  const toRead = where === 'workspace' ? chosen : where === 'address' ? typed.trim() : picked
+  const spec = useSpecSource({ workspacePath, request, onSelectionChange, onAsk: setSource, onError: setError })
   const folded = !!report && !changing
-  const readLabel = where === 'workspace' ? (specs.find(f => f.path === chosen)?.label ?? chosen) : toRead
-  useEffect(() => { onSelectionChange?.(chosen) }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setReport(null)
@@ -85,19 +44,6 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
     return () => { current = false }
   }, [source])
 
-  async function browse() {
-    try {
-      const file = await pickSpecFile()
-      if (file.error) setError(file.error)
-      else if (file.path) {
-        setPicked(file.path)
-        setSource(null)
-      }
-    } catch (e) {
-      setError(String(e))
-    }
-  }
-
   async function download(item: typeof DOWNLOADS[number]) {
     if (!source) return
     setError('')
@@ -108,12 +54,6 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
     } catch (e) {
       setError(String(e))
     }
-  }
-
-  function chooseWhere(next: Where) {
-    setWhere(next)
-    setSource(null)
-    setError('')
   }
 
   const verdictBad = !!report && (!report.loads || report.errors > 0)
@@ -131,95 +71,12 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">
-        {!folded && (
-        <form
-          aria-label="Spec to report on"
-          className="shrink-0 flex flex-col gap-4 max-w-3xl rounded-lg border border-[var(--color-border)] bg-[var(--color-section)] p-4"
-          onSubmit={e => { e.preventDefault(); if (toRead) setSource({ specPath: toRead }) }}
-        >
-          <div className="flex flex-col gap-2">
-            <span id="spec-where" className={sectionCaptionCls}>1. Where is the spec?</span>
-            <div role="radiogroup" aria-labelledby="spec-where" className="inline-flex self-start rounded border border-[var(--color-button-border)] overflow-hidden">
-              {WHERE.map(w => (
-                <button
-                  key={w.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={where === w.id}
-                  onClick={() => chooseWhere(w.id)}
-                  className={cn('px-3 py-1.5 transition-colors', where === w.id ? 'bg-[var(--color-muted)] font-semibold ring-2 ring-inset ring-[var(--color-accent)]' : 'hover:bg-[var(--color-muted)]')}
-                >
-                  {w.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <span className={sectionCaptionCls}>2. Choose it</span>
-            {where === 'workspace' && (
-              <>
-                <label htmlFor="spec-report-workspace" className="font-medium">Spec in this workspace</label>
-                <select
-                  id="spec-report-workspace"
-                  value={chosen}
-                  onFocus={readSpecs}
-                  onChange={e => { setChoice(e.target.value); setSource(null) }}
-                  className={field}
-                >
-                  <option value="">{specs.length === 0 ? 'No spec found in the workspace' : 'Choose a spec…'}</option>
-                  {specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
-                </select>
-                <LargeSpecsNote names={tooLarge} />
-              </>
-            )}
-            {where === 'address' && (
-              <>
-                <label htmlFor="spec-report-address" className="font-medium">Web address of the spec</label>
-                <input
-                  id="spec-report-address"
-                  value={typed}
-                  spellCheck={false}
-                  onChange={e => { setTyped(e.target.value); setSource(null) }}
-                  placeholder="https://example.com/openapi.json"
-                  className={cn(field, 'font-mono')}
-                />
-                <span className="text-caption text-[var(--color-muted-foreground)]">Paste the address of the spec file itself.</span>
-              </>
-            )}
-            {where === 'file' && (
-              <>
-                <span className="font-medium">File on this computer</span>
-                <div className="flex items-center gap-2">
-                  <output data-testid="spec-report-file" className={cn(field, 'flex-1 min-w-0 truncate font-mono', !picked && 'text-[var(--color-muted-foreground)]')}>
-                    {picked || 'No file chosen'}
-                  </output>
-                  <button type="button" onClick={() => void browse()} className={cn(button, 'flex items-center gap-1.5 shrink-0')}>
-                    <FolderOpen size={12} aria-hidden /> Choose file…
-                  </button>
-                </div>
-                <span className="text-caption text-[var(--color-muted-foreground)]">Up to 64 MB.</span>
-              </>
-            )}
-          </div>
-
-          <div className="flex justify-end border-t border-[var(--color-border)] pt-3">
-            <button type="submit" disabled={!toRead} className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}>Show report</button>
-          </div>
-        </form>
-        )}
-        {folded && (
-          <div data-testid="spec-read-summary" className="shrink-0 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-section)] px-4 py-2.5">
-            <span className={sectionCaptionCls}>Spec</span>
-            <span className="flex-1 min-w-[12rem] font-mono break-all">{readLabel}</span>
-            <button type="button" onClick={() => setChanging(true)} className={button}>Change spec</button>
-            <button type="button" onClick={() => { if (toRead) setSource({ specPath: toRead }) }} className={button}>Show report again</button>
-          </div>
-        )}
+        {!folded && <SpecSourceForm label="Spec to report on" idPrefix="spec-report" submitLabel="Show report" source={spec} onSubmit={() => setSource({ specPath: spec.toRead })} />}
+        {folded && <SpecReadSummary label={spec.readLabel} again="Show report again" onAgain={() => setSource({ specPath: spec.toRead })} onChange={() => setChanging(true)} />}
 
         {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
-        {where === 'address' && (
-          <SpecPageFinder address={typed} error={error} onChoose={address => { setTyped(address); setSource(null); setError('') }} />
+        {spec.where === 'address' && (
+          <SpecPageFinder address={spec.typed} error={error} onChoose={address => { spec.setTyped(address); setError('') }} />
         )}
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
         {report && (

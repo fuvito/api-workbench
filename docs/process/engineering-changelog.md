@@ -2707,3 +2707,12 @@ Each command in the side panel is one unit: the `clrsig` name in the full text c
 **What guards it.** `SpecReportTab.test.tsx` (the three sources, the page finder only under Web address), `conformance.spec.ts` (address path in the browser).
 
 **Not done.** The same one-source-at-a-time form for Agent Readiness and Start from a spec; they have the same two-fields shape.
+
+
+## 2026-12-25: Agent Readiness takes the same spec form as Spec Report
+
+**What changed.** The form, its state and the folded one-line bar moved into one place, `SpecSourceForm.tsx` (`useSpecSource`, `SpecSourceForm`, `SpecReadSummary`), used by Spec Report and Agent Readiness, so the two cannot drift apart. Agent Readiness now asks "Where is the spec?" (workspace, web address, file on disk), shows its result as a bordered card with a verdict band (red, amber or green) and the downloads on it, and has a shorter intro. The sentence that a spec does not show that the server behaves as described moved from the intro to the result card; nothing was dropped.
+
+**What guards it.** `AgentReadinessTab.test.tsx`, `SpecReportTab.test.tsx`, the browser tests.
+
+**Not done.** Start from a spec (a dialog with its own address field) and the plain, borderless fields on Check Conformance and the CLI Command Builder.
