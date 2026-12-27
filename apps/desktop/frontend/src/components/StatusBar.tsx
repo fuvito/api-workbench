@@ -39,7 +39,7 @@ export function StatusBar({
                 value={activeEnv?.path ?? ''}
                 onChange={e => onEnvChange(e.target.value)}
                 className={cn(
-                  'bg-transparent border-none outline-none cursor-pointer text-xs max-w-[140px]',
+                  'bg-transparent rounded border border-[var(--color-button-border)] px-1.5 outline-none focus:border-[var(--color-accent)] cursor-pointer text-xs font-medium max-w-[160px]',
                   activeEnv ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]',
                 )}
               >

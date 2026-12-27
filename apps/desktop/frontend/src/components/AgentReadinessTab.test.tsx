@@ -1,7 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { AgentReadinessTab } from './AgentReadinessTab'
-import { AgentReadinessSidebarPanel } from './AgentReadinessSidebarPanel'
 
 const bridge = vi.hoisted(() => ({ getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn() }))
 vi.mock('@/lib/bridge', () => bridge)
@@ -107,12 +106,5 @@ describe('AgentReadinessTab', () => {
     // choosing another spec takes the old report away: it is not about the chosen spec
     rerender(<AgentReadinessTab request={{ id: 2, specPath: '/ws/other.yaml', select: true }} />)
     await waitFor(() => expect(screen.queryByTestId('agent-readiness-verdict')).not.toBeInTheDocument())
-  })
-
-  it('lists the workspace specs in its sidebar', async () => {
-    const onSelectSpec = vi.fn()
-    render(<AgentReadinessSidebarPanel workspacePath="/ws" selectedSpec="" onSelectSpec={onSelectSpec} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'specs/notes.yaml' }))
-    expect(onSelectSpec).toHaveBeenCalledWith('/ws/notes.yaml')
   })
 })

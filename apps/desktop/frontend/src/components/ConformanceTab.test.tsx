@@ -39,8 +39,8 @@ function openProblem(key: string) {
   fireEvent.click(screen.getByRole('button', { name: n => n.startsWith(`${key}: `) }))
 }
 
-async function chooseSpec(onResult?: (summary: unknown) => void) {
-  render(<ConformanceTab onResult={onResult} />)
+async function chooseSpec() {
+  render(<ConformanceTab />)
   fireEvent.change(await screen.findByLabelText(/Spec/), { target: { value: '/ws/api.yaml' } })
   await waitFor(() => expect(screen.getByLabelText(/Base URL/)).toHaveValue('http://localhost:8120'))
 }
@@ -115,15 +115,13 @@ describe('ConformanceTab', () => {
 
   it('does not show a pass when nothing was checked', async () => {
     const skipped = { ...output.operations[0], status: 'skipped' }
-    const onResult = vi.fn()
     bridge.runConformance.mockResolvedValueOnce({ ...output, outcome: 'nothing-checked', failed: false, covered: 0, passing: 0, failing: 0, operations: [skipped] })
-    await chooseSpec(onResult)
+    await chooseSpec()
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     const headline = await screen.findByTestId('conform-headline')
     expect(headline).toHaveTextContent('Nothing was checked, so this run proves nothing')
     expect(headline).not.toHaveTextContent('match the spec')
     expect(headline.className).not.toContain('emerald')
-    await waitFor(() => expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ nothingChecked: true })))
   })
 
   it('says everything matches when nothing fails and falls back to the raw message without findings', async () => {
@@ -576,26 +574,6 @@ describe('where the problem is', () => {
     const card = screen.getByRole('article', { name: 'GET /bad fails' })
     expect(within(card).queryByTestId('finding-where')).not.toBeInTheDocument()
     expect(within(card).queryByTestId('finding-spec')).not.toBeInTheDocument()
-  })
-  it('applies a choice made in the sidebar and reports the selection and the last result', async () => {
-    bridge.runConformance.mockResolvedValue(output)
-    const onSelectionChange = vi.fn()
-    const onResult = vi.fn()
-    const { rerender } = render(<ConformanceTab onSelectionChange={onSelectionChange} onResult={onResult} />)
-    await screen.findByLabelText(/Spec/)
-    rerender(<ConformanceTab request={{ id: 1, specPath: '/ws/api.yaml' }} onSelectionChange={onSelectionChange} onResult={onResult} />)
-    await waitFor(() => expect(screen.getByLabelText(/Base URL/)).toHaveValue('http://localhost:8120'))
-    expect(screen.getByLabelText(/Spec/)).toHaveValue('/ws/api.yaml')
-    expect(onSelectionChange).toHaveBeenLastCalledWith({ specPath: '/ws/api.yaml', envPath: '' })
-
-    rerender(<ConformanceTab request={{ id: 2, envPath: '/ws/environments/local.yaml' }} onSelectionChange={onSelectionChange} onResult={onResult} />)
-    expect(screen.getByLabelText(/Environment/)).toHaveValue('/ws/environments/local.yaml')
-    expect(screen.getByLabelText(/Spec/)).toHaveValue('/ws/api.yaml')
-
-    fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
-    await screen.findByTestId('conform-headline')
-    // onResult runs in an effect, which can run after the headline is already on screen.
-    await waitFor(() => expect(onResult).toHaveBeenCalledWith(expect.objectContaining({ specPath: '/ws/api.yaml', specTitle: 'Shop', total: 7, covered: 5, passing: 4, failing: 1 })))
   })
 })
 

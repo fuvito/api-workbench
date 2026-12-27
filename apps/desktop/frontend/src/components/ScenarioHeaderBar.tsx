@@ -54,9 +54,9 @@ export function ScenarioHeaderBar({
         type="button"
         onClick={onShowYaml}
         title="View / edit YAML"
-        className="shrink-0 p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+        className="shrink-0 flex items-center gap-1 text-xs p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
       >
-        <FileCode size={14} />
+        <FileCode size={14} aria-hidden /> YAML
       </button>
 
       {onGetCliCommand && (
@@ -65,9 +65,9 @@ export function ScenarioHeaderBar({
           onClick={onGetCliCommand}
           title="Get the CLI command for this scenario"
           aria-label="Get CLI command"
-          className="shrink-0 p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+          className="shrink-0 flex items-center gap-1 text-xs p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
         >
-          <Terminal size={14} />
+          <Terminal size={14} aria-hidden /> CLI
         </button>
       )}
 

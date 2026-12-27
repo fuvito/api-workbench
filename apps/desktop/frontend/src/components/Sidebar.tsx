@@ -104,9 +104,6 @@ export type SidebarProps = {
   onCutScenario?: (path: string) => void
   onPasteToScenarioFolder?: (relFolderPath: string) => void
   // The Workspace icon's panel, built by the app because it shares its snapshot with the Workspace page.
-  conformancePanel?: React.ReactNode
-  specReportPanel?: React.ReactNode
-  agentReadinessPanel?: React.ReactNode
   cliPanel?: React.ReactNode
   settingsPanel?: React.ReactNode
   request?: SidebarRequest | null
@@ -129,7 +126,7 @@ export function Sidebar({
   onRunFolder, onRunScenarioFolder, folderRunState, onDismissFolderRun, onCancelFolderRun,
   selectedCoverageSpecFile, onSelectCoverageSpec,
   clipboard, onCopyFile, onCutFile, onPasteToRequestFolder, onPasteToRequestRoot,
-  onMoveScenario, onCopyScenario, onCutScenario, onPasteToScenarioFolder, conformancePanel, specReportPanel, agentReadinessPanel, cliPanel, settingsPanel, request, onRequestHandled,
+  onMoveScenario, onCopyScenario, onCutScenario, onPasteToScenarioFolder, cliPanel, settingsPanel, request, onRequestHandled,
 }: SidebarProps) {
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [requestsView, setRequestsView] = useState<'requests' | 'history'>(() => {
@@ -317,12 +314,6 @@ export function Sidebar({
           onSelectSpec={sf => onSelectCoverageSpec?.(sf)}
         />
       )}
-
-      {tab === 'conformance' && (conformancePanel ?? null)}
-
-      {tab === 'specreport' && (specReportPanel ?? null)}
-
-      {tab === 'agentreadiness' && (agentReadinessPanel ?? null)}
 
       {tab === 'cli' && (cliPanel ?? null)}
 

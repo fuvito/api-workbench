@@ -32,6 +32,20 @@ beforeEach(() => {
   Object.assign(navigator, { clipboard: { writeText: vi.fn(() => Promise.resolve()) } })
 })
 
+// The less used actions are in the "…" menu of the response bar.
+function openActions() {
+  const menu = screen.queryByRole('button', { name: 'More response actions' })
+  if (menu && menu.getAttribute('aria-expanded') !== 'true') fireEvent.click(menu)
+}
+function clickAction(name: string) {
+  openActions()
+  fireEvent.click(screen.getByRole('menuitem', { name }))
+}
+function queryAction(name: string) {
+  openActions()
+  return screen.queryByRole('menuitem', { name })
+}
+
 describe('ResponseViewer — states', () => {
   it('prompts to send a request when there is no response', () => {
     renderViewer({ response: null })
@@ -88,7 +102,7 @@ describe('ResponseViewer — states', () => {
 
   it('does not offer clear on error without a handler', () => {
     renderViewer({ response: resp({ error: 'x', statusCode: 0 }) })
-    expect(screen.queryByLabelText('Clear response')).not.toBeInTheDocument()
+    expect(queryAction('Clear response')).not.toBeInTheDocument()
   })
 
   it('treats a zero status code with no error as a bare "Response" header', () => {
@@ -97,11 +111,13 @@ describe('ResponseViewer — states', () => {
     expect(screen.queryByTestId('response-status')).not.toBeInTheDocument()
   })
 
-  it('shows the timing bar for a response with timing data', () => {
+  it('opens the timing breakdown from the time', () => {
     const t = { dnsMs: 5, connectMs: 5, tlsMs: 0, ttfbMs: 20, transferMs: 3 }
     renderViewer({ response: resp({ timing: t, durationMs: 33 }) })
-    expect(screen.getByText('DNS 5ms')).toBeInTheDocument()
-    expect(screen.getByText('TTFB 20ms')).toBeInTheDocument()
+    expect(screen.queryByText('TTFB')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '33 ms' }))
+    expect(screen.getByText('TTFB')).toBeInTheDocument()
+    expect(screen.getByText('20 ms')).toBeInTheDocument()
   })
 })
 
@@ -124,21 +140,21 @@ describe('ResponseViewer — header actions', () => {
   it('creates a scenario from the request when supported', () => {
     const onAddToScenario = vi.fn()
     renderViewer({ onAddToScenario })
-    fireEvent.click(screen.getByLabelText('New scenario from this request'))
+    clickAction('New scenario from this request')
     expect(onAddToScenario).toHaveBeenCalledTimes(1)
   })
 
   it('hides optional actions when handlers are absent', () => {
     renderViewer()
     expect(screen.queryByTitle('Collapse response panel')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('New scenario from this request')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Clear response')).not.toBeInTheDocument()
+    expect(queryAction('New scenario from this request')).not.toBeInTheDocument()
+    expect(queryAction('Clear response')).not.toBeInTheDocument()
   })
 
   it('clears a successful response', () => {
     const onClear = vi.fn()
     renderViewer({ onClear })
-    fireEvent.click(screen.getByLabelText('Clear response'))
+    clickAction('Clear response')
     expect(onClear).toHaveBeenCalledTimes(1)
   })
 
@@ -158,7 +174,7 @@ describe('ResponseViewer — header actions', () => {
 
   it('copies the raw body when raw mode is on', async () => {
     renderViewer()
-    fireEvent.click(screen.getByLabelText('Switch to raw view'))
+    clickAction('Switch to raw view')
     await act(async () => { fireEvent.click(screen.getByLabelText('Copy response body')) })
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('{"name":"Alice","id":7}')
   })
@@ -178,28 +194,28 @@ describe('ResponseViewer — header actions', () => {
 
   it('toggles between raw and pretty view labels', () => {
     renderViewer()
-    fireEvent.click(screen.getByLabelText('Switch to raw view'))
-    expect(screen.getByLabelText('Switch to pretty view')).toBeInTheDocument()
-    fireEvent.click(screen.getByLabelText('Switch to pretty view'))
-    expect(screen.getByLabelText('Switch to raw view')).toBeInTheDocument()
+    clickAction('Switch to raw view')
+    expect(queryAction('Switch to pretty view')).toBeInTheDocument()
+    clickAction('Switch to pretty view')
+    expect(queryAction('Switch to raw view')).toBeInTheDocument()
   })
 
   it('opens the body in the system viewer with the detected format', async () => {
     renderViewer()
-    await act(async () => { fireEvent.click(screen.getByLabelText('Open in system viewer')) })
+    openActions(); await act(async () => { clickAction('Open in system viewer') })
     expect(bridge.openInSystemViewer).toHaveBeenCalledWith(JSON.stringify({ name: 'Alice', id: 7 }, null, 2), 'json')
   })
 
   it('opens the raw body in the system viewer in raw mode', async () => {
     renderViewer()
-    fireEvent.click(screen.getByLabelText('Switch to raw view'))
-    await act(async () => { fireEvent.click(screen.getByLabelText('Open in system viewer')) })
+    clickAction('Switch to raw view')
+    openActions(); await act(async () => { clickAction('Open in system viewer') })
     expect(bridge.openInSystemViewer).toHaveBeenCalledWith('{"name":"Alice","id":7}', 'json')
   })
 
   it('does not open an empty body externally', async () => {
     renderViewer({ response: resp({ body: '' }) })
-    await act(async () => { fireEvent.click(screen.getByLabelText('Open in system viewer')) })
+    openActions(); await act(async () => { clickAction('Open in system viewer') })
     expect(bridge.openInSystemViewer).not.toHaveBeenCalled()
   })
 })
@@ -378,24 +394,24 @@ describe('ResponseViewer — diff', () => {
 
   it('offers diff only when both bodies are valid and different', () => {
     const { unmount } = renderViewer({ response: curr, previousResponse: null })
-    expect(screen.queryByLabelText('Diff against previous response')).not.toBeInTheDocument()
+    expect(queryAction('Diff against previous response')).not.toBeInTheDocument()
     unmount()
     const same = renderViewer({ response: curr, previousResponse: curr })
-    expect(screen.queryByLabelText('Diff against previous response')).not.toBeInTheDocument()
+    expect(queryAction('Diff against previous response')).not.toBeInTheDocument()
     same.unmount()
     const errPrev = renderViewer({ response: curr, previousResponse: resp({ error: 'x' }) })
-    expect(screen.queryByLabelText('Diff against previous response')).not.toBeInTheDocument()
+    expect(queryAction('Diff against previous response')).not.toBeInTheDocument()
     errPrev.unmount()
     renderViewer({ response: curr, previousResponse: prev })
-    expect(screen.getByLabelText('Diff against previous response')).toBeInTheDocument()
+    expect(queryAction('Diff against previous response')).toBeInTheDocument()
   })
 
   it('toggles the diff view on and off', () => {
     renderViewer({ response: curr, previousResponse: prev })
-    fireEvent.click(screen.getByLabelText('Diff against previous response'))
-    expect(screen.getByLabelText('Show response body')).toBeInTheDocument()
-    fireEvent.click(screen.getByLabelText('Show response body'))
-    expect(screen.getByLabelText('Diff against previous response')).toBeInTheDocument()
+    clickAction('Diff against previous response')
+    expect(queryAction('Show response body')).toBeInTheDocument()
+    clickAction('Show response body')
+    expect(queryAction('Diff against previous response')).toBeInTheDocument()
   })
 })
 

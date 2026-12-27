@@ -24,11 +24,13 @@ test.describe('Response viewer', () => {
   test('raw/pretty toggle changes body display', async ({ page }) => {
     await sendRequest(page)
     // Default is pretty — click raw toggle
-    await page.getByTitle(/switch to raw view/i).click()
+    await page.getByRole('button', { name: 'More response actions' }).click()
+    await page.getByRole('menuitem', { name: 'Switch to raw view' }).click()
     // Raw body should be the compact JSON string
     await expect(page.locator('[data-testid="response-body"]')).toContainText('{"ok":true}')
     // Click back to pretty
-    await page.getByTitle(/switch to pretty view/i).click()
+    await page.getByRole('button', { name: 'More response actions' }).click()
+    await page.getByRole('menuitem', { name: 'Switch to pretty view' }).click()
   })
 
   test('copy button shows checkmark after clicking', async ({ page }) => {

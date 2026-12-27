@@ -112,7 +112,7 @@ test.describe('Workspace page', () => {
   })
 
   // Every rail icon works the same way: click shows its sidebar, clicking the lit icon collapses it.
-  test('every rail icon opens its own sidebar (the Workspace page has none), and the lit icon collapses it', async ({ page }) => {
+  test('every rail icon opens its own page, with a sidebar where there is something to pick, and the lit icon collapses it', async ({ page }) => {
     await page.addInitScript(() => {
       ;(window as any).__bridge.settings.pinnedTools = ['cli']
     })
@@ -120,7 +120,7 @@ test.describe('Workspace page', () => {
     const sidebar = page.getByTestId('sidebar')
     const rail = { getByRole: (_: 'button', o: { name: string }) => page.locator(`button[aria-label="${o.name}"]`) }
     const icons: [string, string | null][] = [
-      ['Check Conformance', 'sidebar-conformance'], ['CLI Command Builder', 'sidebar-cli'],
+      ['CLI Command Builder', 'sidebar-cli'],
       ['Requests', null], ['Scenarios', null], ['Coverage', null],
     ]
     for (const [name, id] of icons) {
@@ -131,6 +131,9 @@ test.describe('Workspace page', () => {
       await expect(page.locator('[aria-current="page"]')).toHaveCount(1)
       await expect(icon).toHaveAttribute('aria-current', 'page')
     }
+    // Check Conformance asks for its spec and environment on the page, so it has no side panel.
+    await rail.getByRole('button', { name: 'Check Conformance' }).click()
+    await expect(sidebar).toHaveCount(0)
     // The Workspace page has no side panel; the icon is lit and the next icon brings the panel back.
     await rail.getByRole('button', { name: 'Workspace' }).click()
     await expect(sidebar).toHaveCount(0)
@@ -191,25 +194,7 @@ test.describe('Workspace page', () => {
     await expect(page.getByTestId('workspace-page').getByRole('article', { name: /does not exist/ })).toHaveCount(1)
   })
 
-  // The Check Conformance and CLI Builder sidebars pick inputs on their pages.
-  test('the Check Conformance sidebar picks the spec on the page and shows its last result', async ({ page }) => {
-    await gotoApp(page)
-    await page.locator('button[aria-label="Check Conformance"]').click()
-    const side = page.getByTestId('sidebar-conformance')
-    await expect(side.getByRole('list', { name: 'Workspace specs' })).toContainText('specs/shop.yaml')
-    await expect(side.getByRole('button', { name: 'Active environment' })).toHaveAttribute('aria-pressed', 'true')
-
-    await side.getByRole('button', { name: 'specs/shop.yaml' }).click()
-    await expect(page.locator('#conf-spec')).toHaveValue('/workspace/specs/shop.yaml')
-    await expect(side.getByRole('button', { name: 'specs/shop.yaml' })).toHaveAttribute('aria-pressed', 'true')
-
-    await side.getByRole('button', { name: 'environments/ci.yaml' }).or(side.getByRole('button', { name: 'environments/local.yaml' })).click()
-    await expect(page.locator('#conf-env')).toHaveValue('/workspace/environments/local.yaml')
-
-    await page.getByRole('button', { name: /Run conformance check/ }).click()
-    await expect(side.getByTestId('sidebar-last-result')).toBeVisible()
-  })
-
+  // The CLI Builder sidebar picks the command on its page.
   test('the CLI Builder sidebar lists the commands and selects one on the page', async ({ page }) => {
     await gotoApp(page)
     await openTool(page, 'CLI Command Builder')
@@ -259,9 +244,8 @@ test.describe('Workspace page', () => {
     await expect(page.getByRole('tab', { name: /Check Conformance|Conformance/ }).first()).toBeVisible()
     await lit('Check Conformance')
     await notLit('Workspace')
-    // Clicking an icon shows its sidebar; clicking a tab afterwards leaves it showing and re-points it.
-    await expect(sidebar).toBeVisible()
-    await expect(page.getByTestId('sidebar-conformance')).toBeVisible()
+    // The icon opens the sidebar setting again; this page has none, the next tab's page shows it.
+    await expect(sidebar).toHaveCount(0)
     await page.getByRole('tab', { name: /New Request/ }).click()
     await lit('Requests')
     await expect(sidebar).toBeVisible()

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect } from 'react'
 import { Clock, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ResponseData } from '@/lib/bridge'
@@ -93,52 +93,5 @@ export function TimingDialog({ timing, total, onClose }: {
         </div>
       </div>
     </div>
-  )
-}
-
-// ---- Timing bar (mini, clickable) ----
-
-export function TimingBar({ timing, total, onClick }: { timing: ResponseData['timing']; total: number; onClick: () => void }) {
-  const segments = useMemo(() => (timing ? buildSegments(timing) : []), [timing])
-  if (!timing || total === 0) return null
-  if (segments.length === 0) {
-    return <p className="text-xs text-[var(--color-muted-foreground)] mt-1 italic">No timing breakdown available.</p>
-  }
-  const sum = segments.reduce((a, s) => a + s.ms, 0)
-  // Compute proportional widths, enforce 1% minimum, re-normalise, then round so total stays at 100%.
-  const raw = segments.map(s => (s.ms / (sum || 1)) * 100)
-  const withMin = raw.map(w => Math.max(w, 1))
-  const inflated = withMin.reduce((a, b) => a + b, 0)
-  const widths = withMin.map((w, i, arr) => {
-    const rounded = Math.round((w / inflated) * 100 * 10) / 10
-    // Assign last segment the remainder so widths sum to exactly 100
-    if (i === arr.length - 1) {
-      const sumSoFar = arr.slice(0, -1).reduce((a, b) => a + Math.round((b / inflated) * 100 * 10) / 10, 0)
-      return Math.max(0, 100 - sumSoFar)
-    }
-    return rounded
-  })
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title="Click to view timing breakdown"
-      className="w-full mt-1.5 flex flex-col gap-0.5 group cursor-pointer"
-    >
-      <div className="flex h-2 rounded overflow-hidden gap-px group-hover:opacity-80 transition-opacity">
-        {segments.map((s, i) => (
-          <div key={s.label} title={`${s.label}: ${s.ms}ms`} className={cn('h-full', s.color)}
-            style={{ width: `${widths[i]}%` }} />
-        ))}
-      </div>
-      <div className="flex gap-3 flex-wrap">
-        {segments.map(s => (
-          <span key={s.label} className="flex items-center gap-1 text-label text-[var(--color-muted-foreground)]">
-            <span className={cn('inline-block rounded-sm shrink-0', s.color)} style={{ width: 'calc(var(--font-size-code) * 0.8)', height: 'calc(var(--font-size-code) * 0.8)' }} />
-            {s.label} {s.ms}ms
-          </span>
-        ))}
-      </div>
-    </button>
   )
 }

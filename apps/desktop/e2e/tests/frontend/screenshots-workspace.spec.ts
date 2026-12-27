@@ -99,20 +99,10 @@ for (const theme of ['dark', 'light'] as const) {
   })
 }
 
-// The Check Conformance and CLI Builder pages with their sidebars: every rail icon opens a sidebar.
+// The CLI Builder page with its sidebar.
 for (const theme of ['dark', 'light'] as const) {
   const tag = theme === 'dark' ? '@screenshot-workspace' : '@screenshot-workspace-light'
   const suffix = theme === 'dark' ? '' : '-light'
-
-  test(`${tag} conformance sidebar`, async ({ page }) => {
-    await openWorkspacePage(page, theme)
-    await page.locator('button[aria-label="Check Conformance"]').click()
-    await page.getByTestId('sidebar-conformance').getByRole('button', { name: 'specs/shop.yaml' }).click()
-    await page.getByLabel(/Base URL/).waitFor({ timeout: 5_000 })
-    await page.getByRole('button', { name: /Run conformance check/ }).click()
-    await page.getByTestId('sidebar-last-result').waitFor({ timeout: 5_000 })
-    await page.screenshot({ path: path.join(IMAGES_DIR, `18-conformance-sidebar${suffix}.png`), animations: 'disabled' })
-  })
 
   test(`${tag} cli builder sidebar`, async ({ page }) => {
     await useRealCliCatalog(page)

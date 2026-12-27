@@ -1,7 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { SpecReportTab } from './SpecReportTab'
-import { SpecReportSidebarPanel } from './SpecReportSidebarPanel'
 
 const bridge = vi.hoisted(() => ({ getConformContext: vi.fn(), getSpecReport: vi.fn(), exportSpecReport: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(), findSpecBehindPage: vi.fn() }))
 vi.mock('@/lib/bridge', () => bridge)
@@ -109,12 +108,5 @@ describe('SpecReportTab', () => {
     expect(bridge.getSpecReport).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
     expect(await screen.findByTestId('spec-report-verdict')).toBeInTheDocument()
-  })
-
-  it('lists the workspace specs in its sidebar', async () => {
-    const onSelectSpec = vi.fn()
-    render(<SpecReportSidebarPanel workspacePath="/ws" selectedSpec="" onSelectSpec={onSelectSpec} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'specs/api.yaml' }))
-    expect(onSelectSpec).toHaveBeenCalledWith('/ws/api.yaml')
   })
 })

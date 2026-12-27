@@ -9,7 +9,6 @@ import {
 } from '@/lib/bridge'
 import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/lib/conformHelpers'
 import { FindingView } from '@/components/FindingView'
-import type { ConformSummary } from '@/components/ConformanceSidebarPanel'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
 import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls, pageTitleTextCls } from '@/lib/styles'
 
@@ -191,13 +190,11 @@ type Props = {
   onOpenCliBuilder?: (values: Record<string, string>) => void
   request?: ConformRequest | null
   // The spec and environment now chosen on the page, and the totals of the last run, for the sidebar.
-  onSelectionChange?: (sel: { specPath: string; envPath: string }) => void
-  onResult?: (summary: ConformSummary) => void
   // Shows the Spec Report page for the chosen spec.
   onOpenSpecReport?: (specPath: string) => void
 }
 
-export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, onResult, onOpenSpecReport }: Props) {
+export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: Props) {
   const [ctx, setCtx] = useState<ConformContext | null>(null)
   const [loadError, setLoadError] = useState('')
   const [specPath, setSpecPath] = useState('')
@@ -240,12 +237,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
     }
   }
 
-  useEffect(() => { onSelectionChange?.({ specPath, envPath }) }, [specPath, envPath]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    if (!output || output.error) return
-    onResult?.({ specPath, specTitle: output.specTitle, total: output.total, covered: output.covered, passing: output.passing, failing: output.failing, failed: !!output.failed, nothingChecked: output.outcome === 'nothing-checked' })
-  }, [output]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     getConformContext().then(setCtx).catch(e => setLoadError(String(e)))

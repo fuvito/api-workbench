@@ -23,17 +23,12 @@ import {CoverageTab} from '@/components/CoverageTab'
 import {ConformanceTab} from '@/components/ConformanceTab'
 import {SpecReportTab} from '@/components/SpecReportTab'
 import type {SpecReportRequest} from '@/components/SpecReportTab'
-import {SpecReportSidebarPanel} from '@/components/SpecReportSidebarPanel'
 import {AgentReadinessTab} from '@/components/AgentReadinessTab'
 import type {AgentReadinessRequest} from '@/components/AgentReadinessTab'
-import {AgentReadinessSidebarPanel} from '@/components/AgentReadinessSidebarPanel'
 import {WorkspaceTab} from '@/components/WorkspaceTab'
 import type {StartAction} from '@/components/WorkspaceStart'
 import type {SidebarRequest} from '@/types'
-import {ConformanceSidebarPanel} from '@/components/ConformanceSidebarPanel'
-import type {ConformSummary} from '@/components/ConformanceSidebarPanel'
 import {CliBuilderSidebarPanel} from '@/components/CliBuilderSidebarPanel'
-import type {ConformRequest} from '@/components/ConformanceTab'
 import {useWorkspaceOverview} from '@/hooks/useWorkspaceOverview'
 import {RunnerTab} from '@/components/RunnerTab'
 import {CliBuilderTab} from '@/components/CliBuilderTab'
@@ -93,6 +88,8 @@ import {useScenarioFileActions} from '@/hooks/useScenarioFileActions'
 import {useAppShortcuts} from '@/hooks/useAppShortcuts'
 import {applyUrlPaste} from '@/lib/urlPaste'
 import {buildAppMenus} from '@/lib/appMenus'
+
+const PAGES_WITHOUT_SIDEBAR: RailTab[] = ['workspace', 'conformance', 'specreport', 'agentreadiness']
 
 export default function App() {
   // Cross-dependency ref: useTabsState needs refreshWorkspace before useWorkspace is initialized
@@ -351,28 +348,15 @@ export default function App() {
   })
   // Check Conformance and CLI Builder: the sidebars pick inputs on the pages (a request the page applies),
   // and the pages report back what is chosen so the sidebars can mark it.
-  const [conformRequest, setConformRequest] = useState<ConformRequest | null>(null)
-  const [conformSel, setConformSel] = useState({ specPath: '', envPath: '' })
-  const [conformResult, setConformResult] = useState<ConformSummary | null>(null)
   const [cliCommand, setCliCommand] = useState('')
   // Spec Report: other pages and the sidebar ask it for a spec, and it says which workspace spec it shows.
   const [specReportRequest, setSpecReportRequest] = useState<SpecReportRequest | null>(null)
-  const [specReportSel, setSpecReportSel] = useState('')
   function openSpecReport(source: {specPath?: string; scenarioPath?: string; select?: boolean}) {
     setSpecReportRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...source }))
     tabs.openSpecReportTab()
   }
   // Agent Readiness: the sidebar asks it for a spec, and it says which workspace spec it shows.
-  const [agentRequest, setAgentRequest] = useState<AgentReadinessRequest | null>(null)
-  const [agentSel, setAgentSel] = useState('')
-  function openAgentReadiness(source: {specPath?: string; scenarioPath?: string; select?: boolean}) {
-    setAgentRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...source }))
-    tabs.openAgentReadinessTab()
-  }
-  function chooseConformInput(choice: { specPath?: string; envPath?: string }) {
-    setConformRequest(prev => ({ id: (prev?.id ?? 0) + 1, ...choice }))
-    tabs.openConformanceTab()
-  }
+  const [agentRequest] = useState<AgentReadinessRequest | null>(null)
   // Workspace export / import
   const [pendingImport, setPendingImport] = useState<ScanImportResult | null>(null)
   const [showBundleImport, setShowBundleImport] = useState(false)
@@ -789,8 +773,8 @@ export default function App() {
               pinned={settings.settings.pinnedTools}
             />
 
-            {/* The Workspace page has no side panel: it would only repeat the page. */}
-            {sidebarOpen && railTab !== 'workspace' && (
+            {/* Some pages have no side panel: it would only repeat what the page itself asks for. */}
+            {sidebarOpen && !PAGES_WITHOUT_SIDEBAR.includes(railTab) && (
               <>
                 <aside
                   data-testid="sidebar"
@@ -847,18 +831,6 @@ export default function App() {
                       tabs.openCoverageTab()
                       setCoverageRefreshTrigger(t => t + 1)
                     }}
-                    conformancePanel={
-                      <ConformanceSidebarPanel
-                        workspacePath={workspace.workspacePath}
-                        selectedSpec={conformSel.specPath}
-                        selectedEnv={conformSel.envPath}
-                        lastResult={conformResult}
-                        onSelectSpec={path => chooseConformInput({ specPath: path })}
-                        onSelectEnv={path => chooseConformInput({ envPath: path })}
-                      />
-                    }
-                    specReportPanel={<SpecReportSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={specReportSel} onSelectSpec={specPath => openSpecReport({ specPath, select: true })} />}
-                    agentReadinessPanel={<AgentReadinessSidebarPanel workspacePath={workspace.workspacePath} selectedSpec={agentSel} onSelectSpec={specPath => openAgentReadiness({ specPath, select: true })} />}
                     settingsPanel={<SettingsSidebarPanel settings={settings.settings} />}
                     cliPanel={<CliBuilderSidebarPanel selected={cliCommand} onSelect={name => openCliBuilder({ command: name })} />}
                     clipboard={fileClipboard}
@@ -937,9 +909,6 @@ export default function App() {
                   >
                     <ConformanceTab
                       onOpenCliBuilder={values => openCliBuilder({ command: 'conform', values })}
-                      request={conformRequest}
-                      onSelectionChange={setConformSel}
-                      onResult={setConformResult}
                       onOpenSpecReport={specPath => openSpecReport({ specPath })}
                     />
                   </div>
@@ -952,7 +921,7 @@ export default function App() {
                     className="absolute inset-0 overflow-hidden"
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
-                    <SpecReportTab workspacePath={workspace.workspacePath} request={specReportRequest} onSelectionChange={setSpecReportSel} />
+                    <SpecReportTab workspacePath={workspace.workspacePath} request={specReportRequest} />
                   </div>
                 ))}
 
@@ -963,7 +932,7 @@ export default function App() {
                     className="absolute inset-0 overflow-hidden"
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
-                    <AgentReadinessTab workspacePath={workspace.workspacePath} request={agentRequest} onSelectionChange={setAgentSel} />
+                    <AgentReadinessTab workspacePath={workspace.workspacePath} request={agentRequest} />
                   </div>
                 ))}
 

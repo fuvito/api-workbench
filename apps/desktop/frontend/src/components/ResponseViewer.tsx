@@ -6,7 +6,8 @@ import { statusColor, formatSize, prettyBody } from '@/lib/httpUtils'
 import { openInSystemViewer } from '@/lib/bridge'
 import type { ResponseData } from '@/lib/bridge'
 import { detectFormat, countMatches } from '@/lib/responseHighlight'
-import { TimingBar, TimingDialog } from './ResponseTiming'
+import { PanelMenu } from './PanelMenu'
+import { TimingDialog } from './ResponseTiming'
 import { DiffView } from './ResponseDiffView'
 import { BodyContent } from './ResponseBody'
 import { RequestSummary } from './StepExchange'
@@ -202,8 +203,16 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
               {response.statusCode}
             </span>
             <span className="text-xs text-[var(--color-muted-foreground)]">{response.status}</span>
-            <span className="ml-auto text-xs font-mono text-[var(--color-muted-foreground)]">{response.durationMs} ms</span>
+            {response.timing ? (
+              <button type="button" onClick={() => setShowTimingDialog(true)} title="Show the timing breakdown"
+                className="text-xs font-mono underline decoration-dotted underline-offset-2 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
+                {response.durationMs} ms
+              </button>
+            ) : (
+              <span className="text-xs font-mono text-[var(--color-muted-foreground)]">{response.durationMs} ms</span>
+            )}
             <span className="text-xs font-mono text-[var(--color-muted-foreground)]">{formatSize(response.size)}</span>
+            <span className="ml-auto" />
             <button
               type="button"
               onClick={openSearch}
@@ -212,28 +221,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
               className="p-1 rounded flex items-center gap-1 text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
             >
               <Search size={12} />
-              <span className="text-label font-mono hidden sm:inline">Ctrl+F</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setRawMode(m => !m)}
-              title={rawMode ? 'Switch to pretty view' : 'Switch to raw view'}
-              aria-label={rawMode ? 'Switch to pretty view' : 'Switch to raw view'}
-              className={cn('p-1 rounded transition-colors', rawMode ? 'text-[var(--color-accent-text)] bg-[var(--color-muted)]' : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]')}
-            >
-              {rawMode ? <Code2 size={12} /> : <AlignLeft size={12} />}
-            </button>
-            {canDiff && (
-              <button
-                type="button"
-                onClick={() => setShowDiff(d => !d)}
-                title={showDiff ? 'Show response body' : 'Diff against previous response'}
-                aria-label={showDiff ? 'Show response body' : 'Diff against previous response'}
-                className={cn('p-1 rounded transition-colors', showDiff ? 'text-[var(--color-accent-text)] bg-[var(--color-muted)]' : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]')}
-              >
-                <GitCompare size={12} />
-              </button>
-            )}
             <div className="relative">
               <button
                 type="button"
@@ -251,37 +239,13 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              onClick={handleOpenExternal}
-              title="Open in system viewer"
-              aria-label="Open in system viewer"
-              className="p-1 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
-            >
-              <ExternalLink size={12} />
-            </button>
-            {onAddToScenario && (
-              <button
-                type="button"
-                onClick={onAddToScenario}
-                title="New scenario from this request"
-                aria-label="New scenario from this request"
-                className="p-1 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
-              >
-                <ListPlus size={12} />
-              </button>
-            )}
-            {onClear && (
-              <button
-                type="button"
-                onClick={onClear}
-                title="Clear response"
-                aria-label="Clear response"
-                className="p-1 rounded text-[var(--color-muted-foreground)] hover:text-red-400 hover:bg-[var(--color-muted)] transition-colors"
-              >
-                <Trash2 size={12} />
-              </button>
-            )}
+            <PanelMenu label="More response actions" items={[
+              { label: rawMode ? 'Switch to pretty view' : 'Switch to raw view', icon: rawMode ? Code2 : AlignLeft, onSelect: () => setRawMode(m => !m) },
+              ...(canDiff ? [{ label: showDiff ? 'Show response body' : 'Diff against previous response', icon: GitCompare, onSelect: () => setShowDiff(d => !d) }] : []),
+              { label: 'Open in system viewer', icon: ExternalLink, onSelect: () => void handleOpenExternal() },
+              ...(onAddToScenario ? [{ label: 'New scenario from this request', icon: ListPlus, onSelect: onAddToScenario }] : []),
+              ...(onClear ? [{ label: 'Clear response', icon: Trash2, onSelect: onClear }] : []),
+            ]} />
           </>
         ) : response?.error ? (
           <>
@@ -302,9 +266,6 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
           </>
         ) : (
           <span className="text-xs text-[var(--color-muted-foreground)]">Response</span>
-        )}
-        {response?.timing && (
-          <TimingBar timing={response.timing} total={response.durationMs} onClick={() => setShowTimingDialog(true)} />
         )}
         {showTimingDialog && response?.timing && (
           <TimingDialog timing={response.timing} total={response.durationMs} onClose={() => setShowTimingDialog(false)} />

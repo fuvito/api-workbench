@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { panelTitleCls, panelHeadingCls, panelTabCls, panelTitleTextCls } from '@/lib/styles'
 
 const PANELS = [
-  'Sidebar', 'ScenariosPanel', 'CoverageSidebarPanel', 'ConformanceSidebarPanel',
-  'CliBuilderSidebarPanel', 'SpecReportSidebarPanel', 'AgentReadinessSidebarPanel',
+  'Sidebar', 'ScenariosPanel', 'CoverageSidebarPanel',
+  'CliBuilderSidebarPanel',
 ]
 
 const sources = import.meta.glob('./*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
