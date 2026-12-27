@@ -514,6 +514,7 @@ export function ScenarioViewer({
         {selection === 'setup' && visualDetail ? (
           <ScenarioSetupPane
             tab={setupTab}
+            scenarioPath={scenarioPath}
             onTabChange={setSetupTab}
             detail={visualDetail}
             result={result}

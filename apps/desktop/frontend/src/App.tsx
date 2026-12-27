@@ -24,6 +24,7 @@ import {ChevronLeft} from 'lucide-react'
 import {ScenarioViewer} from '@/components/ScenarioViewer'
 import {CoverageTab} from '@/components/CoverageTab'
 import {ConformanceTab} from '@/components/ConformanceTab'
+import {SpecPanelArea} from '@/components/SpecPanelArea'
 import {SpecReportTab} from '@/components/SpecReportTab'
 import type {SpecReportRequest} from '@/components/SpecReportTab'
 import {AgentReadinessTab} from '@/components/AgentReadinessTab'
@@ -931,6 +932,7 @@ export default function App() {
               </>
             )}
 
+            <SpecPanelArea resetKey={`${activeTabId}|${workspace.workspacePath}`}>
             <main className="flex-1 flex flex-col overflow-hidden min-w-0">
               <TabBar
                 tabs={tabInfos}
@@ -1168,6 +1170,7 @@ export default function App() {
                 )}
               </div>
             </main>
+            </SpecPanelArea>
           </div>
 
           <StatusBar

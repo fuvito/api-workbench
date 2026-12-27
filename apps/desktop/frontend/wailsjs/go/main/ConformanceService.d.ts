@@ -23,3 +23,13 @@ export function RecordConformBaseline(arg1:string):Promise<main.RecordedBaseline
 export function RunConformance(arg1:main.ConformRunInput):Promise<main.ConformRunOutputIO>;
 
 export function SpecReport(arg1:main.SpecSourceIO):Promise<main.SpecReportIO>;
+
+export function ViewReportSpec(arg1:main.SpecPlaceIO):Promise<main.SpecViewIO>;
+
+export function ViewRunSpec(arg1:string,arg2:main.SpecPlaceIO):Promise<main.SpecViewIO>;
+
+export function ViewScenarioSpec(arg1:string,arg2:string):Promise<main.SpecViewIO>;
+
+export function ViewSpec(arg1:main.SpecSourceIO):Promise<main.SpecViewIO>;
+
+export function ViewSpecRef(arg1:string):Promise<main.SpecViewIO>;

@@ -45,3 +45,23 @@ export function RunConformance(arg1) {
 export function SpecReport(arg1) {
   return window['go']['main']['ConformanceService']['SpecReport'](arg1);
 }
+
+export function ViewReportSpec(arg1) {
+  return window['go']['main']['ConformanceService']['ViewReportSpec'](arg1);
+}
+
+export function ViewRunSpec(arg1, arg2) {
+  return window['go']['main']['ConformanceService']['ViewRunSpec'](arg1, arg2);
+}
+
+export function ViewScenarioSpec(arg1, arg2) {
+  return window['go']['main']['ConformanceService']['ViewScenarioSpec'](arg1, arg2);
+}
+
+export function ViewSpec(arg1) {
+  return window['go']['main']['ConformanceService']['ViewSpec'](arg1);
+}
+
+export function ViewSpecRef(arg1) {
+  return window['go']['main']['ConformanceService']['ViewSpecRef'](arg1);
+}

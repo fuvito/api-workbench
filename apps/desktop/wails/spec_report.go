@@ -48,6 +48,9 @@ type SpecItemIO struct {
 	What string `json:"what"`
 	Fix  string `json:"fix"`
 	Line int    `json:"line"`
+	// Operation ("GET /pets") and Where name the part of the spec the finding is about.
+	Operation string `json:"operation,omitempty"`
+	Where     string `json:"where,omitempty"`
 }
 
 type PickedSpecIO struct {
@@ -58,6 +61,7 @@ type PickedSpecIO struct {
 type shownSpec struct {
 	source SpecSourceIO
 	name   string
+	data   []byte
 	report *openapi.Report
 }
 
@@ -107,13 +111,13 @@ func (s *ConformanceService) readSource(source SpecSourceIO) (name string, data 
 	return redact.Credentials(sc.SpecFile), spec, format, nil
 }
 
-func (s *ConformanceService) inspect(source SpecSourceIO) (string, *openapi.Report, error) {
+func (s *ConformanceService) inspect(source SpecSourceIO) (shownSpec, error) {
 	name, data, format, err := s.readSource(source)
 	if err != nil {
-		return "", nil, err
+		return shownSpec{source: source}, err
 	}
 	report := openapi.Inspect(data, format)
-	return name, &report, nil
+	return shownSpec{source: source, name: name, data: data, report: &report}, nil
 }
 
 // PickSpecFile lets the user choose any file to report on. Only a file chosen here, or one inside
@@ -153,9 +157,10 @@ func (s *ConformanceService) wasPicked(path string) bool {
 // SpecReport tells everything that can be told about a spec, also one that is refused (the same
 // findings as clrsig validate --spec).
 func (s *ConformanceService) SpecReport(source SpecSourceIO) SpecReportIO {
-	name, report, err := s.inspect(source)
+	shown, err := s.inspect(source)
+	name, report := shown.name, shown.report
 	s.mu.Lock()
-	s.shown = shownSpec{source: source, name: name, report: report}
+	s.shown = shown
 	s.mu.Unlock()
 	if err != nil {
 		return SpecReportIO{Error: redact.Credentials(err.Error()), Groups: []SpecGroupIO{}}
@@ -169,7 +174,7 @@ func (s *ConformanceService) SpecReport(source SpecSourceIO) SpecReportIO {
 			group.Title = c.Title
 		}
 		for _, i := range g.Issues[:min(len(g.Issues), maxSpecItems)] {
-			group.Items = append(group.Items, SpecItemIO{What: i.What, Fix: i.Fix, Line: i.Line})
+			group.Items = append(group.Items, SpecItemIO{What: i.What, Fix: i.Fix, Line: i.Line, Operation: i.Operation, Where: i.Where})
 		}
 		out.Groups = append(out.Groups, group)
 	}
@@ -182,10 +187,11 @@ func (s *ConformanceService) ExportSpecReport(source SpecSourceIO, format string
 	s.mu.Lock()
 	shown := s.shown
 	s.mu.Unlock()
-	name, report, err := shown.name, shown.report, error(nil)
-	if shown.source != source || report == nil {
-		name, report, err = s.inspect(source)
+	var err error
+	if shown.source != source || shown.report == nil {
+		shown, err = s.inspect(source)
 	}
+	name, report := shown.name, shown.report
 	if err != nil {
 		return RunReportIO{Error: redact.Credentials(err.Error())}
 	}

@@ -1,0 +1,67 @@
+import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
+import type { Page } from '@playwright/test'
+
+// A spec of 50,000 lines and the part of it one failure is about, served by the mock bridge.
+async function withSpec(page: Page, theme: 'dark' | 'light') {
+  await page.addInitScript(theme => {
+    const w = window as unknown as Record<string, Record<string, Record<string, Record<string, unknown>>>>
+    const b = (window as unknown as Record<string, Record<string, unknown>>)['__bridge']
+    ;(b['settings'] as Record<string, unknown>)['theme'] = theme
+    const svc = w['go']['main']['ConformanceService']
+    const whole = Array.from({ length: 50_000 }, (_, i) => `      description: line ${i + 1} of a long spec`)
+    whole[39_999] = '    delete:'
+    svc['ViewSpec'] = () => Promise.resolve({
+      name: 'shop.yaml', title: '', lines: whole, first: 1, markFrom: 0, markTo: 0, note: '', reformatted: false, refs: [],
+      operations: [{ method: 'GET', path: '/items', line: 12 }, { method: 'DELETE', path: '/items/{id}', line: 40_000 }],
+    })
+    svc['ViewRunSpec'] = () => Promise.resolve({
+      name: 'shop.yaml', title: 'GET /items/{id} → 200', first: 120, markFrom: 122, markTo: 126, note: '', reformatted: false, operations: [],
+      lines: ['    get:', '      responses:', "        '200':", '          content:', '            application/json:', '              schema:', "                $ref: '#/components/schemas/Item'"],
+      refs: [{ line: 126, ref: '#/components/schemas/Item', target: 300 }],
+    })
+  }, theme)
+}
+
+for (const [width, placement] of [[1280, 'beside'], [900, 'over']] as const) {
+  for (const theme of ['dark', 'light'] as const) {
+    test(`a failure opens its lines of the spec, ${placement} the page at ${width} px, ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 })
+      await withSpec(page, theme)
+      await gotoApp(page)
+      await page.getByRole('button', { name: 'Conformance' }).click()
+      await page.locator('#conf-spec').selectOption('/workspace/specs/shop.yaml')
+      await page.getByRole('button', { name: 'Run conformance check' }).click()
+      await page.getByRole('region', { name: 'Problems' }).getByRole('button', { name: /^GET/ }).click()
+      await page.getByRole('button', { name: /^View in spec/ }).click()
+
+      const panel = page.getByTestId('spec-panel')
+      await expect(panel).toHaveAttribute('data-placement', placement)
+      await expect(panel.locator('[data-line="122"]')).toHaveAttribute('data-marked', 'true')
+      await expect(panel.locator('[data-line="122"]')).toBeInViewport()
+      await expect(panel).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(panel).toBeHidden()
+    })
+  }
+}
+
+test('View spec shows a whole long spec and jumps to an operation', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await withSpec(page, 'dark')
+  await gotoApp(page)
+  await openTool(page, 'Spec Report')
+  const report = page.getByTestId('spec-report-page')
+  const viewSpec = report.getByRole('button', { name: 'View spec' })
+  await expect(viewSpec).toBeDisabled()
+  await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
+  await viewSpec.click()
+
+  const panel = page.getByTestId('spec-panel')
+  await panel.getByRole('button', { name: /items\/\{id\}/ }).click()
+  await expect(panel.locator('[data-line="40000"]')).toBeInViewport()
+  await expect(panel.locator('[data-line="40000"]')).toHaveText(/delete:/)
+  // the end is reached by scrolling, with only a screenful of lines in the page
+  await panel.getByRole('region', { name: 'Spec source' }).evaluate(el => { el.scrollTop = el.scrollHeight })
+  await expect(panel.locator('[data-line="50000"]')).toBeInViewport()
+  expect(await panel.locator('[data-line]').count()).toBeLessThan(120)
+})

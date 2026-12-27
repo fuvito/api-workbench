@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FileCode, FolderOpen, Loader2, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { inputCls } from '@/lib/styles'
-import { createFromSpec, inspectStartSpec, pickSpecStartFile, pickSpecStartFolder, previewSpecStart } from '@/lib/bridge'
+import { createFromSpec, inspectStartSpec, pickSpecStartFile, pickSpecStartFolder, previewSpecStart, viewStartSpec } from '@/lib/bridge'
+import { useSpecPanel } from '@/lib/specPanel'
+import { ViewSpecButton } from './SpecButtons'
 import type { SpecStartInfo, SpecStartResult } from '@/lib/bridge'
 import { SpecPageFinder } from './SpecPageFinder'
 import { SpecWhereSwitch } from './SpecSourceForm'
@@ -161,6 +163,10 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
     else setDone(result)
   }
 
+  // the panel opened from here goes with the dialog
+  const specPanel = useSpecPanel()
+  useEffect(() => () => specPanel?.close(), [specPanel])
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6">
       <div role="dialog" aria-modal="true" aria-label="Start from a spec" className="flex flex-col w-full max-w-2xl max-h-[90vh] rounded-lg bg-[var(--color-section)] shadow-2xl">
@@ -210,6 +216,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                     </div>
                   </>
                 )}
+                <ViewSpecButton load={() => viewStartSpec(source)} disabled={!source.trim()} overDialog className="self-start" />
                 {info?.error && <p role="alert" className="text-xs text-red-400">{info.error}</p>}
                 {where === 'address' && (
                   <SpecPageFinder address={source} error={info?.error ?? ''} onChoose={address => { setSource(address); setInfo(null) }} />

@@ -1,6 +1,6 @@
 # Spec panel: show the part of the spec a message is about
 
-**Status:** Accepted (2026-12-27). No code yet.
+**Status:** Accepted (2026-12-27). Phase 1 built 2026-12-27, not released; phase 2 not started.
 
 ## 1. Summary
 

@@ -45,6 +45,8 @@ type ConformanceService struct {
 	pickFile func() (string, error)
 	picked   map[string]bool
 	shown    shownSpec
+	// the Spec panel: the text the last run used, and the text shown last
+	ran, viewed specText
 	// the Agent Readiness report on screen
 	shownAgent shownAgent
 }
@@ -293,6 +295,10 @@ func loadSpecFile(path string) (*openapi.Spec, error) {
 	if err != nil {
 		return nil, fmt.Errorf("reading spec: %w", err)
 	}
+	return parseSpecFile(path, data)
+}
+
+func parseSpecFile(path string, data []byte) (*openapi.Spec, error) {
 	format := strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")
 	if format == "yml" {
 		format = "yaml"
@@ -467,7 +473,11 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	if err := s.insideWorkspace("environment", in.EnvPath); err != nil {
 		return ConformRunOutputIO{Error: err.Error()}
 	}
-	spec, err := loadSpecFile(in.SpecPath)
+	specData, err := os.ReadFile(in.SpecPath)
+	if err != nil {
+		return ConformRunOutputIO{Error: "reading spec: " + err.Error()}
+	}
+	spec, err := parseSpecFile(in.SpecPath, specData)
 	if err != nil {
 		return ConformRunOutputIO{Error: err.Error()}
 	}
@@ -481,6 +491,10 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	if !IsLocalBaseURL(baseURL) && !in.ConfirmedRemote {
 		return ConformRunOutputIO{Error: "confirm the base URL " + baseURL + " before running: it is not on this computer"}
 	}
+
+	s.mu.Lock()
+	s.ran = specText{path: in.SpecPath, name: filepath.Base(in.SpecPath), data: specData}
+	s.mu.Unlock()
 
 	env := s.ws.ActiveEnvironment()
 	if in.EnvPath != "" {

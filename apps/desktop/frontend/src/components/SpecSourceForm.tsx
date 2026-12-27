@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { FolderOpen } from 'lucide-react'
-import { getConformContext, pickSpecFile } from '@/lib/bridge'
+import { getConformContext, pickSpecFile, viewSpec } from '@/lib/bridge'
+import { ViewSpecButton } from './SpecButtons'
 import type { CliFile, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { buttonCls as baseButtonCls, inputCls, primaryButtonCls, sectionCaptionCls, selectCls } from '@/lib/styles'
@@ -177,7 +178,8 @@ export function SpecSourceForm({ label, idPrefix, submitLabel, source, onSubmit 
         )}
       </div>
 
-      <div className="flex justify-end border-t border-[var(--color-border)] pt-3">
+      <div className="flex justify-end gap-2 border-t border-[var(--color-border)] pt-3">
+        <ViewSpecButton load={() => viewSpec({ specPath: s.toRead })} disabled={!s.toRead} />
         <button type="submit" disabled={!s.toRead} className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}>{submitLabel}</button>
       </div>
     </form>

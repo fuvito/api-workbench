@@ -1,3 +1,5 @@
+import { viewRunSpec, viewSpec } from '@/lib/bridge'
+import { ViewInSpecLink, ViewSpecButton } from './SpecButtons'
 import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useRef, useState } from 'react'
 import { LargeSpecsNote } from './LargeSpecsNote'
@@ -60,7 +62,7 @@ function oneLineReason(op: ConformOperation): string {
   return more > 0 ? `${first} (+${more} more)` : first
 }
 
-function ProblemCard({ op }: { op: ConformOperation }) {
+function ProblemCard({ op, specPath }: { op: ConformOperation; specPath: string }) {
   const findings = op.findings ?? []
   return (
     <article aria-label={`${op.method} ${shownPath(op)} fails`} className="rounded bg-red-500/10 p-4 flex flex-col gap-3">
@@ -72,7 +74,17 @@ function ProblemCard({ op }: { op: ConformOperation }) {
         <span className="font-mono">{shownPath(op)}</span>
         {op.statusCode > 0 && <span className="text-[var(--color-muted-foreground)]">answered {op.statusCode} in {op.durationMs} ms</span>}
       </header>
-      {findings.map((f, i) => <FindingView key={i} f={f} context={`${op.method} ${shownPath(op)}`} />)}
+      {findings.map((f, i) => (
+        <div key={i} className="flex flex-col items-start gap-1">
+          <FindingView f={f} context={`${op.method} ${shownPath(op)}`} />
+          {f.part !== 'network' && (
+            <ViewInSpecLink
+              label={`View in spec: ${f.summary}`}
+              load={() => viewRunSpec(specPath, { method: op.method, path: specStyle(shownPath(op)), status: op.statusCode, part: f.part, where: f.where })}
+            />
+          )}
+        </div>
+      ))}
       {findings.length === 0 && (
         <ul className="list-disc pl-5 font-mono text-caption text-red-400">
           {op.error && <li className="break-all">{op.error}</li>}
@@ -256,6 +268,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<ConformProgress | null>(null)
   const [output, setOutput] = useState<ConformRunOutput | null>(null)
+  // the spec of the run shown, which the dropdown may have left since
+  const [ranSpec, setRanSpec] = useState('')
   const [formOpen, setFormOpen] = useState(true)
   const [selectedKey, setSelectedKey] = useState<string | null>(null)
 
@@ -368,6 +382,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
     setProgress(null)
     setOutput(null)
     setRecorded(null)
+    setRanSpec(specPath)
     setConfirmRecord(false)
     setSelectedKey(null)
     try {
@@ -453,6 +468,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
             )}
             <LargeSpecsNote names={ctx.specsTooLarge} leftOut={ctx.specsLeftOut} />
             {info?.error && <p role="alert" className="text-caption text-red-400">{info.error}</p>}
+            <ViewSpecButton load={() => viewSpec({ specPath })} disabled={!specPath} className="self-start" />
             {specPath && onOpenSpecReport && (
               <button type="button" onClick={() => onOpenSpecReport(specPath)} className="self-start text-caption underline text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">
                 Spec report
@@ -883,7 +899,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
               <h2 className="text-xs font-semibold">Details</h2>
               <button type="button" onClick={() => setSelectedKey(null)} aria-label="Close details" className="rounded border border-[var(--color-button-border)] px-2 py-0.5 text-caption hover:bg-[var(--color-muted)]">Close</button>
             </div>
-            <ProblemCard op={selectedOp} />
+            <ProblemCard op={selectedOp} specPath={ranSpec} />
           </section>
         )}
       </aside>

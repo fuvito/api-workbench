@@ -13,3 +13,5 @@ export function PickFolder():Promise<string>;
 export function PickSpecFile():Promise<string>;
 
 export function Preview(arg1:main.SpecStartInputIO):Promise<main.SpecStartResultIO>;
+
+export function ViewSpec(arg1:string):Promise<main.SpecViewIO>;

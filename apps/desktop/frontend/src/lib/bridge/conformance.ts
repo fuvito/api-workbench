@@ -273,6 +273,9 @@ export interface SpecItem {
   what: string
   fix: string
   line: number
+  // the part of the spec the finding names
+  operation?: string
+  where?: string
 }
 
 export interface SpecGroup {

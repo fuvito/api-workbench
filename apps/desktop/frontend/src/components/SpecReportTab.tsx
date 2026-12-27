@@ -2,8 +2,9 @@ import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
-import { getSpecReport, exportSpecReport, saveContentToFile } from '@/lib/bridge'
-import type { SpecReport, SpecSource } from '@/lib/bridge'
+import { getSpecReport, exportSpecReport, saveContentToFile, viewReportSpec } from '@/lib/bridge'
+import type { SpecPlace, SpecReport, SpecSource } from '@/lib/bridge'
+import { ViewInSpecLink } from './SpecButtons'
 import { cn } from '@/lib/utils'
 import { SpecPageFinder } from './SpecPageFinder'
 import { SpecReadSummary, SpecSourceForm, specButton as button, useSpecSource } from './SpecSourceForm'
@@ -25,6 +26,17 @@ const DOWNLOADS = [
 ] as const
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+// The part of the spec a finding names, when the report knows where it is.
+function placeOf(i: { line: number; operation?: string; where?: string }): SpecPlace | null {
+  if (i.line <= 0) return null
+  if (i.operation) {
+    const [method, path] = i.operation.split(' ')
+    return { method, path }
+  }
+  if (!i.where) return null
+  return i.where.startsWith('/') ? { path: i.where.split(' and ')[0] } : { component: i.where }
+}
 
 export function SpecReportTab({ workspacePath = '', request, onSelectionChange }: Props) {
   // a new object for each request, so asking again reads the spec again
@@ -106,6 +118,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                       <li key={k} className="break-words">
                         {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
                         {i.what}
+                        {placeOf(i) && <ViewInSpecLink label={`View in spec: ${i.what}`} load={() => viewReportSpec(placeOf(i)!)} className="ml-2" />}
                         {!g.fix && <span className="block text-[var(--color-muted-foreground)]">Fix: {i.fix}</span>}
                       </li>
                     ))}

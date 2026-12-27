@@ -10,6 +10,7 @@ export type SetupTab = 'definition' | 'result'
 
 type Props = {
   tab: SetupTab
+  scenarioPath?: string
   onTabChange: (tab: SetupTab) => void
   detail: ScenarioDetail
   result: ScenarioResult | null
@@ -20,7 +21,7 @@ type Props = {
 }
 
 export function ScenarioSetupPane({
-  tab, onTabChange, detail, result, running, accumulatedCoverage, onChange, onResetCoverage,
+  tab, onTabChange, scenarioPath, detail, result, running, accumulatedCoverage, onChange, onResetCoverage,
 }: Props) {
   const hasResult = !!result && !running
   const hasCoverage = !!(accumulatedCoverage || result?.coverage)
@@ -60,6 +61,7 @@ export function ScenarioSetupPane({
             <ScenarioMetaSection
               description={detail.description ?? ''}
               specFile={detail.specFile ?? ''}
+              scenarioPath={scenarioPath}
               onChange={onChange}
             />
             <ScenarioVariablesSection

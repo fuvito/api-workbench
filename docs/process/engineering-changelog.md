@@ -2802,3 +2802,11 @@ U-04: the baseline summary on Conformance is now filters (All failures, New, Kno
 ## 2026-12-27: Version 0.31.0 prepared
 
 Version, release notes and Action references moved to 0.31.0. Not tagged: the tag waits for CI on the release commit and the owner's word. After the release: website and course pictures and texts, the course walkthrough scripts, and the sandbox.
+
+## 2026-12-27: Spec panel, phase 1
+
+From `docs/enhancements/2026-12-27-spec-panel.md`. The core cuts out and marks the part of a spec a message is about (`openapi.ViewSource`), from the structured operation, status, part and header or parameter name of a finding, not from its text. The app shows it in a panel on the right, from **View in spec** (Conformance failures, Spec Report findings) and **View spec** (wherever a spec is chosen, except the CLI Command Builder). Only the lines on screen are drawn, so a 50,000-line spec scrolls. A JSON spec written on very long lines is shown indented and says so. No file format changed.
+
+**What guards it.** `sourceview_test.go`; `spec_view_test.go`, which includes a real run against the Conformance Server where every failure must mark lines; `SpecPanel.test.tsx`; `spec-panel.spec.ts` (900 and 1280 px, both themes, 50,000 lines).
+
+**Not done.** Field-level highlight and the other places (phase 2). The Request page space rule, which only phase 2 needs. View spec in the CLI Command Builder. Not tried in the installed app.

@@ -714,6 +714,17 @@ Under **Options** you can limit the run to tags or path prefixes, set the reques
 
 ---
 
+### Looking at the spec
+
+The **Spec panel** shows a spec inside the app, on the right. It is read-only.
+
+- **View in spec**, beside a failure on the Conformance page or a finding on the Spec Report page, opens the lines of that operation or component and marks the place. For a wrong field in a response, the mark is on the response, not yet on the field itself.
+- **View spec**, beside the place where a spec is chosen (Conformance, Spec Report, Agent Readiness, **Start from a spec**, and a scenario's spec file), opens the whole file. Find an operation in the box at the top and select it to jump there. Use it to check that you have the right spec before you run anything.
+
+An underlined `$ref` can be selected to see what it refers to; **Back** returns. Drag the left edge of the panel to change its width. In a narrow window the panel lies over the page. **Esc** closes it.
+
+A failure shows the text of the spec that the run used. References into other files are not followed.
+
 ## 10. CLI usage
 
 This section is the short reference. For every command with examples, what you will see and what to do next, read the [detailed command-line guide](https://github.com/fuvito/api-workbench/blob/main/docs/guides/cli/README.md).

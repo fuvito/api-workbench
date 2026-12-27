@@ -25,3 +25,7 @@ export function PickSpecFile() {
 export function Preview(arg1) {
   return window['go']['main']['SpecStartService']['Preview'](arg1);
 }
+
+export function ViewSpec(arg1) {
+  return window['go']['main']['SpecStartService']['ViewSpec'](arg1);
+}
