@@ -1,6 +1,6 @@
 # Spec panel: show the part of the spec a message is about
 
-**Status:** Proposed (2026-12-27). No code yet.
+**Status:** Accepted (2026-12-27). No code yet.
 
 ## 1. Summary
 
@@ -140,3 +140,4 @@ User guide and engineering changelog. Screenshots at release. `format-spec.md` i
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-27 | Proposal requested | Owner |
+| 2026-12-27 | Accepted, with D1 to D4 as recommended: a side panel; over the page on narrow windows; phase 1 can be released alone; built after the waiting UI changes are released | Owner |
