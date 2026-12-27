@@ -81,6 +81,13 @@ test.describe('App shell', () => {
     expect(broken).toEqual([])
   })
 
+  test('the request tabs are all in sight beside the environment, with the left bar expanded', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('ui.railExpanded', 'true'))
+    await gotoApp(page)
+    const auth = page.getByRole('button', { name: 'Auth', exact: true })
+    await expect(auth).toBeInViewport({ ratio: 1 })
+  })
+
   // At the smallest window, so the dialog's Save and Cancel must stay reachable below a long body
   test('a section hidden in Settings leaves the left bar, and Everything brings it back', async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 600 })

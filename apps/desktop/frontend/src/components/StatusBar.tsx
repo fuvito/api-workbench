@@ -1,5 +1,5 @@
-import { Folder, X } from 'lucide-react'
-import { shortenPath } from '@/lib/utils'
+import { FileText, Folder, X } from 'lucide-react'
+import { cn, shortenPath } from '@/lib/utils'
 import { workspaceName } from '@/lib/workspaceName'
 
 type StatusBarProps = {
@@ -14,6 +14,9 @@ type StatusBarProps = {
   onStopDemo: () => void
 }
 
+// Each thing on the bar sits in its own raised box, so that neighbours are not read as one.
+const chipCls = 'flex items-center gap-1.5 h-5 px-2 rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_1px_2px_rgb(0_0_0/0.25)]'
+
 export function StatusBar({
   workspacePath, activeFilePath,
   demoRunning, demoPort, conformancePort = 0, onStopConformance, contractPort = 0, onStopContract,
@@ -25,7 +28,7 @@ export function StatusBar({
     <footer className="flex items-center gap-2 px-2 h-7 shrink-0 border-t border-[var(--color-border)] bg-[var(--color-card)]">
       <div className="flex items-center gap-1.5 min-w-0 flex-1 text-xs">
         {demoRunning && (
-          <>
+          <span className={cn(chipCls, 'shrink-0')}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <button
               type="button"
@@ -43,11 +46,11 @@ export function StatusBar({
             >
               <X size={10} />
             </button>
-          </>
+          </span>
         )}
 
         {conformancePort > 0 && (
-          <>
+          <span className={cn(chipCls, 'shrink-0')}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <button
               type="button"
@@ -65,11 +68,11 @@ export function StatusBar({
             >
               <X size={10} />
             </button>
-          </>
+          </span>
         )}
 
         {contractPort > 0 && (
-          <>
+          <span className={cn(chipCls, 'shrink-0')}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
             <button
               type="button"
@@ -87,23 +90,24 @@ export function StatusBar({
             >
               <X size={10} />
             </button>
-          </>
+          </span>
         )}
 
         {activeFilePath && (
           <span
             data-testid="status-file-path"
-            className="ml-auto min-w-0 truncate font-mono text-caption text-[var(--color-muted-foreground)] select-text"
+            className={cn(chipCls, 'ml-auto min-w-0 font-mono text-caption text-[var(--color-muted-foreground)] select-text')}
             title={activeFilePath}
           >
-            {shortenPath(activeFilePath)}
+            <FileText size={11} aria-hidden="true" className="shrink-0" />
+            <span className="truncate">{shortenPath(activeFilePath)}</span>
           </span>
         )}
       </div>
 
       {name && (
         <span
-          className="ml-auto flex items-center gap-1 min-w-0 text-xs text-[var(--color-muted-foreground)] select-none"
+          className={cn(chipCls, 'ml-auto min-w-0 text-xs text-[var(--color-foreground)] select-none')}
           title={workspacePath}
         >
           <Folder size={11} aria-hidden="true" className="shrink-0" />

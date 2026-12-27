@@ -175,8 +175,9 @@ export function RequestEditor({
       )}
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 px-3 shrink-0">
-      <div className="flex min-w-0 overflow-x-auto">
+      {/* wraps: beside a narrow editor the environment goes under the tabs, which must all stay in sight */}
+      <div className="flex flex-wrap items-center gap-x-2 px-3 shrink-0">
+      <div className="flex max-w-full overflow-x-auto">
         {(['Query Params', 'Headers', 'Body', 'Auth'] as const).map(tab => (
           <button
             key={tab}
@@ -198,7 +199,8 @@ export function RequestEditor({
           </button>
         ))}
       </div>
-        <div className="ml-auto min-w-0 flex items-center justify-end pr-2"><EnvPicker /></div>
+        <div className="ml-auto min-w-0 flex items-center justify-end gap-2 py-0.5">
+        <div className="min-w-0 flex justify-end pr-2"><EnvPicker /></div>
         <div ref={optionsRef} className="relative shrink-0 pr-1">
           <button
             type="button"
@@ -246,6 +248,7 @@ export function RequestEditor({
               )}
             </div>
           )}
+        </div>
         </div>
       </div>
 
