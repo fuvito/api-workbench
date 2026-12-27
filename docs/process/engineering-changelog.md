@@ -2769,3 +2769,10 @@ OpenAI's `openapi.yaml` (3.1.0) was refused whole for one `optional: true`. For 
 The pages had their name in small type where the calm-interface mock-up has a headline. Check Conformance ("Check an API against its spec"), Spec Report, Agent Readiness, CLI Command Builder, Settings and Contracts now start with a large headline and a grey sentence (`PageHeader.tsx`); the Workspace name, the answer of a conformance run and of Run all are the same size, and a scenario's title is a little larger. Names in the left bar and on tabs are unchanged. The request editor has no headline. On a window under 700 px high the headline is smaller and the grey sentence is left out, and Settings has no headline: CI (Linux, wider text) showed the Run button of Check Conformance and a Settings group pushed out of a 900 x 600 window.
 
 **What guards it.** The browser tests for Settings at 900 x 600 and for long names on Contracts. **Not done.** Screenshots of the website and the course still show the old headings.
+
+## 2026-12-26: UI clarity pass (UI/UX check U-01 to U-17)
+
+From `docs/reports/check-2026-12-26.md`, designed in `docs/enhancements/2026-12-26-ui-clarity.md`. **Behaviour changes:** every left bar item opens a page; the page **Contracts is now Coverage** (also the report titles and the CLI help); the two purposes are grouped in the bar; headlines start with a verb and lost their sentence; Send is beside the URL and Options moved to the tab row; Check Conformance, Spec Report and Agent Readiness lost their side lists; less used response actions are in a menu and timing opens from the time; after a conformance run the result is the headline and the baseline summary sits under the failures; problems, field help and long explanations open on demand; the demo is the first button of the start screen; Help lists the User Guide first.
+
+**What guards it.** The frontend unit and browser tests, changed where they described the old screens. **Not done.** Baseline as filters on the list (it is a summary under it); one fixed place for the Run button; the website and course screenshots and texts still show the old screens and say Contracts.
+

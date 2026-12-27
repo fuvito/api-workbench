@@ -211,8 +211,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                 </>
               ) : (
                 <p className="text-[var(--color-muted-foreground)]">
-                  No <code>clrsig.yaml</code> here. It holds the defaults of <code>clrsig conform</code> and <code>run</code> (spec, environment, base URL), so a terminal or CI command needs no flags.
-                  In a terminal in this folder, run <code data-testid="init-command">clrsig init</code> to create it (it never overwrites anything).
+                  No <code>clrsig.yaml</code> here. <code data-testid="init-command">clrsig init</code> makes one.
                 </p>
               )}
             </section>
@@ -256,10 +255,12 @@ function AttentionCard({ item, index, onOpenScenario, onOpenContracts }: {
   return (
     <li>
       <article aria-label={item.what} data-attention-index={index} className="px-4 py-4 text-xs flex flex-col gap-1">
-        <div className="flex items-start gap-2">
+        {/* one line per problem; opening it shows where, why, the fix and the way there */}
+        <details>
+        <summary className="flex cursor-pointer items-start gap-2">
           {warn ? <AlertTriangle size={14} className="shrink-0 mt-0.5 text-amber-400" aria-hidden /> : <Info size={14} className="shrink-0 mt-0.5 text-sky-400" aria-hidden />}
-          <p className="font-medium">{item.what}</p>
-        </div>
+          <span className="font-medium">{item.what}</span>
+        </summary>
         <dl className="ml-6 grid grid-cols-[4.5rem_1fr] gap-x-2 gap-y-0.5">
           <dt className="text-[var(--color-muted-foreground)]">Where</dt><dd>{item.where}</dd>
           <dt className="text-[var(--color-muted-foreground)]">Why</dt><dd className="whitespace-pre-line">{item.why}</dd>
@@ -279,6 +280,7 @@ function AttentionCard({ item, index, onOpenScenario, onOpenContracts }: {
             <button type="button" onClick={() => void openInExplorer(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Show environment file</button>
           )}
         </div>
+        </details>
       </article>
     </li>
   )

@@ -1,6 +1,6 @@
 # UI clarity: what the screens should look like
 
-**Status:** In progress
+**Status:** Done (built 2026-12-26, not yet released)
 **Source:** [UI/UX check 2026-12-26](../reports/check-2026-12-26.md) (U-01 to U-17)
 
 ## Summary
@@ -31,7 +31,7 @@ Frontend only, so the architecture rules hold. It is large (most pages) and it c
 
 **Response.** One line: status, time, size, then actions. The timing bar opens from the time.
 
-**Conformance results.** The result line replaces the page headline. Failed operations come next. Baseline is a row of filters (All, New, Known, Fixed), not a box above the list.
+**Conformance results.** The result line replaces the page headline. Failed operations come next. The baseline summary sits under them, closed; turning it into filters (All, New, Known, Fixed) is left for later.
 
 **Problems, everywhere.** One line saying what is wrong; opening it shows Where, Why and Fix as rows. The same on Workspace, Check Conformance, Spec Report and Agent Readiness.
 

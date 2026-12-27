@@ -881,7 +881,7 @@ describe('spec health', () => {
     expect(screen.getByTestId('spec-health')).toHaveTextContent('The spec itself has 2 problems (1 to fix first)')
     expect(region).toHaveTextContent('CS-SPEC-002')
     expect(region).toHaveTextContent('declares no property of that name')
-    expect(region).toHaveTextContent('Fix: Declare the property email')
+    expect(region).toHaveTextContent('Declare the property email')
   })
 
   it('shows nothing for a healthy spec or an older answer without lint', async () => {

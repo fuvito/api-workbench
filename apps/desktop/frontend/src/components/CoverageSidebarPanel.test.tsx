@@ -34,8 +34,7 @@ describe('CoverageSidebarPanel', () => {
   it('says that a scenario without a spec is not a problem, and never that a spec is required', async () => {
     render(<CoverageSidebarPanel workspacePath="/ws" selectedSpecFile={null} onSelectSpec={vi.fn()} />)
     const empty = (await screen.findByText('Nothing recorded in Coverage yet')).parentElement!
-    expect(empty).toHaveTextContent('A scenario without a spec does not appear here, and that is not a problem')
-    expect(empty).toHaveTextContent('Workspace page')
+    expect(empty).toHaveTextContent('A scenario without one is not listed, and that is not a problem')
     expect(empty.textContent).not.toMatch(/(required|must|need(s|ed)? a spec)/i)
   })
 

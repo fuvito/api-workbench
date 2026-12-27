@@ -1,3 +1,4 @@
+import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
@@ -99,7 +100,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                     <span className={g.severity === 'error' ? 'text-red-400' : g.severity === 'possible' ? 'text-sky-400' : 'text-amber-400'}>{plural(g.total, g.severity === 'possible' ? 'possible problem' : g.severity)}</span>
                     <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}
                   </summary>
-                  <p className="mt-1 text-[var(--color-muted-foreground)]">Why: {g.why}{g.fix && ` Fix: ${g.fix}`}</p>
+                  <WhyFix why={g.why} fix={g.fix} />
                   <ul className="mt-2 flex flex-col gap-1.5">
                     {g.items.map((i, k) => (
                       <li key={k} className="break-words">

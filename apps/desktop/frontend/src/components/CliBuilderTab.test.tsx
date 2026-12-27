@@ -132,16 +132,13 @@ describe('CliBuilderTab', () => {
     expect(screen.getByText(/More options \(1\)/)).toBeInTheDocument()
   })
 
-  it('shows the first sentence of a hint and keeps the rest behind More', async () => {
+  it('keeps the whole hint of a field behind Help until it is asked for', async () => {
     await ready()
-    expect(screen.getByText('Variables.')).toBeInTheDocument()
-    const rest = screen.getByText('Used by placeholders such as baseUrl and tokens.')
-    const more = rest.closest('details')!
-    expect(more).not.toHaveAttribute('open')
-    expect(within(more).getByText('More')).toBeInTheDocument()
-    fireEvent.click(within(more).getByText('More'))
-    expect(more).toHaveAttribute('open')
-    expect(screen.queryAllByText('More')).toHaveLength(1)
+    const hint = screen.getByText('Variables. Used by placeholders such as baseUrl and tokens.')
+    const help = hint.closest('details')!
+    expect(help).not.toHaveAttribute('open')
+    fireEvent.click(within(help).getByText('Help'))
+    expect(help).toHaveAttribute('open')
   })
 
   it('rebuilds when a value changes and sends only what was set', async () => {

@@ -1,3 +1,4 @@
+import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
@@ -109,19 +110,23 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
       </div>
       <div className="flex flex-col gap-4 px-4 py-4">
       <p className="font-mono text-[var(--color-muted-foreground)] break-all">{name && `${name} · `}{report.source} · {plural(report.operations, 'operation')}</p>
-      <p className="text-[var(--color-muted-foreground)]">
-        A failure means not ready, a warning means needs work, and notes alone are ready as far as a spec can show. A spec shows how well an API is
-        described; it does not show that the server behaves as described or that an adapter built from it is correct.
-      </p>
+      <details className="text-[var(--color-muted-foreground)]">
+        <summary className="cursor-pointer w-fit">How to read this</summary>
+        <p className="mt-1">
+          A failure means not ready, a warning means needs work, and notes alone are ready as far as a spec can show. A spec shows how well an API is
+          described; it does not show that the server behaves as described or that an adapter built from it is correct.
+        </p>
+      </details>
 
       {report.safety.length > 0 && (
         <section aria-label="Safety classes" className="rounded bg-[var(--color-section)] px-4 py-3 flex flex-col gap-2">
           <h2 className="font-medium">
             Safety classes: {report.safety.map(s => `${s.count} ${s.text}`).join(', ')}
           </h2>
-          <p className="text-[var(--color-muted-foreground)]">
-            From the method and the words of the path and summary. It is not a judgement of the application: a spec does not show whether a change can be undone.
-          </p>
+          <details className="text-[var(--color-muted-foreground)]">
+            <summary className="cursor-pointer w-fit">How this is decided</summary>
+            <p className="mt-1">From the method and the words of the path and summary. It is not a judgement of the application: a spec does not show whether a change can be undone.</p>
+          </details>
           {report.confirm.length > 0 && (
             <details>
               <summary className="cursor-pointer text-amber-400">{plural(report.confirm.length, 'operation')} a person should confirm before an agent may call {report.confirm.length === 1 ? 'it' : 'them'}</summary>
@@ -151,7 +156,7 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
                   <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}
                   {g.heuristic && <span className="ml-1.5 font-normal text-[var(--color-muted-foreground)]">(heuristic)</span>}
                 </summary>
-                <p className="mt-1 text-[var(--color-muted-foreground)]">Why: {g.why} Fix: {g.fix}</p>
+                <WhyFix why={g.why} fix={g.fix} />
                 <ul className="mt-2 flex flex-col gap-1.5">
                   {g.items.map((i, k) => (
                     <li key={k} className="break-words">

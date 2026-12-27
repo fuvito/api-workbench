@@ -1,3 +1,4 @@
+import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useRef, useState } from 'react'
 import { LargeSpecsNote } from './LargeSpecsNote'
 import { Terminal, Play, Square, AlertTriangle, Download } from 'lucide-react'
@@ -145,7 +146,7 @@ function SpecHealth({ issues }: { issues: SpecIssue[] }) {
         {issues.map((i, k) => (
           <li key={k}>
             <p><span className={i.severity === 'error' ? 'text-red-400' : 'text-amber-400'}>{i.severity}</span> <span className="font-mono text-[var(--color-muted-foreground)]">{i.check}</span> {i.what}</p>
-            <p className="text-[var(--color-muted-foreground)]">Why: {i.why} Fix: {i.fix}</p>
+            <WhyFix why={i.why} fix={i.fix} />
           </li>
         ))}
       </ul>
@@ -155,7 +156,7 @@ function SpecHealth({ issues }: { issues: SpecIssue[] }) {
 
 function BaselineSummary({ b }: { b: ConformBaseline }) {
   const list = (label: string, items: ConformViolation[], tone: string) => items.length > 0 && (
-    <details className="mt-1" open={label === 'New'}>
+    <details className="mt-1">
       <summary className={cn('cursor-pointer text-caption font-medium', tone)}>{label} ({items.length})</summary>
       <ul className="mt-1 text-caption">
         {items.map((v, i) => (
@@ -358,7 +359,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2 flex items-start gap-3">
         <div className="flex-1 min-w-0">
-          <PageHeader title="Check an API against its spec" />
+          {/* after a run the result is the headline of the page */}
+          {!(output && !output.error) && <PageHeader title="Check an API against its spec" />}
           {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
         </div>
         {onOpenCliBuilder && (
@@ -661,8 +663,6 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                     )}
                   </div>
 
-                  {output.baseline && <BaselineSummary b={output.baseline} />}
-
                   {missing.length > 0 && (
                     <div role="region" aria-label="Missing values" className="rounded bg-amber-500/10 p-4 text-xs">
                       <p className="font-semibold text-amber-400">
@@ -710,6 +710,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                       </ul>
                     </div>
                   )}
+
+                  {output.baseline && <BaselineSummary b={output.baseline} />}
 
                   {passed.length > 0 && (
                     <details open role="region" aria-label="Passing operations" className="rounded bg-[var(--color-section)] px-4 py-3">

@@ -174,13 +174,10 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
         </label>
       )}
       {control}
-      <p className="text-caption leading-snug text-[var(--color-muted-foreground)]">{help.first}</p>
-      {help.rest && (
-        <details className="text-caption leading-snug text-[var(--color-muted-foreground)]">
-          <summary className="cursor-pointer w-fit hover:text-[var(--color-foreground)]">More</summary>
-          <p className="mt-0.5">{help.rest}</p>
-        </details>
-      )}
+      <details className="text-caption leading-snug text-[var(--color-muted-foreground)]">
+        <summary className="cursor-pointer w-fit hover:text-[var(--color-foreground)]">Help</summary>
+        <p className="mt-0.5">{help.first}{help.rest && ` ${help.rest}`}</p>
+      </details>
       {note && <p className="text-caption leading-snug text-emerald-400">{note}</p>}
       {messages.map((m, i) => <MessageLine key={i} m={m} />)}
       {suggestion && (
@@ -556,8 +553,8 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                 <p className="text-xs text-[var(--color-muted-foreground)] mt-0.5">{result.explanation.summary}</p>
               </div>
 
-              <div>
-                <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-1">Part by part</h3>
+              <details>
+                <summary className="cursor-pointer text-xs font-semibold text-[var(--color-foreground)] mb-1">Part by part</summary>
                 <dl className="flex flex-col gap-1.5">
                   {result.explanation.parts.map((p, i) => (
                     <div key={i} className="flex flex-col gap-0.5 text-xs">
@@ -566,7 +563,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
                     </div>
                   ))}
                 </dl>
-              </div>
+              </details>
 
               <div>
                 <h3 className="text-xs font-semibold text-[var(--color-foreground)] mb-1">What you get</h3>
