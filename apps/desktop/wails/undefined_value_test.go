@@ -25,7 +25,7 @@ func TestDesktopRequest_IsNotSentWithAValueNothingDefines(t *testing.T) {
 		"token":   {Method: "GET", URL: srv.URL, Auth: &AuthIO{Type: "bearer", Token: "{{nowhere}}"}},
 	} {
 		out := svc.Execute(in)
-		if !strings.HasPrefix(out.Error, "not sent: no value for {{nowhere}}") || !strings.Contains(out.Error, "status bar") {
+		if !strings.HasPrefix(out.Error, "not sent: no value for {{nowhere}}") || !strings.Contains(out.Error, "beside Send or Run") {
 			t.Errorf("%s: %q", name, out.Error)
 		}
 	}

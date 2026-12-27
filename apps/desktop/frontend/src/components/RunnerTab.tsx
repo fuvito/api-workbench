@@ -161,6 +161,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
               Stop
             </button>
           )}
+          <EnvPicker />
           {!running && results.length > 0 && <ExportMenu paths={results.map(r => r.path)} />}
           {!running && onRunAll && (
             <button

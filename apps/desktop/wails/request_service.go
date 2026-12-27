@@ -206,7 +206,7 @@ func errorKind(err error) string {
 }
 
 // howToGiveAValue ends the message about a request that was not sent.
-const howToGiveAValue = "add it to the environment chosen in the status bar, or choose one that has it"
+const howToGiveAValue = "add it to the environment chosen beside Send or Run, or choose one that has it"
 
 // Execute is the Wails-bound method called by the frontend.
 // Network errors and validation failures are returned in ResponseOutput.Error
