@@ -2788,3 +2788,5 @@ Rest of U-11 and U-15: the request's snippet button and the scenario list's **Ru
 U-07, 09, 16: **the environment picker left the bottom bar.** It now sits under Send, beside scenario Run and Run All, and in the Workspace page's Environment card; Conformance has its environment list and Run button at the top right. Screens that send nothing no longer show which environment is chosen. The user guide is changed; course and website pictures are stale.
 
 U-04: the baseline summary on Conformance is now filters (All failures, New, Known, Fixed) on the failure list. All findings of the UI check are built.
+
+**2026-12-27: quitting asks about unsaved edits in the environment editor.** The dialog sits over the tabs, so its edits were not counted and closing the window lost them without a question. It now reports them (`onDirtyChange`), and `useTabsState` counts them with the unsaved tabs. Guarded by tests in `EnvironmentEditor.test.tsx` and `useTabsState.test.ts`. Not done: Cancel and the close button of the dialog still discard without asking, and undoing a typed change still counts as an edit. Not tried by closing the installed app.

@@ -98,7 +98,8 @@ export default function App() {
   // Cross-dependency ref: useTabsState needs refreshWorkspace before useWorkspace is initialized
   const refreshWorkspaceRef = useRef<() => Promise<void>>(async () => {})
 
-  const tabs = useTabsState({ refreshWorkspaceRef })
+  const [envEditorDirty, setEnvEditorDirty] = useState(false)
+  const tabs = useTabsState({ refreshWorkspaceRef, unsavedElsewhere: envEditorDirty })
 
   function switchToExplorer() {
     setRailTab('explorer')
@@ -792,6 +793,7 @@ export default function App() {
           envPath={editingEnvPath}
           workspacePath={workspace.workspacePath}
           prefilledVarName={prefilledVarName ?? undefined}
+          onDirtyChange={setEnvEditorDirty}
           onClose={() => { setShowEnvEditor(false); setPrefilledVarName(null) }}
           onSaved={async saved => {
             setShowEnvEditor(false)

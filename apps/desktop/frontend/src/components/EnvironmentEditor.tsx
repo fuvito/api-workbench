@@ -21,6 +21,8 @@ type Props = {
   onSaved: (env: EnvInfo) => void
   onDeleted: () => void
   prefilledVarName?: string
+  // Told while the dialog holds edits that are not saved, so that quitting can ask first.
+  onDirtyChange?: (dirty: boolean) => void
 }
 
 function envToYAML(name: string, variables: EnvVar[], extensions?: string): string {
@@ -45,7 +47,7 @@ function yamlScalar(s: string): string {
   return s
 }
 
-export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, onDeleted, prefilledVarName }: Props) {
+export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, onDeleted, prefilledVarName, onDirtyChange }: Props) {
   const [mode, setMode] = useState<'form' | 'yaml'>('form')
   const [name, setName] = useState('')
   const [variables, setVariables] = useState<EnvVar[]>([])
@@ -59,12 +61,17 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [yamlCheckState, setYamlCheckState] = useState<'idle' | 'checking' | 'valid'>('idle')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [edited, setEdited] = useState(false)
+
+  useEffect(() => { onDirtyChange?.(edited) }, [edited, onDirtyChange])
+  useEffect(() => () => onDirtyChange?.(false), [onDirtyChange])
 
   const isNew = !envPath
 
   /* eslint-disable react/set-state-in-effect */
   useEffect(() => {
     setMode('form')
+    setEdited(false)
     setExtensions(undefined)
     if (!envPath) {
       setName('')
@@ -136,14 +143,17 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
   }
 
   function addVariable() {
+    setEdited(true)
     setVariables(prev => [...prev, { id: crypto.randomUUID(), name: '', value: '', secret: false }])
   }
 
   function updateVar(id: string, field: keyof Omit<EnvVar, 'id'>, value: string | boolean) {
+    setEdited(true)
     setVariables(prev => prev.map(v => v.id === id ? { ...v, [field]: value } : v))
   }
 
   function removeVar(id: string) {
+    setEdited(true)
     setVariables(prev => prev.filter(v => v.id !== id))
     setRevealed(prev => { const next = new Set(prev); next.delete(id); return next })
   }
@@ -266,7 +276,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
               <textarea
                 ref={textareaRef}
                 value={yamlText}
-                onChange={e => { setYamlText(e.target.value); if (yamlCheckState !== 'idle') setYamlCheckState('idle'); if (error) setError('') }}
+                onChange={e => { setYamlText(e.target.value); setEdited(true); if (yamlCheckState !== 'idle') setYamlCheckState('idle'); if (error) setError('') }}
                 spellCheck={false}
                 className={cn(
                   'flex-1 w-full font-mono text-xs leading-relaxed resize-none rounded border border-[var(--color-border)]',
@@ -307,7 +317,7 @@ export function EnvironmentEditor({ envPath, workspacePath, onClose, onSaved, on
                 <input
                   type="text"
                   value={name}
-                  onChange={e => setName(e.target.value)}
+                  onChange={e => { setName(e.target.value); setEdited(true) }}
                   placeholder="e.g. Local Dev"
                   className={inputCls}
                 />

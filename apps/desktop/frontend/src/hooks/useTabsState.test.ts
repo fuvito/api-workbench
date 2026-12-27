@@ -545,3 +545,11 @@ describe('history selection', () => {
     expect(() => act(() => result.current.handleSelectHistory(entry({ url: 'https://x.test/a?q=100%' })))).not.toThrow()
   })
 })
+
+describe('unsaved edits outside the tabs', () => {
+  it('make quitting ask, with no dirty tab', async () => {
+    renderHook(() => useTabsState({ refreshWorkspaceRef: { current: async () => {} }, unsavedElsewhere: true }))
+    await act(async () => {})
+    expect(setHasDirtyTabs).toHaveBeenLastCalledWith(true)
+  })
+})

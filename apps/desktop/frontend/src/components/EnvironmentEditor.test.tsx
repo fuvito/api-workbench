@@ -296,3 +296,16 @@ describe('YAML mode', () => {
     expect(await screen.findByText(/invalid environment YAML/)).toBeInTheDocument()
   })
 })
+
+describe('unsaved edits', () => {
+  it('are reported once something is typed, and no longer when the dialog goes', async () => {
+    const onDirtyChange = vi.fn()
+    const { unmount } = render(<EnvironmentEditor envPath="/e/local.yaml" workspacePath="/ws" onClose={vi.fn()} onSaved={vi.fn()} onDeleted={vi.fn()} onDirtyChange={onDirtyChange} />)
+    const host = await screen.findByDisplayValue('localhost')
+    expect(onDirtyChange).not.toHaveBeenCalledWith(true)
+    fireEvent.change(host, { target: { value: 'example.test' } })
+    expect(onDirtyChange).toHaveBeenLastCalledWith(true)
+    unmount()
+    expect(onDirtyChange).toHaveBeenLastCalledWith(false)
+  })
+})

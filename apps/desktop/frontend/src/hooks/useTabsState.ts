@@ -17,8 +17,9 @@ export type TabsStateTuple = { tabs: TabState[]; activeTabId: string }
 
 export function useTabsState(deps: {
   refreshWorkspaceRef: React.RefObject<() => Promise<void>>
+  unsavedElsewhere?: boolean
 }) {
-  const { refreshWorkspaceRef } = deps
+  const { refreshWorkspaceRef, unsavedElsewhere = false } = deps
 
   const [{ tabs, activeTabId }, setTabsState] = useState<TabsStateTuple>(() => {
     const tab = createBlankTab()
@@ -35,10 +36,11 @@ export function useTabsState(deps: {
   const [closingDirtyScenarioTabId, setClosingDirtyScenarioTabId] = useState<string | null>(null)
   const [pendingBulkClose, setPendingBulkClose] = useState<{ tabIds: string[]; returnToId?: string } | null>(null)
 
-  const hasAnyDirtyTab = tabs.some(t => isTabDirty(t))
+  // Quitting asks about unsaved edits in a tab, or in a dialog over the tabs.
+  const hasUnsaved = unsavedElsewhere || tabs.some(t => isTabDirty(t))
   useEffect(() => {
-    setHasDirtyTabs(hasAnyDirtyTab).catch(() => {})
-  }, [hasAnyDirtyTab])
+    setHasDirtyTabs(hasUnsaved).catch(() => {})
+  }, [hasUnsaved])
 
   function updateTab(id: string, patch: Partial<TabState>) {
     setTabsState(prev => ({
