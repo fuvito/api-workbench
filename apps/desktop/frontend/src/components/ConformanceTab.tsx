@@ -366,9 +366,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2 flex items-start gap-3">
         <div className="flex-1 min-w-0">
-          <PageHeader title="Check an API against its spec">
-            Spec Conformance: call every operation in an OpenAPI spec and check that each response matches what the spec declares.
-          </PageHeader>
+          <PageHeader title="Check an API against its spec" />
           {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
         </div>
         {onOpenCliBuilder && (
@@ -548,7 +546,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onSelectionChange, o
             <label className={cn('flex items-start gap-2 text-xs', filtered ? 'opacity-50' : 'cursor-pointer')}>
               <input type="checkbox" checked={recordCoverage && !filtered} disabled={filtered} onChange={e => setRecordCoverage(e.target.checked)} className="mt-0.5" />
               <span>
-                <span className="font-medium">Add this run to Contracts coverage</span> — operations that got a response are counted.
+                <span className="font-medium">Add this run to Coverage</span> — operations that got a response are counted.
                 {filtered && ' Not available while tags or path prefixes are set.'}
               </span>
             </label>

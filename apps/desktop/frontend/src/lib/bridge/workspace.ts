@@ -323,7 +323,7 @@ export type DashSpec = {
   scenarios: string[]
   // every spelling scenarios used for this spec
   refs: string[]
-  // one entry per stored Contracts card for it (usually one; empty when nothing was recorded)
+  // one entry per stored Coverage card for it (usually one; empty when nothing was recorded)
   coverage: DashCoverage[]
 }
 

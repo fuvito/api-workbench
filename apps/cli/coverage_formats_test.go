@@ -41,7 +41,7 @@ func TestCoverageQuality_FileFormats(t *testing.T) {
 	}
 
 	md, _ := execFull(t, "coverage", "quality", "-w", ws, "-f", "markdown", spec)
-	for _, want := range []string{"# Contracts Report — ", "| Covered | Not covered | Passing | Failing |", "| 2 (67%) | 1 (33%) | 1 (33%) | 1 (33%) |", "### Happy-path only", "### Error responses never triggered", "| `GET /a` | 404 |"} {
+	for _, want := range []string{"# Coverage Report — ", "| Covered | Not covered | Passing | Failing |", "| 2 (67%) | 1 (33%) | 1 (33%) | 1 (33%) |", "### Happy-path only", "### Error responses never triggered", "| `GET /a` | 404 |"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("markdown missing %q:\n%s", want, md)
 		}
@@ -63,7 +63,7 @@ func TestCoverageQuality_OutputFileIsWrittenWithFolders(t *testing.T) {
 	if strings.Contains(out, "<!DOCTYPE") {
 		t.Error("with --output nothing is printed to the screen")
 	}
-	if !strings.Contains(readFile(t, file), "Contracts Report") {
+	if !strings.Contains(readFile(t, file), "Coverage Report") {
 		t.Error("report file not written")
 	}
 }
@@ -76,7 +76,7 @@ func TestCoverageList_FileFormats(t *testing.T) {
 		t.Errorf("csv: %v\n%s", err, csv)
 	}
 	md, _ := execFull(t, "coverage", "list", "-w", ws, "-f", "markdown")
-	if !strings.Contains(md, "# Contracts coverage") || !strings.Contains(md, "| Spec | Covered | Not covered | Passing | Failing | Scenario runs | Last run |") {
+	if !strings.Contains(md, "# Coverage") || !strings.Contains(md, "| Spec | Covered | Not covered | Passing | Failing | Scenario runs | Last run |") {
 		t.Errorf("markdown:\n%s", md)
 	}
 	html, _ := execFull(t, "coverage", "list", "-w", ws, "-f", "html")

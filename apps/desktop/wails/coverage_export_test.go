@@ -28,7 +28,7 @@ func TestExportCoverageReport(t *testing.T) {
 		t.Errorf("csv: %+v", csv)
 	}
 	md := ss.ExportCoverageReport(specPath, "markdown", "")
-	if md.Error != "" || !strings.Contains(md.Content, "# Contracts Report") || !strings.Contains(md.Content, "| Covered | Not covered | Passing | Failing |") ||
+	if md.Error != "" || !strings.Contains(md.Content, "# Coverage Report") || !strings.Contains(md.Content, "| Covered | Not covered | Passing | Failing |") ||
 		!strings.Contains(md.Content, "| 1 (50%) | 1 (50%) | 1 (50%) | 0 (0%) |") {
 		t.Errorf("markdown: %+v", md)
 	}

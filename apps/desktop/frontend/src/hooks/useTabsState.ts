@@ -407,7 +407,7 @@ export function useTabsState(deps: {
       id,
       kind: 'coverage',
       coverageSpecFile: null,
-      name: 'Contracts',
+      name: 'Coverage',
       method: 'GET',
       url: '',
       queryParams: [],

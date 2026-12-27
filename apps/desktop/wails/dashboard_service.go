@@ -36,7 +36,7 @@ type DashSpecIO struct {
 	Coverage []DashCoverageIO `json:"coverage"`
 }
 
-// DashCoverageIO carries the four Contracts totals: Covered + NotCovered = Total, Passing + Failing = Covered.
+// DashCoverageIO carries the four Coverage totals: Covered + NotCovered = Total, Passing + Failing = Covered.
 type DashCoverageIO struct {
 	Ref        string `json:"ref"`
 	Total      int    `json:"total"`
@@ -157,7 +157,7 @@ func (d *DashboardService) GetWorkspaceOverview() WorkspaceOverviewIO {
 				continue
 			}
 			seen[key] = true
-			ref = c.SpecFile // the spelling the Contracts card is shown under
+			ref = c.SpecFile // the spelling the Coverage card is shown under
 			cov := coverageTotals(c)
 			cov.Ref = ref
 			item.Coverage = append(item.Coverage, cov)
@@ -167,7 +167,7 @@ func (d *DashboardService) GetWorkspaceOverview() WorkspaceOverviewIO {
 					What:   fmt.Sprintf("%d of %d covered operations failed the last time they ran.", cov.Failing, cov.Covered),
 					Where:  fmt.Sprintf("spec %s", ref),
 					Why:    "The API did not match the spec, or an assertion failed, in the most recent run with at least one environment.",
-					Fix:    "Open Contracts to see which operations failed and in which environment, then open their scenario's Result tab.",
+					Fix:    "Open Coverage to see which operations failed and in which environment, then open their scenario's Result tab.",
 					Target: workspaceinfo.Target{Kind: "contracts", Path: ref},
 				})
 			}

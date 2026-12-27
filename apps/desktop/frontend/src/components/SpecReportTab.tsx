@@ -62,9 +62,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
   return (
     <div data-testid="spec-report-page" className="flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2">
-        <PageHeader title="Find what is wrong in a spec">
-          What is wrong or doubtful in an OpenAPI document. Nothing is sent to the API it describes.
-        </PageHeader>
+        <PageHeader title="Check a spec for problems" />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">

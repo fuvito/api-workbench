@@ -41,12 +41,12 @@ test.describe('main pages at 900 px with long names', () => {
     await noSidewaysPageScroll(page)
   })
 
-  test('Contracts: the title does not run under Export and Refresh, and the table scrolls instead of cutting columns', async ({ page }) => {
-    await page.getByRole('button', { name: 'Contracts', exact: true }).first().click()
+  test('Coverage: the title does not run under Export and Refresh, and the table scrolls instead of cutting columns', async ({ page }) => {
+    await page.getByRole('button', { name: 'Coverage', exact: true }).first().click()
     await page.getByRole('button', { name: new RegExp(LONG) }).first().click()
     const refresh = page.getByRole('button', { name: 'Refresh', exact: true }).last()
     await expect(refresh).toBeInViewport()
-    const heading = page.getByRole('heading', { level: 1, name: LONG + '.yaml' })
+    const heading = page.locator('main p', { hasText: LONG + '.yaml' })
     const exportButton = page.getByRole('button', { name: /^Export/ })
     await expect(heading).toBeVisible()
     await expect(exportButton).toBeVisible()
@@ -60,7 +60,7 @@ test.describe('main pages at 900 px with long names', () => {
     await noSidewaysPageScroll(page)
   })
 
-  test('Contracts: one environment can be shown alone, and the rule for all of them is said', async ({ page }) => {
+  test('Coverage: one environment can be shown alone, and the rule for all of them is said', async ({ page }) => {
     await page.evaluate(([spec, op]) => {
       const b = (window as unknown as { __bridge: { coverage: Array<Record<string, unknown>> } }).__bridge
       const at = '2026-11-21T10:00:00Z'
@@ -71,7 +71,7 @@ test.describe('main pages at 900 px with long names', () => {
         { key: 'environments/before.yaml', label: 'environments/before.yaml', operationResults: { [op]: { lastPassed: true, lastRunAt: at } } },
       ]
     }, [LONG, OP])
-    await page.getByRole('button', { name: 'Contracts', exact: true }).first().click()
+    await page.getByRole('button', { name: 'Coverage', exact: true }).first().click()
     await page.getByRole('button', { name: new RegExp(LONG) }).first().click()
     await expect(page.getByText('✗ Fail')).toBeVisible()
     await expect(page.getByText(/a pass in one does not clear a failure in another/)).toBeVisible()

@@ -438,10 +438,8 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
         {specFile ? (
           <>
             <div className="flex-1 min-w-0">
-              <h1 className={cn(pageTitleCls, 'truncate')} title={specLabel(specFile)}>{specLabel(specFile)}</h1>
-              <p className="mt-1 text-sm text-[var(--color-muted-foreground)] truncate" title={specFile}>
-                What your runs have covered of this spec{specFile !== specLabel(specFile) && <> ({specFile})</>}
-              </p>
+              <h1 className={pageTitleCls}>See what your runs cover</h1>
+              <p className="mt-1 text-sm font-mono text-[var(--color-muted-foreground)] truncate"><span>{specLabel(specFile)}</span>{specFile !== specLabel(specFile) && <span title={specFile}> ({specFile})</span>}</p>
             </div>
             <div className="shrink-0 flex items-center gap-2">
               {specEntry && <ExportMenu specFile={specFile} environment={environment} />}
@@ -458,7 +456,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
           </>
         ) : (
           <div className="flex-1 min-w-0">
-            <PageHeader title="See what your runs cover">Which operations of a spec your scenarios have called, and how that went.</PageHeader>
+            <PageHeader title="See what your runs cover" />
           </div>
         )}
       </div>
@@ -469,7 +467,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
           <BarChart2 size={36} className="text-[var(--color-muted-foreground)] opacity-20" />
           <p className="text-sm text-[var(--color-muted-foreground)]">Select a spec from the sidebar</p>
           <p className="text-xs text-[var(--color-muted-foreground)]">
-            Click a spec in the Contracts panel to view its details
+            Click a spec in the Coverage panel to view its details
           </p>
         </div>
       ) : specEntry ? (

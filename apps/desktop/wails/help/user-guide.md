@@ -14,7 +14,7 @@
 6. [Sending requests and reading responses](#6-sending-requests-and-reading-responses)
 7. [Importing an OpenAPI specification](#7-importing-an-openapi-specification)
 8. [Scenarios and Contract Validation](#8-scenarios-and-contract-validation)
-9. [Contracts — coverage tracking](#9-contracts--coverage-tracking)
+9. [Coverage — coverage tracking](#9-contracts--coverage-tracking)
 10. [CLI usage](#10-cli-usage)
 11. [CI/CD integration](#11-cicd-integration)
 12. [Settings](#12-settings)
@@ -53,9 +53,9 @@ Opening a workspace (File → Open or New Workspace, a recent entry, or Help →
 
 ![The Workspace page: what needs attention, the specs in use and the active environment](../../../../docs/images/17-workspace-page.png)
 
-**The Activity Rail** is the bar on the far left. From the top it holds **Workspace**, set apart as the home page, then **Requests**, **Scenarios**, **Check Conformance** and **Contracts**, and at the bottom **Tools**, Settings and Help. **Tools** is a small menu with **Spec Report**, **Agent Readiness** and **CLI Command Builder**: they help with a purpose, and are not one of the two purposes. When one of them is open, the Tools entry is lit and shows its name. To keep one on the bar itself, tick **On the bar** for it in Settings (Left bar). It shows names beside the icons; **Collapse** leaves only the icons, and the app remembers your choice.
+**The Activity Rail** is the bar on the far left. From the top it holds **Workspace**, set apart as the home page, then **Requests**, **Scenarios**, **Check Conformance** and **Coverage**, and at the bottom **Tools**, Settings and Help. **Tools** is a small menu with **Spec Report**, **Agent Readiness** and **CLI Command Builder**: they help with a purpose, and are not one of the two purposes. When one of them is open, the Tools entry is lit and shows its name. To keep one on the bar itself, tick **On the bar** for it in Settings (Left bar). It shows names beside the icons; **Collapse** leaves only the icons, and the app remembers your choice.
 
-**Every rail icon works the same way, except Workspace.** Requests, Scenarios, Check Conformance, Contracts and each tool have a sidebar on the left and a tab on the right (the Workspace page is a page without a sidebar). Clicking an icon shows its sidebar and brings back the tab you last had open under that icon (the last request, the last scenario or Run Results tab, and so on); if nothing is open under it yet, the sidebar shows and your current tab stays. Clicking the lit icon again collapses the sidebar. Clicking a tab lights its icon and points the sidebar at that icon; it never opens or closes the sidebar, so a collapse you chose is kept. The last tab of each icon is remembered for the session only. **The Check Conformance sidebar** lists the workspace's spec files and environments (the first row, *Active environment*, means the one chosen in the status bar); clicking one fills the matching field on the page and shows the page, the choice on the page is marked, and after a run a *Last result* card shows Covered, Passing and Failing (click it to go back to the report). **The CLI Builder sidebar** lists the commands (`clrsig run`, `conform`, `validate`, `diff`, `impact`, `coverage list`, `coverage quality`, `coverage reset`, `bundle validate`, `bundle run`, `bundle import`, `bundle export`, `generate`, `request`, `init`, `init github-actions`, `config show`, `import`) under their headings, with their one-line goals; clicking one selects it on the page, and the selected command is marked. Both only pick inputs: every option stays on the page.
+**Every rail icon works the same way, except Workspace.** Requests, Scenarios, Check Conformance, Coverage and each tool have a sidebar on the left and a tab on the right (the Workspace page is a page without a sidebar). Clicking an icon shows its sidebar and brings back the tab you last had open under that icon (the last request, the last scenario or Run Results tab, and so on); if nothing is open under it yet, the sidebar shows and your current tab stays. Clicking the lit icon again collapses the sidebar. Clicking a tab lights its icon and points the sidebar at that icon; it never opens or closes the sidebar, so a collapse you chose is kept. The last tab of each icon is remembered for the session only. **The Check Conformance sidebar** lists the workspace's spec files and environments (the first row, *Active environment*, means the one chosen in the status bar); clicking one fills the matching field on the page and shows the page, the choice on the page is marked, and after a run a *Last result* card shows Covered, Passing and Failing (click it to go back to the report). **The CLI Builder sidebar** lists the commands (`clrsig run`, `conform`, `validate`, `diff`, `impact`, `coverage list`, `coverage quality`, `coverage reset`, `bundle validate`, `bundle run`, `bundle import`, `bundle export`, `generate`, `request`, `init`, `init github-actions`, `config show`, `import`) under their headings, with their one-line goals; clicking one selects it on the page, and the selected command is marked. Both only pick inputs: every option stays on the page.
 
 **What do you want to do?** is at the top of the page. Every button here only opens something: nothing is run, sent or imported until you do it on the page or panel that opens.
 
@@ -74,7 +74,7 @@ Below it, the page shows, at a glance:
 
 - **A reminder line** at the top: which environment is active and where that choice came from (*remembered for this workspace*, *chosen this session*, *temporary workspace, not remembered* or *none chosen*), and how many things need attention. Dismiss it with the cross.
 - **Needs attention:** things that would make a run fail or mislead. Each says what is wrong, where, why it matters and how to fix it, with a button that goes there. The items are: no environment selected although scenarios use placeholders only an environment can supply; a placeholder that a scenario uses but the selected environment does not define (and nothing in the scenario defines either); an environment value that refers to a process variable (`${NAME}`) that is not set; a scenario that cannot be parsed or fails validation; a `requestRef` whose request file is missing; a `specFile` that does not exist (or lies outside the workspace, shown as information); and a spec whose last recorded run had failing operations. The page informs; it never blocks a run.
-- **Specs** that scenarios name, whether each file is found, missing, outside the workspace or a URL (URLs are never fetched here), and the Contracts totals recorded for it.
+- **Specs** that scenarios name, whether each file is found, missing, outside the workspace or a URL (URLs are never fetched here), and the Coverage totals recorded for it.
 - **Last results:** the latest scenario run, then one line for each environment with how many scenarios it has and how many failed there (see [which run counts](#which-run-counts)). This comes from the run log kept on disk, so it survives a restart.
 - **Contents and Environment:** counts of requests, scenarios, environments and specs, and the environment's variables as *set* or *unset*. A secret value is never shown.
 
@@ -86,7 +86,7 @@ When you close or switch workspaces and have unsaved tabs, the confirmation also
 
 **Help → Dev Servers** starts a sample API on your computer and opens a temporary workspace for it.
 
-**Demo Server** is a well-behaved sample API; its temporary workspace includes its spec as `specs/openapi.yaml` (which its scenarios use too, so scenario runs and conformance runs share one Contracts card) and an environment that supplies every value the spec needs, so **Check Conformance** can choose that spec and run (reads only, all of which pass).
+**Demo Server** is a well-behaved sample API; its temporary workspace includes its spec as `specs/openapi.yaml` (which its scenarios use too, so scenario runs and conformance runs share one Coverage card) and an environment that supplies every value the spec needs, so **Check Conformance** can choose that spec and run (reads only, all of which pass).
 
 **Conformance Server** is a deliberately imperfect one for trying Spec Conformance: its spec (**Help → Dev Servers → Conformance Server API Spec**) is correct, but six operations break it, one for each kind of problem the check finds: `GET /products/{id}` returns `price` as a string, `GET /categories` omits the required `name`, `GET /orders` returns `id` as a string, `GET /widgets` is served as `text/plain` although the spec says JSON, `GET /inventory` never sends the required `X-Total-Count` header, and `GET /status` answers `503`, which the spec does not declare. Download `/openapi.yaml` and `/environment.yaml` from the server's address (shown in the status bar) and run `clrsig conform openapi.yaml --env environment.yaml --base-url http://localhost:PORT`: exactly those six fail. The environment sets `id` and `name`, which the generated requests use as placeholders. For the desktop, choose **Help → Dev Servers → Start Conformance Server**: like the Demo Server, it starts the server and opens a temporary workspace with the spec and a `local` environment, with a sample scenario and requests, so **Check Conformance** and the Scenarios panel work at once (stopping the server removes that workspace and reopens your previous one; stop the Demo Server first, since only one temporary workspace can be open).
 
@@ -460,7 +460,7 @@ steps:
 | `title` | Display name shown in the UI and reports. |
 | `description` | Optional prose describing the overall scenario purpose. |
 | `variables` | Optional list of scenario variables (`name`, `value`, optional `secret`). Each is generated once per run and can use dynamic values such as `{{$randomString 10}}`. See "Dynamic values" below. |
-| `specFile` | Path to an OpenAPI spec (relative to the workspace). When set, Clear Signal maps each executed request to the spec's operations and accumulates coverage data visible in the **Contracts** tab. |
+| `specFile` | Path to an OpenAPI spec (relative to the workspace). When set, Clear Signal maps each executed request to the spec's operations and accumulates coverage data visible in the **Coverage** tab. |
 
 ### Dynamic values and scenario variables
 
@@ -583,9 +583,9 @@ The same scenario often runs against several environments, so the app keeps a cu
 - **Notes after a run.** When a run passes, a note above the scenario can say that its current result in another environment is a failure, that a partial run left a failure standing, or that a changed scenario or spec replaced a failure. The notes state what ran; they do not say whether anything is fixed. **Run All** does not show them: read the Workspace page.
 - **Runs logged by earlier releases** are shown as **Environment not recorded** until the scenario has a run from the first step in any environment. After that they are only in the run log. That run may have used another environment than the old failure.
 - An environment whose file is gone keeps its line, marked **environment file not found**. Scenarios that no longer exist are not counted.
-- **Contracts keeps results per environment too:** across all environments an operation is Failing if its latest run in any of them failed (see Contracts). Runs of `clrsig` are not in the run log, but their coverage is recorded when they are given `--workspace`.
+- **Coverage keeps results per environment too:** across all environments an operation is Failing if its latest run in any of them failed (see Coverage). Runs of `clrsig` are not in the run log, but their coverage is recorded when they are given `--workspace`.
 - **What the log keeps:** the environment's file and name, `scheme://host:port` of the requests (`[redacted]` if it holds a known secret value), the first step, whether the run was cancelled, the seed of random values, and a keyed mark that says whether the scenario or spec changed. It keeps **no environment or variable values**, and for a run that sent nothing a fixed reason instead of the error text. The mark's key is `~/.clrsig/history.key`; it does not protect against someone who can read that folder.
-- **Clearing the run log:** the **…** menu of the **Run Log** has **Clear run log…**. It removes the recorded runs of this workspace, after a dialog. The Workspace page then shows no last results, and no "changed since that run" notes, until the scenarios run again. It does **not** clear coverage, the Contracts page, Check Conformance results or your scenario files: those are kept separately and do not come from the run log.
+- **Clearing the run log:** the **…** menu of the **Run Log** has **Clear run log…**. It removes the recorded runs of this workspace, after a dialog. The Workspace page then shows no last results, and no "changed since that run" notes, until the scenarios run again. It does **not** clear coverage, the Coverage page, Check Conformance results or your scenario files: those are kept separately and do not come from the run log.
 
 ### Running all scenarios (Run All)
 
@@ -604,9 +604,9 @@ When a run has finished, **Export report** saves its results as an HTML page (op
 
 ---
 
-## 9. Contracts — coverage tracking
+## 9. Coverage — coverage tracking
 
-The **Contracts** tab tracks which operations in an OpenAPI specification have been exercised by your scenarios, what the last test result was for each one, and surfaces quality signals that highlight what you have *not yet proven*.
+The **Coverage** tab tracks which operations in an OpenAPI specification have been exercised by your scenarios, what the last test result was for each one, and surfaces quality signals that highlight what you have *not yet proven*.
 
 ### Enabling coverage tracking
 
@@ -624,9 +624,9 @@ steps:
 
 After each run, Clear Signal matches every request the scenario made against the spec's path patterns and records whether each matched operation passed or failed.
 
-### The Contracts sidebar
+### The Coverage sidebar
 
-Click the **Contracts** icon (bar chart) in the Activity Rail to open the sidebar. Each spec that has been exercised appears as a card showing:
+Click the **Coverage** icon (bar chart) in the Activity Rail to open the sidebar. Each spec that has been exercised appears as a card showing:
 
 - Overall coverage percentage and progress bar
 - Number of operations covered out of total
@@ -634,15 +634,15 @@ Click the **Contracts** icon (bar chart) in the Activity Rail to open the sideba
 
 Click a spec card to view its full detail in the main area.
 
-Contracts shows how much of an OpenAPI spec your runs cover, so a scenario without a `specFile` does not appear here. This is not a problem: Contract Validation needs no spec. See those results on the scenario itself and under **Last results** on the [Workspace page](#the-workspace-page).
+Coverage shows how much of an OpenAPI spec your runs cover, so a scenario without a `specFile` does not appear here. This is not a problem: Contract Validation needs no spec. See those results on the scenario itself and under **Last results** on the [Workspace page](#the-workspace-page).
 
 A spec file is one card however its path was written, named by its path from the workspace root. A spec given as a web address has a card of its own, apart from a file of the same name, and each card says which it is.
 
-### The Contracts tab (main area)
+### The Coverage tab (main area)
 
 At the top, four equal tiles give the totals, each as a count and its share of all operations in the spec:
 
-![The Contracts tab: totals for the spec and every operation with its last result and last run time](../../../../docs/images/10-contracts-overview.png)
+![The Coverage tab: totals for the spec and every operation with its last result and last run time](../../../../docs/images/10-contracts-overview.png)
 
 - **Covered**: operations that at least one scenario calls.
 - **Not covered**: operations no scenario calls (the same list as the *Not covered* section of the table).
@@ -706,7 +706,7 @@ The report lists the operations that break the spec first, each with what the sp
 
 By default only read requests (GET, HEAD) are sent; tick **Also send write requests** to include POST, PUT, PATCH and DELETE, and the page tells you how many writes that is first. The spec and the environment must be files inside the open workspace (the page lists only those; to use another spec, copy it into the workspace, for example into `specs/`). A base URL that is not on your computer needs an explicit confirmation. While it runs, a progress bar shows how many operations are done and which one is current.
 
-Under **Options** you can limit the run to tags or path prefixes, set the request timeout, override environment variables for this run (one `name=value` per line, never saved, not part of Get CLI command), add negative probes (malformed or unauthorized requests the server should refuse; the page lists any it accepted), stop after the first failure, and add the run to Contracts coverage (only offered when no tag or path filter is set, so a partial run cannot skew the totals).
+Under **Options** you can limit the run to tags or path prefixes, set the request timeout, override environment variables for this run (one `name=value` per line, never saved, not part of Get CLI command), add negative probes (malformed or unauthorized requests the server should refuse; the page lists any it accepted), stop after the first failure, and add the run to Coverage (only offered when no tag or path filter is set, so a partial run cannot skew the totals).
 
 **Export report** saves the latest result as HTML, JUnit XML, JSON or Markdown, made by the same code as `clrsig conform`. **Get CLI command** opens the CLI Command Builder with this page's choices already filled in (spec, base URL, environment, filters, probes, timeout, and `--read-only` unless you ticked writes), so the command it shows does what the page just did.
 
@@ -789,7 +789,7 @@ clrsig run ./scenarios --env ./environments/ci.yaml
 | `--output`, `-o` | (stdout) | Write the report to a file; parent directories are created. |
 | `--spec`, `-s` | (none) | OpenAPI spec file or URL. Overrides the scenario's `specFile`. A relative path is relative to your current directory (a `specFile:` inside the scenario is relative to the scenario file). |
 | `--coverage` | off | Report which spec operations the scenario exercised (needs a spec). |
-| `--workspace`, `-w` | (none) | Accumulate coverage into this workspace, so it appears on the Contracts page. |
+| `--workspace`, `-w` | (none) | Accumulate coverage into this workspace, so it appears on the Coverage page. |
 | `--timeout` | `0` | Global step timeout in milliseconds; overrides per-step values. `0` uses the per-step value. |
 | `--fail-fast` | off | With several scenarios, stop after the first one that fails. |
 | `--no-recursive` | off | With a folder, only run the scenarios directly inside it, not in its sub-folders. |
@@ -827,7 +827,7 @@ Report commands choose their format with `--format` (`-f`) and print to the scre
 | `html` | A report a person can open in a browser, attach to a ticket or keep as a CI artifact | `run`, `conform`, `diff`, `bundle run` |
 | `markdown` | Pull-request comments and the GitHub job summary | `run`, `conform`, `diff`, `bundle run` |
 | `github` | GitHub Actions workflow commands: every finding appears on the pull request and in the log, with the check ID in the title and, when the spec is a file in the repository, on the line of the operation (it prints nothing else, ends with one summary notice, and is meant for the screen: it is not accepted as a `--report` file). For `run` and `bundle run`, a failed assertion, an unsent request or a response that breaks the spec is annotated on the line of its step in the scenario or bundle file. For `diff`, each change is annotated on the operation in the new spec (a removed operation on the file): a change at or above `--fail-on` is an error | `conform`, `run`, `bundle run`, `diff` |
-| `csv` | Spreadsheets (the Contracts coverage data) | `coverage list`, `coverage quality` (which also take `markdown` and `html`) |
+| `csv` | Spreadsheets (the Coverage data) | `coverage list`, `coverage quality` (which also take `markdown` and `html`) |
 
 ```bash
 clrsig run scenarios/user-lifecycle.yaml --env environments/ci.yaml -f junit -o reports/run.xml
@@ -1081,7 +1081,7 @@ Converts a Postman collection (v2.1) or an Insomnia export (v4) into request fil
 
 ### `clrsig coverage`
 
-Reads the same accumulated data the **Contracts** tab shows.
+Reads the same accumulated data the **Coverage** tab shows.
 
 ```bash
 clrsig coverage list    --workspace .
@@ -1090,7 +1090,7 @@ clrsig coverage quality openapi.yaml --workspace . -f html -o reports/contracts.
 clrsig coverage reset   openapi.yaml --workspace .
 ```
 
-`quality` prints the four quality signals from [section 9](#9-contracts--coverage-tracking). Gaps are only reported (exit `0`); with `--fail-on-gaps` it exits `1` when there is a gap **or nothing was recorded** for the spec. A workspace folder that does not exist is an error (exit `2`) in every `coverage` command. Both `list` and `quality` also write `--format csv|markdown|html` (with `--output`); these are the same reports the desktop Contracts **Export** menu produces, because both use the same code.
+`quality` prints the four quality signals from [section 9](#9-contracts--coverage-tracking). Gaps are only reported (exit `0`); with `--fail-on-gaps` it exits `1` when there is a gap **or nothing was recorded** for the spec. A workspace folder that does not exist is an error (exit `2`) in every `coverage` command. Both `list` and `quality` also write `--format csv|markdown|html` (with `--output`); these are the same reports the desktop Coverage **Export** menu produces, because both use the same code.
 
 ### `clrsig mcp`
 
@@ -1207,7 +1207,7 @@ The settings are in five groups, listed in the side panel: **Appearance**, **Lef
 |---|---|
 | **Theme** | Light or dark. Light the first time the app runs. Applied immediately; reverts if you cancel. |
 | **Font size** | Scales all text in the editor and response viewer (10–20 px; the default is 14). |
-| **Show in the left bar** | Which of Requests, Scenarios, Check Conformance, Spec Report, Contracts, Agent Readiness and CLI Command Builder the Activity Rail lists. All are listed by default; Spec Report, Agent Readiness and CLI Command Builder are under the **Tools** entry, and **On the bar** next to each pins it to the bar itself. Four buttons tick the boxes for you: **Everything**, **Requests only**, **Contract Validation** (hides Check Conformance, Spec Report, Agent Readiness and the CLI Command Builder) and **Spec Conformance** (hides Scenarios, Agent Readiness and the CLI Command Builder); they are shortcuts, not modes. Applied when you save. It changes only what the bar lists: nothing is switched off, a hidden page still opens from a link (the icon shows while you are on that page), and Workspace, Settings and Help are always shown. |
+| **Show in the left bar** | Which of Requests, Scenarios, Check Conformance, Spec Report, Coverage, Agent Readiness and CLI Command Builder the Activity Rail lists. All are listed by default; Spec Report, Agent Readiness and CLI Command Builder are under the **Tools** entry, and **On the bar** next to each pins it to the bar itself. Four buttons tick the boxes for you: **Everything**, **Requests only**, **Contract Validation** (hides Check Conformance, Spec Report, Agent Readiness and the CLI Command Builder) and **Spec Conformance** (hides Scenarios, Agent Readiness and the CLI Command Builder); they are shortcuts, not modes. Applied when you save. It changes only what the bar lists: nothing is switched off, a hidden page still opens from a link (the icon shows while you are on that page), and Workspace, Settings and Help are always shown. |
 | **Default timeout** | Request timeout in milliseconds (applies when the per-request timeout is 0). |
 | **Proxy URL** | HTTP/HTTPS proxy for all outbound requests (e.g. `http://proxy:8080`). Leave empty to use the system proxy. |
 | **TLS skip verify** | Disable certificate verification. Use only for local development with self-signed certificates. |

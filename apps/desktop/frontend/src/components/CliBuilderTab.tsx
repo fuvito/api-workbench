@@ -353,9 +353,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
   return (
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2">
-        <PageHeader title="Build a clrsig command">
-          For your terminal or CI pipeline. Every part is checked and explained.
-        </PageHeader>
+        <PageHeader title="Build a clrsig command" />
       </div>
 
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">

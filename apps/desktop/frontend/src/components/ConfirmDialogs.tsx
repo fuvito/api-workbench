@@ -127,7 +127,7 @@ export function ClearRunLogDialog({
             The Workspace page then shows no last results, and no "changed since that run" notes, until the scenarios are run again.
           </p>
           <p className="text-xs text-[var(--color-muted-foreground)]">
-            Not cleared: coverage, the Contracts page, Check Conformance results, and your scenario files.
+            Not cleared: coverage, the Coverage page, Check Conformance results, and your scenario files.
           </p>
           <p className="text-xs text-[var(--color-muted-foreground)]">This cannot be undone.</p>
         </div>

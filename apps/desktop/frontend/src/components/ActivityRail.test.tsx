@@ -19,7 +19,7 @@ function setup(over: Partial<React.ComponentProps<typeof ActivityRail>> = {}) {
 describe('ActivityRail', () => {
   it('renders the three primary tabs, settings, help and toggle', () => {
     setup()
-    for (const name of ['Requests', 'Scenarios', 'Contracts', 'Settings', 'Help']) {
+    for (const name of ['Requests', 'Scenarios', 'Coverage', 'Settings', 'Help']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
     expect(screen.getByTitle('Expand rail')).toBeInTheDocument()
@@ -27,7 +27,7 @@ describe('ActivityRail', () => {
 
   it('renders the five working icons and the Tools entry, Workspace first; the tools are not on the bar until pinned', () => {
     setup()
-    for (const name of ['Workspace', 'Requests', 'Scenarios', 'Contracts', 'Check Conformance', 'Tools']) {
+    for (const name of ['Workspace', 'Requests', 'Scenarios', 'Coverage', 'Check Conformance', 'Tools']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
     for (const name of ['Spec Report', 'Agent Readiness', 'CLI Command Builder']) {
@@ -43,7 +43,7 @@ describe('ActivityRail', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }))
     expect(screen.getAllByRole('menuitem').map(i => i.textContent)).toEqual(['Spec Report', 'Agent Readiness'])
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
-    for (const name of ['Workspace', 'Requests', 'Check Conformance', 'Contracts', 'Settings', 'Help']) {
+    for (const name of ['Workspace', 'Requests', 'Check Conformance', 'Coverage', 'Settings', 'Help']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
   })
@@ -73,7 +73,7 @@ describe('ActivityRail', () => {
       unmount()
       return cls.split(/\s+/).filter(c => c.startsWith('text-')).join(' ')
     }
-    const lights = [lit('explorer', 'Requests'), lit('scenarios', 'Scenarios'), lit('conformance', 'Check Conformance'), lit('coverage', 'Contracts'), lit('agentreadiness', 'Agent Readiness')]
+    const lights = [lit('explorer', 'Requests'), lit('scenarios', 'Scenarios'), lit('conformance', 'Check Conformance'), lit('coverage', 'Coverage'), lit('agentreadiness', 'Agent Readiness')]
     expect(new Set(lights).size).toBe(1)
     expect(lights[0]).toContain('--color-accent-text')
   })
@@ -82,7 +82,7 @@ describe('ActivityRail', () => {
     setup()
     const names = (el: Element) => Array.from(el.querySelectorAll('button'), b => b.getAttribute('aria-label') ?? b.textContent)
     const nav = screen.getByRole('navigation', { name: 'Activity' })
-    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Contracts'])
+    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Coverage'])
     expect(names(nav.nextElementSibling!).slice(0, 3)).toEqual(['Tools', 'Settings', 'Help'])
   })
 
@@ -143,7 +143,7 @@ describe('ActivityRail', () => {
   })
 
   it('lights exactly the icon the app names, whatever kind it is', () => {
-    for (const [tab, name] of [['workspace', 'Workspace'], ['explorer', 'Requests'], ['scenarios', 'Scenarios'], ['coverage', 'Contracts'], ['conformance', 'Check Conformance'], ['agentreadiness', 'Agent Readiness'], ['cli', 'CLI Command Builder']] as const) {
+    for (const [tab, name] of [['workspace', 'Workspace'], ['explorer', 'Requests'], ['scenarios', 'Scenarios'], ['coverage', 'Coverage'], ['conformance', 'Check Conformance'], ['agentreadiness', 'Agent Readiness'], ['cli', 'CLI Command Builder']] as const) {
       const { unmount } = setup({ activeTab: tab, pinned: ['specreport', 'agentreadiness', 'cli'] })
       expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-current', 'page')
@@ -156,7 +156,7 @@ describe('ActivityRail', () => {
   it('reports tab clicks', () => {
     const { props } = setup()
     fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Contracts' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Coverage' }))
     fireEvent.click(screen.getByRole('button', { name: 'Workspace' }))
     fireEvent.click(screen.getByRole('button', { name: 'Check Conformance' }))
     fireEvent.click(screen.getByRole('button', { name: 'Tools' }))
@@ -196,7 +196,7 @@ describe('ActivityRail', () => {
     expect(rail.style.minWidth).toBe('184px')
     expect(rail.style.maxWidth).toBe('40vw')
     expect(screen.getByText('Requests')).toBeInTheDocument()
-    expect(screen.getByText('Contracts')).toBeInTheDocument()
+    expect(screen.getByText('Coverage')).toBeInTheDocument()
     expect(screen.getByText('Collapse')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Requests' })).not.toHaveAttribute('title')
     expect(screen.getByTitle('Collapse rail')).toBeInTheDocument()

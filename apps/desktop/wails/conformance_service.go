@@ -327,7 +327,7 @@ type ConformRunInput struct {
 	MaxResponseTimeMs int `json:"maxResponseTimeMs"`
 	// MaxResponseTimeFor sets other limits for path prefixes, each as /prefix=ms.
 	MaxResponseTimeFor []string `json:"maxResponseTimeFor"`
-	// RecordCoverage adds the run to the Contracts coverage store. Only unfiltered runs are
+	// RecordCoverage adds the run to the Coverage store. Only unfiltered runs are
 	// recorded, so a run limited by tags or paths cannot skew the accumulated totals.
 	RecordCoverage bool `json:"recordCoverage"`
 	// Vars override or add environment variables for this run only, as name=value (the same as
@@ -594,9 +594,9 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	return res
 }
 
-// recordCoverage adds an unfiltered run to the Contracts coverage store and says what it did. The
+// recordCoverage adds an unfiltered run to the Coverage store and says what it did. The
 // store knows a spec file by the file itself, so a run of a scenario that names the same file adds
-// to the same Contracts card.
+// to the same Coverage card.
 func (s *ConformanceService) recordCoverage(in ConformRunInput, spec *openapi.Spec, baseURL string, out application.ConformOutput) string {
 	if len(in.Tags) > 0 || len(in.Paths) > 0 {
 		return "Not added to coverage: a run limited by tags or paths would skew the totals."
@@ -782,7 +782,7 @@ func conformOutputIO(out application.ConformOutput, baseURL string, writes bool)
 	return res
 }
 
-// loadWorkspaceSpec loads the spec of a Contracts entry, or of a scenario's specFile. An entry
+// loadWorkspaceSpec loads the spec of a Coverage entry, or of a scenario's specFile. An entry
 // names a file from the workspace root; a scenario's relative path starts at its own folder. So the
 // path is tried from the folder of each scenario that writes it, then from the workspace root.
 func loadWorkspaceSpec(ws, specRef string) (data []byte, format string, err error) {

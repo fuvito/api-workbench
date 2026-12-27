@@ -94,7 +94,7 @@ export function setupMockBridge() {
           { name: 'format', short: 'f', positional: false, required: false, kind: 'enum', role: '', accepts: [], enum: ['text', 'json', 'junit', 'html'], default: 'text', label: 'Report format', help: 'How the report is written. text is for people reading a terminal or CI log; json is for scripts; junit is for CI test dashboards; html is a single page you can open in a browser or keep as a build artifact.', example: '', group: 'essential' },
           { name: 'output', short: 'o', positional: false, required: false, kind: 'outputFile', role: '', accepts: [], enum: [], default: '', label: 'Save report to', help: 'Write the report to this file instead of the screen. Missing folders are created. Nothing is written to disk unless you set this.', example: 'reports/run.html', group: 'essential' },
         ],
-        outputs: ['A report of every step and assertion, on the screen.', 'With a workspace: coverage recorded for the Contracts page.'],
+        outputs: ['A report of every step and assertion, on the screen.', 'With a workspace: coverage recorded for the Coverage page.'],
         exitCodes: [
           { code: 0, meaning: 'Every step passed every assertion.', forCI: 'The pipeline step succeeds.' },
           { code: 1, meaning: 'At least one assertion failed.', forCI: 'The pipeline step fails: the API no longer behaves as the scenario expects.' },

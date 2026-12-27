@@ -34,7 +34,7 @@ describe('TabBar rendering', () => {
   })
 
   it.each([
-    ['coverage', 'Contracts', 'Contracts'],
+    ['coverage', 'Coverage', 'Coverage'],
     ['runner', 'Run results', 'Run Results'],
     ['scenario', 'Scenario', 'Scenario'],
     ['conformance', 'Check Conformance', 'Check Conformance'],

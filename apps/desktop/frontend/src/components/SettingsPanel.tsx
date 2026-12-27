@@ -20,7 +20,7 @@ const LEFT_BAR_SECTIONS = [
   { id: 'explorer', label: 'Requests' },
   { id: 'scenarios', label: 'Scenarios' },
   { id: 'conformance', label: 'Check Conformance' },
-  { id: 'coverage', label: 'Contracts' },
+  { id: 'coverage', label: 'Coverage' },
   { id: 'specreport', label: 'Spec Report' },
   { id: 'agentreadiness', label: 'Agent Readiness' },
   { id: 'cli', label: 'CLI Command Builder' },
@@ -82,7 +82,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
     <div data-testid="settings-page" className="flex flex-col h-full overflow-auto px-6 py-4">
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0">
         <div className="shrink-0 px-5 pb-3 [@media(max-height:700px)]:hidden">
-          <PageHeader title="Set up Clear Signal">Choose how the app looks and behaves, then save.</PageHeader>
+          <PageHeader title="Set up the app" />
         </div>
         {/* Body: the groups are listed in the side panel; this is the chosen group */}
         <div className="flex flex-1 min-h-0">

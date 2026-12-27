@@ -65,10 +65,10 @@ test.describe('Check Conformance page', () => {
     await gotoApp(page)
     const rail = page.getByRole('navigation', { name: 'Activity' })
     const names = await rail.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
-    expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Contracts'])
+    expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Coverage'])
     await openTool(page, 'Agent Readiness')
     const report = page.getByTestId('agent-readiness-page')
-    await expect(report.getByRole('heading', { name: /ready for AI agents/ })).toBeVisible()
+    await expect(report.getByRole('heading', { name: /for AI agents/ })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Tools: Agent Readiness' })).toHaveAttribute('aria-current', 'page')
     await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
     // choosing a spec reads nothing: the button does

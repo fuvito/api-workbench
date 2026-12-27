@@ -339,11 +339,11 @@ export default function App() {
 
   // Which spec is selected in the coverage sidebar (drives the single coverage tab)
   const [selectedCoverageSpecFile, setSelectedCoverageSpecFile] = useState<string | null>(null)
-  // Bump to trigger a Contracts tab refresh (on tab switch + after any scenario run)
+  // Bump to trigger a Coverage tab refresh (on tab switch + after any scenario run)
   const [coverageRefreshTrigger, setCoverageRefreshTrigger] = useState(0)
 
   // The Workspace page and the Workspace sidebar read one snapshot, so they never disagree. It is read
-  // while either is on screen and again when a run, a Contracts change or an environment change happens.
+  // while either is on screen and again when a run, a Coverage change or an environment change happens.
   const workspaceOverview = useWorkspaceOverview({
     workspacePath: workspace.workspacePath,
     enabled: tabs.activeTab?.kind === 'workspace' || (sidebarOpen && railTab === 'workspace'),

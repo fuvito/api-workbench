@@ -101,7 +101,7 @@ describe('WorkspaceTab', () => {
     expect(handlers.onOpenScenario).toHaveBeenCalledWith('/ws/shop/scenarios/b.yaml', 'b')
   })
 
-  it('offers Contracts for a failing spec and the file manager for an environment file', async () => {
+  it('offers Coverage for a failing spec and the file manager for an environment file', async () => {
     show({
       ...base,
       attention: [
@@ -110,7 +110,7 @@ describe('WorkspaceTab', () => {
         { id: 'no-environment', severity: 'warning', what: 'No environment is selected.', where: 'w', why: 'w', fix: 'Choose an environment in the top bar.', target: { kind: 'environment', path: '' } },
       ],
     })
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Contracts' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Coverage' }))
     expect(handlers.onOpenContracts).toHaveBeenCalledWith('../specs/api.yaml')
     fireEvent.click(screen.getByRole('button', { name: 'Show environment file' }))
     expect(bridge.openInExplorer).toHaveBeenCalledWith('/ws/shop/environments/staging.yaml')
@@ -128,7 +128,7 @@ describe('WorkspaceTab', () => {
     expect(handlers.onOpenContracts).toHaveBeenCalledWith('../specs/api.yaml')
   })
 
-  it('shows every Contracts card of a spec that scenarios spell differently, each opening its own card', async () => {
+  it('shows every Coverage card of a spec that scenarios spell differently, each opening its own card', async () => {
     show({
       ...base,
       specs: [{

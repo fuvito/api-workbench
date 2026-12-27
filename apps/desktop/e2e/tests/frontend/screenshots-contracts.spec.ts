@@ -1,6 +1,6 @@
 /**
- * Contracts page screenshot suite — not a pass/fail test suite.
- * Captures the Contracts sidebar, operation table, quality signals and export
+ * Coverage page screenshot suite — not a pass/fail test suite.
+ * Captures the Coverage sidebar, operation table, quality signals and export
  * menu in dark and light themes and saves PNG files to docs/images/ for the
  * README and the web site.
  *
@@ -102,7 +102,7 @@ async function openContracts(page: Page, theme: 'dark' | 'light') {
     { coverage: COVERAGE, theme },
   )
   await gotoApp(page)
-  await page.locator('button[aria-label="Contracts"]').click()
+  await page.locator('button[aria-label="Coverage"]').click()
   await page.getByRole('group', { name: 'Covered', exact: true }).waitFor({ timeout: 5_000 })
 }
 

@@ -55,7 +55,7 @@ func TestConformMaxResponseTime(t *testing.T) {
 	}
 }
 
-// Scenario runs with --workspace record each operation's response time in the Contracts store.
+// Scenario runs with --workspace record each operation's response time in the Coverage store.
 func TestRun_RecordsResponseTimesInTheContractsStore(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(40 * time.Millisecond)

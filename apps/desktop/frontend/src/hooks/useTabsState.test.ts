@@ -272,7 +272,7 @@ describe('opening things', () => {
     act(() => { d = result.current.openCoverageTab() })
     expect(d).toBe(c)
     expect(result.current.tabs.filter(t => t.kind === 'coverage')).toHaveLength(1)
-    expect(result.current.tabs.find(t => t.id === c)).toMatchObject({ name: 'Contracts', kind: 'coverage' })
+    expect(result.current.tabs.find(t => t.id === c)).toMatchObject({ name: 'Coverage', kind: 'coverage' })
   })
 
   it('the CLI builder tab is a singleton page tab', () => {

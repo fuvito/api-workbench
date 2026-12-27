@@ -1,7 +1,7 @@
 package coverage
 
 // Outcomes is where every operation of a spec stands. It is the data behind the four totals of the
-// Contracts page and of every Contracts export, so they all agree:
+// Coverage page and of every Coverage export, so they all agree:
 //
 //	Covered + NotCovered = Total          (an operation is covered when a scenario calls it)
 //	Passing + Failing    = Covered        (by the operation's most recent result)

@@ -49,7 +49,7 @@ func TestDemoWorkspace_CheckConformancePageListsAndRunsTheSpec(t *testing.T) {
 	}
 }
 
-// A scenario run and a conformance run on the Demo Server must feed one Contracts card: the
+// A scenario run and a conformance run on the Demo Server must feed one Coverage card: the
 // scenarios name the spec file, and the page records its run under the name the scenarios use.
 func TestDemoWorkspace_ScenarioAndConformanceRunsShareOneContractsCard(t *testing.T) {
 	isolateHome(t)
@@ -80,7 +80,7 @@ func TestDemoWorkspace_ScenarioAndConformanceRunsShareOneContractsCard(t *testin
 		for _, c := range cards {
 			names = append(names, c.SpecFile)
 		}
-		t.Fatalf("want one Contracts card for the Demo spec, got %d: %v (%s)", len(cards), names, out.CoverageNote)
+		t.Fatalf("want one Coverage card for the Demo spec, got %d: %v (%s)", len(cards), names, out.CoverageNote)
 	}
 	if cards[0].TotalRuns != 2 {
 		t.Fatalf("both runs belong on that card, got %d runs (scenario run counted coverage: %v; conformance: error %q, covered %d, note %q; demo port %d)",
@@ -91,7 +91,7 @@ func TestDemoWorkspace_ScenarioAndConformanceRunsShareOneContractsCard(t *testin
 	// scenario's folder, not to wherever the app was started.
 	detail, err := scenarios.GetAccumulatedCoverage(cards[0].SpecFile)
 	if err != nil || detail == nil || detail.Total != 24 {
-		t.Fatalf("opening the Contracts card for %q: %+v, %v", cards[0].SpecFile, detail, err)
+		t.Fatalf("opening the Coverage card for %q: %+v, %v", cards[0].SpecFile, detail, err)
 	}
 	for _, format := range []string{"markdown", "html", "csv"} {
 		if rep := scenarios.ExportCoverageReport(cards[0].SpecFile, format, ""); rep.Error != "" || rep.Content == "" {

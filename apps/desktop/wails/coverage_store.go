@@ -71,7 +71,7 @@ func saveStoredCoverage(wsPath string, cov coverage.StoredCoverage) error {
 }
 
 // computeCoverage combines the stored coverage with the spec's operations into the report and
-// quality signals that both the Contracts page and the exported reports show.
+// quality signals that both the Coverage page and the exported reports show.
 func computeCoverage(stored coverage.StoredCoverage, spec *openapi.Spec) (coverage.Report, *coverage.QualityReport) {
 	all := spec.AllOperations()
 	allOps := make([]string, len(all))
@@ -204,7 +204,7 @@ func environmentsIO(views []coverage.EnvironmentView) []CoverageEnvironmentIO {
 }
 
 // accumulateCoverage records one run in the workspace store for specFile and returns the new
-// accumulated view. Scenario runs and conformance runs share it, so the Contracts page counts both
+// accumulated view. Scenario runs and conformance runs share it, so the Coverage page counts both
 // the same way. envFile is the environment file the run used, or empty. bases are the folders a
 // relative specFile was written against.
 func accumulateCoverage(wsPath, specFile, envFile string, spec *openapi.Spec, cr *openapi.ScenarioCoverageResult, runPassed bool, bases ...string) (AccumulatedCoverageIO, bool) {

@@ -214,7 +214,7 @@ describe('ConformanceTab options and export', () => {
 
   it('does not offer coverage recording while a filter is set', async () => {
     await chooseSpec()
-    const box = screen.getByRole('checkbox', { name: /Add this run to Contracts coverage/ })
+    const box = screen.getByRole('checkbox', { name: /Add this run to Coverage/ })
     expect(box).toBeEnabled()
     fireEvent.click(box)
     fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'users' } })

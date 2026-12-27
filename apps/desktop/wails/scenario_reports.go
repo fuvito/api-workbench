@@ -92,7 +92,7 @@ func (s *ScenarioService) ExportRunReport(format string, paths []string) RunRepo
 	return RunReportIO{Error: fmt.Sprintf("unknown report format %q (use html, junit, json, markdown or text)", format)}
 }
 
-// CoverageReportIO is an exported Contracts report, or the reason it could not be made.
+// CoverageReportIO is an exported Coverage report, or the reason it could not be made.
 type CoverageReportIO struct {
 	Content string `json:"content"`
 	Error   string `json:"error,omitempty"`

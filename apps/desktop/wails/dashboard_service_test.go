@@ -176,7 +176,7 @@ func TestCoverageTotals(t *testing.T) {
 }
 
 // One spec file that two scenarios spell differently shares one stored coverage entry (the store
-// keys by letters and digits only), so Contracts shows one card. The page must find that entry
+// keys by letters and digits only), so Coverage shows one card. The page must find that entry
 // whichever spelling it looks up, show it once, and warn about a failure in it.
 func TestDashboard_OneSpecNamedTwoWaysShowsItsSharedCoverageOnce(t *testing.T) {
 	d, ws := newTestDashboard(t)

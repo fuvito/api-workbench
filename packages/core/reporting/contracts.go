@@ -13,7 +13,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/httpmethod"
 )
 
-// ContractsFormats are the formats a Contracts (accumulated coverage) report can take.
+// ContractsFormats are the formats a Coverage (accumulated coverage) report can take.
 var ContractsFormats = []string{"csv", "markdown", "html"}
 
 func splitOp(op string) (method, path string) {
@@ -89,7 +89,7 @@ func OutcomesLine(o coverage.Outcomes) string {
 	return strings.Join(append(parts, fmt.Sprintf("of %d operations", o.Total)), " · ")
 }
 
-// statusLabel is the one-word state of an operation, using the names of the Contracts totals.
+// statusLabel is the one-word state of an operation, using the names of the Coverage totals.
 func statusLabel(op contractsOp) string {
 	switch {
 	case !op.Covered:
@@ -269,7 +269,7 @@ func ContractsMarkdown(spec string, r coverage.Report, q *coverage.QualityReport
 	var l []string
 	add := func(s ...string) { l = append(l, s...) }
 
-	add(fmt.Sprintf("# Contracts Report — %s", mdEscape(specLabel(spec))), "",
+	add(fmt.Sprintf("# Coverage Report — %s", mdEscape(specLabel(spec))), "",
 		fmt.Sprintf("Generated: %s", now.Format("2006-01-02 15:04")), "",
 		"## Summary", "",
 		"| Covered | Not covered | Passing | Failing |", "|--------:|------------:|--------:|--------:|",
@@ -365,7 +365,7 @@ var contractsTmpl = template.Must(template.New("contracts").Parse(`<!DOCTYPE htm
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Contracts Report — {{.Label}}</title>
+<title>Coverage Report — {{.Label}}</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,-apple-system,sans-serif;max-width:960px;margin:0 auto;padding:2rem;color:#111;font-size:14px;line-height:1.5}
@@ -393,7 +393,7 @@ ul{margin:0;padding-left:1.5rem}li{font-family:monospace;font-size:12px;padding:
 </style>
 </head>
 <body>
-<h1>Contracts Report — {{.Label}}</h1>
+<h1>Coverage Report — {{.Label}}</h1>
 <p style="margin:.25rem 0 1rem;font-size:.85rem;color:#6b7280">Generated {{.Generated}}</p>
 <div class="tiles">
 {{range $i, $t := .Tiles}}{{if eq $i 0}}<div class="pair">{{else if eq $i 2}}</div><div class="pair">{{end}}<div class="tile" style="border-left-color:{{$t.Edge}}"><div class="l">{{$t.Label}}</div><div class="n" style="color:{{$t.Value}}">{{$t.Count}}<small>{{$t.Pct}}%</small></div><div class="h">{{$t.Hint}} · of {{$t.Total}}</div></div>{{end}}</div>
@@ -504,7 +504,7 @@ func ContractsListCSV(reports []coverage.Report) []byte {
 // ContractsListMarkdown is the per-spec summary as a Markdown table.
 func ContractsListMarkdown(reports []coverage.Report, now time.Time) []byte {
 	var b strings.Builder
-	fmt.Fprintf(&b, "# Contracts coverage\n\nGenerated: %s\n\n", now.Format("2006-01-02 15:04"))
+	fmt.Fprintf(&b, "# Coverage\n\nGenerated: %s\n\n", now.Format("2006-01-02 15:04"))
 	if len(reports) == 0 {
 		b.WriteString("_No coverage has been recorded yet._\n")
 		return []byte(b.String())
@@ -522,11 +522,11 @@ func ContractsListMarkdown(reports []coverage.Report, now time.Time) []byte {
 }
 
 var contractsListTmpl = template.Must(template.New("list").Parse(`<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>Contracts coverage</title>
+<html lang="en"><head><meta charset="UTF-8"><title>Coverage</title>
 <style>body{font-family:system-ui,sans-serif;max-width:960px;margin:0 auto;padding:2rem;color:#111;font-size:14px}
 table{width:100%;border-collapse:collapse}th{text-align:left;padding:5px 8px;border-bottom:2px solid #e5e7eb;font-size:11px;text-transform:uppercase;color:#6b7280}
 td{padding:5px 8px;border-bottom:1px solid #f3f4f6}small{color:#6b7280}.mono{font-family:monospace;font-size:12px}@media print{body{padding:0}}</style></head>
-<body><h1>Contracts coverage</h1><p style="color:#6b7280;font-size:.85rem">Generated {{.Generated}}</p>
+<body><h1>Coverage</h1><p style="color:#6b7280;font-size:.85rem">Generated {{.Generated}}</p>
 {{if .Rows}}<table><thead><tr><th>Spec</th><th>Covered</th><th>Not covered</th><th>Passing</th><th>Failing</th><th>Scenario runs</th><th>Last run</th></tr></thead><tbody>
 {{range .Rows}}<tr><td class="mono">{{.Spec}}</td><td>{{.Covered}} <small>{{.CoveredPct}}%</small></td><td>{{.NotCovered}} <small>{{.NotCoveredPct}}%</small></td><td{{if .Passing}} style="color:#059669;font-weight:600"{{end}}>{{.Passing}} <small>{{.PassingPct}}%</small></td><td{{if .Failing}} style="color:#dc2626;font-weight:600"{{end}}>{{.Failing}} <small>{{.FailingPct}}%</small></td><td>{{.Runs}} · {{.Passed}} passed · {{.Failed}} failed</td><td>{{.When}}</td></tr>
 {{end}}</tbody></table>

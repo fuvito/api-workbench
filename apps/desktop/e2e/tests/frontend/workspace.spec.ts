@@ -121,7 +121,7 @@ test.describe('Workspace page', () => {
     const rail = { getByRole: (_: 'button', o: { name: string }) => page.locator(`button[aria-label="${o.name}"]`) }
     const icons: [string, string | null][] = [
       ['Check Conformance', 'sidebar-conformance'], ['CLI Command Builder', 'sidebar-cli'],
-      ['Requests', null], ['Scenarios', null], ['Contracts', null],
+      ['Requests', null], ['Scenarios', null], ['Coverage', null],
     ]
     for (const [name, id] of icons) {
       const icon = rail.getByRole('button', { name })
@@ -135,7 +135,7 @@ test.describe('Workspace page', () => {
     await rail.getByRole('button', { name: 'Workspace' }).click()
     await expect(sidebar).toHaveCount(0)
     await expect(rail.getByRole('button', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page')
-    const contracts = rail.getByRole('button', { name: 'Contracts' })
+    const contracts = rail.getByRole('button', { name: 'Coverage' })
     await contracts.click()
     await expect(sidebar).toBeVisible()
     // The lit icon collapses the sidebar and stays lit; clicking it again shows the sidebar.
@@ -171,9 +171,9 @@ test.describe('Workspace page', () => {
     await selected(/Workspace/)
 
     // An icon with nothing open under it opens its page too.
-    await rail.getByRole('button', { name: 'Contracts' }).click()
+    await rail.getByRole('button', { name: 'Coverage' }).click()
     await expect(page.getByTestId('sidebar')).toBeVisible()
-    await selected(/Contracts/)
+    await selected(/Coverage/)
   })
 
   // The Workspace page is complete in itself: no side panel, no banner. The environment and what needs

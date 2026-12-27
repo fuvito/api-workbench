@@ -212,7 +212,7 @@ test('ch08 run a scenario first', async ({ page }) => {
 test('ch15 contracts', async ({ page }) => {
   await openWs(page, WS)
   const nav = page.getByRole('navigation', { name: 'Activity' })
-  await nav.getByRole('button', { name: 'Contracts' }).click()
+  await nav.getByRole('button', { name: 'Coverage' }).click()
   await page.waitForTimeout(1000)
   const reset = page.getByRole('button', { name: 'Reset data' })
   if (await reset.count()) {
@@ -225,7 +225,7 @@ test('ch15 contracts', async ({ page }) => {
   await page.waitForTimeout(800)
   await page.getByRole('button', { name: 'Run', exact: true }).click()
   await page.waitForTimeout(4000)
-  await nav.getByRole('button', { name: 'Contracts' }).click()
+  await nav.getByRole('button', { name: 'Coverage' }).click()
   await page.waitForTimeout(1500)
   await shot(page, 'ch15-contracts-spec-card')
   await top(page.getByText('QUALITY SIGNALS', { exact: false }).first())

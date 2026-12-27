@@ -45,7 +45,7 @@ One command. No test files to write. The spec is the source of truth.
 
 **Breaking change detection** — `clrsig diff v1.yaml v2.yaml` tells you exactly which changes will break clients before you ship.
 
-**The Contracts page** — a live scorecard for every OpenAPI spec you test: per-operation coverage and last result, plus quality signals that show what you have *not* proven yet. [See below.](#the-contracts-page)
+**The Coverage page** — a live scorecard for every OpenAPI spec you test: per-operation coverage and last result, plus quality signals that show what you have *not* proven yet. [See below.](#the-contracts-page)
 
 **Check Conformance, without a terminal** — pick an OpenAPI spec in the desktop app, press run, and see which operations match it and which do not. Read requests only by default. [See below.](#check-conformance-from-the-desktop)
 
@@ -69,13 +69,13 @@ One command. No test files to write. The spec is the source of truth.
 
 ---
 
-## The Contracts page
+## The Coverage page
 
-Passing tests tell you what works. The **Contracts** page tells you what you have never checked.
+Passing tests tell you what works. The **Coverage** page tells you what you have never checked.
 
 Every time a scenario runs against an OpenAPI spec, Clear Signal maps each request to the spec operation it exercised and records whether it passed. Those results accumulate across runs, so the page becomes a running picture of how well your tests cover the contract you declared.
 
-![Contracts page — coverage per operation, with last result and last run time](docs/images/10-contracts-overview.png)
+![Coverage page — coverage per operation, with last result and last run time](docs/images/10-contracts-overview.png)
 
 **One card per spec.** The sidebar lists every spec you have tested with its coverage percentage, operations covered, and passed/failed run counts. Green at 80% and above, amber at 40% and above, red below.
 
@@ -122,7 +122,7 @@ clrsig coverage list    --workspace .
 clrsig coverage quality openapi.yaml --workspace .
 ```
 
-Contracts data lives in your workspace, never in the cloud. **Reset data** clears a spec's history whenever you want a fresh baseline.
+Coverage data lives in your workspace, never in the cloud. **Reset data** clears a spec's history whenever you want a fresh baseline.
 
 ---
 
@@ -134,7 +134,7 @@ Spec Conformance does not need a terminal. The **Check Conformance** page (the s
 
 **Safe by default.** Only read requests (`GET`, `HEAD`) are sent. Writes are an explicit tick box that first says how many write requests it will send, and an address that is not on your computer needs a confirmation before anything is sent.
 
-**Failures first, with the reason.** The four totals (*Covered*, *Not covered*, *Passing*, *Failing*, the same as Contracts) sit in a summary panel beside the report. The report opens with what broke the spec, and for each failing operation says what the spec expected, what the server sent, why that fails and what to change (for example, `"price" is text, the spec says number`). Passing operations follow, then anything that was not run. Options add tag and path filters, a request timeout, negative probes, and stop-on-first-failure. **Export report** saves HTML, JUnit, JSON or Markdown, and **Get CLI command** hands you the matching `clrsig conform` line for CI.
+**Failures first, with the reason.** The four totals (*Covered*, *Not covered*, *Passing*, *Failing*, the same as Coverage) sit in a summary panel beside the report. The report opens with what broke the spec, and for each failing operation says what the spec expected, what the server sent, why that fails and what to change (for example, `"price" is text, the spec says number`). Passing operations follow, then anything that was not run. Options add tag and path filters, a request timeout, negative probes, and stop-on-first-failure. **Export report** saves HTML, JUnit, JSON or Markdown, and **Get CLI command** hands you the matching `clrsig conform` line for CI.
 
 **Scenarios report it too.** A scenario that names its spec now says how many responses matched it, and lists the violations under the step that caused them.
 
@@ -153,7 +153,7 @@ When you open a workspace, the **Workspace** page (the first item in the left ba
 - **What do you want to do?** offers the two purposes as equal cards: **Contract Validation** (no spec needed) opens your scenarios, or helps you create the first one, and **Spec Conformance** opens the Check Conformance page. Below them you can send a single request, and an empty workspace also offers an import. These buttons only open things: nothing is run, sent or imported until you do it there.
 - **Needs attention** lists things that would make a run fail or mislead, each as *what, where, why, how to fix*, with a button that goes there: an environment value that refers to a process variable (`${NAME}`) that is not set, a placeholder a scenario uses but the selected environment does not define, a scenario that does not parse, a missing request or spec file. It informs; it never blocks a run.
 - **Environment** shows which one is active and where that choice came from (remembered for this workspace, chosen this session, or none). Secret values are never shown, only whether they are set.
-- **Specs** shows the spec files your scenarios name, whether each exists, and the four Contracts totals recorded for it. **Last results** shows the most recent scenario run.
+- **Specs** shows the spec files your scenarios name, whether each exists, and the four Coverage totals recorded for it. **Last results** shows the most recent scenario run.
 
 The page only reads: it never changes a file, and it never fetches a URL.
 
@@ -363,9 +363,9 @@ API traffic stays on your machine. Project files are YAML you own and can commit
 |---|---|
 | ![Request editor](docs/images/04-response-viewer.png) | ![Scenario results](docs/images/07-scenario-result.png) |
 
-| Contracts overview | Contracts quality signals |
+| Coverage overview | Coverage quality signals |
 |---|---|
-| ![Contracts overview](docs/images/10-contracts-overview.png) | ![Contracts quality signals](docs/images/11-contracts-quality-signals.png) |
+| ![Coverage overview](docs/images/10-contracts-overview.png) | ![Coverage quality signals](docs/images/11-contracts-quality-signals.png) |
 
 | Check Conformance | Scenario spec conformance |
 |---|---|
@@ -381,7 +381,7 @@ API traffic stays on your machine. Project files are YAML you own and can commit
 |---|---|
 | ![Check Conformance with its sidebar](docs/images/18-conformance-sidebar.png) | ![CLI Command Builder with its sidebar](docs/images/19-cli-builder-sidebar.png) |
 
-Light-theme versions of the Contracts, conformance, Workspace and sidebar images are in [`docs/images`](docs/images) (`*-light.png`).
+Light-theme versions of the Coverage, conformance, Workspace and sidebar images are in [`docs/images`](docs/images) (`*-light.png`).
 
 ---
 

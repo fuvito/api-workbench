@@ -270,7 +270,7 @@ function AttentionCard({ item, index, onOpenScenario, onOpenContracts }: {
             <button type="button" onClick={() => onOpenScenario(item.target.path, baseName(item.target.path))} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open scenario</button>
           )}
           {item.target.kind === 'contracts' && (
-            <button type="button" onClick={() => onOpenContracts(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open Contracts</button>
+            <button type="button" onClick={() => onOpenContracts(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Open Coverage</button>
           )}
           {item.target.kind === 'projectfile' && item.target.path && (
             <button type="button" onClick={() => void openInExplorer(item.target.path)} className="rounded border border-[var(--color-button-border)] px-2 py-1 hover:bg-[var(--color-muted)]">Show project file</button>

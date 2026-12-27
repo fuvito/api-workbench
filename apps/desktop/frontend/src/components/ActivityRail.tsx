@@ -16,9 +16,9 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { tab: 'explorer',  icon: FolderOpen, label: 'Requests',  title: 'Requests' },
   { tab: 'scenarios', icon: Play,       label: 'Scenarios', title: 'Scenarios' },
-  // beside Scenarios: the two purposes are equal, and Contracts shows what their runs covered
+  // beside Scenarios: the two purposes are equal, and Coverage shows what their runs covered
   { tab: 'conformance', icon: ShieldCheck, label: 'Check Conformance', title: 'Check Conformance' },
-  { tab: 'coverage',  icon: BarChart2,  label: 'Contracts', title: 'Contracts' },
+  { tab: 'coverage',  icon: BarChart2,  label: 'Coverage', title: 'Coverage' },
   // the report on a spec document, and Agent Readiness, are not the two purposes: each is set apart by a line
   { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report' },
   { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', title: 'Agent Readiness' },
@@ -193,7 +193,7 @@ export function ActivityRail({
           const active = activeTab === tab
           return (
             <Fragment key={tab}>
-            {tab === NAV_ITEMS.find(i => onBar(i.tab) && TOOLS.some(t => t.tab === i.tab))?.tab && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
+            {(tab === 'scenarios' || tab === 'conformance' || tab === NAV_ITEMS.find(i => onBar(i.tab) && TOOLS.some(t => t.tab === i.tab))?.tab) && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
               type="button"
               title={expanded ? undefined : title}

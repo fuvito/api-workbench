@@ -65,7 +65,7 @@ func TestContractsMarkdown(t *testing.T) {
 	r, q := contractsFixture()
 	md := string(reporting.ContractsMarkdown(r.SpecFile, r, q, contractsNow))
 	for _, want := range []string{
-		"# Contracts Report — users-api.yaml",
+		"# Coverage Report — users-api.yaml",
 		"| Covered | Not covered | Passing | Failing |", "| 2 (50%) | 2 (50%) | 1 (25%) | 1 (25%) |",
 		"Covered + Not covered = 4 operations; Passing + Failing = Covered.", "## Scenario runs",
 		"| Total runs | 3 |", "| Failed runs | 1 |",
@@ -119,7 +119,7 @@ func TestContractsHTML(t *testing.T) {
 	}
 	s := string(b)
 	for _, want := range []string{
-		"<!DOCTYPE html>", "Contracts Report — users-api.yaml",
+		"<!DOCTYPE html>", "Coverage Report — users-api.yaml",
 		`<div class="l">Covered</div><div class="n" style="color:#111827">2<small>50%</small></div>`,
 		`<div class="l">Not covered</div>`, `<div class="l">Passing</div>`, `<div class="l">Failing</div><div class="n" style="color:#dc2626">1<small>25%</small></div>`,
 		"Scenario runs",
@@ -192,7 +192,7 @@ func TestContractsList(t *testing.T) {
 	}
 }
 
-// Response times recorded in the Contracts store show in the exports (last and slowest, in ms).
+// Response times recorded in the Coverage store show in the exports (last and slowest, in ms).
 func TestContractsExports_ShowResponseTimes(t *testing.T) {
 	r, q := contractsFixture()
 	md := string(reporting.ContractsMarkdown("users", r, q, contractsNow))

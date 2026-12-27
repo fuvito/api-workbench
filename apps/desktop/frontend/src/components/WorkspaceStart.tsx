@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { Play, ShieldCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { buttonCls as baseButtonCls } from '@/lib/styles'
+import { buttonCls as baseButtonCls, primaryButtonCls } from '@/lib/styles'
 
 export type StartAction = 'scenarios' | 'new-scenario' | 'templates' | 'conformance' | 'request' | 'import' | 'start-spec'
 
@@ -12,7 +12,7 @@ type Props = {
   onStart: (action: StartAction) => void
 }
 
-const primaryCls = 'rounded border border-[var(--color-border)] bg-[var(--color-muted)] px-2.5 py-1 text-xs font-semibold hover:bg-[var(--color-border)]'
+const primaryCls = cn(primaryButtonCls, 'px-2.5 py-1 text-xs')
 const secondaryCls = cn(baseButtonCls, 'px-2.5 py-1')
 const linkCls = 'text-xs underline text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]'
 

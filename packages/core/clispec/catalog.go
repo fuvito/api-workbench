@@ -67,7 +67,7 @@ var catalog = []Command{
 				Name: "workspace", Short: "w",
 				Kind: KindDir, Role: RoleWorkspace,
 				Label: "Accumulate coverage in workspace",
-				Help: "Record this run's coverage in a workspace so it appears on the desktop Contracts page and in " +
+				Help: "Record this run's coverage in a workspace so it appears on the desktop Coverage page and in " +
 					"clrsig coverage. Coverage builds up across runs.",
 				Example:  ".",
 				Requires: []Requirement{{Input: "spec", Or: ImplicitScenarioSpec}},
@@ -132,7 +132,7 @@ var catalog = []Command{
 		},
 		Outputs: []string{
 			"A report of every step and assertion, on the screen (or in the file you choose). With several scenarios, one combined report with an overall summary.",
-			"With a workspace: coverage recorded for the desktop Contracts page, scenario by scenario.",
+			"With a workspace: coverage recorded for the desktop Coverage page, scenario by scenario.",
 		},
 		ExitCodes: []ExitCode{
 			{0, "Every step of every scenario passed every assertion.", "The pipeline step succeeds."},

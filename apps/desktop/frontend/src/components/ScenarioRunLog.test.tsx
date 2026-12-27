@@ -74,7 +74,7 @@ describe('ScenarioRunLog', () => {
     expect(b.clearScenarioRunHistory).not.toHaveBeenCalled()
     const dialog = screen.getByRole('dialog', { name: 'Clear run log' })
     expect(dialog).toHaveTextContent('all 2 recorded scenario runs')
-    expect(dialog).toHaveTextContent('Not cleared: coverage, the Contracts page, Check Conformance results')
+    expect(dialog).toHaveTextContent('Not cleared: coverage, the Coverage page, Check Conformance results')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Clear run log' }))
     await waitFor(() => expect(b.clearScenarioRunHistory).toHaveBeenCalledTimes(1))
     expect(await screen.findByText('No runs yet')).toBeInTheDocument()

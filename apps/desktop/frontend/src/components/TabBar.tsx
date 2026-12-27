@@ -141,7 +141,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
               )}
               <span className="truncate flex-1 text-xs">
                 {tab.kind === 'coverage'
-                  ? (tab.name ?? 'Contracts')
+                  ? (tab.name ?? 'Coverage')
                   : tab.kind === 'cli'
                     ? (tab.name ?? 'CLI Command Builder')
                   : tab.kind === 'conformance'
@@ -249,7 +249,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
 }
 
 const TAB_KIND_ICON = {
-  coverage: { icon: BarChart2, color: 'text-emerald-400', label: 'Contracts' },
+  coverage: { icon: BarChart2, color: 'text-emerald-400', label: 'Coverage' },
   runner: { icon: Play, color: 'text-violet-400', label: 'Run results' },
   scenario: { icon: Play, color: 'text-violet-400', label: 'Scenario' },
   cli: { icon: Terminal, color: 'text-sky-400', label: 'CLI Builder' },

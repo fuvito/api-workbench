@@ -10,8 +10,8 @@ import (
 
 const contractsFormatUsage = "Output format: text, json, csv, markdown, or html"
 
-// isContractsFormat reports whether f is one of the file-style Contracts report formats, which
-// are produced by the shared Go renderers (the desktop Contracts export uses the same ones).
+// isContractsFormat reports whether f is one of the file-style Coverage report formats, which
+// are produced by the shared Go renderers (the desktop Coverage export uses the same ones).
 func isContractsFormat(f string) bool {
 	for _, k := range reporting.ContractsFormats {
 		if f == k {

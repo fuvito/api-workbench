@@ -86,7 +86,7 @@ func coverageListCmd() *cobra.Command {
 					FailedRuns int      `json:"failedRuns"`
 					LastRunAt  string   `json:"lastRunAt,omitempty"`
 					Exercised  []string `json:"exercised"`
-					// the four totals of the Contracts page: Covered + NotCovered = Total, Passing + Failing = Covered
+					// the four totals of the Coverage page: Covered + NotCovered = Total, Passing + Failing = Covered
 					NotCovered int `json:"notCovered"`
 					Passing    int `json:"passing"`
 					Failing    int `json:"failing"`
