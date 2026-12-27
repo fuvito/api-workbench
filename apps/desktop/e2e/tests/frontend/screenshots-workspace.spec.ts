@@ -71,6 +71,7 @@ async function openWorkspacePage(page: Page, theme: 'dark' | 'light') {
       const b = (window as unknown as Record<string, Record<string, unknown>>)['__bridge']
       ;(b['settings'] as Record<string, unknown>)['theme'] = theme
       b['workspaceOverview'] = overview
+      b['workspacePath'] = overview.path
       // The environment the overview names, so the sidebar's selector agrees with it.
       const staging = { name: 'Staging', path: 'C:/work/shop-api/environments/staging.yaml' }
       b['environments'] = [{ name: 'Local', path: 'C:/work/shop-api/environments/local.yaml' }, staging, { name: 'Production', path: 'C:/work/shop-api/environments/production.yaml' }]

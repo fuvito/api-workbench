@@ -2798,3 +2798,7 @@ U-04: the baseline summary on Conformance is now filters (All failures, New, Kno
 **2026-12-27: status bar items are boxed** (owner). A file path and the workspace name stood next to each other as plain text and read as one. Each item (each server, the file path, the workspace) is now in its own raised box; the file path has a file icon. Guarded by the existing StatusBar tests.
 
 **2026-12-27: the request's Auth tab was cut off** by the environment picker beside it (introduced with U-07; with the left bar expanded at 1280 px it read "Au"). The row now wraps: the environment and Options go under the tabs when there is no room. Guarded by a browser test in `app-shell.spec.ts`.
+
+## 2026-12-27: Version 0.31.0 prepared
+
+Version, release notes and Action references moved to 0.31.0. Not tagged: the tag waits for CI on the release commit and the owner's word. After the release: website and course pictures and texts, the course walkthrough scripts, and the sandbox.

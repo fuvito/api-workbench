@@ -3,6 +3,20 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.31.0 — 2026-12-27
+
+- Changed, in the app: the first look at each page is clearer. Every item in the left bar opens a page, Contract Validation and Spec Conformance are grouped there, main pages start with a large headline, long explanations and field help open when asked, and **Try the demo** comes first until you have a recent workspace
+- Changed: the **Contracts** page is now **Coverage** (also in report titles and `clrsig` help; command names are the same), and **Check Conformance** is now **Conformance**
+- Changed, in the app: **Send** is beside the URL, and the environment is chosen next to Send, Run and Run All instead of in the bottom bar. On Conformance, the environment and **Run** are at the top right
+- Changed, in the app: after a conformance run the result comes first, and with a baseline the failures can be filtered to All, New, Known or Fixed
+- New, in the app: tabs open again after a local server (Demo, Conformance or Contract Validation) stops, the open workspace is named in the left bar or the menu bar, and each item of the status bar is in its own box
+- Fixed: **Close Workspace** closes every page and goes to the start screen, and unsaved settings or environment edits are asked about before they are lost, also on quit
+- Fixed: a running local server can always be stopped, also after the window reloads; the left bar has a Stop button for all three
+- Fixed: a workspace's spec list stopped at 40 files without saying so. It now lists up to 500 and says how many more there are
+- Fixed: an OpenAPI 3.1 spec with a schema keyword the app does not know is no longer refused. Nothing is compared with that keyword, and the Spec Report and `validate --spec` name it (CS-SPEC-012). A misspelt keyword in a 3.1 spec is now a warning there, not a refusal
+- Fixed: JUnit and GitHub annotation output now say when a pattern could not be checked; in that case only, a JUnit report has one more test case, marked skipped
+- No project file format or exit code changed
+
 ## 0.30.0 — 2026-12-25
 
 - Changed, in the app: a calmer look in both themes. Panels, buttons and fields are easier to tell apart, text is larger (14 px), Spec Report, Agent Readiness and the CLI Command Builder are under **Tools** in the left bar (each can be pinned to it), Settings is a page in its own tab, and less-used actions are in **…** menus. Nothing was removed
