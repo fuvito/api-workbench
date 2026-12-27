@@ -496,3 +496,16 @@ describe('App — starting a dev server with a workspace open', () => {
   })
 })
 
+
+describe('a local server that outlived the page', () => {
+  it('can be stopped from the bar after a reload', async () => {
+    primeBackend('/tmp/clrsig-conformance-1')
+    b.getRunningDevServer.mockResolvedValue({ kind: 'conformance', port: 8120, workspacePath: '/tmp/clrsig-conformance-1' })
+    b.stopConformanceServer.mockResolvedValue(undefined)
+    render(<App />)
+    const rail = await screen.findByRole('navigation', { name: 'Activity' })
+    const stop = await within(rail.parentElement as HTMLElement).findByRole('button', { name: 'Stop conformance server' })
+    fireEvent.click(stop)
+    await waitFor(() => expect(b.stopConformanceServer).toHaveBeenCalled())
+  })
+})

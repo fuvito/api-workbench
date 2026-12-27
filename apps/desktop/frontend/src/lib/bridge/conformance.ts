@@ -28,6 +28,7 @@ import {
   Stop as WailsStopContractServer,
   OpenWorkspace as WailsOpenContractWorkspace,
 } from '@wailsjs/go/main/ContractServerService'
+import { RunningDevServer as WailsRunningDevServer } from '@wailsjs/go/main/App'
 import type { CliFile } from './cli'
 import type { RunReport } from './scenarios'
 
@@ -61,6 +62,17 @@ export async function getDemoPort(): Promise<number> {
 export async function openDemoSpec(): Promise<string> {
   const result = await WailsOpenDemoSpec()
   return result as unknown as string
+}
+
+/** The local server whose temporary workspace is open; kind is "" when there is none. */
+export interface DevServerState {
+  kind: '' | 'demo' | 'conformance' | 'contract'
+  port: number
+  workspacePath: string
+}
+
+export async function getRunningDevServer(): Promise<DevServerState> {
+  return (await WailsRunningDevServer()) as unknown as DevServerState
 }
 
 // ---- Check conformance ----

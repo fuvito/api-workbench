@@ -60,6 +60,7 @@ import {useDemo} from '@/hooks/useDemo'
 import type {ScanImportResult, HistoryEntry} from '@/lib/bridge'
 import {
     cancelRequest,
+    getRunningDevServer,
     clearResponseCache,
     createScenario,
     deleteScenario,
@@ -137,8 +138,25 @@ export default function App() {
 
   const conformance = useConformanceServer({ tabs, workspace, switchToExplorer, onError: message => setAppError(message) })
   const { conformancePort, conformanceStarting, handleStartConformanceServer, handleStopConformanceServer } = conformance
-  const { contractPort, contractStarting, handleStartContractServer, handleStopContractServer } =
+  const { contractPort, contractStarting, handleStartContractServer, handleStopContractServer, adoptContractServer } =
     useContractServer({ tabs, workspace, switchToExplorer, onError: message => setAppError(message) })
+
+  // The page may have been reloaded while a local server kept running: without this it would offer
+  // no way to stop it.
+  useEffect(() => {
+    async function restore() {
+      const running = await getRunningDevServer()
+      if (running?.kind === 'demo') demo.adoptDemo(running.port, running.workspacePath)
+      if (running?.kind === 'conformance') conformance.adoptConformanceServer(running.port, running.workspacePath)
+      if (running?.kind === 'contract') adoptContractServer(running.port, running.workspacePath)
+    }
+    restore().catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const runningServer = demo.demoRunning ? { label: 'Stop Demo', name: 'demo server', onStop: demo.handleStopDemo }
+    : conformancePort > 0 ? { label: 'Stop Conformance', name: 'conformance server', onStop: handleStopConformanceServer }
+    : contractPort > 0 ? { label: 'Stop Contract Validation', name: 'contract validation server', onStop: handleStopContractServer }
+    : undefined
 
   // Wire cross-dependency after both hooks are initialized
   // eslint-disable-next-line react/refs
@@ -821,8 +839,7 @@ export default function App() {
               onToggleExpanded={handleToggleRailExpanded}
               onShowSettings={() => showRailIcon('settings')}
               onShowHelp={() => setShowHelp(true)}
-              demoRunning={demo.demoRunning}
-              onStopDemo={demo.handleStopDemo}
+              runningServer={runningServer}
               hidden={settings.settings.hiddenSections}
               pinned={settings.settings.pinnedTools}
             />

@@ -31,6 +31,12 @@ export function useContractServer({ tabs, workspace, switchToExplorer, onError }
     }
   }
 
+  // A server that was already running when the page loaded.
+  function adoptContractServer(port: number, workspacePath: string) {
+    setContractPort(port)
+    setContractWorkspace(workspacePath)
+  }
+
   async function handleStopContractServer() {
     const port = contractPort
     const wsPath = contractWorkspace
@@ -43,5 +49,5 @@ export function useContractServer({ tabs, workspace, switchToExplorer, onError }
     }
   }
 
-  return { contractPort, contractStarting, handleStartContractServer, handleStopContractServer }
+  return { contractPort, contractStarting, handleStartContractServer, handleStopContractServer, adoptContractServer }
 }

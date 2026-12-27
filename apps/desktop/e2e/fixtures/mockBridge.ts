@@ -142,6 +142,7 @@ export function setupMockBridge() {
     main: {
       App: {
         SetHasDirtyTabs: noop,
+        RunningDevServer: () => Promise.resolve({ kind: '', port: 0, workspacePath: '' }),
       },
       // A built app by default; a test sets window.__sandboxDev before the page loads
       SandboxService: {

@@ -32,6 +32,12 @@ export function useConformanceServer({ tabs, workspace, switchToExplorer, onErro
       setConformanceStarting(false)
     }
   }
+  // A server that was already running when the page loaded.
+  function adoptConformanceServer(port: number, workspacePath: string) {
+    setConformancePort(port)
+    setConformanceWorkspace(workspacePath)
+  }
+
   async function handleStopConformanceServer() {
     const port = conformancePort
     const wsPath = conformanceWorkspace
@@ -44,5 +50,5 @@ export function useConformanceServer({ tabs, workspace, switchToExplorer, onErro
     }
   }
 
-  return { conformancePort, conformanceStarting, handleStartConformanceServer, handleStopConformanceServer }
+  return { conformancePort, conformanceStarting, handleStartConformanceServer, handleStopConformanceServer, adoptConformanceServer }
 }

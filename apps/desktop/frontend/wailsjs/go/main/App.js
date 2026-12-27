@@ -6,6 +6,10 @@ export function Exit() {
   return window['go']['main']['App']['Exit']();
 }
 
+export function RunningDevServer() {
+  return window['go']['main']['App']['RunningDevServer']();
+}
+
 export function SetHasDirtyTabs(arg1) {
   return window['go']['main']['App']['SetHasDirtyTabs'](arg1);
 }

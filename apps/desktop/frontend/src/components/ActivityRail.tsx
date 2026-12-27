@@ -136,8 +136,8 @@ type ActivityRailProps = {
   onToggleExpanded: () => void
   onShowSettings: () => void
   onShowHelp: () => void
-  demoRunning?: boolean
-  onStopDemo?: () => void
+  // The local server that is running, if any: it can be stopped from the bar.
+  runningServer?: { label: string; name: string; onStop: () => void }
   // Sections the user chose not to list. One that is the active page is still drawn, so a link that
   // opens it never dead-ends; it goes again when the user moves on.
   hidden?: readonly string[]
@@ -147,7 +147,7 @@ type ActivityRailProps = {
 
 export function ActivityRail({
   activeTab, expanded,
-  onTabClick, onToggleExpanded, onShowSettings, onShowHelp, demoRunning, onStopDemo, hidden = [], pinned = [],
+  onTabClick, onToggleExpanded, onShowSettings, onShowHelp, runningServer, hidden = [], pinned = [],
 }: ActivityRailProps) {
   const listed = (tab: RailTab) => !hidden.includes(tab) || activeTab === tab
   // A tool is on the bar when pinned; otherwise it is under Tools.
@@ -223,19 +223,19 @@ export function ActivityRail({
 
       {/* Bottom: settings + help + expand toggle */}
       <div className="mt-auto flex flex-col py-1">
-        {demoRunning && (
+        {runningServer && (
           <button
             type="button"
-            onClick={onStopDemo}
-            title="Demo server running — click to stop"
-            aria-label="Stop demo server"
+            onClick={runningServer.onStop}
+            title={`${runningServer.name[0].toUpperCase()}${runningServer.name.slice(1)} running — click to stop`}
+            aria-label={`Stop ${runningServer.name}`}
             className={cn(
               'flex items-center h-9 text-emerald-400 hover:text-red-400 hover:bg-[var(--color-muted)] transition-colors',
               expanded ? 'gap-2 px-3' : 'justify-center w-11',
             )}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse shrink-0" aria-hidden />
-            {expanded && <span className="text-label font-medium flex-1 truncate">Stop Demo</span>}
+            {expanded && <span className="text-label font-medium flex-1 truncate">{runningServer.label}</span>}
           </button>
         )}
 

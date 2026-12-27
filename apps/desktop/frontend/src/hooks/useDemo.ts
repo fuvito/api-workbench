@@ -59,6 +59,13 @@ export function useDemo(deps: {
     }
   }
 
+  // A server that was already running when the page loaded.
+  function adoptDemo(port: number, workspacePath: string) {
+    setDemoRunning(true)
+    setDemoPort(port)
+    setDemoWorkspacePath(workspacePath)
+  }
+
   function clearDemoState() {
     setDemoRunning(false)
     setDemoPort(0)
@@ -67,6 +74,6 @@ export function useDemo(deps: {
 
   return {
     demoRunning, demoPort, demoWorkspacePath, demoStarting,
-    handleStartDemo, handleStopDemo, clearDemoState,
+    handleStartDemo, handleStopDemo, clearDemoState, adoptDemo,
   }
 }

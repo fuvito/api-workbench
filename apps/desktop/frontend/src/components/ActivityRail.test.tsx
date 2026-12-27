@@ -209,14 +209,14 @@ describe('ActivityRail', () => {
 
   it('shows a stop-demo control while the demo runs', () => {
     const onStopDemo = vi.fn()
-    setup({ demoRunning: true, onStopDemo })
+    setup({ runningServer: { label: 'Stop Demo', name: 'demo server', onStop: onStopDemo } })
     fireEvent.click(screen.getByRole('button', { name: 'Stop demo server' }))
     expect(onStopDemo).toHaveBeenCalledTimes(1)
     expect(screen.queryByText('Stop Demo')).not.toBeInTheDocument()
   })
 
   it('labels the stop-demo control when expanded', () => {
-    setup({ demoRunning: true, expanded: true })
+    setup({ runningServer: { label: 'Stop Demo', name: 'demo server', onStop: () => {} }, expanded: true })
     expect(screen.getByText('Stop Demo')).toBeInTheDocument()
   })
 })
