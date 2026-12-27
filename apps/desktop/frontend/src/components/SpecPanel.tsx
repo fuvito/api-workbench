@@ -42,7 +42,7 @@ function SourceLines({ view, mark, goTo, onRef }: {
   const digits = String(view.first + view.lines.length).length
 
   return (
-    <div ref={box} tabIndex={0} role="region" aria-label="Spec source" onScroll={e => setTop(e.currentTarget.scrollTop)} className="flex-1 min-h-0 overflow-auto font-mono text-caption focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent)]">
+    <div ref={box} tabIndex={0} role="region" aria-label="Spec source" onScroll={e => setTop(e.currentTarget.scrollTop)} className="flex-1 min-h-0 overflow-auto border-t border-[var(--color-border)] py-1 font-mono text-caption focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent)]">
       <div style={{ height: view.lines.length * ROW, position: 'relative' }} className="min-w-full w-max">
         <div style={{ position: 'absolute', top: from * ROW, left: 0 }} className="min-w-full">
           {view.lines.slice(from, to).map((text, i) => {
@@ -65,25 +65,53 @@ function SourceLines({ view, mark, goTo, onRef }: {
   )
 }
 
+// A box to jump to an operation. Its list opens over the text only while it is used, so the spec has
+// the height of the panel.
 function Operations({ view, onPick }: { view: SpecView; onPick: (line: number) => void }) {
   const [filter, setFilter] = useState('')
+  const [open, setOpen] = useState(false)
   const wanted = filter.trim().toLowerCase()
   const shown = view.operations.filter(o => `${o.method} ${o.path}`.toLowerCase().includes(wanted))
+
+  function pick(line: number) {
+    setOpen(false)
+    setFilter('')
+    onPick(line)
+  }
+
   return (
-    <div className="shrink-0 flex flex-col gap-1 px-3 pb-2">
-      <input aria-label="Find an operation" value={filter} onChange={e => setFilter(e.target.value)} placeholder={`Find in ${view.operations.length} operations`} spellCheck={false} className={cn(inputCls, 'px-2 py-1 text-xs')} />
-      <ul aria-label="Operations" className="max-h-32 overflow-y-auto">
-        {shown.slice(0, 200).map(o => (
-          <li key={`${o.method} ${o.path}`}>
-            <button type="button" onClick={() => onPick(o.line)} className="w-full flex gap-2 rounded px-1.5 py-0.5 text-left font-mono text-caption hover:bg-[var(--color-muted)]">
-              <span className={cn('w-12 shrink-0 font-semibold', methodClass(o.method))}>{methodLabel(o.method)}</span>
-              <span className="truncate">{o.path}</span>
-            </button>
-          </li>
-        ))}
-        {shown.length === 0 && <li className="px-1.5 text-caption text-[var(--color-muted-foreground)]">No operation matches.</li>}
-        {shown.length > 200 && <li className="px-1.5 text-caption text-[var(--color-muted-foreground)]">{shown.length - 200} more: type to narrow them.</li>}
-      </ul>
+    <div className="relative shrink-0 px-3 pb-2" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
+      <input
+        aria-label="Find an operation"
+        aria-expanded={open}
+        data-spec-find
+        value={filter}
+        onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
+        onChange={e => { setFilter(e.target.value); setOpen(true) }}
+        onKeyDown={e => {
+          if (e.key === 'Enter' && shown.length > 0) pick(shown[0].line)
+          if (e.key === 'Escape') setOpen(false)
+        }}
+        placeholder={`Jump to an operation (${view.operations.length})`}
+        spellCheck={false}
+        className={cn(inputCls, 'w-full px-2 py-1 text-xs')}
+      />
+      {open && (
+        // the press must not take the focus from the box, or the list would close before the click
+        <ul aria-label="Operations" onMouseDown={e => e.preventDefault()} className="absolute left-3 right-3 top-full -mt-1 z-10 max-h-[50vh] overflow-y-auto rounded border border-[var(--color-border)] bg-[var(--color-card)] py-1 shadow-xl">
+          {shown.slice(0, 200).map(o => (
+            <li key={`${o.method} ${o.path}`}>
+              <button type="button" onClick={() => pick(o.line)} className="w-full flex gap-2 px-2 py-0.5 text-left font-mono text-caption hover:bg-[var(--color-muted)]">
+                <span className={cn('w-12 shrink-0 font-semibold', methodClass(o.method))}>{methodLabel(o.method)}</span>
+                <span className="truncate">{o.path}</span>
+              </button>
+            </li>
+          ))}
+          {shown.length === 0 && <li className="px-2 text-caption text-[var(--color-muted-foreground)]">No operation matches.</li>}
+          {shown.length > 200 && <li className="px-2 text-caption text-[var(--color-muted-foreground)]">{shown.length - 200} more: type to narrow them.</li>}
+        </ul>
+      )}
     </div>
   )
 }

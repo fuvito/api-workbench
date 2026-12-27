@@ -57,6 +57,13 @@ test('View spec shows a whole long spec and jumps to an operation', async ({ pag
   await viewSpec.click()
 
   const panel = page.getByTestId('spec-panel')
+  const find = panel.getByRole('textbox', { name: 'Find an operation' })
+  await find.click()
+  // Esc closes the list first, and only then the panel
+  await page.keyboard.press('Escape')
+  await expect(panel.getByRole('list', { name: 'Operations' })).toBeHidden()
+  await expect(panel).toBeVisible()
+  await find.click()
   await panel.getByRole('button', { name: /items\/\{id\}/ }).click()
   await expect(panel.locator('[data-line="40000"]')).toBeInViewport()
   await expect(panel.locator('[data-line="40000"]')).toHaveText(/delete:/)

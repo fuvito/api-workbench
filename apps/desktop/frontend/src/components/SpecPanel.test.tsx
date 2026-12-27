@@ -55,11 +55,13 @@ describe('Spec panel', () => {
   it('draws only some lines of a long spec and jumps to an operation', async () => {
     render(show(() => Promise.resolve(whole)))
     open()
-    await screen.findByRole('list', { name: 'Operations' })
+    const find = await screen.findByRole('textbox', { name: 'Find an operation' })
+    expect(screen.queryByRole('list', { name: 'Operations' })).not.toBeInTheDocument()
     expect(document.querySelectorAll('[data-line]').length).toBeLessThan(200)
-    fireEvent.change(screen.getByRole('textbox', { name: 'Find an operation' }), { target: { value: 'owners' } })
+    fireEvent.change(find, { target: { value: 'owners' } })
     fireEvent.click(screen.getByRole('button', { name: /owners/ }))
     expect(marked()).toEqual(['40000'])
+    expect(screen.queryByRole('list', { name: 'Operations' })).not.toBeInTheDocument()
   })
 
   it('says what is wrong when the spec cannot be shown', async () => {

@@ -51,6 +51,8 @@ export function SpecPanelArea({ resetKey, children }: { resetKey: string; childr
     if (!load) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // the open list of operations closes first
+      if ((e.target as Element).closest?.('[data-spec-find][aria-expanded="true"]')) return
       e.stopPropagation()
       close()
     }
