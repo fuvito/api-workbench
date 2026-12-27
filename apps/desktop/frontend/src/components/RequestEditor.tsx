@@ -1,3 +1,4 @@
+import { EnvPicker } from '@/components/EnvPicker'
 import { SlidersHorizontal } from 'lucide-react'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
@@ -197,7 +198,8 @@ export function RequestEditor({
           </button>
         ))}
       </div>
-        <div ref={optionsRef} className="relative shrink-0 ml-auto pr-1">
+        <div className="ml-auto min-w-0 flex items-center justify-end pr-2"><EnvPicker /></div>
+        <div ref={optionsRef} className="relative shrink-0 pr-1">
           <button
             type="button"
             aria-haspopup="dialog"

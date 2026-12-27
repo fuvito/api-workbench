@@ -1,3 +1,4 @@
+import { EnvPicker } from '@/components/EnvPicker'
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, XCircle, Loader2, Play, Download } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -106,6 +107,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
               <Play size={12} aria-hidden /> Run All Scenarios
             </button>
           )}
+          <EnvPicker />
         </div>
       </div>
     )

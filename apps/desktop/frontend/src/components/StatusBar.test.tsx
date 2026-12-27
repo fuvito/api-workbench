@@ -3,11 +3,9 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { StatusBar } from './StatusBar'
 import { shortenPath } from '@/lib/utils'
 
-const envs = [{ name: 'local', path: '/e/local.yaml' }, { name: 'prod', path: '/e/prod.yaml' }]
-
 function renderBar(over: Partial<React.ComponentProps<typeof StatusBar>> = {}) {
-  const handlers = { onEnvChange: vi.fn(), onEditEnv: vi.fn(), onStopDemo: vi.fn() }
-  render(<StatusBar environments={envs} activeEnv={envs[0]} workspacePath="/ws/my-project" demoRunning={false} demoPort={0} {...handlers} {...over} />)
+  const handlers = { onStopDemo: vi.fn() }
+  render(<StatusBar workspacePath="/ws/my-project" demoRunning={false} demoPort={0} {...handlers} {...over} />)
   return handlers
 }
 
@@ -41,13 +39,6 @@ describe('StatusBar', () => {
     expect(name.closest('[title]')).toHaveAttribute('title', 'C:\\Users\\me\\proj\\')
   })
 
-  it('says what the controls on the left are: a labelled environment, and a pencil that names what it edits', () => {
-    renderBar()
-    expect(screen.getByText('Environment')).toBeInTheDocument()
-    expect(screen.getByRole('combobox', { name: 'Environment' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Edit environment: / })).toBeInTheDocument()
-  })
-
   it('shows the full path of the file in focus, with the same path as a tooltip', () => {
     const path = String.raw`C:\Users\me\proj\scenarios\login.yaml`
     renderBar({ activeFilePath: path })
@@ -77,35 +68,6 @@ describe('StatusBar', () => {
     expect(shortenPath('/a/b.yaml')).toBe('/a/b.yaml')
     expect(shortenPath('x'.repeat(100))).toBe('x'.repeat(100))
     expect(shortenPath('x'.repeat(101))).toBe('…' + 'x'.repeat(99))
-  })
-
-  it('lists environments with the active one selected, and reports changes', () => {
-    const h = renderBar()
-    const select = screen.getByRole('combobox') as HTMLSelectElement
-    expect(select.value).toBe('/e/local.yaml')
-    expect(Array.from(select.options).map(o => o.textContent)).toEqual(['No environment', 'local', 'prod'])
-    fireEvent.change(select, { target: { value: '/e/prod.yaml' } })
-    expect(h.onEnvChange).toHaveBeenCalledWith('/e/prod.yaml')
-    fireEvent.change(select, { target: { value: '' } })
-    expect(h.onEnvChange).toHaveBeenLastCalledWith('')
-  })
-
-  it('selects "No environment" when none is active', () => {
-    renderBar({ activeEnv: null })
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('')
-  })
-
-  it('hides the selector but still allows creating an environment when there are none', () => {
-    const h = renderBar({ environments: [], activeEnv: null })
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByTitle('Create environment'))
-    expect(h.onEditEnv).toHaveBeenCalled()
-  })
-
-  it('names the active environment on the edit button', () => {
-    const h = renderBar()
-    fireEvent.click(screen.getByTitle('Edit environment: local'))
-    expect(h.onEditEnv).toHaveBeenCalledTimes(1)
   })
 
   it('hides demo controls while the demo is stopped', () => {

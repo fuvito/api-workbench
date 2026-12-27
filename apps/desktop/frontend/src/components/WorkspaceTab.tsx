@@ -1,3 +1,4 @@
+import { EnvPicker } from '@/components/EnvPicker'
 import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock, X } from 'lucide-react'
 import { PanelMenu } from '@/components/PanelMenu'
 import { cn } from '@/lib/utils'
@@ -217,7 +218,10 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
             </section>
 
             <section aria-label="Environment" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
-              <h2 className={cn(sectionCaptionCls, 'mb-1')}>Environment</h2>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <h2 className={sectionCaptionCls}>Environment</h2>
+                <EnvPicker />
+              </div>
               <p data-testid="env-source">
                 <span className="font-medium">{overview.environmentName || 'None selected'}</span>
                 <span className="block text-[var(--color-muted-foreground)]">{ENV_SOURCE_LABEL[overview.environmentSource]}</span>

@@ -200,11 +200,11 @@ An **environment** is a named set of key/value variables stored in `{workspace}/
 
 ### Selecting an environment
 
-The environment selector appears in the **status bar** at the bottom of the window whenever a workspace has at least one environment file. Switching environments takes effect on the next request you send.
+The environment selector (the globe) sits beside the button that sends: under **Send** on a request, beside **Run** on a scenario and on the Scenarios page, and in the Environment card of the Workspace page. It appears whenever a workspace has at least one environment file; without one, **Add environment** is there instead. Conformance has its own environment list beside its Run button. Switching environments takes effect on the next request you send.
 
 ### Creating or editing an environment
 
-Click the pencil icon in the status bar (bottom of the window) next to the active environment name. The environment editor opens as an overlay. Add, edit, or delete variables and click **Save**. The updated environment is selected automatically.
+Click the pencil icon next to the environment selector. The environment editor opens as an overlay. Add, edit, or delete variables and click **Save**. The updated environment is selected automatically.
 
 ### Using variables in requests
 
@@ -273,7 +273,7 @@ The right panel shows:
 - **New scenario from request** — the list icon in the toolbar opens a dialog. If you have no existing scenarios in the workspace, it creates a new scenario file with the current request as the first step. If scenarios already exist, the dialog shows two tabs: **New** (create a new scenario file) and **Add to existing** (pick a scenario from the list to append the current request as a new step). The scenario opens immediately in an editor tab either way.
 - **Headers** — full response header table with a **Copy all** button that copies every header as `name: value` lines to the clipboard.
 
-**Collapsing the response panel:** click the chevron icon on the left edge of the status bar to collapse the response panel to a narrow strip, giving the request editor more room. Click the chevron again to restore it.
+**Collapsing the response panel:** click the chevron icon on the left of the response's first line to collapse the response panel to a narrow strip, giving the request editor more room. Click the chevron again to restore it.
 
 ### Request history
 
@@ -1197,7 +1197,7 @@ Secrets are injected from environment variables at runtime. No secrets appear in
 
 ## 12. Settings
 
-Open via **Settings** at the bottom of the Activity Rail (the icon bar on the far left of the window), or **View → Settings…**. It is a page in its own tab, so you can switch to a request and back while you edit; closing the tab, like **Cancel**, discards what you changed and undoes the preview.
+Open via **Settings** at the bottom of the Activity Rail (the icon bar on the far left of the window), or **View → Settings…**. It is a page in its own tab, so you can switch to a request and back while you edit; **Cancel** discards what you changed and undoes the preview; closing the tab or the workspace with unsaved changes asks first.
 
 ![The Settings page](../../../../docs/images/09-settings.png)
 
@@ -1538,7 +1538,7 @@ The executor tests use `httptest.NewServer` and require a free port. No external
 
 ### `not sent: no value for {{variable}}`
 
-The variable is not defined in the active environment. Check that an environment is chosen in the status bar, then open the environment editor (pencil icon) and confirm the name matches exactly, including case. A secret that still holds `CHANGE_ME` after a bundle import counts as not defined.
+The variable is not defined in the active environment. Check that an environment is chosen beside **Send** or **Run**, then open the environment editor (pencil icon) and confirm the name matches exactly, including case. A secret that still holds `CHANGE_ME` after a bundle import counts as not defined.
 
 ### The workspace sidebar is empty after opening a workspace
 

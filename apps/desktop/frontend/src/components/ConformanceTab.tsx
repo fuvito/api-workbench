@@ -376,6 +376,31 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
             <Terminal size={12} aria-hidden /> Get CLI command
           </button>
         )}
+        {/* what it runs against, and the button that runs it */}
+        <select id="conf-env" aria-label="Environment" value={envPath} onChange={e => setEnvPath(e.target.value)} className={cn(inputClass, 'w-auto min-w-[10rem] max-w-[14rem] shrink-0')}>
+          <option value="">Active environment</option>
+          {ctx.environments.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
+        </select>
+        <div className="shrink-0">
+          {!running ? (
+            <button
+              type="button"
+              disabled={!canRun}
+              onClick={run}
+              className={cn(primaryButtonCls, 'flex items-center gap-1.5 px-3 py-1.5 text-xs')}
+            >
+              <Play size={12} aria-hidden /> {output && !output.error ? 'Run again' : 'Run conformance check'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => cancelConformance()}
+              className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-muted)]"
+            >
+              <Square size={12} aria-hidden /> Cancel
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col @3xl:flex-row flex-1 min-h-0 overflow-y-auto @3xl:overflow-hidden">
@@ -399,14 +424,6 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                 Spec report
               </button>
             )}
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label htmlFor="conf-env" className="text-xs font-medium">Environment</label>
-            <select id="conf-env" value={envPath} onChange={e => setEnvPath(e.target.value)} className={inputClass}>
-              <option value="">Active environment</option>
-              {ctx.environments.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
-            </select>
           </div>
 
           <div className="flex flex-col gap-1 sm:col-span-2">
@@ -562,25 +579,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          {!running ? (
-            <button
-              type="button"
-              disabled={!canRun}
-              onClick={run}
-              className={cn(primaryButtonCls, 'flex items-center gap-1.5 px-3 py-1.5 text-xs')}
-            >
-              <Play size={12} aria-hidden /> {output && !output.error ? 'Run again' : 'Run conformance check'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => cancelConformance()}
-              className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-muted)]"
-            >
-              <Square size={12} aria-hidden /> Cancel
-            </button>
-          )}
+        <div className="flex items-center gap-2 empty:hidden">
           {running && (
             <div className="flex items-center gap-2 min-w-0 text-xs text-[var(--color-muted-foreground)]">
               <progress

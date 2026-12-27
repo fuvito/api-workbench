@@ -1,3 +1,4 @@
+import { EnvPicker } from '@/components/EnvPicker'
 import { Play, Loader2, CheckCircle2, Save, X, Clock, FileCode, Square, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioResult, EnvInfo } from '@/lib/bridge'
@@ -158,6 +159,8 @@ export function ScenarioHeaderBar({
           <CheckCircle2 size={12} /> Saved
         </span>
       )}
+
+      <EnvPicker />
 
       {running && onCancel ? (
         <button

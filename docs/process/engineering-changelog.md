@@ -2784,3 +2784,5 @@ On the start screen **Try the demo** is first only while there is no recent work
 **Close Workspace** now closes every tab (pages included), stops the dev servers and goes to the start screen, also when the workspace is switched. Unsaved Settings count as unsaved work: closing the tab, the workspace or the app asks first. Guarded by App tests. Unsaved edits in the environment editor are still not asked about when the app is closed.
 
 Rest of U-11 and U-15: the request's snippet button and the scenario list's **Run all** and **New** have words; the CLI Command Builder's field help is a small icon; the Conformance totals stay above an opened operation; the Coverage column heads do not wrap. The UI check is ticked.
+
+U-07, 09, 16: **the environment picker left the bottom bar.** It now sits under Send, beside scenario Run and Run All, and in the Workspace page's Environment card; Conformance has its environment list and Run button at the top right. Screens that send nothing no longer show which environment is chosen. The user guide is changed; course and website pictures are stale.

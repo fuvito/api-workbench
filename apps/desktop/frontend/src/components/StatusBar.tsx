@@ -1,10 +1,7 @@
-import { Folder, Pencil, X } from 'lucide-react'
-import { cn, shortenPath } from '@/lib/utils'
-import type { EnvInfo } from '@/lib/bridge'
+import { Folder, X } from 'lucide-react'
+import { shortenPath } from '@/lib/utils'
 
 type StatusBarProps = {
-  environments: EnvInfo[]
-  activeEnv: EnvInfo | null
   workspacePath: string
   activeFilePath?: string | null
   demoRunning: boolean
@@ -13,15 +10,13 @@ type StatusBarProps = {
   onStopConformance?: () => void
   contractPort?: number
   onStopContract?: () => void
-  onEnvChange: (path: string) => void
-  onEditEnv: () => void
   onStopDemo: () => void
 }
 
 export function StatusBar({
-  environments, activeEnv, workspacePath, activeFilePath,
+  workspacePath, activeFilePath,
   demoRunning, demoPort, conformancePort = 0, onStopConformance, contractPort = 0, onStopContract,
-  onEnvChange, onEditEnv, onStopDemo,
+  onStopDemo,
 }: StatusBarProps) {
   const workspaceName = workspacePath
     ? workspacePath.replace(/\\/g, '/').split('/').filter(Boolean).pop() ?? null
@@ -30,38 +25,6 @@ export function StatusBar({
   return (
     <footer className="flex items-center gap-2 px-2 h-7 shrink-0 border-t border-[var(--color-border)] bg-[var(--color-card)]">
       <div className="flex items-center gap-1.5 min-w-0 flex-1 text-xs">
-        {workspacePath && (
-          <>
-            <span className="text-[var(--color-muted-foreground)] select-none">Environment</span>
-            {environments.length > 0 && (
-              <select
-                aria-label="Environment"
-                value={activeEnv?.path ?? ''}
-                onChange={e => onEnvChange(e.target.value)}
-                className={cn(
-                  'bg-transparent rounded border border-[var(--color-button-border)] px-1.5 outline-none focus:border-[var(--color-accent)] cursor-pointer text-xs font-medium max-w-[160px]',
-                  activeEnv ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]',
-                )}
-              >
-                <option value="">No environment</option>
-                {environments.map(env => (
-                  <option key={env.path} value={env.path}>{env.name}</option>
-                ))}
-              </select>
-            )}
-            <button
-              type="button"
-              onClick={onEditEnv}
-              title={activeEnv ? `Edit environment: ${activeEnv.name}` : 'Create environment'}
-              aria-label={activeEnv ? `Edit environment: ${activeEnv.name}` : 'Create environment'}
-              className="text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] transition-colors leading-none"
-            >
-              <Pencil size={10} />
-            </button>
-            {demoRunning && <span className="w-px h-3 bg-[var(--color-border)]" />}
-          </>
-        )}
-
         {demoRunning && (
           <>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />

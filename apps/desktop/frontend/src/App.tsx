@@ -1,3 +1,4 @@
+import {EnvContext} from '@/components/EnvPicker'
 import {useEffect, useRef, useState} from 'react'
 import {QuickOpen} from '@/components/QuickOpen'
 import {MenuBar} from '@/components/MenuBar'
@@ -564,7 +565,16 @@ export default function App() {
     ...(t.kind === 'runner' && !runAllState ? { name: 'Scenarios' } : {}),
   }))
 
+  // Without a workspace there is nothing to choose from, and the picker draws nothing.
+  const envChoice = workspace.workspacePath ? {
+    environments: workspace.environments,
+    activeEnv: workspace.activeEnv,
+    onEnvChange: workspace.handleEnvChange,
+    onEditEnv: () => { setEditingEnvPath(workspace.activeEnv?.path ?? null); setShowEnvEditor(true) },
+  } : null
+
   return (
+    <EnvContext.Provider value={envChoice}>
     <div className="flex flex-col h-screen w-screen overflow-hidden">
       <MenuBar menus={menus} />
 
@@ -1135,8 +1145,6 @@ export default function App() {
           </div>
 
           <StatusBar
-            environments={workspace.environments}
-            activeEnv={workspace.activeEnv}
             workspacePath={workspace.workspacePath}
             activeFilePath={
               activeTab.kind === 'scenario' ? activeTab.scenarioPath
@@ -1149,8 +1157,6 @@ export default function App() {
             onStopConformance={handleStopConformanceServer}
             contractPort={contractPort}
             onStopContract={handleStopContractServer}
-            onEnvChange={workspace.handleEnvChange}
-            onEditEnv={() => { setEditingEnvPath(workspace.activeEnv?.path ?? null); setShowEnvEditor(true) }}
             onStopDemo={demo.handleStopDemo}
           />
         </>
@@ -1175,5 +1181,6 @@ export default function App() {
         />
       )}
     </div>
+    </EnvContext.Provider>
   )
 }
