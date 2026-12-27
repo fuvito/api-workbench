@@ -16,7 +16,7 @@ export type MenuDef = {
   items: MenuItem[]
 }
 
-export function MenuBar({ menus }: { menus: MenuDef[] }) {
+export function MenuBar({ menus, trailing }: { menus: MenuDef[]; trailing?: React.ReactNode }) {
   const [open, setOpen] = useState<string | null>(null)
   const [focusedIdx, setFocusedIdx] = useState<number>(-1)
   const ref = useRef<HTMLDivElement>(null)
@@ -261,6 +261,7 @@ export function MenuBar({ menus }: { menus: MenuDef[] }) {
           )}
         </div>
       ))}
+      {trailing}
     </div>
   )
 }

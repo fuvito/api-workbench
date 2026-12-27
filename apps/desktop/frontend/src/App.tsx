@@ -86,6 +86,8 @@ import {usePanelSizes} from '@/hooks/usePanelSizes'
 import {useConformanceServer} from '@/hooks/useConformanceServer'
 import {useContractServer} from '@/hooks/useContractServer'
 import {useBatchRuns} from '@/hooks/useBatchRuns'
+import {WorkspaceBadge} from '@/components/WorkspaceBadge'
+import {useRestoreTabs} from '@/hooks/useRestoreTabs'
 import {useFileClipboard} from '@/hooks/useFileClipboard'
 import {useAddToScenario} from '@/hooks/useAddToScenario'
 import {useScenarioFileActions} from '@/hooks/useScenarioFileActions'
@@ -312,7 +314,10 @@ export default function App() {
   const [envChanges, setEnvChanges] = useState(0)
   useEffect(() => { setEnvChanges(n => n + 1) }, [workspace.activeEnv?.path])
 
+  const restoreTabs = useRestoreTabs(tabs, workspace)
+
   async function doCloseWorkspace() {
+    restoreTabs.forget()
     if (demo.demoRunning) {
       try { await stopDemo() } catch { /* best-effort */ }
       demo.clearDemoState()
@@ -361,7 +366,7 @@ export default function App() {
   }
 
   async function leaveWorkspace(keepOpen: boolean) {
-    if (keepOpen) workspace.closeTabsOfWorkspace()
+    if (keepOpen) { restoreTabs.remember(); workspace.closeTabsOfWorkspace() }
     else await doCloseWorkspace()
   }
 
@@ -595,7 +600,8 @@ export default function App() {
   return (
     <EnvContext.Provider value={envChoice}>
     <div className="flex flex-col h-screen w-screen overflow-hidden">
-      <MenuBar menus={menus} />
+      {/* the rail has room for the name only when it is expanded */}
+      <MenuBar menus={menus} trailing={workspace.workspacePath && !railExpanded ? <WorkspaceBadge path={workspace.workspacePath} /> : null} />
 
       {appError && (
         <div className="shrink-0 px-4 py-2 bg-red-500/15 flex items-center gap-2 text-sm text-red-400">
@@ -840,6 +846,7 @@ export default function App() {
               onShowSettings={() => showRailIcon('settings')}
               onShowHelp={() => setShowHelp(true)}
               runningServer={runningServer}
+              workspacePath={workspace.workspacePath}
               hidden={settings.settings.hiddenSections}
               pinned={settings.settings.pinnedTools}
             />

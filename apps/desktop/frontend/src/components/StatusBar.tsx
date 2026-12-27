@@ -1,5 +1,6 @@
 import { Folder, X } from 'lucide-react'
 import { shortenPath } from '@/lib/utils'
+import { workspaceName } from '@/lib/workspaceName'
 
 type StatusBarProps = {
   workspacePath: string
@@ -18,9 +19,7 @@ export function StatusBar({
   demoRunning, demoPort, conformancePort = 0, onStopConformance, contractPort = 0, onStopContract,
   onStopDemo,
 }: StatusBarProps) {
-  const workspaceName = workspacePath
-    ? workspacePath.replace(/\\/g, '/').split('/').filter(Boolean).pop() ?? null
-    : null
+  const name = workspacePath ? workspaceName(workspacePath).name : null
 
   return (
     <footer className="flex items-center gap-2 px-2 h-7 shrink-0 border-t border-[var(--color-border)] bg-[var(--color-card)]">
@@ -102,13 +101,13 @@ export function StatusBar({
         )}
       </div>
 
-      {workspaceName && (
+      {name && (
         <span
           className="ml-auto flex items-center gap-1 min-w-0 text-xs text-[var(--color-muted-foreground)] select-none"
           title={workspacePath}
         >
           <Folder size={11} aria-hidden="true" className="shrink-0" />
-          <span className="truncate max-w-[200px]">{workspaceName}</span>
+          <span className="truncate max-w-[200px]">{name}</span>
         </span>
       )}
     </footer>

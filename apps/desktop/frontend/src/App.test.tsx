@@ -77,7 +77,8 @@ describe('App — workspace shell', () => {
   it('renders the rail, explorer tree and status bar', async () => {
     await ready()
     expect(screen.getByText('requests')).toBeInTheDocument()
-    expect(screen.getByText('ws')).toBeInTheDocument()
+    // in the status bar, and again in the menu bar or on the left bar
+    expect(screen.getAllByText('ws')).toHaveLength(2)
     expect(screen.getByTitle('Edit environment: local')).toBeInTheDocument()
   })
 
@@ -485,6 +486,22 @@ describe('App — starting a dev server with a workspace open', () => {
     fromDevServers('Start Contract Validation Server')
     await waitFor(() => expect(b.openContractWorkspace).toHaveBeenCalledTimes(1))
     expect(b.closeWorkspace).not.toHaveBeenCalled()
+  })
+
+  it('opens the workspace tabs again when the server stops', async () => {
+    await ready()
+    fireEvent.click(screen.getByText('health'))
+    const tab = () => screen.queryByRole('tab', { name: /health/ })
+    await waitFor(() => expect(tab()).toBeInTheDocument())
+    b.getWorkspacePath.mockResolvedValue('/tmp/clrsig-contract-1' as never)
+    b.openContractWorkspace.mockResolvedValue({ port: 8140, workspacePath: '/tmp/clrsig-contract-1' } as never)
+    b.stopContractServer.mockResolvedValue(undefined)
+    fromDevServers('Start Contract Validation Server')
+    await waitFor(() => expect(screen.getAllByText('Contract Validation Server').length).toBeGreaterThan(0))
+    expect(tab()).not.toBeInTheDocument()
+    b.getWorkspacePath.mockResolvedValue('/ws' as never)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Stop contract validation server' })[0])
+    await waitFor(() => expect(tab()).toBeInTheDocument())
   })
 
   it('does not offer another dev server while one is running', async () => {

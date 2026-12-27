@@ -169,6 +169,7 @@ func (d *DemoService) StopDemo() {
 			d.ws.activeEnv = env
 		}
 	}
+	d.ws.syncTitle()
 	d.prevWorkspace = ""
 	d.prevEnvPath = ""
 }

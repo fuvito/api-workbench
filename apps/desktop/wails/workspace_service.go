@@ -50,6 +50,21 @@ func NewWorkspaceService() *WorkspaceService {
 	return ws
 }
 
+// workspaceTitle is the folder's name, or the server's for a temporary workspace, whose folder name
+// says nothing to a reader.
+func workspaceTitle(path string) string {
+	base := filepath.Base(path)
+	switch {
+	case strings.HasPrefix(base, demoWorkspacePrefix):
+		return "Demo Server"
+	case strings.HasPrefix(base, conformanceWorkspacePrefix):
+		return "Conformance Server"
+	case strings.HasPrefix(base, contractWorkspacePrefix):
+		return "Contract Validation Server"
+	}
+	return base
+}
+
 func isTempWorkspace(path string) bool {
 	base := filepath.Base(path)
 	return strings.HasPrefix(base, demoWorkspacePrefix) || strings.HasPrefix(base, conformanceWorkspacePrefix) || strings.HasPrefix(base, contractWorkspacePrefix)
@@ -95,7 +110,7 @@ func (w *WorkspaceService) syncTitle() {
 	if w.workspacePath == "" {
 		runtime.WindowSetTitle(w.ctx, "Clear Signal")
 	} else {
-		runtime.WindowSetTitle(w.ctx, "Clear Signal — "+filepath.Base(w.workspacePath))
+		runtime.WindowSetTitle(w.ctx, "Clear Signal — "+workspaceTitle(w.workspacePath))
 	}
 }
 
