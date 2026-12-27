@@ -203,7 +203,10 @@ export default function App() {
     const id = tabToRestore(lastTabs.current, icon, tabs.tabs)
     if (id) {
       if (id !== tabs.activeTabId) tabs.switchTo(id)
-    } else if (icon === 'workspace') tabs.openWorkspaceTab()
+    } else if (icon === 'explorer') tabs.handleNewTab()
+    else if (icon === 'scenarios') tabs.openRunnerTab()
+    else if (icon === 'coverage') tabs.openCoverageTab()
+    else if (icon === 'workspace') tabs.openWorkspaceTab()
     else if (icon === 'settings') tabs.openSettingsTab()
     else if (icon === 'conformance') tabs.openConformanceTab()
     else if (icon === 'specreport') tabs.openSpecReportTab()
@@ -539,6 +542,8 @@ export default function App() {
     isDirty: isTabDirty(t),
     kind: (t.kind ?? 'request') as 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace' | 'settings',
     filePath: t.kind === 'scenario' ? (t.scenarioPath ?? null) : (t.filePath ?? null),
+    // after Clear the results tab is the Scenarios page again
+    ...(t.kind === 'runner' && !runAllState ? { name: 'Scenarios' } : {}),
   }))
 
   return (
@@ -917,6 +922,8 @@ export default function App() {
                       onCancel={handleCancelRunAll}
                       onDismiss={() => setRunAllState(null)}
                       onRunAll={handleRunAll}
+                      onNewScenario={() => handleStart('new-scenario')}
+                      onBrowseTemplates={() => handleStart('templates')}
                     />
                   </div>
                 ))}

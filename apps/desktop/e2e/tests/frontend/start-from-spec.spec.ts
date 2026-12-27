@@ -18,7 +18,7 @@ test.describe('Start from a spec', () => {
     await expect(dialog.getByRole('region', { name: 'Preview' })).toContainText('Nothing is written yet')
     await expect(dialog.getByTestId('smoke-summary')).toContainText('18 of 40 operations')
     await dialog.getByText('Left out, and why (22)').click()
-    for (const name of ['Cancel', 'Preview', 'Create']) await expect(dialog.getByRole('button', { name, exact: true })).toBeInViewport()
+    for (const name of ['Cancel', 'Create']) await expect(dialog.getByRole('button', { name, exact: true })).toBeInViewport()
 
     await dialog.getByRole('button', { name: 'Create', exact: true }).click()
     await expect(dialog.getByRole('heading', { name: 'Workspace made' })).toBeVisible()

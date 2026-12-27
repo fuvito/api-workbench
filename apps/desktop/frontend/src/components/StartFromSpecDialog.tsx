@@ -185,10 +185,6 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
             </>
           ) : (
             <>
-              <p className="text-xs text-[var(--color-muted-foreground)]">
-                Makes a workspace around an OpenAPI spec: a copy of the spec, a project file, environments, one request per operation and, if you like, read-only smoke scenarios. A file that is already there is never changed. To check that what works keeps working, a scenario needs no spec.
-              </p>
-
               <div className="flex flex-col gap-1.5">
                 <span id="start-where" className={labelCls}>Where is the spec?</span>
                 <SpecWhereSwitch labelledBy="start-where" options={WHERE} value={where} onChange={next => { setWhere(next); setSource(''); setInfo(null) }} />
@@ -200,7 +196,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                         onChange={e => { setSource(e.target.value); setInfo(null) }}
                         onKeyDown={e => { if (e.key === 'Enter' && source.trim()) void read(source) }}
                         className={cn(inputCls, 'flex-1 min-w-0 px-2.5 py-1.5 font-mono')} />
-                      <button type="button" onClick={() => void read(source)} disabled={!!busy || !source.trim()} className={sideCls}>Read spec</button>
+                      <button type="button" onClick={() => void read(source)} disabled={!!busy || !source.trim()} className={info && !info.error ? sideCls : cn(sideCls, primaryCls)}>Read spec</button>
                     </div>
                   </>
                 ) : (
@@ -278,8 +274,9 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
           ) : (
             <>
               <button type="button" onClick={onClose} className={secondaryCls}>Cancel</button>
-              <button type="button" onClick={() => void showPreview()} disabled={!ready || !!busy} className={current ? secondaryCls : primaryCls}>Preview</button>
-              <button type="button" onClick={() => void create()} disabled={!current || current.created.length === 0 || !!busy} className={primaryCls}>Create</button>
+              {info && !info.error && (current
+                ? <button type="button" onClick={() => void create()} disabled={current.created.length === 0 || !!busy} className={primaryCls}>Create</button>
+                : <button type="button" onClick={() => void showPreview()} disabled={!ready || !!busy} className={primaryCls}>Preview</button>)}
             </>
           )}
         </div>

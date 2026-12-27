@@ -36,6 +36,34 @@ export function LandingPage({
 
         {/* Primary actions */}
         <div className="flex flex-col gap-2 w-full max-w-xs [@media(max-height:760px)]:gap-1.5">
+          {demoRunning ? (
+            <button
+              type="button"
+              onClick={onStopDemo}
+              className="flex items-center justify-center gap-1.5 text-xs text-red-400 hover:underline"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Demo running — Stop demo
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onTryDemo}
+              disabled={demoStarting}
+              title="Starts a local sample API and opens a temporary demo workspace"
+              className={cn(
+                'flex items-center gap-2.5 px-4 py-2.5 [@media(max-height:760px)]:py-1.5 rounded-lg text-sm',
+                recentWorkspaces.length === 0
+                  ? cn(primaryButtonCls, 'rounded-lg')
+                  : 'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:bg-[var(--color-border)] transition-colors',
+              )}
+            >
+              {demoStarting
+                ? <><Loader2 size={15} className="shrink-0 animate-spin" /> Starting demo…</>
+                : <><Play size={15} className="shrink-0" /> Try the demo</>
+              }
+            </button>
+          )}
           {recentWorkspaces.length > 0 && (
             <button
               type="button"
@@ -54,9 +82,7 @@ export function LandingPage({
             onClick={onNewWorkspace}
             className={cn(
               'flex items-center gap-2.5 px-4 py-2.5 [@media(max-height:760px)]:py-1.5 rounded-lg text-sm',
-              recentWorkspaces.length === 0
-                ? cn(primaryButtonCls, 'rounded-lg')
-                : 'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:bg-[var(--color-border)] transition-colors',
+              'bg-[var(--color-muted)] text-[var(--color-foreground)] border border-[var(--color-border)] hover:bg-[var(--color-border)] transition-colors',
             )}
           >
             <FolderPlus size={15} className="shrink-0" />
@@ -86,37 +112,6 @@ export function LandingPage({
             <FileCode size={15} className="shrink-0" />
             Start from a spec…
           </button>
-        </div>
-
-        {/* Demo */}
-        <div className="w-full max-w-xs rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/5 px-4 py-3.5 [@media(max-height:760px)]:py-2">
-          <p className="text-xs font-semibold text-[var(--color-foreground)] mb-1">Not sure where to start?</p>
-          <p className="text-caption text-[var(--color-muted-foreground)] mb-3 leading-relaxed [@media(max-height:760px)]:mb-1.5 [@media(max-height:760px)]:leading-snug">
-            Launch a local sample API server and explore Clear Signal in one click.
-            {' '}<span className="text-[var(--color-muted-foreground)]">Opens a temporary demo workspace.</span>
-          </p>
-          {demoRunning ? (
-            <button
-              type="button"
-              onClick={onStopDemo}
-              className="flex items-center gap-1.5 text-xs text-red-400 hover:underline"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Demo running — Stop demo
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onTryDemo}
-              disabled={demoStarting}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--color-accent-text)] hover:underline disabled:opacity-50 transition-opacity"
-            >
-              {demoStarting
-                ? <><Loader2 size={11} className="animate-spin" /> Starting demo…</>
-                : <><Play size={11} /> Try the demo</>
-              }
-            </button>
-          )}
         </div>
 
         {/* Recent workspaces */}

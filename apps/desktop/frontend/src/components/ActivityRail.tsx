@@ -42,11 +42,10 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
   const [anchor, setAnchor] = useState<{ left: number; bottom: number } | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
-  // When one of the tools is the open page, the entry is lit and says which: a person who comes back
-  // never has to wonder where they are.
+  // Lit when one of the tools is the open page. The name stays: an entry that renames itself reads as
+  // if the other tools were gone.
   const current = tools.find(t => t.tab === activeTab)
-  const Icon = current?.icon ?? MoreHorizontal
-  const label = current?.label ?? 'Tools'
+  const label = current?.label
 
   const close = (focusButton: boolean) => { setOpen(false); if (focusButton) button.current?.focus() }
 
@@ -79,7 +78,7 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
       <button
         ref={button}
         type="button"
-        title={expanded ? undefined : label}
+        title={expanded ? undefined : 'Tools'}
         aria-label={current ? `Tools: ${label}` : 'Tools'}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -94,8 +93,8 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
         )}
       >
         {current && <span className="absolute left-0 inset-y-1 w-[3px] rounded-r-full bg-current opacity-70" aria-hidden />}
-        <Icon size={16} className="shrink-0" aria-hidden />
-        {expanded && <span className="text-xs font-medium truncate flex-1 text-left">{label}</span>}
+        <MoreHorizontal size={16} className="shrink-0" aria-hidden />
+        {expanded && <span className="text-xs font-medium truncate flex-1 text-left">Tools</span>}
         {expanded && <ChevronRight size={12} className="shrink-0 opacity-60" aria-hidden />}
       </button>
       {open && anchor && (

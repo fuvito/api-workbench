@@ -44,6 +44,13 @@ export function buildAppMenus({
   const helpMenu: MenuDef = {
     label: 'Help',
     items: [
+      { kind: 'action', label: 'User Guide',   onClick: () => showHelp('guide') },
+      { kind: 'action', label: 'Tips…', onClick: showTips },
+      { kind: 'action', label: 'Format Spec…', onClick: () => showHelp('spec') },
+      { kind: 'action', label: 'Example Scenario…', onClick: () => showHelp('example') },
+      { kind: 'action', label: 'AI Prompt…', onClick: () => showHelp('prompt') },
+      { kind: 'action', label: 'What We Check…', onClick: () => showHelp('check') },
+      { kind: 'separator' },
       {
         kind: 'submenu',
         label: 'Dev Servers',
@@ -97,13 +104,6 @@ export function buildAppMenus({
         label: 'Local Test Projects',
         items: [{ kind: 'action' as const, label: 'API Sandbox…', onClick: showSandbox }],
       }] : []),
-      { kind: 'separator' },
-      { kind: 'action', label: 'Tips…', onClick: showTips },
-      { kind: 'action', label: 'User Guide',   onClick: () => showHelp('guide') },
-      { kind: 'action', label: 'Format Spec…', onClick: () => showHelp('spec') },
-      { kind: 'action', label: 'Example Scenario…', onClick: () => showHelp('example') },
-      { kind: 'action', label: 'AI Prompt…', onClick: () => showHelp('prompt') },
-      { kind: 'action', label: 'What We Check…', onClick: () => showHelp('check') },
       { kind: 'separator' },
       { kind: 'action', label: 'About Clear Signal', onClick: showAbout },
     ],

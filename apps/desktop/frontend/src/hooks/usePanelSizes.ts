@@ -8,7 +8,7 @@ export function usePanelSizes() {
   })
   const [responsePct, setResponsePct] = useState(() => {
     const v = parseFloat(localStorage.getItem('ui.responsePct') ?? '')
-    return isNaN(v) || v === 0 ? 50 : Math.min(80, Math.max(10, v))
+    return isNaN(v) || v === 0 ? 45 : Math.min(80, Math.max(10, v))
   })
   const draggingRef = useRef<'sidebar' | 'response' | null>(null)
   const sidebarWidthRef = useRef(sidebarWidth)

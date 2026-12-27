@@ -181,6 +181,7 @@ export function useTabsState(deps: {
     // The updater below mirrors this logic without mutating outer state.
     const currentState = tabsStateRef.current
     const currentActive = currentState.tabs.find(t => t.id === currentState.activeTabId)
+    // a scenario takes the place of an empty request, and of the Scenarios page it was picked from
     const reuseBlank = !!(currentActive && isBlankTab(currentActive))
     const resolvedId = reuseBlank ? currentState.activeTabId : newTab.id
     setTabsState(prev => {
@@ -353,9 +354,11 @@ export function useTabsState(deps: {
     setTabsState(prev => ({ tabs: [...prev.tabs, tab], activeTabId: tab.id }))
   }
 
-  function openRunnerTab(): string {
+  // Without a run the tab is the Scenarios page; with one it holds the results.
+  function openRunnerTab(forRun = false): string {
     const existing = tabsStateRef.current.tabs.find(t => t.kind === 'runner')
     if (existing) {
+      if (forRun) setTabsState(prev => ({ ...prev, tabs: prev.tabs.map(t => t.id === existing.id ? { ...t, name: 'Run Results' } : t) }))
       switchTo(existing.id)
       return existing.id
     }
@@ -364,7 +367,7 @@ export function useTabsState(deps: {
     const newTab: TabState = {
       id,
       kind: 'runner',
-      name: 'Run Results',
+      name: forRun ? 'Run Results' : 'Scenarios',
       method: 'GET',
       url: '',
       queryParams: [],
@@ -385,6 +388,8 @@ export function useTabsState(deps: {
     setTabsState(prev => {
       const dup = prev.tabs.find(t => t.kind === 'runner')
       if (dup) return { ...prev, activeTabId: dup.id }
+      const active = prev.tabs.find(t => t.id === prev.activeTabId)
+      if (!forRun && active && isBlankTab(active)) return { tabs: prev.tabs.map(t => t.id === active.id ? newTab : t), activeTabId: newTab.id }
       return { tabs: [...prev.tabs, newTab], activeTabId: newTab.id }
     })
     return id
@@ -691,11 +696,12 @@ export function useTabsState(deps: {
     }
     const currentState = tabsStateRef.current
     const currentActive = currentState.tabs.find(t => t.id === currentState.activeTabId)
-    const reuseBlank = !!(currentActive && isBlankTab(currentActive))
+    const replaceable = (t?: TabState) => !!t && (isBlankTab(t) || (t.kind === 'runner' && t.name === 'Scenarios'))
+    const reuseBlank = replaceable(currentActive)
     const resolvedId = reuseBlank ? currentState.activeTabId : newTab.id
     setTabsState(prev => {
       const active = prev.tabs.find(t => t.id === prev.activeTabId)
-      if (active && isBlankTab(active)) {
+      if (active && replaceable(active)) {
         return {
           tabs: prev.tabs.map(t => t.id === prev.activeTabId ? { ...newTab, id: prev.activeTabId } : t),
           activeTabId: prev.activeTabId,

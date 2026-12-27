@@ -133,7 +133,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
               )}
               {tab.kind && tab.kind !== 'request' && TAB_KIND_ICON[tab.kind] ? (
                 // The same icons as the rail, so a tab and the icon it lights look alike.
-                <TabKindIcon kind={tab.kind} />
+                <TabKindIcon name={tab.name} kind={tab.kind} />
               ) : (
                 <span className={cn('shrink-0 font-mono font-bold text-label', methodClass(tab.method))}>
                   {TAB_METHOD_ABBR[tab.method] ?? tab.method.slice(0, 3)}
@@ -260,7 +260,8 @@ const TAB_KIND_ICON = {
   settings: { icon: Settings, color: 'text-sky-400', label: 'Settings' },
 } as const
 
-function TabKindIcon({ kind }: { kind: keyof typeof TAB_KIND_ICON }) {
-  const { icon: Icon, color, label } = TAB_KIND_ICON[kind]
+function TabKindIcon({ kind, name }: { kind: keyof typeof TAB_KIND_ICON; name: string | null }) {
+  const { icon: Icon, color } = TAB_KIND_ICON[kind]
+  const label = kind === 'runner' && name === 'Scenarios' ? name : TAB_KIND_ICON[kind].label
   return <Icon size={12} data-kind={kind} aria-label={label} role="img" className={cn('shrink-0', color)} />
 }

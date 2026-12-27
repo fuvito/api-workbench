@@ -170,10 +170,10 @@ test.describe('Workspace page', () => {
     await rail.getByRole('button', { name: 'Workspace' }).click()
     await selected(/Workspace/)
 
-    // An icon with nothing open under it shows its sidebar and keeps the current tab.
+    // An icon with nothing open under it opens its page too.
     await rail.getByRole('button', { name: 'Contracts' }).click()
     await expect(page.getByTestId('sidebar')).toBeVisible()
-    await selected(/Workspace/)
+    await selected(/Contracts/)
   })
 
   // The Workspace page is complete in itself: no side panel, no banner. The environment and what needs

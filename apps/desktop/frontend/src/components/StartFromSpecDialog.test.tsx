@@ -42,12 +42,12 @@ function setup(suggestedFolder?: string) {
 describe('StartFromSpecDialog', () => {
   it('goes from a spec file to a workspace, writing nothing before Create', async () => {
     const d = setup()
-    expect(screen.getByRole('button', { name: 'Preview' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Preview' })).not.toBeInTheDocument()
     await d.pickFile()
     expect(b.inspectStartSpec).toHaveBeenCalledWith('/downloads/pets.yaml')
     expect(screen.getByTestId('spec-info')).toHaveTextContent('Pets 1: 3 operations, 2 of them reading.')
     expect(screen.getByLabelText(/Server the requests/)).toHaveValue('https://pets.test')
-    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument()
 
     await d.click(/Choose folder/)
     await d.click('Preview')
@@ -72,7 +72,7 @@ describe('StartFromSpecDialog', () => {
     expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled()
     d.type(/Server the requests/, 'http://localhost:9')
     expect(screen.queryByRole('region', { name: 'Preview' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument()
   })
 
   it('shows why a spec or a folder cannot be used, and keeps the form', async () => {
@@ -88,7 +88,7 @@ describe('StartFromSpecDialog', () => {
     b.previewSpecStart.mockResolvedValueOnce({ ...made, created: [], error: 'choose a folder' })
     await d.click('Preview')
     expect(screen.getByRole('alert')).toHaveTextContent('choose a folder')
-    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument()
 
     b.previewSpecStart.mockResolvedValueOnce({ ...made, created: [], kept: ['clrsig.yaml'], needed: [] })
     await d.click('Preview')
@@ -99,7 +99,6 @@ describe('StartFromSpecDialog', () => {
   it('does not suggest that a spec is needed to check that something still works', () => {
     setup()
     const text = screen.getByRole('dialog').textContent ?? ''
-    expect(text).toContain('a scenario needs no spec')
     expect(text).not.toMatch(/spec is required|you need a spec/i)
   })
 

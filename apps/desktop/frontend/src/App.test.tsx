@@ -306,20 +306,20 @@ describe('App — first steps on the Workspace page', () => {
     expect(b.importOpenAPISpec).not.toHaveBeenCalled()
   }
 
-  it('shows the Scenarios sidebar and does not hide it when pressed again', async () => {
+  it('shows the Scenarios sidebar and its page', async () => {
     const start = await openPage()
     fireEvent.click(start.getByRole('button', { name: 'Open Scenarios' }))
     expect(await sidebar().findByText('Smoke')).toBeInTheDocument()
-    fireEvent.click(start.getByRole('button', { name: 'Open Scenarios' }))
-    expect(sidebar().getByText('Smoke')).toBeInTheDocument()
+    // the page is a page of its own, not the request editor that was there before
+    expect(screen.getByRole('heading', { name: 'Check that what worked still works' })).toBeInTheDocument()
     nothingSent()
   })
 
   it('asks for the name of the first scenario, also from the Run Log view', async () => {
-    const start = await openPage({ scenarios: 0 })
+    await openPage({ scenarios: 0 })
     fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }))
     fireEvent.click(sidebar().getByRole('button', { name: 'Run Log' }))
-    fireEvent.click(start.getByRole('button', { name: 'Create your first scenario' }))
+    fireEvent.click(screen.getByRole('button', { name: 'New scenario' }))
     expect(await sidebar().findByRole('textbox')).toHaveFocus()
     nothingSent()
   })

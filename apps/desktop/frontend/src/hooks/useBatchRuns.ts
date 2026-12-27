@@ -56,7 +56,7 @@ export function useBatchRuns({ tabs, workspace, onRunLogged, onBatchDone }: Para
   async function runList(list: { path: string; title: string }[], envPath: string) {
     if (!list.length) return
     runAllCancelRef.current = false
-    tabs.openRunnerTab()
+    tabs.openRunnerTab(true)
     setRunAllState({ running: true, done: 0, total: list.length, passed: 0, results: [] })
     let passedCount = 0
     for (const s of list) {

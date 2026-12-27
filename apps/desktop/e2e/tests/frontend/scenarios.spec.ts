@@ -476,7 +476,7 @@ test.describe('Scenario management — run all', () => {
     await expect(page.getByText(/1\/1 scenarios/)).toBeVisible()
     await page.getByRole('button', { name: 'Clear' }).click()
     await expect(page.getByText(/1\/1 scenarios/)).not.toBeVisible()
-    await expect(page.getByText('No run in progress.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Check that what worked still works' })).toBeVisible()
   })
 })
 

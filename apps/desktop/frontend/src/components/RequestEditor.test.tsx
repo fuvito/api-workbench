@@ -110,10 +110,10 @@ describe('URL bar', () => {
 describe('variable highlighting and resolution bar', () => {
   it('renders a highlight overlay only when the URL has variables', () => {
     const plain = setup()
-    expect(plain.view.container.querySelector('[aria-hidden]')).toBeNull()
+    expect(plain.view.container.querySelector('div[aria-hidden]')).toBeNull()
     plain.view.unmount()
     const withVars = setup({ url: '{{base}}/users/{{id}}' })
-    const overlay = withVars.view.container.querySelector('[aria-hidden]') as HTMLElement
+    const overlay = withVars.view.container.querySelector('div[aria-hidden]') as HTMLElement
     expect(overlay.textContent).toBe('{{base}}/users/{{id}}')
   })
 

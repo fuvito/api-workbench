@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, XCircle, Loader2, Play, Download } from 'lucide-react'
-import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import { exportRunReport, saveContentToFile, openInSystemViewer } from '@/lib/bridge'
 import type { RunReportFormat } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
-import { primaryButtonCls, pageTitleTextCls } from '@/lib/styles'
+import { primaryButtonCls, buttonCls, pageTitleCls, pageTitleTextCls } from '@/lib/styles'
 
 type RunnerTabProps = {
   runAllState: RunAllState | null
@@ -13,6 +12,8 @@ type RunnerTabProps = {
   onCancel?: () => void
   onDismiss?: () => void
   onRunAll?: () => void
+  onNewScenario?: () => void
+  onBrowseTemplates?: () => void
 }
 
 const EXPORTS: { format: RunReportFormat; label: string; file: string }[] = [
@@ -88,23 +89,24 @@ function ExportMenu({ paths }: { paths: string[] }) {
   )
 }
 
-export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, onRunAll }: RunnerTabProps) {
+export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, onRunAll, onNewScenario, onBrowseTemplates }: RunnerTabProps) {
   if (!runAllState) {
     return (
-      <div className="flex flex-col items-center justify-center flex-1 gap-4 p-8 text-center">
-        <Play size={32} className="text-[var(--color-muted-foreground)] opacity-40" />
-        <div>
-          <PageHeader title="Run all scenarios">No run in progress.</PageHeader>
+      <div className="flex-1 overflow-auto px-8 pt-6 pb-6 flex flex-col gap-5">
+        <h1 className={pageTitleCls}>Check that what worked still works</h1>
+        <div className="flex flex-wrap items-center gap-2">
+          {onNewScenario && (
+            <button type="button" onClick={onNewScenario} className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}>New scenario</button>
+          )}
+          {onBrowseTemplates && (
+            <button type="button" onClick={onBrowseTemplates} className={cn(buttonCls, 'px-4 py-1.5')}>Browse templates</button>
+          )}
+          {onRunAll && (
+            <button type="button" onClick={onRunAll} className={cn(buttonCls, 'px-4 py-1.5 flex items-center gap-1.5')}>
+              <Play size={12} aria-hidden /> Run All Scenarios
+            </button>
+          )}
         </div>
-        {onRunAll && (
-          <button
-            type="button"
-            onClick={onRunAll}
-            className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}
-          >
-            Run All Scenarios
-          </button>
-        )}
       </div>
     )
   }

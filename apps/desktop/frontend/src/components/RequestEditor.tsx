@@ -1,3 +1,4 @@
+import { SlidersHorizontal } from 'lucide-react'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { cn } from '@/lib/utils'
 import { inputCls, selectCls, primaryButtonCls, badgeCls } from '@/lib/styles'
@@ -85,7 +86,7 @@ export function RequestEditor({
   return (
     <div className="flex flex-col h-full">
       {/* URL bar */}
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3 bg-[var(--color-muted)]">
+      <div className="flex items-center gap-2 px-4 py-3 bg-[var(--color-muted)]">
         <select
           value={method}
           onChange={e => onMethodChange(e.target.value as HttpMethod)}
@@ -109,59 +110,9 @@ export function RequestEditor({
           }}
           placeholder="https://api.example.com/endpoint"
           className={cn(inputCls, 'font-mono px-3 py-1')}
-          // The URL is the most important field: it keeps a usable width and the timeout and redirect
-          // options wrap to a second line when the window is narrow, instead of squeezing it.
-          wrapperClassName="min-w-[min(16rem,100%)]"
+          wrapperClassName="flex-1 min-w-0"
           envVarNames={envVarNames}
         />
-
-        <div ref={optionsRef} className="relative shrink-0">
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={optionsOpen}
-            onClick={() => setOptionsOpen(o => !o)}
-            title="Timeout and redirects for this request"
-            className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] px-2.5 py-1 text-xs hover:bg-[var(--color-card)]"
-          >
-            Options
-            {optionsSummary && <span data-testid="request-options-summary" className="text-[var(--color-accent-text)] font-medium">{optionsSummary}</span>}
-          </button>
-          {optionsOpen && (
-            <div role="dialog" aria-label="Request options" className="absolute right-0 top-full z-30 mt-1 w-72 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-3 shadow-xl flex flex-col gap-3">
-              <div className="flex flex-col gap-1" title="Per-request timeout: 0 uses the global default from Settings">
-                <label htmlFor="request-timeout" className="text-xs font-medium">Timeout</label>
-                <div className="flex items-center gap-1">
-                  <input
-                    id="request-timeout"
-                    type="number"
-                    min={0}
-                    step={1000}
-                    value={timeoutMs || ''}
-                    onChange={e => onTimeoutChange(e.target.value === '' ? 0 : Number(e.target.value))}
-                    placeholder="default"
-                    className={cn('w-28 text-right', inputCls, 'px-2 py-1')}
-                  />
-                  <span className="text-label text-[var(--color-muted-foreground)]">ms (empty uses the default from Settings)</span>
-                </div>
-              </div>
-              {onNoFollowRedirectsChange && (
-                <label
-                  className="flex items-start gap-2 text-xs cursor-pointer"
-                  title="Return a 3xx response as it is instead of following the redirect (so a redirect declared in the spec can be checked)"
-                >
-                  <input
-                    type="checkbox"
-                    checked={noFollowRedirects}
-                    onChange={e => onNoFollowRedirectsChange(e.target.checked)}
-                    className="mt-0.5 accent-[var(--color-accent)]"
-                  />
-                  <span>No redirects<span className="block text-caption text-[var(--color-muted-foreground)]">Return a 3xx response as it is instead of following it.</span></span>
-                </label>
-              )}
-            </div>
-          )}
-        </div>
 
         {loading ? (
           <button
@@ -223,7 +174,8 @@ export function RequestEditor({
       )}
 
       {/* Tabs */}
-      <div className="flex overflow-x-auto px-3 shrink-0">
+      <div className="flex items-center gap-2 px-3 shrink-0">
+      <div className="flex min-w-0 overflow-x-auto">
         {(['Query Params', 'Headers', 'Body', 'Auth'] as const).map(tab => (
           <button
             key={tab}
@@ -244,6 +196,55 @@ export function RequestEditor({
             )}
           </button>
         ))}
+      </div>
+        <div ref={optionsRef} className="relative shrink-0 ml-auto pr-1">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={optionsOpen}
+            onClick={() => setOptionsOpen(o => !o)}
+            title="Timeout and redirects for this request"
+            aria-label="Options"
+            className="flex items-center gap-1.5 rounded border border-[var(--color-button-border)] bg-[var(--color-muted)] px-2.5 py-1 text-xs hover:bg-[var(--color-card)]"
+          >
+            <SlidersHorizontal size={14} aria-hidden />
+            {optionsSummary && <span data-testid="request-options-summary" className="text-[var(--color-accent-text)] font-medium">{optionsSummary}</span>}
+          </button>
+          {optionsOpen && (
+            <div role="dialog" aria-label="Request options" className="absolute right-0 top-full z-30 mt-1 w-72 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] p-3 shadow-xl flex flex-col gap-3">
+              <div className="flex flex-col gap-1" title="Per-request timeout: 0 uses the global default from Settings">
+                <label htmlFor="request-timeout" className="text-xs font-medium">Timeout</label>
+                <div className="flex items-center gap-1">
+                  <input
+                    id="request-timeout"
+                    type="number"
+                    min={0}
+                    step={1000}
+                    value={timeoutMs || ''}
+                    onChange={e => onTimeoutChange(e.target.value === '' ? 0 : Number(e.target.value))}
+                    placeholder="default"
+                    className={cn('w-28 text-right', inputCls, 'px-2 py-1')}
+                  />
+                  <span className="text-label text-[var(--color-muted-foreground)]">ms (empty uses the default from Settings)</span>
+                </div>
+              </div>
+              {onNoFollowRedirectsChange && (
+                <label
+                  className="flex items-start gap-2 text-xs cursor-pointer"
+                  title="Return a 3xx response as it is instead of following the redirect (so a redirect declared in the spec can be checked)"
+                >
+                  <input
+                    type="checkbox"
+                    checked={noFollowRedirects}
+                    onChange={e => onNoFollowRedirectsChange(e.target.checked)}
+                    className="mt-0.5 accent-[var(--color-accent)]"
+                  />
+                  <span>No redirects<span className="block text-caption text-[var(--color-muted-foreground)]">Return a 3xx response as it is instead of following it.</span></span>
+                </label>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Tab content */}

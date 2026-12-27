@@ -131,11 +131,11 @@ describe('ActivityRail', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
-  it('lights the Tools entry and names the open tool, expanded or not', () => {
+  it('lights the Tools entry without renaming it, expanded or not', () => {
     const { unmount } = setup({ activeTab: 'specreport', expanded: true })
     const entry = screen.getByRole('button', { name: 'Tools: Spec Report' })
     expect(entry).toHaveAttribute('aria-current', 'page')
-    expect(entry).toHaveTextContent('Spec Report')
+    expect(entry).toHaveTextContent('Tools')
     expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
     unmount()
     setup({ activeTab: 'explorer' })

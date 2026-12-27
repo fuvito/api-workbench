@@ -35,7 +35,7 @@ describe('RunnerTab', () => {
   it('shows an idle state and offers to run all', () => {
     const onRunAll = vi.fn()
     render(<RunnerTab runAllState={null} onRunAll={onRunAll} />)
-    expect(screen.getByText('No run in progress.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Check that what worked still works' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Run All Scenarios' }))
     expect(onRunAll).toHaveBeenCalledTimes(1)
   })
