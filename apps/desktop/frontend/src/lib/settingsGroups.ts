@@ -20,6 +20,12 @@ export function settingChanged<K extends keyof AppSettings>(s: AppSettings, key:
   return (s[key] ?? SETTINGS_DEFAULTS[key] ?? '') !== (SETTINGS_DEFAULTS[key] ?? '') // an unset optional setting is its default
 }
 
+// Whether the settings on the page differ from the saved ones.
+export function settingsEdited(draft: AppSettings, saved: AppSettings): boolean {
+  const value = (s: AppSettings, k: keyof AppSettings) => JSON.stringify(s[k] ?? SETTINGS_DEFAULTS[k] ?? (k === 'hiddenSections' || k === 'pinnedTools' ? [] : ''))
+  return (Object.keys({ ...saved, ...draft }) as (keyof AppSettings)[]).some(k => value(draft, k) !== value(saved, k))
+}
+
 export function groupDiffers(s: AppSettings, keys: (keyof AppSettings)[]): boolean {
   return keys.some(k => (k === 'hiddenSections' ? (s.hiddenSections ?? []).length > 0 : k === 'pinnedTools' ? (s.pinnedTools ?? []).length > 0 : settingChanged(s, k)))
 }

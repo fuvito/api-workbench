@@ -185,8 +185,10 @@ export function useWorkspace(deps: {
       setActiveEnv(null)
       setEnvVarMap({})
       closeTabsOfWorkspace(path)
+      return true
     } catch (err) {
       console.error('close workspace:', err)
+      return false
     }
   }
 

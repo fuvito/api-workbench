@@ -66,6 +66,12 @@ export function useTabsState(deps: {
     })
   }
 
+  // Nothing of a closed workspace stays open, its pages included.
+  function resetTabs() {
+    const blank = createBlankTab()
+    setTabsState({ tabs: [blank], activeTabId: blank.id })
+  }
+
   function handleNewTab() {
     const tab = createBlankTab()
     setTabsState(prev => ({ tabs: [...prev.tabs, tab], activeTabId: tab.id }))
@@ -724,7 +730,7 @@ export function useTabsState(deps: {
   return {
     tabs, activeTabId, activeTab,
     setTabsState, tabsStateRef,
-    updateTab, switchTo, removeTab,
+    updateTab, switchTo, removeTab, resetTabs,
     handleNewTab, handleDuplicateTab, handleSelectTab, handleCloseTab, handleCloseOthers, handleCloseToRight, handleCloseAll, confirmBulkClose,
     openFileAsTab, loadCacheIntoTab,
     saveTabById, saveTabByIdRef,

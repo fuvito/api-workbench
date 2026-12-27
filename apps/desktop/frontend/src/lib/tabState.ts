@@ -32,6 +32,8 @@ export type TabState = {
   scenarioRunning?: boolean
   scenarioDirty?: boolean
   scenarioSaveSignal?: number
+  // settings tab: edits on the page that are not saved yet
+  settingsDirty?: boolean
   // coverage tab fields
   coverageSpecFile?: string | null
 }
@@ -89,7 +91,7 @@ export function createBlankTab(targetDir: string | null = null): TabState {
   }
 }
 
-// Page tabs show an app screen (not a request or scenario file), so they are never dirty or blank.
+// Page tabs show an app screen (not a request or scenario file), so they are never blank, and only Settings can be dirty.
 export function isPageTab(kind: TabState['kind']): boolean {
   return kind === 'coverage' || kind === 'runner' || kind === 'cli' || kind === 'conformance' || kind === 'specreport' || kind === 'agentreadiness' || kind === 'workspace' || kind === 'settings'
 }
@@ -119,6 +121,7 @@ export function withoutTabsIn(prev: TabsStateTuple, urlPrefix: string | null, wo
 
 export function isTabDirty(tab: TabState): boolean {
   if (tab.kind === 'scenario') return tab.scenarioDirty === true
+  if (tab.kind === 'settings') return tab.settingsDirty === true
   if (isPageTab(tab.kind)) return false
   return computeStateKey(tab.method, tab.url, tab.queryParams, tab.headers, tab.body, tab.auth, tab.name, tab.timeoutMs, tab.noFollowRedirects) !== tab.savedKey
 }

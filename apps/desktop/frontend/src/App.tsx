@@ -8,6 +8,8 @@ import {ActivityRail} from '@/components/ActivityRail'
 import {StatusBar} from '@/components/StatusBar'
 import {LandingPage} from '@/components/LandingPage'
 import {SettingsPanel} from '@/components/SettingsPanel'
+import {settingsEdited} from '@/lib/settingsGroups'
+import type {AppSettings} from '@/lib/bridge'
 import {SettingsSidebarPanel} from '@/components/SettingsSidebarPanel'
 import {HelpPanel} from '@/components/HelpPanel'
 import {SandboxPanel} from '@/components/SandboxPanel'
@@ -216,10 +218,12 @@ export default function App() {
     return (
       <SettingsPanel
         settings={settings.settings}
+        draft={settingsDraft}
+        onDraft={setSettingsDraft}
         onSave={settings.handleSaveSettings}
-        onReset={async () => { if (await settings.handleResetSettings()) tabs.handleCloseTab(tabId) }}
+        onReset={async () => { if (await settings.handleResetSettings()) { setSettingsDraft(null); tabs.removeTab(tabId) } }}
         onPreview={settings.applySettings}
-        onClose={() => { settings.applySettings(settings.settings); tabs.handleCloseTab(tabId) }}
+        onClose={() => { setSettingsDraft(null); settings.applySettings(settings.settings); tabs.removeTab(tabId) }}
       />
     )
   }
@@ -293,8 +297,37 @@ export default function App() {
       try { await stopDemo() } catch { /* best-effort */ }
       demo.clearDemoState()
     }
-    await workspace.handleCloseWorkspace()
+    if (conformancePort > 0) { try { await handleStopConformanceServer() } catch { /* best-effort */ } }
+    if (contractPort > 0) { try { await handleStopContractServer() } catch { /* best-effort */ } }
+    if (await workspace.handleCloseWorkspace()) forgetWorkspaceView()
   }
+
+  function forgetWorkspaceView() {
+    tabs.resetTabs()
+    clearRuns()
+    lastTabs.current = {}
+    setSelectedCoverageSpecFile(null)
+    setSpecReportRequest(null)
+    setCliPreset(null)
+    setCliCommand('')
+    setSidebarRequest(null)
+    setShowEnvEditor(false)
+    setShowHelp(false)
+    setStartFromSpec(false)
+  }
+
+  const [settingsDraft, setSettingsDraft] = useState<AppSettings | null>(null)
+  const settingsTab = tabs.tabs.find(t => t.kind === 'settings')
+  const settingsDirty = !!settingsTab && !!settingsDraft && settingsEdited(settingsDraft, settings.settings)
+  useEffect(() => {
+    if (settingsTab && !!settingsTab.settingsDirty !== settingsDirty) tabs.updateTab(settingsTab.id, { settingsDirty })
+  })
+  // However the Settings page was left, unsaved edits and their preview go with it.
+  useEffect(() => {
+    if (settingsTab || !settingsDraft) return
+    setSettingsDraft(null)
+    settings.applySettings(settings.settings)
+  })
 
   function requestCloseWorkspace() {
     const hasDirty = tabs.tabs.some(t => isTabDirty(t) || (t.kind === 'scenario' && t.scenarioDirty))
@@ -320,7 +353,8 @@ export default function App() {
 
   function requestWorkspaceSwitch(action: () => void, keepOpen = false) {
     if (!workspace.workspacePath) { action(); return }
-    const hasDirty = tabs.tabs.some(t => isTabDirty(t) || (t.kind === 'scenario' && t.scenarioDirty))
+    // settings are only lost when the workspace is closed, not when it stays open behind a server
+    const hasDirty = tabs.tabs.some(t => (isTabDirty(t) && !(keepOpen && t.kind === 'settings')) || (t.kind === 'scenario' && t.scenarioDirty))
     if (hasDirty) {
       setPendingWorkspaceAction(() => action)
       setPendingKeepsWorkspace(keepOpen)
@@ -406,7 +440,7 @@ export default function App() {
 
   const {
     runAllState, setRunAllState, folderRunState, setFolderRunState,
-    handleRunAll, handleRunScenarioFolder, handleRunScenarioFiles, handleCancelRunAll, handleRunFolder, handleCancelFolderRun,
+    handleRunAll, handleRunScenarioFolder, handleRunScenarioFiles, handleCancelRunAll, handleRunFolder, handleCancelFolderRun, clearRuns,
   } = useBatchRuns({
     tabs,
     workspace,
@@ -607,7 +641,15 @@ export default function App() {
           onConfirm={workspace.confirmDeleteFolder}
         />
       )}
-      {closingTab && (
+      {closingTab?.kind === 'settings' && (
+        <DiscardChangesDialog
+          title="Close settings"
+          message="Settings have unsaved changes. Close and discard them?"
+          onCancel={() => tabs.setClosingDirtyTabId(null)}
+          onDiscard={() => { tabs.setClosingDirtyTabId(null); tabs.removeTab(closingTab.id) }}
+        />
+      )}
+      {closingTab && closingTab.kind !== 'settings' && (
         <CloseDirtyTabDialog
           tabName={closingTab.name}
           onCancel={() => tabs.setClosingDirtyTabId(null)}
@@ -651,7 +693,7 @@ export default function App() {
         return (
           <DiscardChangesDialog
             title={action ? 'Switch workspace' : 'Close workspace'}
-            message={`${dirtyCount} ${noun} unsaved changes. ${action ? 'Switch workspace' : 'Close workspace'} and discard them?${closeReminder ? ` ${closeReminder}` : ''}`}
+            message={`${dirtyCount} ${noun} unsaved changes${settingsDirty ? ', Settings among them' : ''}. ${action ? 'Switch workspace' : 'Close workspace'} and discard them?${closeReminder ? ` ${closeReminder}` : ''}`}
             onCancel={() => { setPendingCloseWorkspace(false); setPendingWorkspaceAction(null) }}
             onDiscard={() => {
               setPendingCloseWorkspace(false)

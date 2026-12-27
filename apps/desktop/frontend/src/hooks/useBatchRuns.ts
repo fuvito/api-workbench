@@ -40,6 +40,14 @@ export function useBatchRuns({ tabs, workspace, onRunLogged, onBatchDone }: Para
     }
   }
 
+  // the results belong to the workspace that is being closed
+  function clearRuns() {
+    if (runAllState?.running) handleCancelRunAll()
+    if (folderRunState?.running) handleCancelFolderRun()
+    setRunAllState(null)
+    setFolderRunState(null)
+  }
+
   function handleCancelRunAll() {
     runAllCancelRef.current = true
     cancelScenario().catch(() => {})
@@ -102,6 +110,7 @@ export function useBatchRuns({ tabs, workspace, onRunLogged, onBatchDone }: Para
   }
 
   return {
+    clearRuns,
     runAllState, setRunAllState, folderRunState, setFolderRunState,
     handleRunAll, handleRunScenarioFolder, handleRunScenarioFiles, handleCancelRunAll, handleRunFolder, handleCancelFolderRun,
   }

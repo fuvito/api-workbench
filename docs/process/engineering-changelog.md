@@ -2780,3 +2780,5 @@ From `docs/reports/check-2026-12-26.md`, designed in `docs/enhancements/2026-12-
 The same day the page **Check Conformance** was renamed to **Conformance** (owner), to match the other left bar names; the Workspace card button reads **Open Conformance**.
 
 On the start screen **Try the demo** is first only while there is no recent workspace; otherwise it comes after the workspace buttons, so Resume leads.
+
+**Close Workspace** now closes every tab (pages included), stops the dev servers and goes to the start screen, also when the workspace is switched. Unsaved Settings count as unsaved work: closing the tab, the workspace or the app asks first. Guarded by App tests. Unsaved edits in the environment editor are still not asked about when the app is closed.

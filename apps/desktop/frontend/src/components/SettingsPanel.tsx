@@ -10,6 +10,9 @@ export type { AppSettings }
 type SettingsPanelProps = {
   settings: AppSettings
   onSave: (s: AppSettings) => void
+  // Edits kept by the caller, so they survive the page being drawn somewhere else.
+  draft?: AppSettings | null
+  onDraft?: (s: AppSettings) => void
   onReset: () => void
   onClose: () => void
   onPreview?: (s: AppSettings) => void
@@ -37,8 +40,8 @@ const LEFT_BAR_PRESETS = [
   { label: 'Spec Conformance', hide: ['scenarios', 'agentreadiness', 'cli'] },
 ]
 
-export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }: SettingsPanelProps) {
-  const [local, setLocal] = useState<AppSettings>({ ...settings })
+export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview, draft, onDraft }: SettingsPanelProps) {
+  const [local, setLocal] = useState<AppSettings>({ ...(draft ?? settings) })
   const [proxyError, setProxyError] = useState('')
   const [portError, setPortError] = useState('')
   const hidden = local.hiddenSections ?? []
@@ -55,6 +58,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview }:
     setLocal(updated)
     if (key === 'proxyUrl') setProxyError('')
     if (key === 'demoServerPort' || key === 'conformanceServerPort') setPortError('')
+    onDraft?.(updated)
     onPreview?.(updated)
   }
 

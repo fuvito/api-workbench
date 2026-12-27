@@ -88,6 +88,41 @@ describe('App — workspace shell', () => {
     expect(await screen.findByDisplayValue('https://x.test/health')).toBeInTheDocument()
   })
 
+  async function closeWorkspace() {
+    fireEvent.mouseDown(screen.getByRole('menuitem', { name: 'File' }))
+    fireEvent.mouseDown(await screen.findByRole('menuitem', { name: 'Close Workspace' }))
+  }
+
+  async function changeTheme() {
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    const page = await screen.findByTestId('settings-page')
+    fireEvent.change(within(page).getAllByRole('combobox')[0], { target: { value: 'light' } })
+  }
+
+  it('goes to the landing page on Close Workspace, with no page of the workspace left open', async () => {
+    await ready()
+    fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    await screen.findByTestId('settings-page')
+    await closeWorkspace()
+    expect(await screen.findByRole('button', { name: /Try the demo/ })).toBeInTheDocument()
+    expect(screen.queryByTestId('settings-page')).not.toBeInTheDocument()
+  })
+
+  it('asks before unsaved settings are lost by closing the workspace', async () => {
+    b.getCloseReminder.mockResolvedValue('' as never)
+    await ready()
+    await changeTheme()
+    await closeWorkspace()
+    expect(await screen.findByText(/Settings among them/)).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]) // the dialog comes before the page
+    expect(screen.getByTestId('settings-page')).toBeInTheDocument()
+    await closeWorkspace()
+    fireEvent.click(await screen.findByRole('button', { name: /Discard/ }))
+    expect(await screen.findByRole('button', { name: /Try the demo/ })).toBeInTheDocument()
+    expect(document.documentElement.classList.contains('light')).toBe(false)
+    expect(b.saveSettings).not.toHaveBeenCalled()
+  })
+
   it('switches sidebar panels from the activity rail', async () => {
     await ready()
     fireEvent.click(screen.getByRole('button', { name: 'Scenarios' }))
