@@ -247,7 +247,7 @@ func extractDemoWorkspace(dstDir string, port int) error {
 		return err
 	}
 
-	// The scenarios name the spec by URL, but the Check Conformance page lists spec files found in
+	// The scenarios name the spec by URL, but the Conformance page lists spec files found in
 	// the workspace, so the same spec is also written as a file, pointing at this port.
 	if err := os.MkdirAll(filepath.Join(dstDir, "specs"), 0755); err != nil {
 		return err

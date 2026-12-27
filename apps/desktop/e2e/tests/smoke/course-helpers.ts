@@ -21,7 +21,7 @@ export async function openWs(page: Page, dir: string) {
 }
 
 export async function conformPage(page: Page, o: { spec: string; env: string; writes?: boolean; options?: boolean }) {
-  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Check Conformance' }).click()
+  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Conformance' }).click()
   const main = page.getByRole('main')
   await main.getByRole('combobox', { name: 'Spec *' }).selectOption(o.spec)
   await main.getByRole('combobox', { name: 'Environment' }).selectOption(o.env)

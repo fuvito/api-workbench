@@ -2776,3 +2776,7 @@ From `docs/reports/check-2026-12-26.md`, designed in `docs/enhancements/2026-12-
 
 **What guards it.** The frontend unit and browser tests, changed where they described the old screens. **Not done.** Baseline as filters on the list (it is a summary under it); one fixed place for the Run button; the website and course screenshots and texts still show the old screens and say Contracts.
 
+
+The same day the page **Check Conformance** was renamed to **Conformance** (owner), to match the other left bar names; the Workspace card button reads **Open Conformance**.
+
+On the start screen **Try the demo** is first only while there is no recent workspace; otherwise it comes after the workspace buttons, so Resume leads.

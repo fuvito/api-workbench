@@ -99,7 +99,7 @@ func (c *ConformanceServerService) Stop() {
 }
 
 // OpenWorkspace starts the server (if it is not running) and opens a temporary workspace with its
-// spec and a local environment, so the Check Conformance page works in one click. Stop removes the
+// spec and a local environment, so the Conformance page works in one click. Stop removes the
 // workspace and reopens the previous one.
 func (c *ConformanceServerService) OpenWorkspace() ConformanceServerResult {
 	c.mu.Lock()

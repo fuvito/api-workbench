@@ -483,7 +483,7 @@ export function useTabsState(deps: {
     const newTab: TabState = {
       id,
       kind: 'conformance',
-      name: 'Check Conformance',
+      name: 'Conformance',
       method: 'GET',
       url: '',
       queryParams: [],

@@ -47,7 +47,7 @@ One command. No test files to write. The spec is the source of truth.
 
 **The Coverage page** — a live scorecard for every OpenAPI spec you test: per-operation coverage and last result, plus quality signals that show what you have *not* proven yet. [See below.](#the-contracts-page)
 
-**Check Conformance, without a terminal** — pick an OpenAPI spec in the desktop app, press run, and see which operations match it and which do not. Read requests only by default. [See below.](#check-conformance-from-the-desktop)
+**Conformance, without a terminal** — pick an OpenAPI spec in the desktop app, press run, and see which operations match it and which do not. Read requests only by default. [See below.](#check-conformance-from-the-desktop)
 
 **Know where to start, and how things stand** — the Workspace page opens with every workspace. It starts with **What do you want to do?** and says which environment is active and why, which specs your scenarios use and how well they are covered, the last results, and a short *Needs attention* list (an unset `${NAME}`, a missing spec or request file, a placeholder the environment does not define), each with how to fix it. [See below.](#the-workspace-page)
 
@@ -128,9 +128,9 @@ Coverage data lives in your workspace, never in the cloud. **Reset data** clears
 
 ## Check conformance from the desktop
 
-Spec Conformance does not need a terminal. The **Check Conformance** page (the shield in the left rail) calls every operation in an OpenAPI spec and checks each response against what the spec declares, using the same code and the same report as `clrsig conform`.
+Spec Conformance does not need a terminal. The **Conformance** page (the shield in the left rail) calls every operation in an OpenAPI spec and checks each response against what the spec declares, using the same code and the same report as `clrsig conform`.
 
-![Check Conformance — four totals and every operation with its violation](docs/images/15-conformance-results.png)
+![Conformance — four totals and every operation with its violation](docs/images/15-conformance-results.png)
 
 **Safe by default.** Only read requests (`GET`, `HEAD`) are sent. Writes are an explicit tick box that first says how many write requests it will send, and an address that is not on your computer needs a confirmation before anything is sent.
 
@@ -150,7 +150,7 @@ When you open a workspace, the **Workspace** page (the first item in the left ba
 
 ![The Workspace page: what needs attention, the specs in use and the active environment](docs/images/17-workspace-page.png)
 
-- **What do you want to do?** offers the two purposes as equal cards: **Contract Validation** (no spec needed) opens your scenarios, or helps you create the first one, and **Spec Conformance** opens the Check Conformance page. Below them you can send a single request, and an empty workspace also offers an import. These buttons only open things: nothing is run, sent or imported until you do it there.
+- **What do you want to do?** offers the two purposes as equal cards: **Contract Validation** (no spec needed) opens your scenarios, or helps you create the first one, and **Spec Conformance** opens the Conformance page. Below them you can send a single request, and an empty workspace also offers an import. These buttons only open things: nothing is run, sent or imported until you do it there.
 - **Needs attention** lists things that would make a run fail or mislead, each as *what, where, why, how to fix*, with a button that goes there: an environment value that refers to a process variable (`${NAME}`) that is not set, a placeholder a scenario uses but the selected environment does not define, a scenario that does not parse, a missing request or spec file. It informs; it never blocks a run.
 - **Environment** shows which one is active and where that choice came from (remembered for this workspace, chosen this session, or none). Secret values are never shown, only whether they are set.
 - **Specs** shows the spec files your scenarios name, whether each exists, and the four Coverage totals recorded for it. **Last results** shows the most recent scenario run.
@@ -367,9 +367,9 @@ API traffic stays on your machine. Project files are YAML you own and can commit
 |---|---|
 | ![Coverage overview](docs/images/10-contracts-overview.png) | ![Coverage quality signals](docs/images/11-contracts-quality-signals.png) |
 
-| Check Conformance | Scenario spec conformance |
+| Conformance | Scenario spec conformance |
 |---|---|
-| ![Check Conformance](docs/images/15-conformance-results.png) | ![Scenario spec conformance](docs/images/16-scenario-spec-conformance.png) |
+| ![Conformance](docs/images/15-conformance-results.png) | ![Scenario spec conformance](docs/images/16-scenario-spec-conformance.png) |
 
 **Workspace page**
 

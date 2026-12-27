@@ -122,7 +122,7 @@ type StepResultIO struct {
 	SpecState      string   `json:"specState,omitempty"`
 	SpecReason     string   `json:"specReason,omitempty"`
 	SpecViolations []string `json:"specViolations,omitempty"`
-	// SpecFindings explain each violation the way the Check Conformance page does (what the spec
+	// SpecFindings explain each violation the way the Conformance page does (what the spec
 	// expected, what came back, where, why and how to fix it); SpecViolations is the validator's raw text.
 	SpecFindings []ConformFindingIO `json:"specFindings,omitempty"`
 }

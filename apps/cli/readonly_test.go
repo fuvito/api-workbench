@@ -58,7 +58,7 @@ func TestConformReadOnlySendsNoWrites(t *testing.T) {
 }
 
 // The command the builder produces for a read-only choice carries the flag, and running it sends
-// no writes: this is what the Check Conformance page's "Get CLI command" button relies on.
+// no writes: this is what the Conformance page's "Get CLI command" button relies on.
 func TestBuilderReadOnlyConformCommand(t *testing.T) {
 	var writes atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -145,7 +145,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
                   : tab.kind === 'cli'
                     ? (tab.name ?? 'CLI Command Builder')
                   : tab.kind === 'conformance'
-                    ? (tab.name ?? 'Check Conformance')
+                    ? (tab.name ?? 'Conformance')
                   : tab.kind === 'specreport'
                     ? (tab.name ?? 'Spec Report')
                   : tab.kind === 'agentreadiness'
@@ -253,7 +253,7 @@ const TAB_KIND_ICON = {
   runner: { icon: Play, color: 'text-violet-400', label: 'Run results' },
   scenario: { icon: Play, color: 'text-violet-400', label: 'Scenario' },
   cli: { icon: Terminal, color: 'text-sky-400', label: 'CLI Builder' },
-  conformance: { icon: ShieldCheck, color: 'text-emerald-400', label: 'Check Conformance' },
+  conformance: { icon: ShieldCheck, color: 'text-emerald-400', label: 'Conformance' },
   specreport: { icon: FileSearch, color: 'text-amber-400', label: 'Spec Report' },
   agentreadiness: { icon: Bot, color: 'text-sky-400', label: 'Agent Readiness' },
   workspace: { icon: LayoutDashboard, color: 'text-sky-400', label: 'Workspace' },

@@ -190,7 +190,7 @@ test('ch02 start from spec + spec file', async ({ page }) => {
   console.log((await page.getByRole('dialog').allTextContents()).join('').slice(0, 1500))
   await page.getByRole('button', { name: 'Cancel' }).click()
   await openWs(page, WS)
-  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Check Conformance' }).click()
+  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Conformance' }).click()
   await page.getByRole('complementary').getByRole('button', { name: 'specs/ok.yaml' }).click()
   await page.waitForTimeout(1500)
   await page.screenshot({ path: 'C:/temp/s2.png' })

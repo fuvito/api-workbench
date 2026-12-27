@@ -19,7 +19,7 @@ type SettingsPanelProps = {
 const LEFT_BAR_SECTIONS = [
   { id: 'explorer', label: 'Requests' },
   { id: 'scenarios', label: 'Scenarios' },
-  { id: 'conformance', label: 'Check Conformance' },
+  { id: 'conformance', label: 'Conformance' },
   { id: 'coverage', label: 'Coverage' },
   { id: 'specreport', label: 'Spec Report' },
   { id: 'agentreadiness', label: 'Agent Readiness' },

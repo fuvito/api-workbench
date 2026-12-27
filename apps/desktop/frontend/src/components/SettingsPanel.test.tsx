@@ -160,7 +160,7 @@ describe('SettingsPanel Dev server ports', () => {
 
     it('lists the five sections that can be hidden, all ticked by default, and says what is always shown', () => {
       setupLeft()
-      for (const name of ['Requests', 'Scenarios', 'Check Conformance', 'Coverage', 'CLI Command Builder']) {
+      for (const name of ['Requests', 'Scenarios', 'Conformance', 'Coverage', 'CLI Command Builder']) {
         expect(box(name).checked).toBe(true)
       }
       expect(screen.getByText(/Workspace, Settings and Help are always shown/)).toBeInTheDocument()
@@ -202,18 +202,18 @@ describe('SettingsPanel Dev server ports', () => {
       expect(everything).toHaveAttribute('aria-pressed', 'true')
       fireEvent.click(screen.getByRole('button', { name: 'Requests only' }))
       expect(box('Requests').checked).toBe(true)
-      for (const name of ['Scenarios', 'Check Conformance', 'Coverage', 'CLI Command Builder']) expect(box(name).checked).toBe(false)
+      for (const name of ['Scenarios', 'Conformance', 'Coverage', 'CLI Command Builder']) expect(box(name).checked).toBe(false)
       expect(screen.getByRole('button', { name: 'Requests only' })).toHaveAttribute('aria-pressed', 'true')
       expect(everything).toHaveAttribute('aria-pressed', 'false')
 
       fireEvent.click(screen.getByRole('button', { name: 'Contract Validation' }))
-      expect(box('Check Conformance').checked).toBe(false)
+      expect(box('Conformance').checked).toBe(false)
       expect(box('Scenarios').checked).toBe(true)
       expect(box('Coverage').checked).toBe(true)
 
       fireEvent.click(screen.getByRole('button', { name: 'Spec Conformance' }))
       expect(box('Scenarios').checked).toBe(false)
-      expect(box('Check Conformance').checked).toBe(true)
+      expect(box('Conformance').checked).toBe(true)
 
       fireEvent.click(everything)
       expect(everything).toHaveAttribute('aria-pressed', 'true')

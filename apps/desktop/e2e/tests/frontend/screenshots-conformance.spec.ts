@@ -1,6 +1,6 @@
 /**
- * Check Conformance screenshot suite — not a pass/fail test suite.
- * Captures the Check Conformance page after a run and a scenario's spec conformance result,
+ * Conformance screenshot suite — not a pass/fail test suite.
+ * Captures the Conformance page after a run and a scenario's spec conformance result,
  * in dark and light themes, and saves PNG files to docs/images/ for the README.
  * The data mirrors what the built-in Conformance Server returns.
  *
@@ -278,7 +278,7 @@ async function openConformance(page: Page, theme: 'dark' | 'light') {
     { theme, result: RESULT },
   )
   await gotoApp(page)
-  await page.getByRole('button', { name: 'Check Conformance' }).click()
+  await page.getByRole('button', { name: 'Conformance' }).click()
   await page.locator('#conf-spec').selectOption('/workspace/specs/conformance-openapi.yaml')
   await page.getByLabel(/^Environment/).selectOption('/workspace/environments/local.yaml')
   await page.locator('summary', { hasText: 'Options' }).click()

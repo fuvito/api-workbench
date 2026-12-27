@@ -60,7 +60,7 @@ describe('StartFromSpecDialog', () => {
     await d.click('Create')
     expect(screen.getByRole('heading', { name: 'Workspace made' })).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toHaveTextContent('Nothing was sent to the API')
-    await d.click('Open and Check Conformance')
+    await d.click('Open Conformance')
     expect(d.onOpen).toHaveBeenCalledWith('/work/pets', { check: true })
   })
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { LandingPage } from './LandingPage'
 
 function setup(over: Partial<React.ComponentProps<typeof LandingPage>> = {}) {
@@ -57,6 +57,16 @@ describe('LandingPage', () => {
   it('falls back to the raw path for a single-segment workspace', () => {
     setup({ recentWorkspaces: ['solo'] })
     expect(screen.getAllByText('solo').length).toBeGreaterThan(0)
+  })
+
+  it('puts the demo first for a newcomer, and after the workspace buttons when there is one to resume', () => {
+    const order = () => screen.getAllByRole('button').map(b => b.textContent?.trim() ?? '').filter(t => /demo|Resume|New Workspace|Start from/.test(t))
+    setup({ recentWorkspaces: [] })
+    expect(order()[0]).toBe('Try the demo')
+    cleanup()
+    setup({ recentWorkspaces: ['/w/api-one'] })
+    expect(order()[0]).toMatch(/^Resume/)
+    expect(order().indexOf('Try the demo')).toBeGreaterThan(order().indexOf('Start from a spec…'))
   })
 
   it('starts the demo', () => {

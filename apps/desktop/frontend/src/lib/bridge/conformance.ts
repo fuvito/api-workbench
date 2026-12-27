@@ -1,4 +1,4 @@
-// Check Conformance and the local servers.
+// Conformance and the local servers.
 // Part of lib/bridge.ts, which is what the rest of the app imports.
 import {
   StartDemo as WailsStartDemo,

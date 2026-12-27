@@ -184,7 +184,7 @@ function BaselineSummary({ b }: { b: ConformBaseline }) {
   )
 }
 
-// A choice made in the Check Conformance sidebar; `id` changes with every click so the same choice can be made again.
+// A choice made in the Conformance sidebar; `id` changes with every click so the same choice can be made again.
 export type ConformRequest = { id: number; specPath?: string; envPath?: string }
 
 type Props = {

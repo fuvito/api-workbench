@@ -15,7 +15,7 @@ type Props = {
   /** Filled in as the folder, for example the open workspace when it is still empty. */
   suggestedFolder?: string
   onClose: () => void
-  /** Opens the folder that was made, and goes on to Check Conformance or runs scenario files of it. */
+  /** Opens the folder that was made, and goes on to Conformance or runs scenario files of it. */
   onOpen: (folder: string, next: SpecStartNext) => void
 }
 
@@ -180,7 +180,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
               <Needed result={done} />
               {smoke && <Smoke result={done} made />}
               <p className="text-xs text-[var(--color-muted-foreground)]">
-                Check Conformance sends only GET and HEAD for this workspace.{runnable.length > 0 && ' The smoke scenarios send real requests to the server of the active environment, which is the local one for a new workspace.'}
+                Conformance sends only GET and HEAD for this workspace.{runnable.length > 0 && ' The smoke scenarios send real requests to the server of the active environment, which is the local one for a new workspace.'}
               </p>
             </>
           ) : (
@@ -269,7 +269,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
               <button type="button" onClick={onClose} className={secondaryCls}>Close</button>
               <button type="button" onClick={() => onOpen(done.folder, {})} className={secondaryCls}>Open workspace</button>
               {runnable.length > 0 && <button type="button" onClick={() => onOpen(done.folder, { run: runnable })} className={secondaryCls}>Open and run the smoke scenarios</button>}
-              <button type="button" onClick={() => onOpen(done.folder, { check: true })} className={primaryCls}>Open and Check Conformance</button>
+              <button type="button" onClick={() => onOpen(done.folder, { check: true })} className={primaryCls}>Open Conformance</button>
             </>
           ) : (
             <>

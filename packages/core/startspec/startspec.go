@@ -41,7 +41,7 @@ type Info struct {
 	Servers []string
 }
 
-var errSwagger = errors.New("this is a Swagger 2.0 spec. Start from a spec needs OpenAPI 3.0 or 3.1, which is what Check Conformance reads. File > Import OpenAPI makes request files from a Swagger 2.0 spec")
+var errSwagger = errors.New("this is a Swagger 2.0 spec. Start from a spec needs OpenAPI 3.0 or 3.1, which is what Conformance reads. File > Import OpenAPI makes request files from a Swagger 2.0 spec")
 
 func parse(src Source) (*openapi.Spec, error) {
 	if openapi.IsWebPage(src.Data) {

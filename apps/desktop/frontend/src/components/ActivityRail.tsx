@@ -17,7 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { tab: 'explorer',  icon: FolderOpen, label: 'Requests',  title: 'Requests' },
   { tab: 'scenarios', icon: Play,       label: 'Scenarios', title: 'Scenarios' },
   // beside Scenarios: the two purposes are equal, and Coverage shows what their runs covered
-  { tab: 'conformance', icon: ShieldCheck, label: 'Check Conformance', title: 'Check Conformance' },
+  { tab: 'conformance', icon: ShieldCheck, label: 'Conformance', title: 'Conformance' },
   { tab: 'coverage',  icon: BarChart2,  label: 'Coverage', title: 'Coverage' },
   // the report on a spec document, and Agent Readiness, are not the two purposes: each is set apart by a line
   { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report' },

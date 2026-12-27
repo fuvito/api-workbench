@@ -65,7 +65,7 @@ export function WorkspaceStart({ requests, scenarios, specs, onStart }: Props) {
           text="Check that an API behaves as its OpenAPI spec says."
           state={specs === 0 ? 'You need its OpenAPI spec and a running API.' : `${specs} ${specs === 1 ? 'spec' : 'specs'} named by scenarios`}
         >
-          <button type="button" onClick={() => onStart('conformance')} className={primaryCls}>Check Conformance</button>
+          <button type="button" onClick={() => onStart('conformance')} className={primaryCls}>Open Conformance</button>
         </PurposeCard>
       </div>
       <p className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-foreground)]">

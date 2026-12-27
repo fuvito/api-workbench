@@ -340,10 +340,10 @@ describe('App — first steps on the Workspace page', () => {
     expect(sidebar().queryByRole('textbox')).not.toBeInTheDocument()
   })
 
-  it('opens the Check Conformance page without running it', async () => {
+  it('opens the Conformance page without running it', async () => {
     const start = await openPage()
-    fireEvent.click(start.getByRole('button', { name: 'Check Conformance' }))
-    expect(await screen.findByRole('tab', { name: /Check Conformance/ })).toBeInTheDocument()
+    fireEvent.click(start.getByRole('button', { name: 'Open Conformance' }))
+    expect(await screen.findByRole('tab', { name: /Conformance/ })).toBeInTheDocument()
     nothingSent()
   })
 

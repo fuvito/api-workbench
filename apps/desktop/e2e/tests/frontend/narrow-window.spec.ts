@@ -31,8 +31,8 @@ test.describe('main pages at 900 px with long names', () => {
     expect(wide, 'the page scrolls sideways').toBe(false)
   }
 
-  test('Check Conformance: the Spec and Environment lists are wide enough to read', async ({ page }) => {
-    await page.getByRole('button', { name: 'Check Conformance', exact: true }).first().click()
+  test('Conformance: the Spec and Environment lists are wide enough to read', async ({ page }) => {
+    await page.getByRole('button', { name: 'Conformance', exact: true }).first().click()
     for (const label of ['#conf-spec', '#conf-env']) {
       const box = await page.locator(label).boundingBox()
       expect(box!.width, `${label} is ${box!.width}px wide`).toBeGreaterThanOrEqual(160)

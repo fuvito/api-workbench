@@ -6,7 +6,7 @@ import { APP_VERSION } from '@/components/AboutDialog'
 import { badgeCls } from '@/lib/styles'
 
 // One explained violation: what the spec expected, what came back, where, why it fails and how to fix it.
-// Shared by the Check Conformance page and the scenario result.
+// Shared by the Conformance page and the scenario result.
 export function FindingView({ f, context = '' }: { f: ConformFinding; context?: string }) {
   const [copied, setCopied] = useState(false)
   async function copy() {

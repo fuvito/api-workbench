@@ -54,7 +54,7 @@ func TestStartFromASpecFile(t *testing.T) {
 	}
 	context := NewConformanceService(ws, NewSettingsService()).GetConformContext()
 	if !slices.ContainsFunc(context.Specs, func(f CliFileIO) bool { return f.Label == "specs/pets.yaml" }) {
-		t.Errorf("Check Conformance should offer the spec: %+v", context.Specs)
+		t.Errorf("Conformance should offer the spec: %+v", context.Specs)
 	}
 	if d := context.ProjectDefaults; !d.Found || d.Note != "" || !strings.HasSuffix(filepath.ToSlash(d.SpecPath), "specs/pets.yaml") || !strings.HasSuffix(filepath.ToSlash(d.EnvironmentPath), "local.yaml") || d.BaseURL != "http://localhost:9" {
 		t.Errorf("project defaults: %+v", d)

@@ -453,7 +453,7 @@ func requestPath(raw string) string {
 	return raw
 }
 
-// specFindings explains the spec violations of one step in plain language, as the Check Conformance
+// specFindings explains the spec violations of one step in plain language, as the Conformance
 // page does for an operation. The operation is the one the step called, so its path is the request's.
 func specFindings(sr scenario.StepResult, secrets, names []string) []ConformFindingIO {
 	if len(sr.Spec.Violations) == 0 || sr.Request == nil {

@@ -37,7 +37,7 @@ describe('TabBar rendering', () => {
     ['coverage', 'Coverage', 'Coverage'],
     ['runner', 'Run results', 'Run Results'],
     ['scenario', 'Scenario', 'Scenario'],
-    ['conformance', 'Check Conformance', 'Check Conformance'],
+    ['conformance', 'Conformance', 'Conformance'],
     ['cli', 'CLI Builder', 'CLI Command Builder'],
     ['workspace', 'Workspace', 'Workspace'],
   ] as const)('marks %s tabs with an icon named %s and a default name', (kind, iconName, name) => {

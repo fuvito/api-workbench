@@ -8,7 +8,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/conformance"
 )
 
-// The Check Conformance page names an operation as its exported reports do: by the spec's path.
+// The Conformance page names an operation as its exported reports do: by the spec's path.
 // path stays the generated request's, as in the JSON report.
 func TestConformanceService_ThePageGetsTheSpecPath(t *testing.T) {
 	srv := localConformanceServer(t)

@@ -99,7 +99,7 @@ test.describe('App shell', () => {
     await save()
     await expect(rail('CLI Command Builder')).toHaveCount(0)
     // only what was hidden goes; Workspace, Settings and Help stay
-    for (const name of ['Workspace', 'Requests', 'Scenarios', 'Check Conformance', 'Coverage', 'Settings', 'Help']) {
+    for (const name of ['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Settings', 'Help']) {
       await expect(rail(name)).toBeVisible()
     }
 

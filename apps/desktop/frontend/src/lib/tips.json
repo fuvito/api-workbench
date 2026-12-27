@@ -21,7 +21,7 @@
   {
     "id": "explained-failures",
     "title": "A conformance failure says how to fix it",
-    "text": "Check Conformance compares an API's answers with its OpenAPI spec. A failure says what was expected, what came back, where, why and how to fix it.",
+    "text": "Conformance compares an API's answers with its OpenAPI spec. A failure says what was expected, what came back, where, why and how to fix it.",
     "commands": ["clrsig conform openapi.yaml --base-url http://localhost:8080"],
     "picture": "finding",
     "alt": "A failure card with what was expected, what came back, where, why and how to fix it"
@@ -29,7 +29,7 @@
   {
     "id": "read-only",
     "title": "Check without sending writes",
-    "text": "In the app, Check Conformance sends only GET and HEAD requests until you also allow writes. In a terminal, add --read-only to do the same.",
+    "text": "In the app, Conformance sends only GET and HEAD requests until you also allow writes. In a terminal, add --read-only to do the same.",
     "commands": ["clrsig conform openapi.yaml --base-url http://localhost:8080 --read-only"],
     "picture": "read-only",
     "alt": "The choice to also send write requests, off by default"

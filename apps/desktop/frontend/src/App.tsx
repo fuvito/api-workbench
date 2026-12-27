@@ -346,7 +346,7 @@ export default function App() {
     enabled: tabs.activeTab?.kind === 'workspace' || (sidebarOpen && railTab === 'workspace'),
     refreshTrigger: runLogTrigger + coverageRefreshTrigger + envChanges,
   })
-  // Check Conformance and CLI Builder: the sidebars pick inputs on the pages (a request the page applies),
+  // Conformance and CLI Builder: the sidebars pick inputs on the pages (a request the page applies),
   // and the pages report back what is chosen so the sidebars can mark it.
   const [cliCommand, setCliCommand] = useState('')
   // Spec Report: other pages and the sidebar ask it for a spec, and it says which workspace spec it shows.

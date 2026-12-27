@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-// The Check Conformance page lists spec files found in the workspace. The Demo Server's scenarios
+// The Conformance page lists spec files found in the workspace. The Demo Server's scenarios
 // name its spec by URL, so the workspace must also carry the spec as a file, or the page's spec
 // list is empty for the Demo Server.
 func TestDemoWorkspace_CheckConformancePageListsAndRunsTheSpec(t *testing.T) {

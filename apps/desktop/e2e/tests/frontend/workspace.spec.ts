@@ -131,8 +131,8 @@ test.describe('Workspace page', () => {
       await expect(page.locator('[aria-current="page"]')).toHaveCount(1)
       await expect(icon).toHaveAttribute('aria-current', 'page')
     }
-    // Check Conformance asks for its spec and environment on the page, so it has no side panel.
-    await rail.getByRole('button', { name: 'Check Conformance' }).click()
+    // Conformance asks for its spec and environment on the page, so it has no side panel.
+    await rail.getByRole('button', { name: 'Conformance' }).click()
     await expect(sidebar).toHaveCount(0)
     // The Workspace page has no side panel; the icon is lit and the next icon brings the panel back.
     await rail.getByRole('button', { name: 'Workspace' }).click()
@@ -168,7 +168,7 @@ test.describe('Workspace page', () => {
 
     await rail.getByRole('button', { name: 'Scenarios' }).click()
     await selected(/User flow/)
-    await rail.getByRole('button', { name: 'Check Conformance' }).click()
+    await rail.getByRole('button', { name: 'Conformance' }).click()
     await selected(/Conformance/)
     await rail.getByRole('button', { name: 'Workspace' }).click()
     await selected(/Workspace/)
@@ -240,9 +240,9 @@ test.describe('Workspace page', () => {
     await page.getByRole('tab', { name: /Workspace/ }).click()
     await lit('Workspace')
     await expect(sidebar).toHaveCount(0)
-    await rail.getByRole('button', { name: 'Check Conformance' }).click()
-    await expect(page.getByRole('tab', { name: /Check Conformance|Conformance/ }).first()).toBeVisible()
-    await lit('Check Conformance')
+    await rail.getByRole('button', { name: 'Conformance' }).click()
+    await expect(page.getByRole('tab', { name: /Conformance|Conformance/ }).first()).toBeVisible()
+    await lit('Conformance')
     await notLit('Workspace')
     // The icon opens the sidebar setting again; this page has none, the next tab's page shows it.
     await expect(sidebar).toHaveCount(0)
@@ -290,7 +290,7 @@ test.describe('Workspace page — what do you want to do', () => {
 
       const start = page.getByRole('region', { name: 'What do you want to do?' })
       await expect(page.getByTestId('workspace-page')).toBeVisible()
-      for (const name of [contractButton, 'Check Conformance']) {
+      for (const name of [contractButton, 'Open Conformance']) {
         await expect(start.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
       }
     })

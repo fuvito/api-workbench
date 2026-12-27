@@ -28,7 +28,7 @@ describe('SpecConformance', () => {
     expect(screen.getByText('price: expected number')).toBeInTheDocument()
   })
 
-  it('explains a violation like the Check Conformance page when the step carries findings', () => {
+  it('explains a violation like the Conformance page when the step carries findings', () => {
     render(<SpecConformance steps={[
       step('bad', {
         specState: 'violations', passed: false, specViolations: ['price: expected number'],

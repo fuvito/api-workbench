@@ -22,22 +22,8 @@ export function LandingPage({
   recentWorkspaces, demoStarting, demoRunning,
   onNewWorkspace, onOpenWorkspace, onStartFromSpec, onOpenRecentWorkspace, onTryDemo, onStopDemo,
 }: Props) {
-  return (
-    <div className="flex-1 min-h-0 flex bg-[var(--color-background)] overflow-auto">
-      {/* Centred by auto margins: align-items would push the top out of scroll reach in a short window. */}
-      <div className="m-auto flex flex-col items-center w-full max-w-3xl gap-8 px-6 py-10 [@media(max-height:760px)]:gap-3 [@media(max-height:760px)]:py-2">
-
-        {/* Brand */}
-        <div className="flex flex-col items-center gap-2 text-center select-none [@media(max-height:760px)]:gap-1">
-          <img src="/appicon.png" alt="Clear Signal" className="w-16 h-16 rounded-2xl shadow-lg mb-1 [@media(max-height:760px)]:w-12 [@media(max-height:760px)]:h-12 [@media(max-height:760px)]:mb-0" draggable={false} />
-          <h1 className="text-2xl font-bold text-[var(--color-foreground)] tracking-tight">Clear Signal</h1>
-          <p className="text-xs text-[var(--color-muted-foreground)]">Contract Validation &amp; Spec Conformance</p>
-        </div>
-
-        {/* Primary actions */}
-        <div className="flex flex-col gap-2 w-full max-w-xs [@media(max-height:760px)]:gap-1.5">
-          {demoRunning ? (
-            <button
+  const demo = demoRunning ? (
+            <button key="demo"
               type="button"
               onClick={onStopDemo}
               className="flex items-center justify-center gap-1.5 text-xs text-red-400 hover:underline"
@@ -46,7 +32,7 @@ export function LandingPage({
               Demo running — Stop demo
             </button>
           ) : (
-            <button
+            <button key="demo"
               type="button"
               onClick={onTryDemo}
               disabled={demoStarting}
@@ -63,7 +49,23 @@ export function LandingPage({
                 : <><Play size={15} className="shrink-0" /> Try the demo</>
               }
             </button>
-          )}
+          )
+
+  return (
+    <div className="flex-1 min-h-0 flex bg-[var(--color-background)] overflow-auto">
+      {/* Centred by auto margins: align-items would push the top out of scroll reach in a short window. */}
+      <div className="m-auto flex flex-col items-center w-full max-w-3xl gap-8 px-6 py-10 [@media(max-height:760px)]:gap-3 [@media(max-height:760px)]:py-2">
+
+        {/* Brand */}
+        <div className="flex flex-col items-center gap-2 text-center select-none [@media(max-height:760px)]:gap-1">
+          <img src="/appicon.png" alt="Clear Signal" className="w-16 h-16 rounded-2xl shadow-lg mb-1 [@media(max-height:760px)]:w-12 [@media(max-height:760px)]:h-12 [@media(max-height:760px)]:mb-0" draggable={false} />
+          <h1 className="text-2xl font-bold text-[var(--color-foreground)] tracking-tight">Clear Signal</h1>
+          <p className="text-xs text-[var(--color-muted-foreground)]">Contract Validation &amp; Spec Conformance</p>
+        </div>
+
+        {/* Primary actions */}
+        <div className="flex flex-col gap-2 w-full max-w-xs [@media(max-height:760px)]:gap-1.5">
+          {recentWorkspaces.length === 0 && demo}
           {recentWorkspaces.length > 0 && (
             <button
               type="button"
@@ -112,6 +114,7 @@ export function LandingPage({
             <FileCode size={15} className="shrink-0" />
             Start from a spec…
           </button>
+          {recentWorkspaces.length > 0 && demo}
         </div>
 
         {/* Recent workspaces */}

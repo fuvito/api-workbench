@@ -22,7 +22,7 @@ test.describe('Start from a spec', () => {
 
     await dialog.getByRole('button', { name: 'Create', exact: true }).click()
     await expect(dialog.getByRole('heading', { name: 'Workspace made' })).toBeVisible()
-    for (const name of ['Close', 'Open workspace', 'Open and run the smoke scenarios', 'Open and Check Conformance']) await expect(dialog.getByRole('button', { name, exact: true })).toBeInViewport()
+    for (const name of ['Close', 'Open workspace', 'Open and run the smoke scenarios', 'Open Conformance']) await expect(dialog.getByRole('button', { name, exact: true })).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
     await dialog.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(dialog).not.toBeVisible()

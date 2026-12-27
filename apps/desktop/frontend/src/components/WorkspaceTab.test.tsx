@@ -288,7 +288,7 @@ describe('WorkspaceTab — what do you want to do', () => {
   })
 
   it.each([
-    ['Open Scenarios', 'scenarios'], ['Check Conformance', 'conformance'], ['Send a request', 'request'],
+    ['Open Scenarios', 'scenarios'], ['Open Conformance', 'conformance'], ['Send a request', 'request'],
   ])('reports "%s" in a workspace with content', (name, action) => {
     show(base)
     click(name)
@@ -303,7 +303,7 @@ describe('WorkspaceTab — what do you want to do', () => {
 
   it.each([
     ['Create your first scenario', 'new-scenario'], ['Browse templates', 'templates'],
-    ['Check Conformance', 'conformance'], ['Send a request', 'request'], ['Import it as requests', 'import'],
+    ['Open Conformance', 'conformance'], ['Send a request', 'request'], ['Import it as requests', 'import'],
   ])('reports "%s" in an empty workspace', (name, action) => {
     show(empty)
     click(name)

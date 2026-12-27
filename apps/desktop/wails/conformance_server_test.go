@@ -268,7 +268,7 @@ func TestConformanceWorkspaceSampleScenario(t *testing.T) {
 		t.Fatalf("spec states = %v, want %v", states, want)
 	}
 
-	// The scenario result explains each violation like the Check Conformance page: what, where, why, fix.
+	// The scenario result explains each violation like the Conformance page: what, where, why, fix.
 	for i, st := range res.Steps {
 		got := specFindings(st, nil, nil)
 		if st.Spec.State != scenario.SpecViolations {
