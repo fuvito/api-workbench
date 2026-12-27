@@ -92,7 +92,7 @@ function OpRow({ op, lastResult }: {
       <span
         data-testid="op-times"
         title="Response time of the last run, and the slowest ever recorded"
-        className="w-28 shrink-0 text-right text-[var(--color-muted-foreground)] tabular-nums"
+        className="w-36 shrink-0 text-right text-[var(--color-muted-foreground)] tabular-nums"
       >
         {lastResult?.lastDurationMs ? `${lastResult.lastDurationMs} / ${lastResult.slowestDurationMs ?? lastResult.lastDurationMs} ms` : '—'}
       </span>
@@ -102,12 +102,12 @@ function OpRow({ op, lastResult }: {
 
 function TableHeader() {
   return (
-    <div className={cn(sectionCaptionCls, 'flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10')}>
+    <div className={cn(sectionCaptionCls, 'whitespace-nowrap flex items-center gap-3 px-4 py-1.5 border-b border-[var(--color-border)] bg-[var(--color-background)] sticky top-0 z-10')}>
       <span className="w-16 shrink-0">Method</span>
       <span className="flex-1">Path</span>
       <span className="w-24 shrink-0 text-right">Last Result</span>
       <span className="w-24 shrink-0 text-right">Last Run</span>
-      <span className="w-28 shrink-0 text-right" title="Response time of the last run / the slowest ever recorded">Last / slowest</span>
+      <span className="w-36 shrink-0 text-right" title="Response time of the last run / the slowest ever recorded">Last / slowest</span>
     </div>
   )
 }

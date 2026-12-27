@@ -137,7 +137,7 @@ describe('CliBuilderTab', () => {
     const hint = screen.getByText('Variables. Used by placeholders such as baseUrl and tokens.')
     const help = hint.closest('details')!
     expect(help).not.toHaveAttribute('open')
-    fireEvent.click(within(help).getByText('Help'))
+    fireEvent.click(within(help).getByTitle('Help'))
     expect(help).toHaveAttribute('open')
   })
 

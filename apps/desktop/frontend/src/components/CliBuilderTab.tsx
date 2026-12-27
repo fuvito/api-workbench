@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2 } from 'lucide-react'
+import { Copy, Check, FolderOpen, FileText, AlertTriangle, XCircle, CheckCircle2, CircleHelp } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import { buttonCls, inputCls, sectionCaptionCls } from '@/lib/styles'
@@ -175,7 +175,9 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
       )}
       {control}
       <details className="text-caption leading-snug text-[var(--color-muted-foreground)]">
-        <summary className="cursor-pointer w-fit hover:text-[var(--color-foreground)]">Help</summary>
+        <summary aria-label="Help" title="Help" className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-fit hover:text-[var(--color-foreground)]">
+          <CircleHelp size={13} aria-hidden />
+        </summary>
         <p className="mt-0.5">{help.first}{help.rest && ` ${help.rest}`}</p>
       </details>
       {note && <p className="text-caption leading-snug text-emerald-400">{note}</p>}

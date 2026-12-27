@@ -435,15 +435,17 @@ export function WorkspaceScenarioSection({
                 onClick={() => onRunAllScenarios()}
                 disabled={runAllState?.running}
                 title="Run all scenarios"
-                className="text-[var(--color-muted-foreground)] hover:text-violet-400 transition-colors disabled:opacity-40"
+                aria-label="Run all scenarios"
+                className="flex items-center gap-1 text-xs text-[var(--color-muted-foreground)] hover:text-violet-400 transition-colors disabled:opacity-40"
               >
                 {runAllState?.running ? <Loader2 size={12} className="animate-spin" /> : <PlayCircle size={12} />}
+                Run all
               </button>
             )}
             {onNewScenario && (
               <button type="button" onClick={() => setCreatingScenario(true)} title="New scenario" aria-label="New scenario"
-                className="text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors">
-                <FilePlus size={13} />
+                className="flex items-center gap-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-accent-text)] transition-colors">
+                <FilePlus size={13} /> New
               </button>
             )}
             <PanelMenu items={[

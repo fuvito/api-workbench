@@ -2782,3 +2782,5 @@ The same day the page **Check Conformance** was renamed to **Conformance** (owne
 On the start screen **Try the demo** is first only while there is no recent workspace; otherwise it comes after the workspace buttons, so Resume leads.
 
 **Close Workspace** now closes every tab (pages included), stops the dev servers and goes to the start screen, also when the workspace is switched. Unsaved Settings count as unsaved work: closing the tab, the workspace or the app asks first. Guarded by App tests. Unsaved edits in the environment editor are still not asked about when the app is closed.
+
+Rest of U-11 and U-15: the request's snippet button and the scenario list's **Run all** and **New** have words; the CLI Command Builder's field help is a small icon; the Conformance totals stay above an opened operation; the Coverage column heads do not wrap. The UI check is ticked.

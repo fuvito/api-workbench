@@ -103,9 +103,9 @@ export function SnippetButton({ tab }: { tab: TabState }) {
         type="button"
         onClick={() => setOpen(true)}
         title="Copy as code snippet"
-        className="p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+        className="flex items-center gap-1 p-1.5 rounded text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
       >
-        <Code2 size={13} />
+        <Code2 size={13} /> Code
       </button>
 
       {open && (

@@ -824,15 +824,6 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
         {recorded?.warning && (
           <p data-testid="baseline-warning" role="alert" className="text-caption text-amber-400">{recorded.warning}</p>
         )}
-        {selectedOp && (
-          <section aria-label="Details" className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold">Details</h2>
-              <button type="button" onClick={() => setSelectedKey(null)} aria-label="Close details" className="rounded border border-[var(--color-button-border)] px-2 py-0.5 text-caption hover:bg-[var(--color-muted)]">Close</button>
-            </div>
-            <ProblemCard op={selectedOp} />
-          </section>
-        )}
         {output && !output.error ? (
           <>
             <div className="grid grid-cols-2 gap-2">
@@ -849,6 +840,15 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
           <p className="text-xs text-[var(--color-muted-foreground)]">
             After a run, the totals appear here: Covered, Not covered, Passing and Failing.
           </p>
+        )}
+        {selectedOp && (
+          <section aria-label="Details" className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold">Details</h2>
+              <button type="button" onClick={() => setSelectedKey(null)} aria-label="Close details" className="rounded border border-[var(--color-button-border)] px-2 py-0.5 text-caption hover:bg-[var(--color-muted)]">Close</button>
+            </div>
+            <ProblemCard op={selectedOp} />
+          </section>
         )}
       </aside>
       </div>
