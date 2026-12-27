@@ -710,7 +710,7 @@ Under **Options** you can limit the run to tags or path prefixes, set the reques
 
 **Export report** saves the latest result as HTML, JUnit XML, JSON or Markdown, made by the same code as `clrsig conform`. **Get CLI command** opens the CLI Command Builder with this page's choices already filled in (spec, base URL, environment, filters, probes, timeout, and `--read-only` unless you ticked writes), so the command it shows does what the page just did.
 
-**Baseline** (Options): choose a baseline file in the workspace and the violations recorded in it are accepted, only new ones fail the run, and the result shows how many are known, new and fixed against it; after a run, **Record as baseline** saves its violations (version 2, replacing a file only after you confirm; not available while tags or path prefixes limit the run, as with `--write-baseline`). A baseline from clrsig 0.8.9 or earlier still works and is flagged as old. A run in which no operation got an answer cannot be recorded.
+**Baseline** (Options): choose a baseline file in the workspace and the violations recorded in it are accepted, only new ones fail the run, and the failures can be filtered with **All**, **New**, **Known** and **Fixed**, each with its count; after a run, **Record as baseline** saves its violations (version 2, replacing a file only after you confirm; not available while tags or path prefixes limit the run, as with `--write-baseline`). A baseline from clrsig 0.8.9 or earlier still works and is flagged as old. A run in which no operation got an answer cannot be recorded.
 
 ---
 

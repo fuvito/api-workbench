@@ -2786,3 +2786,5 @@ On the start screen **Try the demo** is first only while there is no recent work
 Rest of U-11 and U-15: the request's snippet button and the scenario list's **Run all** and **New** have words; the CLI Command Builder's field help is a small icon; the Conformance totals stay above an opened operation; the Coverage column heads do not wrap. The UI check is ticked.
 
 U-07, 09, 16: **the environment picker left the bottom bar.** It now sits under Send, beside scenario Run and Run All, and in the Workspace page's Environment card; Conformance has its environment list and Run button at the top right. Screens that send nothing no longer show which environment is chosen. The user guide is changed; course and website pictures are stale.
+
+U-04: the baseline summary on Conformance is now filters (All failures, New, Known, Fixed) on the failure list. All findings of the UI check are built.

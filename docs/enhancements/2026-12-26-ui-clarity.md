@@ -31,7 +31,7 @@ Frontend only, so the architecture rules hold. It is large (most pages) and it c
 
 **Response.** One line: status, time, size, then actions. The timing bar opens from the time.
 
-**Conformance results.** The result line replaces the page headline. Failed operations come next. The baseline summary sits under them, closed; turning it into filters (All, New, Known, Fixed) is left for later.
+**Conformance results.** The result line replaces the page headline. Failed operations come next. Baseline is a row of filters above them (All failures, New, Known, Fixed).
 
 **Problems, everywhere.** One line saying what is wrong; opening it shows Where, Why and Fix as rows. The same on Workspace, Check Conformance, Spec Report and Agent Readiness.
 

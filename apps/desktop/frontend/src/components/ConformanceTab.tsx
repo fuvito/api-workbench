@@ -10,7 +10,7 @@ import {
 } from '@/lib/bridge'
 import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/lib/conformHelpers'
 import { FindingView } from '@/components/FindingView'
-import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, ConformViolation, SpecIssue } from '@/lib/bridge'
+import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, SpecIssue } from '@/lib/bridge'
 import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls, pageTitleTextCls } from '@/lib/styles'
 
 const inputClass = cn(inputCls, 'w-full px-2 py-1')
@@ -154,32 +154,66 @@ function SpecHealth({ issues }: { issues: SpecIssue[] }) {
   )
 }
 
-function BaselineSummary({ b }: { b: ConformBaseline }) {
-  const list = (label: string, items: ConformViolation[], tone: string) => items.length > 0 && (
-    <details className="mt-1">
-      <summary className={cn('cursor-pointer text-caption font-medium', tone)}>{label} ({items.length})</summary>
-      <ul className="mt-1 text-caption">
-        {items.map((v, i) => (
-          <li key={i} className="py-0.5">
-            <span className="font-mono">{v.operation}</span>
-            {v.check && <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{v.check}</span>}
-            {v.where && <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{v.where}</span>}
-            <span className="ml-1.5">{v.summary}</span>
-          </li>
-        ))}
-      </ul>
-    </details>
-  )
+// The baseline writes a path as the spec does ({id}); an operation may carry its placeholder ({{id}}).
+const specStyle = (operation: string) => operation.replace(/\{\{(.*?)\}\}/g, '{$1}')
+
+type BaselineView = 'all' | 'new' | 'known' | 'fixed'
+
+// The baseline as filters on the failures: all of them, or only the new, known or fixed violations.
+function BaselineFilters({ b, failures, keys, onSelect, children }: {
+  b: ConformBaseline
+  failures: number
+  keys: string[]
+  onSelect: (key: string) => void
+  children: React.ReactNode
+}) {
+  const [view, setView] = useState<BaselineView>('all')
+  const chips: { id: BaselineView; label: string; count: number }[] = [
+    { id: 'all', label: 'All failures', count: failures },
+    { id: 'new', label: 'New', count: b.new.length },
+    { id: 'known', label: 'Known', count: b.known.length },
+    { id: 'fixed', label: 'Fixed', count: b.fixed.length },
+  ]
   return (
-    <div role="region" aria-label="Baseline" className="rounded bg-[var(--color-section)] px-4 py-3 text-xs">
-      <p data-testid="baseline-summary" className="font-medium">
-        Against the baseline: {b.known.length} known, <span className={b.new.length > 0 ? 'text-red-400' : ''}>{b.new.length} new</span>, {b.fixed.length} fixed
-      </p>
-      {list('New', b.new, 'text-red-400')}
-      {list('Fixed', b.fixed, 'text-emerald-400')}
-      {list('Known', b.known, 'text-[var(--color-muted-foreground)]')}
-      {b.fixed.length > 0 && <p className="mt-1 text-caption text-[var(--color-muted-foreground)]">Fixed violations stay in the baseline until you record it again.</p>}
-      {b.legacy && <p className="mt-1 text-caption text-amber-400">This baseline uses the old format (written by clrsig 0.8.9 or earlier). It still works; recording a new baseline upgrades it.</p>}
+    <div role="region" aria-label="Baseline" className="flex flex-col gap-2 text-xs">
+      <div role="group" aria-label="Against the baseline" data-testid="baseline-summary" className="flex flex-wrap items-center gap-1.5">
+        {chips.map(c => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={view === c.id}
+            onClick={() => setView(c.id)}
+            className={cn('rounded border px-2 py-0.5 text-caption font-medium', view === c.id ? 'border-[var(--color-accent)] bg-[var(--color-muted)]' : 'border-[var(--color-button-border)] hover:bg-[var(--color-muted)]', c.id === 'new' && c.count > 0 && 'text-red-400')}
+          >
+            {c.label} {c.count}
+          </button>
+        ))}
+      </div>
+      {view === 'all' ? children : (
+        <ul className="flex flex-col gap-1">
+          {b[view].map((v, i) => {
+            const key = keys.find(k => specStyle(k) === v.operation)
+            const row = (
+              <>
+                <span className="font-mono font-semibold shrink-0">{v.operation}</span>
+                {v.check && <span className="font-mono shrink-0 text-[var(--color-muted-foreground)]">{v.check}</span>}
+                {v.where && <span className="font-mono shrink-0 text-[var(--color-muted-foreground)]">{v.where}</span>}
+                <span className="min-w-0 flex-1 break-words">{v.summary}</span>
+              </>
+            )
+            return (
+              <li key={i}>
+                {key && view !== 'fixed'
+                  ? <button type="button" onClick={() => onSelect(key)} className="w-full flex flex-wrap items-baseline gap-2 rounded bg-[var(--color-section)] px-3 py-2 text-left hover:bg-[var(--color-muted)]">{row}</button>
+                  : <div className="flex flex-wrap items-baseline gap-2 rounded bg-[var(--color-section)] px-3 py-2">{row}</div>}
+              </li>
+            )
+          })}
+          {b[view].length === 0 && <li className="px-3 py-2 text-[var(--color-muted-foreground)]">No {view} violations.</li>}
+        </ul>
+      )}
+      {view === 'fixed' && b.fixed.length > 0 && <p className="text-caption text-[var(--color-muted-foreground)]">Fixed violations stay in the baseline until you record it again.</p>}
+      {b.legacy && <p className="text-caption text-amber-400">This baseline uses the old format (written by clrsig 0.8.9 or earlier). It still works; recording a new baseline upgrades it.</p>}
     </div>
   )
 }
@@ -684,7 +718,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                     </div>
                   )}
 
-                  {problems.length > 0 && (
+                  {(() => {
+                    const list = problems.length > 0 && (
                     <div role="region" aria-label="Problems">
                       <ul className="flex flex-col gap-1">
                         {problems.map(op => {
@@ -708,9 +743,11 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                         })}
                       </ul>
                     </div>
-                  )}
-
-                  {output.baseline && <BaselineSummary b={output.baseline} />}
+                  )
+                    return output.baseline
+                      ? <BaselineFilters b={output.baseline} failures={problems.length} keys={output.operations.map(opKey)} onSelect={setSelectedKey}>{list}</BaselineFilters>
+                      : list
+                  })()}
 
                   {passed.length > 0 && (
                     <details open role="region" aria-label="Passing operations" className="rounded bg-[var(--color-section)] px-4 py-3">
