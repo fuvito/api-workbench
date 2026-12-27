@@ -6,7 +6,7 @@
 
 The app names places in a spec (an operation, a field, a schema, a line) in results, warnings and errors, but never shows the spec. The user has to open the file elsewhere and find the place.
 
-Add a **Spec panel**: a read-only view on the right, opened by a **View in spec** link next to such a message, showing only the part concerned with the place highlighted.
+Add a **Spec panel**: a read-only view on the right, opened by a **View in spec** link next to such a message, showing only the part concerned with the place highlighted. A **View spec** button where a spec is chosen opens the whole file in the same panel.
 
 ## 2. Goals and non-goals
 
@@ -14,6 +14,7 @@ Add a **Spec panel**: a read-only view on the right, opened by a **View in spec*
 
 - From a message to the place in the spec in one click, with the message still on screen.
 - The same link and the same panel everywhere.
+- Look at a whole spec before using it, to confirm it is the right one.
 - Show the spec that was actually checked.
 
 **Non-goals**
@@ -51,6 +52,7 @@ Add a **Spec panel**: a read-only view on the right, opened by a **View in spec*
 - **Source view:** the lines of the operation or component, numbered, the place highlighted. A `$ref` can be followed, with a way back.
 - **Structured view:** parameters, request body and responses as a field tree with type and required. References are expanded on demand, so recursive schemas stay finite.
 - A click on another "View in spec" link replaces the content; panels never stack.
+- **Whole spec:** a **View spec** button beside a spec dropdown or field. It opens the whole file in the Source view, with a searchable list of operations to jump to one. There is no Structured view of a whole spec.
 
 ### 4.2 Space
 
@@ -80,6 +82,7 @@ These figures are worked out from the layout code, not tried in the running app.
 | Coverage rows | operation | 2 |
 | Agent Readiness findings | operation | 2 |
 | Spec that cannot be read | the line in the parser's message, Source only | 2 |
+| Where a spec is chosen (Conformance, Spec Report, Agent Readiness, Start from a spec, and any other) | **View spec**: the whole file, from the top | 1 |
 
 ### 4.4 Finding the place
 
@@ -93,28 +96,30 @@ A new core function takes the spec bytes and a location (operation, status or pa
 
 ### 4.5 Which text is shown
 
-The bytes the check used. The service keeps them in memory for the latest result of each page. For an older result, or after a restart, the file is read again and the panel says "The spec may have changed since this run." A spec from an address is not fetched again just to show it.
+The bytes the check used. The service keeps them in memory for the latest result of each page. For an older result, or after a restart, the file is read again and the panel says "The spec may have changed since this run." A **View in spec** link never fetches an address again just to show it.
+
+**View spec** reads what is in the field when it is clicked: the file as it is now, or the address, fetched then and only then. It is off while the field is empty.
 
 ### 4.6 Security
 
 - Only files the check could already read (inside the workspace, or chosen by the user). The page passes a result and a location, not a path.
 - Spec text is rendered as text, never as HTML or Markdown.
 - A spec can hold example credentials. The panel shows the user's own file and stores and reports nothing from it.
-- Very large excerpts are cut off with a note.
+- Very large excerpts are cut off with a note. The whole-spec view is not cut off: specs run to tens of thousands of lines, so only the lines on screen are drawn. This is written by hand, without a new dependency.
 
 ## 5. Phasing and acceptance criteria
 
-1. **Panel and Source view** on Conformance and Spec Report. Done when a finding opens the right lines, highlighted, the space rules hold at 900 and 1280 px, and the panel is usable with the keyboard in both themes.
+1. **Panel and Source view:** findings on Conformance and Spec Report, and **View spec** wherever a spec is chosen. Done when a finding opens the right lines, highlighted; a whole spec of 50,000 lines opens and scrolls without stalling and the operation list jumps to the right line; the space rules hold at 900 and 1280 px; and the panel is usable with the keyboard in both themes.
 2. **Structured view, field highlight, and the other places** in 4.3. Done when a wrong field in a response highlights that field, and an uncertain one says it is uncertain.
-3. **Optional:** browse and search the whole spec without starting from a message. Decide after using phases 1 and 2.
+3. **Optional:** richer browsing of a whole spec, such as search in its text. Decide after using phases 1 and 2.
 
 Each phase is useful and releasable by itself.
 
 ## 6. Testing
 
-- Go: locations for YAML and JSON specs, OpenAPI 3.0 and 3.1, `$ref`, recursive schemas, `oneOf`, a missing field, a location that does not exist.
+- Go: locations for YAML and JSON specs, OpenAPI 3.0 and 3.1, `$ref`, recursive schemas, `oneOf`, a missing field, a location that does not exist, the list of operations of a whole spec.
 - Vitest: panel states, the space rule, the changed-spec note.
-- Playwright: from a Conformance failure to the highlighted line, at 900 and 1280 px, both themes.
+- Playwright: from a Conformance failure to the highlighted line, and from **View spec** to an operation in a large spec, at 900 and 1280 px, both themes.
 
 ## 7. Documentation impact
 
@@ -124,6 +129,7 @@ User guide and engineering changelog. Screenshots at release. `format-spec.md` i
 
 - **A wrong highlight is worse than none.** Hence the parent rule in 4.4 and no guessing.
 - **Narrow windows:** over the page, the message is partly hidden. The header repeats it in one line.
+- **Large specs** can stall the page. Hence drawing only the visible lines, and a test with a large file.
 - **Scope drift** toward a spec editor or documentation browser. Both are non-goals.
 
 ## 9. Open decisions
@@ -141,3 +147,4 @@ User guide and engineering changelog. Screenshots at release. `format-spec.md` i
 |---|---|---|
 | 2026-12-27 | Proposal requested | Owner |
 | 2026-12-27 | Accepted, with D1 to D4 as recommended: a side panel; over the page on narrow windows; phase 1 can be released alone; built after the waiting UI changes are released | Owner |
+| 2026-12-27 | **View spec** for a whole spec (Source view and operation list) added to phase 1 | Owner |
