@@ -171,3 +171,47 @@ for (const [name, show, method] of [['Agent Readiness', showAgentReadiness, 'Vie
     await expect(panel.getByRole('region', { name: 'Spec fields' })).toContainText('id')
   })
 }
+
+test('the source folds by block, and Outline leaves the paths and methods', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await gotoApp(page)
+  await page.evaluate(() => {
+    const svc = (window as unknown as { go: { main: { ConformanceService: Record<string, unknown> } } }).go.main.ConformanceService
+    const lines = ['openapi: 3.0.3', 'info:', '  title: Shop', '  version: "1"', 'paths:']
+    const operations: { method: string; path: string; line: number }[] = []
+    for (const name of ['items', 'orders', 'customers']) {
+      lines.push(`  /${name}:`)
+      for (const method of ['get', 'post']) {
+        operations.push({ method: method.toUpperCase(), path: `/${name}`, line: lines.length + 1 })
+        lines.push(`    ${method}:`, `      summary: ${method} ${name}`, '      responses:', "        '200':", '          description: OK')
+      }
+    }
+    lines.push('components:', '  schemas:', '    Item:', '      type: object')
+    svc['ViewSpec'] = () => Promise.resolve({ name: 'shop.yaml', title: '', lines, first: 1, markFrom: 0, markTo: 0, note: '', reformatted: false, refs: [], operations })
+  })
+  await openTool(page, 'Spec Report')
+  const report = page.getByTestId('spec-report-page')
+  await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
+  await report.getByRole('button', { name: 'View spec' }).click()
+
+  const source = page.getByTestId('spec-panel').getByRole('region', { name: 'Spec source' })
+  await page.screenshot({ path: 'test-results/spec-fold-open.png' })
+  await source.getByRole('button', { name: 'Fold line 2', exact: true }).click()
+  await expect(source).not.toContainText('title: Shop')
+  await source.getByRole('button', { name: 'Unfold line 2', exact: true }).click()
+  await expect(source).toContainText('title: Shop')
+
+  await page.getByRole('button', { name: 'Outline' }).click()
+  await expect(source).toContainText('/orders:')
+  await expect(source).not.toContainText('summary:')
+  await expect(source).not.toContainText('type: object')
+  await page.screenshot({ path: 'test-results/spec-fold-outline.png' })
+
+  // a search opens the block that holds the match
+  await page.keyboard.press('Control+f')
+  await page.getByTestId('spec-panel').getByRole('search').getByRole('textbox').fill('post orders')
+  await expect(source).toContainText('summary: post orders')
+  await expect(source).not.toContainText('summary: get items')
+  await page.getByRole('button', { name: 'Unfold all' }).click()
+  await expect(source).toContainText('summary: get items')
+})

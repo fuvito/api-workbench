@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, Loader2, Search, X } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronRight, Loader2, Search, X } from 'lucide-react'
 import { viewSpecRef } from '@/lib/bridge'
 import type { SpecView } from '@/lib/bridge'
 import { methodClass, methodLabel } from '@/lib/methodColors'
@@ -7,6 +7,7 @@ import { inputCls } from '@/lib/styles'
 import { findInLines } from '@/lib/findInLines'
 import { proseLines, specSpans } from '@/lib/specColors'
 import type { Span } from '@/lib/specColors'
+import { foldRanges, outline, reveal, visibleLines } from '@/lib/specFold'
 import type { FindOptions, Match } from '@/lib/findInLines'
 import { SpecFindBar } from './SpecFindBar'
 import { SpecStructure } from './SpecStructure'
@@ -16,6 +17,7 @@ const ROW = 18
 const OVERSCAN = 20
 // drawn when the height is not known yet, so the first lines are there before it is measured
 const UNMEASURED_ROWS = 80
+const foldCls = 'rounded border border-[var(--color-button-border)] px-2 py-0.5 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50'
 
 type Ref = { ref: string; target: number; line: number }
 
@@ -52,8 +54,11 @@ function LineText({ text, spans, reference, matches, current, onRef }: {
 }
 
 // The lines of a spec. Only those on screen are drawn, so a spec of any length scrolls.
-function SourceLines({ view, mark, goTo, onRef, matches, current }: {
+function SourceLines({ view, mark, goTo, onRef, matches, current, ranges, folded, setFolded }: {
   view: SpecView
+  ranges: Map<number, number>
+  folded: Set<number>
+  setFolded: (next: (now: Set<number>) => Set<number>) => void
   mark: [number, number]
   goTo: { line: number; id: number }
   onRef: (ref: Ref) => void
@@ -72,12 +77,6 @@ function SourceLines({ view, mark, goTo, onRef, matches, current }: {
     return () => watch.disconnect()
   }, [])
 
-  useLayoutEffect(() => {
-    const at = goTo.line > 0 ? Math.max(0, (goTo.line - view.first - 2) * ROW) : 0
-    if (box.current) box.current.scrollTop = at
-    setTop(at)
-  }, [view, goTo])
-
   const byLine = useMemo(() => {
     const out = new Map<number, Match[]>()
     for (const m of matches) out.set(m.line, [...(out.get(m.line) ?? []), m])
@@ -91,38 +90,64 @@ function SourceLines({ view, mark, goTo, onRef, matches, current }: {
     const method = view.operations.length === 0 ? /^[A-Z]+(?= \/)/.exec(view.title)?.[0] : undefined
     return method ? at.set(view.first, method) : at
   }, [view])
+  const shown = useMemo(() => visibleLines(view.lines.length, ranges, folded), [view.lines, ranges, folded])
 
+  // The line to scroll to, once what held it is open and drawn.
+  const want = useRef<{ line: number; match: boolean } | null>(null)
+  const [asked, setAsked] = useState(0)
+  const show = (line: number, match: boolean) => {
+    want.current = { line, match }
+    setFolded(now => reveal(now, ranges, line))
+    setAsked(n => n + 1)
+  }
+  useLayoutEffect(() => { show(goTo.line > 0 ? goTo.line - view.first : -1, false) }, [view, goTo])
   // the current match is brought into view, sideways too
+  useLayoutEffect(() => { if (current) show(current.line, true) }, [current])
+
   useLayoutEffect(() => {
     const el = box.current
-    if (!el || !current) return
-    const y = current.line * ROW
-    if (y < el.scrollTop || y > el.scrollTop + el.clientHeight - 2 * ROW) {
-      el.scrollTop = Math.max(0, y - el.clientHeight / 2)
-      setTop(el.scrollTop)
-    }
-  }, [current])
+    if (!el || !want.current) return
+    const { line, match } = want.current
+    const row = line < 0 ? 0 : shown.indexOf(line)
+    if (row < 0) return
+    want.current = null
+    const y = row * ROW
+    if (!match) el.scrollTop = Math.max(0, y - 2 * ROW)
+    else if (y < el.scrollTop || y > el.scrollTop + el.clientHeight - 2 * ROW) el.scrollTop = Math.max(0, y - el.clientHeight / 2)
+    setTop(el.scrollTop)
+  }, [asked, shown])
   useEffect(() => {
     box.current?.querySelector('mark[data-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [current, top])
+  }, [current, top, shown])
 
-  const from = Math.max(0, Math.floor(top / ROW) - OVERSCAN)
+  const from = Math.max(0, Math.min(Math.floor(top / ROW) - OVERSCAN, shown.length - 1))
   const rows = height ? Math.ceil(height / ROW) + 2 * OVERSCAN : UNMEASURED_ROWS
-  const to = Math.min(view.lines.length, from + rows)
+  const to = Math.min(shown.length, from + rows)
   const digits = String(view.first + view.lines.length).length
+  const toggle = (line: number) => setFolded(now => {
+    const next = new Set(now)
+    if (!next.delete(line)) next.add(line)
+    return next
+  })
 
   return (
     <div ref={box} tabIndex={0} role="region" aria-label="Spec source" onScroll={e => setTop(e.currentTarget.scrollTop)} className="flex-1 min-h-0 overflow-auto border-t border-[var(--color-border)] py-1 font-mono text-caption focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--color-accent)]">
-      <div style={{ height: view.lines.length * ROW, position: 'relative' }} className="min-w-full w-max">
+      <div style={{ height: shown.length * ROW, position: 'relative' }} className="min-w-full w-max">
         <div style={{ position: 'absolute', top: from * ROW, left: 0 }} className="min-w-full">
-          {view.lines.slice(from, to).map((text, i) => {
-            const n = view.first + from + i
+          {shown.slice(from, to).map(at => {
+            const text = view.lines[at]
+            const n = view.first + at
+            const isFolded = folded.has(at)
             const marked = n >= mark[0] && n <= mark[1]
             const ref = view.refs.find(r => r.line === n)
             return (
               <div key={n} data-line={n} data-marked={marked || undefined} style={{ height: ROW, lineHeight: `${ROW}px` }} className={cn('flex whitespace-pre border-l-2 pr-4', marked ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/15' : 'border-transparent')}>
-                <span aria-hidden className="select-none shrink-0 pr-3 pl-2 text-right text-[var(--color-muted-foreground)]" style={{ minWidth: `${digits + 3}ch` }}>{n}</span>
-                <LineText text={text} spans={prose.has(from + i) ? [] : specSpans(text, methods.get(n))} reference={ref} matches={byLine.get(from + i)} current={current} onRef={onRef} />
+                <span aria-hidden className="select-none shrink-0 pr-1 pl-2 text-right text-[var(--color-muted-foreground)]" style={{ minWidth: `${digits + 3}ch` }}>{n}</span>
+                {ranges.has(at)
+                  ? <button type="button" onClick={() => toggle(at)} aria-expanded={!isFolded} aria-label={`${isFolded ? 'Unfold' : 'Fold'} line ${n}`} className="mr-1 flex w-4 shrink-0 select-none items-center justify-center text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">{isFolded ? <ChevronRight size={12} aria-hidden /> : <ChevronDown size={12} aria-hidden />}</button>
+                  : <span className="mr-1 w-4 shrink-0" />}
+                <LineText text={text} spans={prose.has(at) ? [] : specSpans(text, methods.get(n))} reference={ref} matches={byLine.get(at)} current={current} onRef={onRef} />
+                {isFolded && <button type="button" onClick={() => toggle(at)} aria-label={`Show the lines folded at line ${n}`} className="ml-2 select-none text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">…</button>}
               </div>
             )
           })}
@@ -198,6 +223,15 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
   const [index, setIndex] = useState(0)
   const search = useRef<HTMLInputElement>(null)
   const lines = view?.lines
+  const ranges = useMemo(() => foldRanges(lines ?? []), [lines])
+  const [fold, setFold] = useState<{ of: SpecView | undefined; lines: Set<number> }>({ of: undefined, lines: new Set() })
+  // what was folded belongs to the text it was folded in
+  const folded = fold.of === view ? fold.lines : new Set<number>()
+  const setFolded = useCallback((next: (now: Set<number>) => Set<number>) => setFold(f => {
+    const now = f.of === view ? f.lines : new Set<number>()
+    const lines = next(now)
+    return lines === now ? f : { of: view, lines }
+  }), [view])
   const found = useMemo(() => findInLines(finding && lines ? lines : [], query, options), [finding, lines, query, options])
   const at = Math.min(index, Math.max(0, found.matches.length - 1))
   const current = found.matches[at]
@@ -304,9 +338,15 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
         />
       )}
       {view && view.operations.length > 0 && <Operations key={view.name} view={view} onPick={jump} />}
+      {view && view.operations.length > 0 && !structured && (
+        <div className="shrink-0 flex gap-2 px-3 pb-2">
+          <button type="button" onClick={() => { setFolded(() => outline(ranges, view.operations.map(o => o.line - view.first))); setGoTo(g => ({ line: 0, id: g.id + 1 })) }} className={foldCls}>Outline</button>
+          <button type="button" onClick={() => setFolded(() => new Set())} disabled={folded.size === 0} className={foldCls}>Unfold all</button>
+        </div>
+      )}
       {view && (structured
         ? <SpecStructure key={`${load.id} ${stack.length}`} sections={view.sections!} />
-        : <SourceLines view={view} mark={mark} goTo={goTo} onRef={follow} matches={found.matches} current={current} />)}
+        : <SourceLines view={view} mark={mark} goTo={goTo} onRef={follow} matches={found.matches} current={current} ranges={ranges} folded={folded} setFolded={setFolded} />)}
     </div>
   )
 }
