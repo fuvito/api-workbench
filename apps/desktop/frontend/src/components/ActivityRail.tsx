@@ -3,7 +3,7 @@ import { FolderOpen, Play, BarChart2, Settings, HelpCircle, ChevronsRight, Chevr
 import { cn } from '@/lib/utils'
 
 import type { RailIcon } from '@/lib/railIcons'
-import { PURPOSE } from '@/lib/purposes'
+import { HEADING } from '@/lib/purposes'
 import { sectionCaptionCls } from '@/lib/styles'
 
 export type RailTab = RailIcon
@@ -107,8 +107,8 @@ function MoreEntry({ items: entries, activeTab, expanded, onOpen }: {
         >
           {entries.map(({ tab, icon: ItemIcon, label: itemLabel }, i) => (
             <Fragment key={tab}>
-            {PURPOSE[tab] && PURPOSE[tab] !== PURPOSE[entries[i - 1]?.tab] && <p role="presentation" className={cn(sectionCaptionCls, 'px-3 pt-2 pb-1')}>{PURPOSE[tab]}</p>}
-            {!PURPOSE[tab] && PURPOSE[entries[i - 1]?.tab] && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
+            {HEADING[tab] && HEADING[tab] !== HEADING[entries[i - 1]?.tab] && <p role="presentation" className={cn(sectionCaptionCls, 'px-3 pt-2 pb-1')}>{HEADING[tab]}</p>}
+            {!HEADING[tab] && HEADING[entries[i - 1]?.tab] && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
               type="button"
               role="menuitem"
@@ -194,10 +194,10 @@ export function ActivityRail({
           return (
             <Fragment key={tab}>
             {i > 0 && bar[i - 1].group !== group && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
-            {expanded && PURPOSE[tab] && PURPOSE[tab] !== PURPOSE[bar[i - 1]?.tab] && <p className={cn(sectionCaptionCls, 'px-3 pt-1 pb-0.5 whitespace-nowrap')}>{PURPOSE[tab]}</p>}
+            {expanded && HEADING[tab] && HEADING[tab] !== HEADING[bar[i - 1]?.tab] && <p className={cn(sectionCaptionCls, 'px-3 pt-1 pb-0.5 whitespace-nowrap')}>{HEADING[tab]}</p>}
             <button
               type="button"
-              title={expanded ? undefined : PURPOSE[tab] ? `${PURPOSE[tab]}: ${label}` : label}
+              title={expanded ? undefined : HEADING[tab] ? `${HEADING[tab]}: ${label}` : label}
               aria-label={label}
               aria-current={active ? 'page' : undefined}
               onClick={() => onTabClick(tab)}

@@ -319,9 +319,9 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
       </div>
       {load.about && <p className="shrink-0 truncate px-3 pb-2 text-caption" title={load.about}>{load.about}</p>}
       {!!view?.sections?.length && (
-        <div role="tablist" aria-label="View of the spec" className="shrink-0 flex gap-1 px-3 pb-2">
+        <div role="tablist" aria-label="View of the spec" className="shrink-0 self-start mx-3 mb-2 inline-flex overflow-hidden rounded border border-[var(--color-button-border)]">
           {(['source', 'structured'] as const).map(t => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === 'structured') setFinding(false) }} className={cn('rounded px-2 py-0.5 text-xs', tab === t ? 'bg-[var(--color-muted)] font-semibold' : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]')}>
+            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === 'structured') setFinding(false) }} className={cn('px-4 py-1 text-xs transition-colors', tab === t ? 'bg-[var(--color-muted)] font-semibold ring-2 ring-inset ring-[var(--color-accent)]' : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]')}>
               {t === 'structured' ? 'Structured' : 'Source'}
             </button>
           ))}

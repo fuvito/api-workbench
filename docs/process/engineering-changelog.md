@@ -2918,3 +2918,7 @@ New Workspace and Start from a Spec ask for a name (also the folder), a location
 The workspace name under the Workspace entry of the left bar is removed (owner). The status bar keeps it, and the menu bar still shows it while the left bar is collapsed.
 
 **Purposes named, same day.** Contract Validation and Spec Conformance are headings on the left bar and in More, the tooltip of the collapsed bar, and a caption over the titles of Scenarios, Conformance and Coverage (owner). Page names are unchanged; Coverage is under Spec Conformance because it counts only what has a spec.
+
+**Spec Review, same day.** Spec Report and Agent Readiness are headed **Spec Review** (owner asked for a title): both only read a spec. It is a grouping, not a third purpose.
+
+The spec panel’s **Source** and **Structured** tabs are a boxed switch with the chosen one outlined, like “Where is the spec?” (owner).

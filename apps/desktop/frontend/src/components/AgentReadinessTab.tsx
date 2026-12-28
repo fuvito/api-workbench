@@ -1,6 +1,7 @@
 import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
+import { HEADING } from '@/lib/purposes'
 import { PageHeader } from '@/components/PageHeader'
 import { getAgentReadiness, exportAgentReadiness, saveContentToFile } from '@/lib/bridge'
 import type { AgentGroup, AgentReadiness, SpecSource } from '@/lib/bridge'
@@ -76,7 +77,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
   return (
     <div data-testid="agent-readiness-page" className="flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2">
-        <PageHeader title={<>Check a spec for AI agents <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
+        <PageHeader purpose={HEADING.agentreadiness} title={<>Check a spec for AI agents <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-6 text-xs">
