@@ -18,10 +18,12 @@ export async function gotoApp(page: Page) {
 }
 
 /**
- * Open a tool page (Spec Report, Agent Readiness, CLI Command Builder) from the left bar. The tools
- * are in the More menu unless the user put them on the bar, so the way to a tool is: More, then the item.
+ * Open Spec Report, Agent Readiness or the CLI Command Builder from the left bar: from the bar
+ * itself when it is there, otherwise from the More menu.
  */
 export async function openTool(page: Page, name: 'Spec Report' | 'Agent Readiness' | 'CLI Command Builder') {
+  const onBar = page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name })
+  if (name !== 'CLI Command Builder') { await onBar.click(); return }
   await page.getByRole('button', { name: /^More pages/ }).click()
   await page.getByRole('menuitem', { name }).click()
 }

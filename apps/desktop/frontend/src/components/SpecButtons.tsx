@@ -20,12 +20,16 @@ export function ViewSpecButton({ load, disabled, overDialog, className }: { load
   )
 }
 
+// a finding's own actions look like buttons, so they are not taken for references in the text
+const actionCls = 'shrink-0 whitespace-nowrap rounded border border-[var(--color-button-border)] px-2 py-0.5 text-caption hover:bg-[var(--color-muted)]'
+const linkCls = 'text-caption underline text-[var(--color-accent-text)] hover:opacity-80'
+
 /** Opens the part of the spec a message is about. */
-export function ViewInSpecLink({ load, label, about, advice, className }: { load: () => Promise<SpecView>; label?: string; about?: string; advice?: Advice; className?: string }) {
+export function ViewInSpecLink({ load, label, about, advice, button, className }: { load: () => Promise<SpecView>; label?: string; about?: string; advice?: Advice; button?: boolean; className?: string }) {
   const panel = useSpecPanel()
   if (!panel) return null
   return (
-    <button type="button" aria-label={label} onClick={() => panel.show(load, { about, advice })} className={cn('text-caption underline text-[var(--color-accent-text)] hover:opacity-80', className)}>
+    <button type="button" aria-label={label} onClick={() => panel.show(load, { about, advice })} className={cn(button ? actionCls : linkCls, className)}>
       View in spec
     </button>
   )
@@ -36,7 +40,7 @@ export function HowToFixLink({ advice, load, label, className }: { advice: Advic
   const panel = useSpecPanel()
   if (!panel) return null
   return (
-    <button type="button" aria-label={label} onClick={() => panel.advise(advice, load)} className={cn('text-caption underline text-[var(--color-accent-text)] hover:opacity-80', className)}>
+    <button type="button" aria-label={label} onClick={() => panel.advise(advice, load)} className={cn(actionCls, className)}>
       How to fix
     </button>
   )

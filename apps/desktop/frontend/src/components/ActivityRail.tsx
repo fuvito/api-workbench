@@ -14,7 +14,7 @@ type NavItem = {
   label: string
   // items of one group sit together; a line separates the groups
   group: number
-  // on the bar only when the user put it there (Settings, Left bar)
+  // on the bar only when the user put it there (Settings, Left bar); the others unless taken off
   tool?: boolean
 }
 
@@ -25,9 +25,9 @@ const NAV_ITEMS: NavItem[] = [
   // beside Scenarios: the two purposes are equal, and Coverage shows what their runs covered
   { tab: 'conformance', icon: ShieldCheck, label: 'Conformance', group: 2 },
   { tab: 'coverage',  icon: BarChart2,  label: 'Coverage', group: 2 },
-  // the tools help with a purpose and are not one of the two purposes
-  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', group: 3, tool: true },
-  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', group: 3, tool: true },
+  // the reports on a spec document are not one of the two purposes
+  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', group: 3 },
+  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', group: 3 },
   { tab: 'cli', icon: Terminal, label: 'CLI Command Builder', group: 3, tool: true },
 ]
 

@@ -157,10 +157,10 @@ describe('SettingsPanel Dev server ports', () => {
   describe('Show on the left bar', () => {
     const setupLeft = (...args: Parameters<typeof setup>) => { const h = setup(...args); showGroup('Left bar'); return h }
     const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement
-    const main = ['Requests', 'Scenarios', 'Conformance', 'Coverage']
-    const tools = ['Spec Report', 'Agent Readiness', 'CLI Command Builder']
+    const main = ['Requests', 'Scenarios', 'Conformance', 'Coverage', 'Spec Report', 'Agent Readiness']
+    const tools = ['CLI Command Builder']
 
-    it('has one box for each section, the tools not ticked by default, and says where the rest is', () => {
+    it('has one box for each section, only the CLI builder not ticked by default, and says where the rest is', () => {
       setupLeft()
       for (const name of main) expect(box(name).checked).toBe(true)
       for (const name of tools) expect(box(name).checked).toBe(false)

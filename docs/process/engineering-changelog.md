@@ -2924,3 +2924,5 @@ The workspace name under the Workspace entry of the left bar is removed (owner).
 The spec panel’s **Source** and **Structured** tabs are a boxed switch with the chosen one outlined, like “Where is the spec?” (owner).
 
 **How to fix, same day.** Each finding of Spec Report and Agent Readiness has **How to fix**, shown in the spec panel in turn with the spec (owner). The why and fix texts moved there from the groups of the list; downloaded reports are unchanged. No new advice was written: before-and-after spec examples per check are not done.
+
+**Nothing important hidden (B-241), same day.** Spec Report and Agent Readiness are on the left bar by default (only the CLI Command Builder starts in More), and a finding’s **View in spec** and **How to fix** are bordered buttons at the right of its row (owner). Left as they are: Outline only under View spec, the folding arrows, and the collapsed bar without headings. View in spec elsewhere (Conformance, Coverage, scenario results) is still a text link.

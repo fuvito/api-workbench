@@ -118,11 +118,15 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                       const load = place ? () => viewReportSpec(place) : undefined
                       const advice = { check: g.check, title: g.title, what: i.what, why: g.why, fix: g.fix || i.fix, line: i.line }
                       return (
-                        <li key={k} className="break-words">
-                          {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
-                          {i.what}
-                          {load && <ViewInSpecLink label={`View in spec: ${i.what}`} advice={advice} load={load} className="ml-2" />}
-                          <HowToFixLink label={`How to fix: ${i.what}`} advice={advice} load={load} className="ml-2" />
+                        <li key={k} className="flex flex-wrap items-start gap-2">
+                          <span className="flex-1 min-w-[12rem] break-words">
+                            {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
+                            {i.what}
+                          </span>
+                          <span className="ml-auto flex gap-2">
+                            {load && <ViewInSpecLink button label={`View in spec: ${i.what}`} advice={advice} load={load} />}
+                            <HowToFixLink label={`How to fix: ${i.what}`} advice={advice} load={load} />
+                          </span>
                         </li>
                       )
                     })}

@@ -29,15 +29,15 @@ const LEFT_BAR_SECTIONS = [
   { id: 'cli', label: 'CLI Command Builder' },
 ]
 
-// The tools are on the bar only when pinned; the other sections are on it unless hidden.
-const TOOL_IDS = ['specreport', 'agentreadiness', 'cli']
+// The CLI Command Builder is on the bar only when pinned; the other sections are on it unless hidden.
+const TOOL_IDS = ['cli']
 
 // Buttons that only tick the boxes above: they are not modes.
 const LEFT_BAR_PRESETS = [
   { label: 'Default', hide: [] as string[] },
-  { label: 'Requests only', hide: ['scenarios', 'conformance', 'coverage'] },
-  { label: 'Contract Validation', hide: ['conformance'] },
-  { label: 'Spec Conformance', hide: ['scenarios'] },
+  { label: 'Requests only', hide: ['scenarios', 'conformance', 'coverage', 'specreport', 'agentreadiness'] },
+  { label: 'Contract Validation', hide: ['conformance', 'specreport', 'agentreadiness'] },
+  { label: 'Spec Conformance', hide: ['scenarios', 'specreport', 'agentreadiness'] },
 ]
 
 export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview, draft, onDraft }: SettingsPanelProps) {

@@ -164,12 +164,16 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
                     const load = i.operation.includes(' /') ? () => viewAgentSpec(parseOp(i.operation)) : undefined
                     const advice = { check: g.check, title: g.title, what: i.operation, evidence: i.evidence, why: g.why, fix: g.fix, line: i.line, heuristic: g.heuristic }
                     return (
-                      <li key={k} className="break-words">
-                        {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
-                        <span className="font-mono">{i.operation}</span>
-                        {load && <ViewInSpecLink label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} advice={advice} load={load} className="ml-2" />}
-                        <HowToFixLink label={`How to fix: ${i.operation}, ${g.title}`} advice={advice} load={load} className="ml-2" />
-                        <span className="block text-[var(--color-muted-foreground)]">{i.evidence}</span>
+                      <li key={k} className="flex flex-wrap items-start gap-2">
+                        <span className="flex-1 min-w-[12rem] break-words">
+                          {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
+                          <span className="font-mono">{i.operation}</span>
+                          <span className="block text-[var(--color-muted-foreground)]">{i.evidence}</span>
+                        </span>
+                        <span className="ml-auto flex gap-2">
+                          {load && <ViewInSpecLink button label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} advice={advice} load={load} />}
+                          <HowToFixLink label={`How to fix: ${i.operation}, ${g.title}`} advice={advice} load={load} />
+                        </span>
                       </li>
                     )
                   })}
