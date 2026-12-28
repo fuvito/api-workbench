@@ -2937,6 +2937,9 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - Changed, in the app: the spec panel opens as **Source**, with colours, folding and an **Outline** of paths and methods
 - New, in the app: **How to fix** on each Spec Report and Agent Readiness finding says what was found, why it matters and what to do, in the spec panel. **View in spec** and **How to fix** are buttons
 - Changed, in the app: the Workspace page is in two even columns, and the workspace name is no longer under **Workspace** on the left bar
+- New: **Start from a spec** asks for the values the spec does not give, after **Preview**, so more operations get a smoke step. A credential is read from an environment variable and never typed. `clrsig init --smoke` takes the same values with `--var`
+- New, in the app: **How to fix** has **Copy for the provider**, a short message about the finding for whoever owns the API
+- Fixed, in the app: **About > Legal** shows each third-party link whole, and it opens the page
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
 
