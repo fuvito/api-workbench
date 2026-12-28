@@ -2926,3 +2926,16 @@ The spec panel’s **Source** and **Structured** tabs are a boxed switch with th
 **How to fix, same day.** Each finding of Spec Report and Agent Readiness has **How to fix**, shown in the spec panel in turn with the spec (owner). The why and fix texts moved there from the groups of the list; downloaded reports are unchanged. No new advice was written: before-and-after spec examples per check are not done.
 
 **Nothing important hidden (B-241), same day.** Spec Report and Agent Readiness are on the left bar by default (only the CLI Command Builder starts in More), and a finding’s **View in spec** and **How to fix** are bordered buttons at the right of its row (owner). Left as they are: Outline only under View spec, the folding arrows, and the collapsed bar without headings. View in spec elsewhere (Conformance, Coverage, scenario results) is still a text link.
+
+## 2026-12-28: draft release note for 0.33.0 (B-242)
+
+For `apps/desktop/wails/help/changelog.md` when the version is set; its first entry is the version the app reports, so it does not go there before.
+
+- Changed, in the app: **New Workspace** asks for a name, a location and an optional description, and makes the folder. It no longer adopts a folder that has files in it; use **Open Workspace** for that. **Start from a spec** asks for the same three
+- New: a workspace can have a description, shown on the Workspace page and in the recent list. It is `description:` in `clrsig.yaml`. **`clrsig` 0.32.0 and earlier refuse a project file that has it**
+- Changed, in the app: the left bar names **Contract Validation**, **Spec Conformance** and **Spec Review** over their pages. **Spec Report** and **Agent Readiness** are on the bar. **Tools** is now **More**, and any page but Workspace can be moved into it in Settings (Left bar); no page can be removed altogether
+- Changed, in the app: the spec panel opens as **Source**, with colours, folding and an **Outline** of paths and methods
+- New, in the app: **How to fix** on each Spec Report and Agent Readiness finding says what was found, why it matters and what to do, in the spec panel. **View in spec** and **How to fix** are buttons
+- Changed, in the app: the Workspace page is in two even columns, and the workspace name is no longer under **Workspace** on the left bar
+- Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
+- Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
