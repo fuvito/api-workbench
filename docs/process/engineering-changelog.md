@@ -2953,3 +2953,5 @@ The left bar was still 208px on Linux (CI): its headings are wider in Linux font
 `startspec.Options.Values` writes values the user gave into the new `environments/local.yaml`, so more GET and HEAD operations get a smoke step. A credential is accepted only as `${NAME}`, unknown names and values with control characters or `{{` are refused, and nothing is accepted when the folder already has a local environment. Fields in the dialog; `--var` on `clrsig init --smoke` (surface snapshot updated: an addition). No file format change. Steps 2 (try before keeping) and 3 (list to detail) are not built.
 
 About > Legal (B-239): each dependency's address was cut off. It is now the short name as a link that opens the page, with the full address as its tooltip; the dialog is 600px. Guarded by AboutDialog.test and about.spec.
+
+How to fix has **Copy for the provider** (B-243, part): the finding as a plain message for whoever owns the API, built in FixPanel from the same texts the panel shows. Guarded by FixPanel.test and spec-panel.spec. Not done: a text per rule saying what a finding means for calling code.

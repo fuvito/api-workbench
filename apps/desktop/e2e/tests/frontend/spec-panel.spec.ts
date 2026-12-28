@@ -186,6 +186,7 @@ test('How to fix and the spec take turns in one panel', async ({ page }) => {
 
   const panel = page.getByTestId('spec-panel')
   await expect(panel.getByRole('region', { name: 'How to fix it' })).toContainText('Add one.')
+  await expect(panel.getByRole('button', { name: 'Copy for the provider' })).toBeInViewport()
   await expect(panel.getByRole('region', { name: 'Spec source' })).toHaveCount(0)
   await page.screenshot({ path: 'test-results/how-to-fix.png' })
   await panel.getByRole('button', { name: 'View in spec' }).click()
