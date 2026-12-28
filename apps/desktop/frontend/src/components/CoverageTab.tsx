@@ -84,7 +84,7 @@ function OpRow({ op, specFile, lastResult }: {
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
         <span className="min-w-0 truncate font-mono text-[var(--color-foreground)]" title={path}>{path}</span>
         {/* a spec at an address is not fetched again to show one operation */}
-        {!/^https?:\/\//.test(specFile) && <ViewInSpecLink label={`View in spec: ${op}`} load={() => viewCoverageSpec(specFile, { method, path })} className="shrink-0 whitespace-nowrap" />}
+        <ViewInSpecLink label={`View in spec: ${op}`} load={() => viewCoverageSpec(specFile, { method, path })} className="shrink-0 whitespace-nowrap" />
       </span>
       <span className="w-24 shrink-0 text-right">
         {lastResult

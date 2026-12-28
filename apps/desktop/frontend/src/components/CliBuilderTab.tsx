@@ -6,8 +6,10 @@ import { buttonCls, inputCls, sectionCaptionCls } from '@/lib/styles'
 import { splitHelp } from '@/lib/helpText'
 import { groupBySection } from '@/lib/cliSections'
 import {
-  getCliCatalog, getCliContext, getCliNotes, buildCliCommand, pickCliFile, pickCliFolder,
+  getCliCatalog, getCliContext, getCliNotes, buildCliCommand, pickCliFile, pickCliFolder, viewCliSpec,
 } from '@/lib/bridge'
+import { ViewSpecButton } from '@/components/SpecButtons'
+import { useMainSpec } from '@/lib/mainSpec'
 import type {
   CliCommand, CliNote, CliInput, CliContext, CliBuildOutput, CliMessage, CliShell, CliFile, CliSuggestion,
 } from '@/lib/bridge'
@@ -63,10 +65,12 @@ type FieldProps = {
   suggestion?: CliSuggestion
   runFrom: string
   note?: string
+  /** The workspace's main spec, "" when it has none */
+  mainSpec: string
   onChange: (v: string) => void
 }
 
-function Field({ input, value, files, messages, suggestion, runFrom, note, onChange }: FieldProps) {
+function Field({ input, value, files, messages, suggestion, runFrom, note, mainSpec, onChange }: FieldProps) {
   const id = `cli-${input.name}`
   const help = splitHelp(input.help)
   const isPath = input.kind === 'file' || input.kind === 'fileOrURL' || input.kind === 'dir' || input.kind === 'path'
@@ -174,6 +178,14 @@ function Field({ input, value, files, messages, suggestion, runFrom, note, onCha
         </label>
       )}
       {control}
+      {input.role === 'spec' && (
+        <div className="flex flex-wrap gap-2">
+          <ViewSpecButton load={() => viewCliSpec(value, runFrom)} disabled={!value.trim()} />
+          {mainSpec && value !== mainSpec && (
+            <button type="button" onClick={() => onChange(mainSpec)} title={mainSpec} className="rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)]">Use the main spec</button>
+          )}
+        </div>
+      )}
       <details className="text-caption leading-snug text-[var(--color-muted-foreground)]">
         <summary aria-label="Help" title="Help" className="list-none [&::-webkit-details-marker]:hidden cursor-pointer w-fit hover:text-[var(--color-foreground)]">
           <CircleHelp size={13} aria-hidden />
@@ -263,6 +275,16 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
       if (input.role === 'workspace' && input.required && !values[input.name]) setValue(input.name, ctx.workspace)
     }
   }, [command, ctx?.workspace]) // eslint-disable-line react-hooks/exhaustive-deps
+  // a spec the command cannot do without starts as the main spec, once: a cleared box stays empty
+  const main = useMainSpec(ctx?.workspace)
+  const mainSpec = main?.spec && !main.missing ? main.spec : ''
+  const mainFilled = useRef('')
+  useEffect(() => {
+    if (!current || !mainSpec || mainFilled.current === command) return
+    mainFilled.current = command
+    const wanted = current.inputs.find(i => i.role === 'spec' && i.required && (i.name === 'spec' || i.name === 'spec-file'))
+    if (wanted) setValues(prev => (prev[wanted.name] ? prev : { ...prev, [wanted.name]: mainSpec }))
+  }, [command, current, mainSpec])
   const runningServer = runningServers?.[0] ?? null
   const hasServerBox = !!current?.inputs.some(i => i.name === 'base-url')
   useEffect(() => {
@@ -300,6 +322,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
     setChoosing(false)
     setValues({})
     filledKey.current = ''
+    mainFilled.current = ''
   }
 
   async function copy() {
@@ -341,6 +364,7 @@ export function CliBuilderTab({ preset, onCommandChange, runningServers }: Props
       input={input}
       value={values[input.name] ?? ''}
       files={filesFor(input.role, ctx)}
+      mainSpec={mainSpec}
       messages={forField(input.name)}
       suggestion={result?.suggestions.find(s => s.field === input.name)}
       runFrom={runFrom}

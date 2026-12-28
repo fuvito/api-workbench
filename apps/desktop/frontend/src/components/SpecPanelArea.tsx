@@ -53,6 +53,8 @@ export function SpecPanelArea({ resetKey, children }: { resetKey: string; childr
       if (e.key !== 'Escape') return
       // the open list of operations closes first
       if ((e.target as Element).closest?.('[data-spec-find][aria-expanded="true"]')) return
+      // and so does the search
+      if ((e.target as Element).closest?.('[data-spec-panel] [role="search"]')) return
       e.stopPropagation()
       close()
     }

@@ -129,8 +129,10 @@ describe('MenuBar', () => {
   it('opens the first menu on Alt and closes it on a second Alt', () => {
     render(<MenuBar menus={makeMenus().menus} />)
     fireEvent.keyDown(document, { key: 'Alt' })
+    fireEvent.keyUp(document, { key: 'Alt' })
     expect(screen.getByRole('menu', { name: 'File' })).toBeInTheDocument()
     fireEvent.keyDown(document, { key: 'Alt' })
+    fireEvent.keyUp(document, { key: 'Alt' })
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
@@ -162,6 +164,7 @@ describe('MenuBar', () => {
     const { menus, fns } = makeMenus()
     render(<MenuBar menus={menus} />)
     fireEvent.keyDown(document, { key: 'Alt' })
+    fireEvent.keyUp(document, { key: 'Alt' })
     expect(screen.getByRole('menuitem', { name: /^Open/ })).toHaveFocus()
     fireEvent.keyDown(document, { key: 'ArrowDown' })
     expect(screen.getByRole('menuitem', { name: 'Save' })).toHaveFocus()
@@ -177,6 +180,7 @@ describe('MenuBar', () => {
     const { menus, fns } = makeMenus()
     render(<MenuBar menus={menus} />)
     fireEvent.keyDown(document, { key: 'Alt' })
+    fireEvent.keyUp(document, { key: 'Alt' })
     fireEvent.keyDown(document, { key: ' ' })
     expect(fns.open).toHaveBeenCalledTimes(1)
   })
@@ -186,6 +190,7 @@ describe('MenuBar', () => {
     const disabled = (menus[0].items[3] as { onClick: () => void }).onClick
     render(<MenuBar menus={menus} />)
     fireEvent.keyDown(document, { key: 'Alt' })
+    fireEvent.keyUp(document, { key: 'Alt' })
     fireEvent.keyDown(document, { key: 'ArrowDown' })
     fireEvent.keyDown(document, { key: 'ArrowDown' })
     fireEvent.keyDown(document, { key: 'Enter' })

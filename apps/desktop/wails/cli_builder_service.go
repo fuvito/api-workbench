@@ -23,6 +23,8 @@ import (
 type CliBuilderService struct {
 	ws  *WorkspaceService
 	ctx context.Context
+	// picked is told each file chosen in this page's dialog, so that it can be shown
+	picked func(path string)
 }
 
 func NewCliBuilderService(ws *WorkspaceService) *CliBuilderService {
@@ -280,6 +282,9 @@ func (s *CliBuilderService) PickCliFile(title, current, runFrom string) string {
 	})
 	if err != nil {
 		return ""
+	}
+	if s.picked != nil {
+		s.picked(path)
 	}
 	return path
 }

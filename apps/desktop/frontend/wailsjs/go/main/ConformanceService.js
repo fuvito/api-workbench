@@ -62,6 +62,10 @@ export function ViewAgentSpec(arg1) {
   return window['go']['main']['ConformanceService']['ViewAgentSpec'](arg1);
 }
 
+export function ViewCliSpec(arg1, arg2) {
+  return window['go']['main']['ConformanceService']['ViewCliSpec'](arg1, arg2);
+}
+
 export function ViewCoverageSpec(arg1, arg2) {
   return window['go']['main']['ConformanceService']['ViewCoverageSpec'](arg1, arg2);
 }

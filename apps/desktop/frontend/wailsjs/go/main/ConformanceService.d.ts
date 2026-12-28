@@ -32,6 +32,8 @@ export function SpecReport(arg1:main.SpecSourceIO):Promise<main.SpecReportIO>;
 
 export function ViewAgentSpec(arg1:main.SpecPlaceIO):Promise<main.SpecViewIO>;
 
+export function ViewCliSpec(arg1:string,arg2:string):Promise<main.SpecViewIO>;
+
 export function ViewCoverageSpec(arg1:string,arg2:main.SpecPlaceIO):Promise<main.SpecViewIO>;
 
 export function ViewReportSpec(arg1:main.SpecPlaceIO):Promise<main.SpecViewIO>;

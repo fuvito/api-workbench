@@ -127,15 +127,22 @@ func (s *ConformanceService) PickSpecFile() PickedSpecIO {
 	if err != nil {
 		return PickedSpecIO{Error: err.Error()}
 	}
-	if path != "" {
-		s.mu.Lock()
-		defer s.mu.Unlock()
-		if s.picked == nil {
-			s.picked = map[string]bool{}
-		}
-		s.picked[path] = true
-	}
+	s.notePicked(path)
 	return PickedSpecIO{Path: path}
+}
+
+// notePicked remembers a file the user chose in a file dialog, which may then be read although it
+// is outside the workspace.
+func (s *ConformanceService) notePicked(path string) {
+	if path == "" {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.picked == nil {
+		s.picked = map[string]bool{}
+	}
+	s.picked[path] = true
 }
 
 func (s *ConformanceService) openSpecDialog() (string, error) {

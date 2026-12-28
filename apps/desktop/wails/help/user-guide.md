@@ -732,7 +732,9 @@ The **Spec panel** shows a spec inside the app, on the right. It is read-only.
 
 In **Structured**, open a referenced part with the arrow beside it. In **Source**, an underlined `$ref` can be selected to see what it refers to; **Back** returns. Drag the left edge of the panel to change its width. In a narrow window the panel lies over the page. **Esc** closes it.
 
-A failure shows the text of the spec that the run used. When that text is no longer held (the app was restarted since), the file is read again and the panel says the spec may have changed; a spec at an address is not fetched again, so run again to see it. Coverage offers no link for a spec at an address. If a spec cannot be read, **View spec** marks the line where reading stopped. References into other files are not followed.
+**Search** with **Ctrl+F** (or the magnifier) while the panel is open. All matches are marked and counted; **Enter** and **Shift+Enter** (or **F3**) go to the next and previous one. **Cc** matches case (Alt+C), **W** whole words (Alt+W) and **.\*** a regular expression (Alt+X). It searches what **Source** shows, so open **View spec** to search the whole file. **Esc** closes the search first.
+
+A failure shows the text of the spec that the run used. When that text is no longer held (the app was restarted since), the file is read again and the panel says the spec may have changed; a spec at an address is not fetched again, so run again to see it. On Coverage a spec at an address is read when you press the link, and the panel says so. If a spec cannot be read, **View spec** marks the line where reading stopped. References into other files are not followed.
 
 ## 10. CLI usage
 
@@ -741,6 +743,8 @@ This section is the short reference. For every command with examples, what you w
 The CLI uses the same Go execution engine as the desktop application. Build it once and use it in any terminal or CI pipeline — no behavioural differences between interactive testing and CI.
 
 ### The CLI Command Builder
+
+A field that takes a spec has **View spec** beside the **Workspace…** list and the browse button. With a [main spec](#the-main-spec-of-a-workspace), a command that cannot do without a spec starts with it, and the others offer **Use the main spec**.
 
 You do not have to assemble a command by hand. The **CLI Command Builder** is a screen in the desktop app that builds the command for you, checks it, and explains every part.
 

@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, Loader2, X } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, Loader2, Search, X } from 'lucide-react'
 import { viewSpecRef } from '@/lib/bridge'
 import type { SpecView } from '@/lib/bridge'
 import { methodClass, methodLabel } from '@/lib/methodColors'
 import { inputCls } from '@/lib/styles'
+import { findInLines } from '@/lib/findInLines'
+import type { FindOptions, Match } from '@/lib/findInLines'
+import { SpecFindBar } from './SpecFindBar'
 import { SpecStructure } from './SpecStructure'
 import { cn } from '@/lib/utils'
 
@@ -12,12 +15,45 @@ const OVERSCAN = 20
 // drawn when the height is not known yet, so the first lines are there before it is measured
 const UNMEASURED_ROWS = 80
 
+type Ref = { ref: string; target: number; line: number }
+
+// A line cut where a match or the reference starts or ends, so both can be shown on it.
+function LineText({ text, reference, matches, current, onRef }: {
+  text: string
+  reference?: Ref
+  matches?: Match[]
+  current?: Match
+  onRef: (ref: Ref) => void
+}) {
+  const refFrom = reference ? text.indexOf(reference.ref) : -1
+  const refTo = refFrom < 0 ? -1 : refFrom + reference!.ref.length
+  if (!matches && refFrom < 0) return <span>{text}</span>
+  const cuts = [...new Set([0, text.length, ...(matches ?? []).flatMap(m => [m.from, m.to]), ...(refFrom < 0 ? [] : [refFrom, refTo])])].sort((a, b) => a - b)
+  const piece = (from: number, to: number) => {
+    const match = matches?.find(m => from >= m.from && to <= m.to)
+    const part = text.slice(from, to)
+    if (!match) return <span key={from}>{part}</span>
+    return <mark key={from} data-current={match === current || undefined} className={cn('rounded-sm text-inherit', match === current ? 'bg-amber-400/70 outline outline-1 outline-amber-400' : 'bg-amber-400/30')}>{part}</mark>
+  }
+  const pieces = (from: number, to: number) => cuts.slice(0, -1).map((c, i) => c >= from && cuts[i + 1] <= to ? piece(c, cuts[i + 1]) : null)
+  if (refFrom < 0) return <span>{pieces(0, text.length)}</span>
+  return (
+    <span>
+      {pieces(0, refFrom)}
+      <button type="button" onClick={() => onRef(reference!)} title="Show what this refers to" className="underline text-[var(--color-accent-text)]">{pieces(refFrom, refTo)}</button>
+      {pieces(refTo, text.length)}
+    </span>
+  )
+}
+
 // The lines of a spec. Only those on screen are drawn, so a spec of any length scrolls.
-function SourceLines({ view, mark, goTo, onRef }: {
+function SourceLines({ view, mark, goTo, onRef, matches, current }: {
   view: SpecView
   mark: [number, number]
   goTo: { line: number; id: number }
-  onRef: (ref: { ref: string; target: number }) => void
+  onRef: (ref: Ref) => void
+  matches: Match[]
+  current?: Match
 }) {
   const box = useRef<HTMLDivElement>(null)
   const [top, setTop] = useState(0)
@@ -37,6 +73,26 @@ function SourceLines({ view, mark, goTo, onRef }: {
     setTop(at)
   }, [view, goTo])
 
+  const byLine = useMemo(() => {
+    const out = new Map<number, Match[]>()
+    for (const m of matches) out.set(m.line, [...(out.get(m.line) ?? []), m])
+    return out
+  }, [matches])
+
+  // the current match is brought into view, sideways too
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el || !current) return
+    const y = current.line * ROW
+    if (y < el.scrollTop || y > el.scrollTop + el.clientHeight - 2 * ROW) {
+      el.scrollTop = Math.max(0, y - el.clientHeight / 2)
+      setTop(el.scrollTop)
+    }
+  }, [current])
+  useEffect(() => {
+    box.current?.querySelector('mark[data-current]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [current, top])
+
   const from = Math.max(0, Math.floor(top / ROW) - OVERSCAN)
   const rows = height ? Math.ceil(height / ROW) + 2 * OVERSCAN : UNMEASURED_ROWS
   const to = Math.min(view.lines.length, from + rows)
@@ -50,13 +106,10 @@ function SourceLines({ view, mark, goTo, onRef }: {
             const n = view.first + from + i
             const marked = n >= mark[0] && n <= mark[1]
             const ref = view.refs.find(r => r.line === n)
-            const at = ref ? text.indexOf(ref.ref) : -1
             return (
               <div key={n} data-line={n} data-marked={marked || undefined} style={{ height: ROW, lineHeight: `${ROW}px` }} className={cn('flex whitespace-pre border-l-2 pr-4', marked ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/15' : 'border-transparent')}>
                 <span aria-hidden className="select-none shrink-0 pr-3 pl-2 text-right text-[var(--color-muted-foreground)]" style={{ minWidth: `${digits + 3}ch` }}>{n}</span>
-                {ref && at >= 0
-                  ? <span>{text.slice(0, at)}<button type="button" onClick={() => onRef(ref)} title="Show what this refers to" className="underline text-[var(--color-accent-text)]">{ref.ref}</button>{text.slice(at + ref.ref.length)}</span>
-                  : <span>{text}</span>}
+                <LineText text={text} reference={ref} matches={byLine.get(from + i)} current={current} onRef={onRef} />
               </div>
             )
           })}
@@ -126,7 +179,45 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
   const close = useRef<HTMLButtonElement>(null)
   const view = stack[stack.length - 1]
   const [tab, setTab] = useState<'structured' | 'source'>('structured')
-  const structured = tab === 'structured' && !!view?.sections?.length
+  const [finding, setFinding] = useState(false)
+  const [query, setQuery] = useState('')
+  const [options, setOptions] = useState<FindOptions>({ matchCase: false, words: false, regex: false })
+  const [index, setIndex] = useState(0)
+  const search = useRef<HTMLInputElement>(null)
+  const lines = view?.lines
+  const found = useMemo(() => findInLines(finding && lines ? lines : [], query, options), [finding, lines, query, options])
+  const at = Math.min(index, Math.max(0, found.matches.length - 1))
+  const current = found.matches[at]
+  const structured = !finding && tab === 'structured' && !!view?.sections?.length
+
+  const openSearch = useCallback(() => {
+    const selected = window.getSelection()?.toString() ?? ''
+    if (selected && !selected.includes('\n')) setQuery(selected)
+    setFinding(true)
+    setTab('source')
+    search.current?.focus()
+    search.current?.select()
+  }, [])
+  const move = (step: 1 | -1) => setIndex((at + step + found.matches.length) % (found.matches.length || 1))
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault()
+        e.stopPropagation()
+        openSearch()
+      } else if (e.key === 'F3' && finding) {
+        e.preventDefault()
+        move(e.shiftKey ? -1 : 1)
+      } else if (e.key === 'Escape' && finding && (e.target as Element).closest?.('[role="search"]')) {
+        e.stopPropagation()
+        setFinding(false)
+        close.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  })
 
   const present = useCallback((v: SpecView) => {
     setMark([v.markFrom, v.markTo])
@@ -138,6 +229,8 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
     setStack([])
     setError('')
     setTab('structured')
+    setFinding(false)
+    setQuery('')
     load.run()
       .then(v => { if (current) { if (v.error) setError(v.error); else { setStack([v]); present(v) } } })
       .catch(e => { if (current) setError(String(e)) })
@@ -174,13 +267,14 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
           <p className="truncate text-xs font-semibold" title={view?.name}>{view?.name ?? 'Spec'}</p>
           {view?.title && <p data-testid="spec-panel-title" className="break-all font-mono text-caption text-[var(--color-muted-foreground)]">{view.title} · line {view.first}{view.reformatted && ' (of the indented text)'}</p>}
         </div>
+        <button type="button" onClick={openSearch} disabled={!view} aria-label="Search in the spec" title="Search (Ctrl+F)" className="rounded p-1 hover:bg-[var(--color-muted)] disabled:opacity-40"><Search size={14} aria-hidden /></button>
         <button ref={close} type="button" onClick={onClose} aria-label="Close the spec" title="Close (Esc)" className="rounded p-1 hover:bg-[var(--color-muted)]"><X size={14} aria-hidden /></button>
       </div>
       {load.about && <p className="shrink-0 truncate px-3 pb-2 text-caption" title={load.about}>{load.about}</p>}
       {!!view?.sections?.length && (
         <div role="tablist" aria-label="View of the spec" className="shrink-0 flex gap-1 px-3 pb-2">
           {(['structured', 'source'] as const).map(t => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn('rounded px-2 py-0.5 text-xs', tab === t ? 'bg-[var(--color-muted)] font-semibold' : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]')}>
+            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === 'structured') setFinding(false) }} className={cn('rounded px-2 py-0.5 text-xs', tab === t ? 'bg-[var(--color-muted)] font-semibold' : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]')}>
               {t === 'structured' ? 'Structured' : 'Source'}
             </button>
           ))}
@@ -189,10 +283,17 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
       {view?.note && <p data-testid="spec-panel-note" className="shrink-0 px-3 pb-2 text-caption text-amber-400">{view.note}</p>}
       {error && <p role="alert" className="shrink-0 px-3 pb-2 text-xs text-red-400 break-words">{error}</p>}
       {!view && !error && <p className="flex items-center gap-2 px-3 text-xs text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
+      {finding && view && (
+        <SpecFindBar
+          inputRef={search} query={query} options={options} at={at} total={found.matches.length} more={found.more} bad={found.bad}
+          onQuery={q => { setQuery(q); setIndex(0) }} onOptions={o => { setOptions(o); setIndex(0) }} onMove={move}
+          onClose={() => { setFinding(false); close.current?.focus() }}
+        />
+      )}
       {view && view.operations.length > 0 && <Operations key={view.name} view={view} onPick={jump} />}
       {view && (structured
         ? <SpecStructure key={`${load.id} ${stack.length}`} sections={view.sections!} />
-        : <SourceLines view={view} mark={mark} goTo={goTo} onRef={follow} />)}
+        : <SourceLines view={view} mark={mark} goTo={goTo} onRef={follow} matches={found.matches} current={current} />)}
     </div>
   )
 }

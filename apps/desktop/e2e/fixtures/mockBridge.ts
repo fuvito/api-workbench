@@ -319,6 +319,7 @@ export function setupMockBridge() {
           return Promise.resolve(bridge['mainSpec'])
         },
         MainSpecForScenario: () => Promise.resolve('../specs/shop.yaml'),
+        ViewCliSpec: (value: string) => Promise.resolve({ name: value, title: '', lines: ['openapi: 3.0.3'], first: 1, markFrom: 0, markTo: 0, note: '', reformatted: false, refs: [], operations: [] }),
         InspectConformSpec: () => Promise.resolve({ title: 'Shop', version: '1', serverUrl: 'http://localhost:8120', reads: 3, writes: 2 }),
         RunConformance: (input: { baseUrl: string; allowWrites: boolean; confirmedRemote: boolean; negative: boolean; tags: string[] }) => {
           bridge['conformRuns'] = [...((bridge['conformRuns'] as unknown[]) ?? []), input]

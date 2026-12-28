@@ -59,6 +59,7 @@ func NewApp() *App {
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	a.cliBuilder.picked = a.conformance.notePicked
 	a.workspaceService.setContext(ctx)
 	a.requestService.setContext(ctx)
 	a.openapiService.setContext(ctx)

@@ -39,3 +39,19 @@ test('a spec file the list does not have can be chosen', async ({ page }) => {
   await page.getByRole('button', { name: 'Choose file…' }).click()
   await expect(page.locator('#conf-spec')).toHaveValue('/elsewhere/big.json')
 })
+
+test('the CLI Command Builder starts with the main spec and can show it', async ({ page }) => {
+  await gotoApp(page)
+  await page.getByRole('button', { name: 'Workspace', exact: true }).click()
+  const card = page.getByRole('region', { name: 'Main spec' })
+  await card.getByRole('button', { name: 'Set' }).click()
+  await card.getByLabel('Choose the main spec').selectOption('address:')
+  await card.getByLabel('Web address of the main spec').fill('https://example.com/openapi.yaml')
+  await card.getByRole('button', { name: 'Save' }).click()
+
+  await openTool(page, 'CLI Command Builder')
+  await page.getByRole('button', { name: /clrsig conform/ }).first().click()
+  await expect(page.locator('#cli-spec')).toHaveValue('https://example.com/openapi.yaml')
+  await page.getByRole('button', { name: 'View spec' }).click()
+  await expect(page.getByTestId('spec-panel')).toContainText('openapi: 3.0.3')
+})

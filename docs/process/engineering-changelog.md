@@ -2852,3 +2852,11 @@ A scenario compared every step with its spec by method and path, so a call to a 
 ## 2026-12-27: The scenario editor keeps validateSpec
 
 Saving a scenario in the app removed `validateSpec` from its steps: the editor never loaded it, so a step opted out of the spec check was checked again. It is now carried and written back. There is no control for it in the editor. Guarded by `TestLoadScenarioKeepsValidateSpec`, a vitest and a browser test.
+
+## 2026-12-27: Search in the Spec panel; spec view in the CLI Command Builder and on Coverage
+
+**Search** (Ctrl+F) in the Spec panel, after IntelliJ's find: match count, all matches marked, next and previous, match case, words, regex. It searches the lines the Source view holds. **CLI Command Builder:** spec fields have View spec; a required one starts with the main spec, the others offer it. **Coverage:** the View in spec link is there for a spec at an address too; it reads the address when pressed and says so.
+
+**Also fixed.** The menu bar opened as soon as Alt went down, so every Alt combination opened the File menu. It now opens when Alt is let go on its own.
+
+**What guards it.** `findInLines.test.ts`, `spec-panel.spec.ts`, `main-spec.spec.ts`, `cli_spec_view_test.go`, `MenuBar.test.tsx`. Not tried in the real app.

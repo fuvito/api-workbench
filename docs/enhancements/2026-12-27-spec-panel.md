@@ -98,7 +98,7 @@ A new core function takes the spec bytes and a location (operation, status or pa
 
 ### 4.5 Which text is shown
 
-The bytes the check used. The service keeps them in memory for the latest result of each page. For an older result, or after a restart, the file is read again and the panel says "The spec may have changed since this run." A **View in spec** link never fetches an address again just to show it.
+The bytes the check used. The service keeps them in memory for the latest result of each page. For an older result, or after a restart, the file is read again and the panel says "The spec may have changed since this run." A **View in spec** link on a result never fetches an address again just to show it. Coverage keeps no copy, so there the link reads the address when pressed and the panel says so.
 
 **View spec** reads what is in the field when it is clicked: the file as it is now, or the address, fetched then and only then. It is off while the field is empty.
 
@@ -113,7 +113,7 @@ The bytes the check used. The service keeps them in memory for the latest result
 
 1. **Panel and Source view:** findings on Conformance and Spec Report, and **View spec** wherever a spec is chosen. Done when a finding opens the right lines, highlighted; a whole spec of 50,000 lines opens and scrolls without stalling and the operation list jumps to the right line; the space rules hold at 900 and 1280 px; and the panel is usable with the keyboard in both themes.
 2. **Structured view, field highlight, and the other places** in 4.3. Done when a wrong field in a response highlights that field, and an uncertain one says it is uncertain.
-3. **Optional:** richer browsing of a whole spec, such as search in its text. Decide after using phases 1 and 2.
+3. **Search in the text** (built 2026-12-27): Ctrl+F, or the magnifier, with a match count, all matches marked, Enter and Shift+Enter (F3) to move, and match case, words and regex (Alt+C, Alt+W, Alt+X). It searches what the Source view holds: the whole spec after **View spec**, the lines shown otherwise.
 
 Each phase is useful and releasable by itself.
 
@@ -150,3 +150,4 @@ User guide and engineering changelog. Screenshots at release. `format-spec.md` i
 | 2026-12-27 | Proposal requested | Owner |
 | 2026-12-27 | Accepted, with D1 to D4 as recommended: a side panel; over the page on narrow windows; phase 1 can be released alone; built after the waiting UI changes are released | Owner |
 | 2026-12-27 | **View spec** for a whole spec (Source view and operation list) added to phase 1 | Owner |
+| 2026-12-27 | Search like IntelliJ's before the release; a View in spec link on Coverage for specs at an address too | Owner |

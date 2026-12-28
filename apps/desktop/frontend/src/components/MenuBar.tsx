@@ -37,17 +37,36 @@ export function MenuBar({ menus, trailing }: { menus: MenuDef[]; trailing?: Reac
     return () => document.removeEventListener('mousedown', onDown)
   }, [open, close])
 
+  // Alt opens the menu when it is let go without another key, so Alt+something is left to whoever it is for
+  const altAlone = useRef(false)
+  useEffect(() => {
+    function onKeyUp(e: KeyboardEvent) {
+      if (e.key !== 'Alt' || !altAlone.current) return
+      altAlone.current = false
+      e.preventDefault()
+      if (open !== null) {
+        close()
+      } else {
+        setOpen(menus[0].label)
+        setFocusedIdx(0)
+      }
+    }
+    const forget = () => { altAlone.current = false }
+    window.addEventListener('keyup', onKeyUp)
+    window.addEventListener('blur', forget)
+    window.addEventListener('mousedown', forget)
+    return () => {
+      window.removeEventListener('keyup', onKeyUp)
+      window.removeEventListener('blur', forget)
+      window.removeEventListener('mousedown', forget)
+    }
+  })
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      // Alt alone (no other modifier) opens/closes the menu bar
-      if (e.key === 'Alt' && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+      altAlone.current = e.key === 'Alt' && !e.ctrlKey && !e.shiftKey && !e.metaKey
+      if (altAlone.current) {
         e.preventDefault()
-        if (open !== null) {
-          close()
-        } else {
-          setOpen(menus[0].label)
-          setFocusedIdx(0)
-        }
         return
       }
 

@@ -186,10 +186,12 @@ func (s *ConformanceService) ViewResultSpec(scenarioPath, specFile string, place
 
 // ViewCoverageSpec shows an operation of the spec file that coverage is counted against.
 func (s *ConformanceService) ViewCoverageSpec(specFile string, place SpecPlaceIO) SpecViewIO {
+	note := ""
 	if isAddress(specFile) {
-		return SpecViewIO{Error: "a spec at an address is not fetched again to show one operation"}
+		// no copy is kept, so it is read when asked for, and the reader is told so
+		note = "Read from the address now. It may have changed since the runs."
 	}
-	return s.viewSpecFile("", specFile, place.place(), "")
+	return s.viewSpecFile("", specFile, place.place(), note)
 }
 
 func isAddress(spec string) bool {
@@ -211,6 +213,16 @@ func (s *ConformanceService) ViewSpecFields(ref string) []SpecFieldIO {
 	text := s.viewed
 	s.mu.Unlock()
 	return specFieldsIO(openapi.ViewFields(text.data, ref))
+}
+
+// ViewCliSpec shows the spec a command built by the CLI Command Builder would read: an address, or
+// a file named from the folder the command is run from.
+func (s *ConformanceService) ViewCliSpec(value, runFrom string) SpecViewIO {
+	value = strings.TrimSpace(value)
+	if value != "" && !isAddress(value) && !filepath.IsAbs(value) {
+		value = filepath.Join(runFrom, value)
+	}
+	return s.ViewSpec(SpecSourceIO{SpecPath: value})
 }
 
 // ViewSpec shows a whole spec, read under the rules of the Spec Report.
