@@ -292,6 +292,22 @@ Ideas kept so they are not lost. None is scheduled; revisit when a user asks or 
 | ☑ | B-224 | **A place of its own for the Spec report in the app:** today it is two small underlined links under the spec list on Check Conformance, and the owner could not find the one for another file or address. Give it a dedicated, visible section (its own page, or a clearly marked block). It is about the spec document, not about a running API. | Medium | Own page agreed | Owner, 2026-12-03, trying 0.28.4. Released in 0.28.5 as the **Spec Report** page ([proposal](../enhancements/2026-12-03-spec-report-page.md)). |
 | ☐ | B-190 | **First steps:** people, the owner included, get stuck on the Workspace page after opening a workspace. Put clear actions on it, move Check Conformance up in the left bar and show the bar’s names by default. [Proposal](../enhancements/2026-11-30-first-steps.md), accepted. **Phases 1 and 2 built 2026-11-30, released in 0.22.0**; phase 3, the new-user test, open. | M | Proposal | Owner 2026-11-30 *Backlog review 2026-12-25: phase 3 (the new-user test) is also the "before" measurement for the [calm interface proposal](../enhancements/2026-12-25-calm-interface.md): per screen the bands above the content, the visible controls and the text sizes, and a timed "what is the state, what would you do next?". Add that to the test script before running it.* |
 
+## Clarity and other users (raised 2026-12-28)
+
+The owner's rule for everything here and after it: **do not make me think.** Avoid complicated or hidden functionality.
+
+Unlike the rest of this file, **this table is in priority order** (proposed 2026-12-28; the owner can reorder). *0.33.0* is the release that will carry the work of 2026-12-28; *Later* is any release after it.
+
+| Done | ID | Item | Size | Needs | Source / notes |
+|---|---|---|---|---|---|
+| ☐ | B-241 | **0.33.0 · 1. Nothing important is hidden.** Go through the screens changed on 2026-12-28 and fix what a first-time user would not find. To check: **Spec Report**, **Agent Readiness** and the CLI builder are only in **More** by default; **View in spec** and **How to fix** are small underlined text; folding is a small arrow and **Outline** appears only under **View spec**; a collapsed left bar shows the purpose headings only in tooltips. Prefer a visible button with a plain label over an explanation. | S | Decision on each finding | Owner's rule, 2026-12-28. Candidates from memory of the changes; none checked with a user. |
+| ☐ | B-242 | **0.33.0 · 2. Ready to release.** Full local check and CI (today's pushes skipped CI); try the **Choose…** folder dialogs in the real app; redo the user guide screenshots; release note: New Workspace no longer adopts an existing folder, releases up to 0.32.0 refuse a project file with `description`, the left bar's **Tools** is now **More**. | S | None | Engineering changelog, 2026-12-28. Website, course and videos only when the owner asks. |
+| ☐ | B-243 | **Later · 3. Help for someone who cannot edit the spec.** **How to fix** assumes the spec is yours. For a vendor's spec, say what the finding means for code that calls the API, and add a labelled **Copy for the provider** button: finding, line and reason as a short message. | S | Decision on the wording | Using APIs is half of both purposes. 2026-12-28. |
+| ☐ | B-244 | **Later · 4. Watch a tester use it.** One or two people who have not seen the app: open a workspace, run a check, fix a finding. Note where they stop to think. | S | An owner-chosen person | Nobody outside the project uses the app yet, so the points above are guesses. |
+| ☐ | B-245 | **Later · 5. Before-and-after spec examples in How to fix,** written by hand for each check. | M | Decision | 2026-12-28. Worth it only if B-244 shows the text is not enough. |
+
+B-239 (third-party links in the About dialog) is also due in 0.33.0, after B-242.
+
 ## Done
 
 | Done | ID | Item | Notes |
