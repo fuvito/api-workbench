@@ -20,6 +20,7 @@ export const FIRST_TIP = 'purposes'
 
 const OFF = 'ui.tipsAtStart'
 const SEEN = 'ui.tipsSeen'
+const OPENED = 'ui.workspaceOpened'
 
 const read = (key: string): string | null => {
   try { return localStorage.getItem(key) } catch { return null }
@@ -33,6 +34,13 @@ export const tipsAtStart = () => read(OFF) !== 'false'
 export const setTipsAtStart = (on: boolean) => write(OFF, String(on))
 export const tipsSeen = () => read(SEEN) === 'true'
 export const markTipsSeen = () => write(SEEN, 'true')
+
+// The very first workspace opens without the tips: they would cover what a newcomer came to see.
+export function offerTips(): boolean {
+  const first = read(OPENED) !== 'true' && !tipsSeen()
+  write(OPENED, 'true')
+  return !first && tipsAtStart()
+}
 
 export function tipOrder(first: boolean, random: () => number = Math.random): Tip[] {
   const order = [...TIPS]

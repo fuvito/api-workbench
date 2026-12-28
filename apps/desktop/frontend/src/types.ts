@@ -17,6 +17,8 @@ export interface RunAllEntry {
   nothingChecked?: boolean
   durationMs: number
   error?: string
+  // the first failed step and why, when the scenario ran
+  reason?: string
 }
 
 export interface RunAllState {

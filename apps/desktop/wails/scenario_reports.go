@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/fuvito/api-workbench/packages/core/coverage"
+	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/reporting"
 	"github.com/fuvito/api-workbench/packages/core/scenario"
@@ -173,7 +174,7 @@ func loadSpecBytes(specRef, scenarioDir string) (data []byte, format string, err
 		}
 		resp, httpErr := http.DefaultClient.Do(req)
 		if httpErr != nil {
-			return nil, "", httpErr
+			return nil, "", executor.FetchError(specRef, httpErr)
 		}
 		defer resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {

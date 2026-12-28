@@ -50,7 +50,7 @@ function Needed({ result }: { result: SpecStartResult }) {
   const missing = result.needed.filter(v => !v.given)
   const variables = result.needed.filter(v => v.given && v.secret).map(v => v.envName)
   const set = variables.length > 0 && (
-    <p className="text-xs">Before a run, set the environment {variables.length === 1 ? 'variable' : 'variables'} <code>{variables.join(', ')}</code>.</p>
+    <p className="text-xs">Before a run, set the environment {variables.length === 1 ? 'variable' : 'variables'} <code>{variables.join(', ')}</code> on this computer, then close Clear Signal and start it again.</p>
   )
   if (missing.length === 0) return <>{set || <p className="text-xs">The requests need no further values.</p>}</>
   return (

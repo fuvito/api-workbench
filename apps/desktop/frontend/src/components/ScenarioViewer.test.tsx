@@ -555,8 +555,12 @@ describe('ScenarioViewer — running', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Run/ }))
     expect(await screen.findByText('Scenario could not start.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Setup' })).toHaveAttribute('aria-pressed', 'true')
-    // under the header and in the Setup result: the reason is there without a click
-    expect(screen.getAllByText(/variable "x" is bad/).length).toBeGreaterThan(1)
+    // the reason is there once, without a click; away from the Setup result it is under the header
+    expect(screen.getAllByText(/variable "x" is bad/)).toHaveLength(1)
+    fireEvent.click(within(list()).getAllByRole('option')[0])
+    expect(screen.getAllByText(/variable "x" is bad/)).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Details in Setup' }))
+    expect(screen.queryByRole('button', { name: 'Details in Setup' })).not.toBeInTheDocument()
   })
 
   it('offers the spec report beside a run that could not start, when the scenario names a spec', async () => {

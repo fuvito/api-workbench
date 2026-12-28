@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/fuvito/api-workbench/packages/core/executor"
 )
 
 // MaxSpecBytes is far above any published spec (GitHub’s is about 15 MB), and keeps a wrong file
@@ -56,7 +58,7 @@ func fetch(ctx context.Context, address string) (Source, error) {
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		return Source{}, fmt.Errorf("the spec could not be fetched: %w", err)
+		return Source{}, fmt.Errorf("the spec could not be fetched: %w", executor.FetchError(address, err))
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {

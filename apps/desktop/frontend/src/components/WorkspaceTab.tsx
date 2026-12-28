@@ -45,6 +45,14 @@ function count(n: number, noun: string): string {
   return `${n} ${noun}${n === 1 ? '' : 's'}`
 }
 
+// Scenarios spell a spec from their own folder; the page shows one path, seen from the workspace.
+function specLabel(spec: DashSpec, workspace: string): string {
+  if (!spec.path || spec.state === 'outside') return spec.ref
+  const path = spec.path.replace(/\\/g, '/')
+  const root = workspace.replace(/\\/g, '/').replace(/\/+$/, '') + '/'
+  return path.toLowerCase().startsWith(root.toLowerCase()) ? path.slice(root.length) : spec.ref
+}
+
 function baseName(p: string): string {
   const parts = p.replace(/\\/g, '/').split('/')
   const file = parts[parts.length - 1] ?? p
@@ -149,7 +157,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                   {overview.specs.map(sp => (
                     <li key={sp.path || sp.ref} className="px-4 py-3 text-xs flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono truncate flex-1" title={sp.ref}>{sp.ref}</span>
+                        <span className="font-mono truncate flex-1" title={sp.path || sp.ref}>{specLabel(sp, overview.path)}</span>
                         <span className={cn(badgeCls(sp.state === 'missing' ? 'bad' : sp.state === 'found' ? 'good' : 'neutral'), 'shrink-0')}>
                           {SPEC_STATE_LABEL[sp.state]}
                         </span>
@@ -226,10 +234,9 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
               )}
             </section>
 
+            {overview.projectFile?.found && (
             <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
               <h2 className={cn(sectionCaptionCls, 'mb-1')}>Project file</h2>
-              {overview.projectFile?.found ? (
-                <>
                   <p className="font-mono">{overview.projectFile.path ?? 'clrsig.yaml'}</p>
                   {overview.projectFile.error ? (
                     <p className="mt-1 text-amber-400">Cannot be used: see Needs attention.</p>
@@ -239,13 +246,8 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                       From a terminal in this folder, <code>clrsig conform</code> uses these values; <code>clrsig config show</code> lists them.
                     </p>
                   )}
-                </>
-              ) : (
-                <p className="text-[var(--color-muted-foreground)]">
-                  No <code>clrsig.yaml</code> here. <code data-testid="init-command">clrsig init</code> makes one.
-                </p>
-              )}
             </section>
+            )}
 
             <p className="text-label text-[var(--color-muted-foreground)]">Read {formatTime(overview.snapshotAt)}</p>
           </aside>

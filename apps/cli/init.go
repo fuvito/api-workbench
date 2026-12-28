@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/fuvito/api-workbench/packages/core/application"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/projectconfig"
 	"github.com/fuvito/api-workbench/packages/core/scaffold"
@@ -76,9 +76,8 @@ To get a GitHub workflow as well, run: clrsig init github-actions`,
 				return initFromSpec(cmd, folder, absFolder, specFlag, baseURL, dryRun, copySpec, values)
 			}
 			if baseURL != "" {
-				u, err := url.Parse(baseURL)
-				if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-					return fmt.Errorf("--base-url %q must be a full http or https address, for example http://localhost:8080", baseURL)
+				if err := application.CheckBaseURL("--base-url", baseURL); err != nil {
+					return err
 				}
 			}
 			specValue, parsed, err := specForProjectFile(specFlag, absFolder)

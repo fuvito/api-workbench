@@ -18,6 +18,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/conformance"
 	"github.com/fuvito/api-workbench/packages/core/domain"
+	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/history"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/redact"
@@ -105,6 +106,11 @@ needs and the ones nothing provides, and exits 0 once the spec has been read.`,
 			pathLimits, err := conformance.ParsePathLimits(timeLimits)
 			if err != nil {
 				return err
+			}
+			if baseURL != "" {
+				if err := application.CheckBaseURL("the base URL", baseURL); err != nil {
+					return err
+				}
 			}
 			failOn, err := checks.ParseFailOn(failOnFlag)
 			if err != nil {
@@ -418,7 +424,7 @@ func fetchSpecWith(src string, read func(kind, path string) ([]byte, error), cli
 	if strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://") {
 		resp, fetchErr := client.Get(src)
 		if fetchErr != nil {
-			return nil, "", fmt.Errorf("fetching spec: %w", fetchErr)
+			return nil, "", fmt.Errorf("fetching spec: %w", executor.FetchError(src, fetchErr))
 		}
 		defer resp.Body.Close()
 		if resp.StatusCode != http.StatusOK {

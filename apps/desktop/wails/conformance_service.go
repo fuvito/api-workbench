@@ -541,6 +541,9 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	if baseURL == "" {
 		return ConformRunOutputIO{Error: "enter a base URL: the spec declares no server"}
 	}
+	if err := application.CheckBaseURL("the base URL", baseURL); err != nil {
+		return ConformRunOutputIO{Error: "nothing was sent: " + err.Error()}
+	}
 	if !IsLocalBaseURL(baseURL) && !in.ConfirmedRemote {
 		return ConformRunOutputIO{Error: "confirm the base URL " + baseURL + " before running: it is not on this computer"}
 	}

@@ -125,6 +125,7 @@ describe('WorkspaceTab', () => {
     expect(specs).toHaveTextContent('found')
     expect(specs).toHaveTextContent('URL, not checked')
     expect(specs).toHaveTextContent('Covered 6, Not covered 4, Passing 5, Failing 1')
+    expect(within(specs).getByText('specs/api.yaml')).toBeInTheDocument()
     expect(specs).toHaveTextContent('no coverage recorded yet')
     fireEvent.click(within(specs).getByRole('button', { name: /Covered 6/ }))
     expect(handlers.onOpenContracts).toHaveBeenCalledWith('../specs/api.yaml')
@@ -215,16 +216,9 @@ describe('WorkspaceTab', () => {
 describe('WorkspaceTab project file card', () => {
   beforeEach(() => { vi.clearAllMocks() })
 
-  it('suggests clrsig init when the workspace has no project file', () => {
-    show({ ...base, projectFile: { found: false, keys: [] } })
-    const card = screen.getByTestId('project-file-card')
-    expect(card).toHaveTextContent('No clrsig.yaml here')
-    expect(screen.getByTestId('init-command')).toHaveTextContent('clrsig init')
-  })
-
-  it('says nothing about it when the snapshot has no project file information (older data)', () => {
-    show(base)
-    expect(screen.getByTestId('project-file-card')).toHaveTextContent('No clrsig.yaml here')
+  it.each([['no project file', { found: false, keys: [] }], ['older data', undefined]])('has no card with %s', (_, projectFile) => {
+    show({ ...base, projectFile })
+    expect(screen.queryByTestId('project-file-card')).not.toBeInTheDocument()
   })
 
   it('lists what a usable project file gives', () => {
@@ -233,7 +227,6 @@ describe('WorkspaceTab project file card', () => {
     expect(card).toHaveTextContent('clrsig.yaml')
     expect(card).toHaveTextContent('Gives: spec, baseUrl, conform.readOnly.')
     expect(card).toHaveTextContent('clrsig config show')
-    expect(card).not.toHaveTextContent('No clrsig.yaml here')
   })
 
   it('points to Needs attention when the file cannot be used, and offers to show it', () => {

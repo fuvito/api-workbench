@@ -2946,6 +2946,10 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - Fixed, in the app: a workspace made with **New Workspace** opens with its environment chosen, so its example request can be sent
 - Changed, in the app: Conformance counts operations as **Checked** and **Not checked**; Covered and Not covered are for Coverage only
 - Fixed, in the app: a failed assertion names the field or header it is about
+- New, in the app: **Run Results** shows under each failed scenario the first step that failed and why
+- Changed, in the app: the tips no longer cover the first workspace you ever open; the project file card shows only when there is one; a scenario's coverage is no longer red
+- Fixed: a spec address that does not answer is reported in plain words first
+- Changed, please check CI: `clrsig conform --base-url` without `http://` or `https://` is refused before anything is sent
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
 
@@ -2976,3 +2980,7 @@ How to fix has **Copy for the provider** (B-243, part): the finding as a plain m
 ## 2026-12-28: first-time user check, N-01 to N-04
 
 From `docs/reports/check-2026-12-28.md`. **N-01:** the scenario header kept its own environment choice after the shared picker was put beside Run, and the run used the hidden older one. `ScenarioViewer` now runs against the active environment only. Behaviour change: two scenario tabs can no longer have different environments. **N-02:** `CreateWorkspace` chooses `environments/local.yaml`, with the same helper as Start from a spec. **N-03:** labels on the Conformance page only; the JSON fields and reports are unchanged. **N-04:** `assertionText` puts the field, header or `status` before the message for the app; reports already print the assertion's name first and are unchanged. Guarded by ScenarioHeaderBar.test, ScenarioViewer.test, scenarios.spec (the environment a run gets), new_workspace_test, assertion_text_test and conformance.spec.
+
+## 2026-12-28: first-time user check, N-05 to N-12
+
+`firstFailure` gives a batch run's row its reason (explanation, error, assertion, then spec violation). `offerTips` remembers the first workspace in local storage. The Workspace page shows a spec's path from the workspace; the stored spelling, which keys coverage, is unchanged. `executor.FetchError` words the known causes of a failed download and keeps the original error in the chain; used wherever a spec is read from an address except Find a spec. `application.CheckBaseURL` is shared by `init`, `conform`, the MCP server and the Conformance page; an address with a `{{variable}}` is let through. Risk: a `baseUrl` without a scheme in `clrsig.yaml` now ends with exit 2; before, every request failed. Guarded by firstFailure.test, RunnerTab.test, WorkspaceTab.test, ScenarioViewer.test, App.test, tips.spec, fetch_error_test, base_url_test and conform_base_url_test.

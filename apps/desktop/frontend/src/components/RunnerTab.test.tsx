@@ -32,6 +32,11 @@ function state(over: Partial<RunAllState> = {}): RunAllState {
 }
 
 describe('RunnerTab', () => {
+  it('says under a failed scenario which step failed and why', () => {
+    render(<RunnerTab runAllState={state({ results: [{ path: '/b', name: 'login', passed: false, durationMs: 60, reason: 'Log in: status: expected "200"; got "500"' }] })} />)
+    expect(screen.getByRole('row', { name: /login/ })).toHaveTextContent('Log in: status: expected "200"; got "500"')
+  })
+
   it('shows an idle state and offers to run all', () => {
     const onRunAll = vi.fn()
     render(<RunnerTab runAllState={null} onRunAll={onRunAll} />)

@@ -3,15 +3,28 @@ import type { Page } from '@playwright/test'
 
 // The test double switches the tips off. Here the choice is removed before the first load only, so
 // that a reload shows what the app itself saved.
-async function asNewUser(page: Page) {
-  await page.addInitScript(() => {
+async function asNewUser(page: Page, first = false) {
+  await page.addInitScript(first => {
     if (sessionStorage.getItem('tips-test-started')) return
     sessionStorage.setItem('tips-test-started', 'yes')
-    localStorage.removeItem('ui.tipsAtStart')
-  })
+    // the test double would switch a missing choice off again on reload
+    if (first) localStorage.setItem('ui.tipsAtStart', 'true')
+    else localStorage.removeItem('ui.tipsAtStart')
+    if (!first) localStorage.setItem('ui.workspaceOpened', 'true')
+  }, first)
 }
 
 test.describe('Tips', () => {
+  test('do not cover the very first workspace', async ({ page }) => {
+    await asNewUser(page, true)
+    await gotoApp(page)
+    const dialog = page.getByRole('dialog', { name: 'Tips' })
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ui.workspaceOpened'))).toBe('true')
+    await expect(dialog).toHaveCount(0)
+    await page.reload()
+    await expect(dialog).toBeVisible()
+  })
+
   test('open at start with the two purposes, until switched off, and come back from Help', async ({ page }) => {
     await asNewUser(page)
     await gotoApp(page)

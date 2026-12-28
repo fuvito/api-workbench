@@ -15,7 +15,7 @@ import {SettingsSidebarPanel} from '@/components/SettingsSidebarPanel'
 import {HelpPanel} from '@/components/HelpPanel'
 import {SandboxPanel} from '@/components/SandboxPanel'
 import {TipsDialog} from '@/components/TipsDialog'
-import {tipsAtStart} from '@/lib/tips'
+import {offerTips} from '@/lib/tips'
 import type {HelpTab} from '@/components/HelpPanel'
 import {EnvironmentEditor} from '@/components/EnvironmentEditor'
 import {RequestEditor} from '@/components/RequestEditor'
@@ -289,11 +289,11 @@ export default function App() {
   const [showSandbox, setShowSandbox] = useState(false)
   const [showTips, setShowTips] = useState(false)
   const tipsOffered = useRef(false)
-  // Tips come when a workspace opens, once per run, not on the landing page. The user can switch them off.
+  // Tips come when a workspace opens, once per run, not on the landing page and not over the very first workspace. The user can switch them off.
   useEffect(() => {
     if (!workspace.workspacePath || tipsOffered.current) return
     tipsOffered.current = true
-    if (tipsAtStart()) setShowTips(true)
+    if (offerTips()) setShowTips(true)
   }, [workspace.workspacePath])
   // Local test projects are shown only when the Go side says this is a development run
   const [localProjects, setLocalProjects] = useState(false)

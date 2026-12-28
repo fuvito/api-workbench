@@ -436,8 +436,23 @@ describe('App — tips', () => {
     expect(dialog()).not.toBeInTheDocument()
   })
 
+  it('leaves the very first workspace uncovered, and shows them from the next start', async () => {
+    localStorage.removeItem('ui.tipsAtStart')
+    localStorage.removeItem('ui.workspaceOpened')
+    localStorage.removeItem('ui.tipsSeen')
+    primeBackend('/ws')
+    const first = render(<App />)
+    await screen.findByRole('navigation', { name: 'Activity' })
+    await waitFor(() => expect(localStorage.getItem('ui.workspaceOpened')).toBe('true'))
+    expect(dialog()).not.toBeInTheDocument()
+    first.unmount()
+    render(<App />)
+    expect(await screen.findByRole('dialog', { name: 'Tips' })).toBeInTheDocument()
+  })
+
   it('shows them when a workspace opens, until they are switched off', async () => {
     localStorage.removeItem('ui.tipsAtStart')
+    localStorage.setItem('ui.workspaceOpened', 'true')
     primeBackend('/ws')
     const first = render(<App />)
     expect(await screen.findByRole('dialog', { name: 'Tips' })).toBeInTheDocument()

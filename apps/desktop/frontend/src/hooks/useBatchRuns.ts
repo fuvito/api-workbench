@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { cancelFolderRun, cancelScenario, listScenarios, runFolder, runScenario, saveScenarioResult } from '@/lib/bridge'
+import { firstFailure } from '@/lib/firstFailure'
 import type { FolderRunState, RunAllState } from '@/types'
 import type { Tabs, Workspace } from '@/hooks/appTypes'
 
@@ -77,7 +78,7 @@ export function useBatchRuns({ tabs, workspace, onRunLogged, onBatchDone }: Para
           ...prev,
           done: prev.done + 1,
           passed: passedCount,
-          results: [...prev.results, { path: s.path, name: s.title, passed: r.passed, nothingChecked: r.nothingChecked, durationMs: r.durationMs, error: r.error || undefined }],
+          results: [...prev.results, { path: s.path, name: s.title, passed: r.passed, nothingChecked: r.nothingChecked, durationMs: r.durationMs, error: r.error || undefined, reason: firstFailure(r) }],
         } : prev)
         onRunLogged()
       } catch (e) {

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/serialization"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -79,7 +80,7 @@ func (s *OpenAPIService) ImportOpenAPISpecFromURL(url, baseURL string) ImportRes
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Get(url)
 	if err != nil {
-		return ImportResult{Error: fmt.Sprintf("fetching URL: %v", err)}
+		return ImportResult{Error: fmt.Sprintf("fetching URL: %v", executor.FetchError(url, err))}
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {

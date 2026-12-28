@@ -521,6 +521,11 @@ func mcpConform(raw json.RawMessage, writes mcpWritePolicy) (string, error) {
 	if args.Spec == "" {
 		return "", fmt.Errorf("spec is required")
 	}
+	if args.BaseURL != "" {
+		if err := application.CheckBaseURL("baseUrl", args.BaseURL); err != nil {
+			return "", err
+		}
+	}
 	if args.AllowWrites {
 		if err := writes.check(args.Spec); err != nil {
 			if errors.Is(err, errNoWriteFlag) {

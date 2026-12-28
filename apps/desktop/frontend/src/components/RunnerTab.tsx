@@ -224,7 +224,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
                     ? <XCircle size={13} className="text-red-400" />
                     : r.passed
                       ? <CheckCircle2 size={13} className="text-emerald-400" />
-                      : <XCircle size={13} className="text-amber-400" />}
+                      : <XCircle size={13} className={r.nothingChecked ? 'text-amber-400' : 'text-red-400'} />}
                 </td>
                 <td className="px-2 py-2.5">
                   <span className={cn('font-medium', r.passed ? 'text-[var(--color-foreground)]' : 'text-[var(--color-foreground)]')}>
@@ -235,6 +235,9 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
                   )}
                   {r.error && (
                     <span className="ml-2 text-red-400 text-label">{r.error}</span>
+                  )}
+                  {!r.error && r.reason && (
+                    <p className="mt-0.5 text-red-400 text-label break-words">{r.reason}</p>
                   )}
                 </td>
                 <td className="px-6 py-2.5 text-right text-[var(--color-muted-foreground)] tabular-nums">
