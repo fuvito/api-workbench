@@ -2941,6 +2941,7 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - New, in the app: **How to fix** has **Copy for the provider**, a short message about the finding for whoever owns the API
 - Fixed, in the app: **About > Legal** shows each third-party link whole, and it opens the page
 - Changed: an imported or generated request whose body would be empty (no field is required or has a value in the spec) now lists every field as `{{name}}`. **It is not sent until you fill them in or delete the lines**; requests already saved are not changed
+- New, in the app: with a main spec, the **Body** tab shows the fields the operation takes and what in the body does not fit
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
 
@@ -2963,3 +2964,7 @@ How to fix has **Copy for the provider** (B-243, part): the finding as a plain m
 ## 2026-12-28: an empty imported body lists its fields (B-047)
 
 `openapi.GenerateRequestFiles` (Import OpenAPI, Start from a spec, `clrsig generate`; Swagger 2.0 import always) lists every writable property when the required-and-sampled rule would give an empty JSON or form body. `GenerateRequests`, which conformance sends from, is unchanged. Start from a spec adds the listed names to the values it says are needed. Guarded by bodystub_files_test and startspec's values_test. Risk: an operation that accepted `{}` now needs the lines removed.
+
+## 2026-12-28: the request body against the spec (B-168)
+
+`openapi.Spec.GuideBody` (operation by method and path, top-level fields, unknown names, body-only validation so a wrong parameter cannot hide a body fault, nothing checked while a variable has no value) and `ConformanceService.CheckBody` / `ViewBodySpec`, which use the workspace's main spec, read again when a file changes and once for an address. `BodyGuide.tsx` shows it under the editor. Nothing is sent or changed. Guarded by bodyguide_test, body_guide_test, BodyGuide.test and body-guide.spec. Not done: nested fields, scenario steps, parameters, a command-line counterpart. Not tried in the real app.

@@ -304,6 +304,7 @@ export function setupMockBridge() {
         GetWorkspaceOverview: () => Promise.resolve(bridge['workspaceOverview']),
       },
       ConformanceService: {
+        CheckBody: () => Promise.resolve(bridge['bodyGuide'] ?? { show: false }),
         SpecReport: () => Promise.resolve({ source: 'shop.yaml', loads: true, errors: 0, warnings: 1, possible: 0, groups: [{ check: 'CS-SPEC-001', title: 'Operation without an operationId', severity: 'warning', why: 'Reports name operations by it.', fix: '', total: 1, items: [{ what: 'GET /items has no operationId.', fix: 'Add one.', line: 7 }] }] }),
         AgentReadiness: () => Promise.resolve({
           source: 'shop.yaml', title: 'Shop', version: '1', verdict: 'needs-work', verdictText: 'needs work',

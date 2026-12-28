@@ -6,6 +6,8 @@ export function AgentReadiness(arg1:main.SpecSourceIO):Promise<main.AgentReadine
 
 export function CancelConformance():Promise<void>;
 
+export function CheckBody(arg1:main.RequestInput):Promise<main.BodyGuideIO>;
+
 export function ExportAgentReadiness(arg1:main.SpecSourceIO,arg2:string):Promise<main.RunReportIO>;
 
 export function ExportConformReport(arg1:string):Promise<main.RunReportIO>;
@@ -31,6 +33,8 @@ export function SetMainSpec(arg1:string):Promise<main.MainSpecIO>;
 export function SpecReport(arg1:main.SpecSourceIO):Promise<main.SpecReportIO>;
 
 export function ViewAgentSpec(arg1:main.SpecPlaceIO):Promise<main.SpecViewIO>;
+
+export function ViewBodySpec(arg1:string,arg2:string):Promise<main.SpecViewIO>;
 
 export function ViewCliSpec(arg1:string,arg2:string):Promise<main.SpecViewIO>;
 

@@ -10,6 +10,10 @@ export function CancelConformance() {
   return window['go']['main']['ConformanceService']['CancelConformance']();
 }
 
+export function CheckBody(arg1) {
+  return window['go']['main']['ConformanceService']['CheckBody'](arg1);
+}
+
 export function ExportAgentReadiness(arg1, arg2) {
   return window['go']['main']['ConformanceService']['ExportAgentReadiness'](arg1, arg2);
 }
@@ -60,6 +64,10 @@ export function SpecReport(arg1) {
 
 export function ViewAgentSpec(arg1) {
   return window['go']['main']['ConformanceService']['ViewAgentSpec'](arg1);
+}
+
+export function ViewBodySpec(arg1, arg2) {
+  return window['go']['main']['ConformanceService']['ViewBodySpec'](arg1, arg2);
 }
 
 export function ViewCliSpec(arg1, arg2) {

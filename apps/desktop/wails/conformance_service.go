@@ -50,6 +50,8 @@ type ConformanceService struct {
 	ran, viewed specText
 	// the Agent Readiness report on screen
 	shownAgent shownAgent
+	// body is the main spec as the Body tab last read it.
+	body bodySpec
 }
 
 func NewConformanceService(ws *WorkspaceService, ss *SettingsService) *ConformanceService {

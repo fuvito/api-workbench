@@ -248,6 +248,10 @@ Secret values are also kept out of **reports**: wherever one would appear (an as
 3. Fill in the **Query Params**, **Headers**, **Body**, and **Auth** tabs as needed.
 4. Press **Send** (or **Enter** in the URL bar). While the request is in progress, the button changes to **Cancel** — click it to abort.
 
+### The body against the spec
+
+From the next release. When the workspace has a main spec with the operation of this request, the **Body** tab shows by itself what the spec says: the fields and their types, which are required, what in your JSON does not fit, and a name the spec does not have. **View in spec** opens the operation. Variables are filled in first; with one that has no value the body is not checked. Nothing is changed or sent, **Send** is never stopped, and a body that fits can still be refused by the server. Fields are listed for the top level only. Without a main spec, or with a Swagger 2.0 one, the tab looks as before.
+
 ### Request tabs
 
 | Tab | Purpose |

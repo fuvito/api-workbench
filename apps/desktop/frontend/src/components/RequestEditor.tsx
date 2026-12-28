@@ -9,6 +9,7 @@ import type { HttpMethod } from '@/lib/httpUtils'
 import type { KVPair, BodyState, AuthState } from '@/types'
 import { KeyValueEditor } from '@/components/KeyValueEditor'
 import { BodyEditor } from '@/components/BodyEditor'
+import { BodyGuide } from '@/components/BodyGuide'
 import { AuthEditor } from '@/components/AuthEditor'
 import { HighlightedInput } from '@/components/HighlightedInput'
 
@@ -278,8 +279,16 @@ export function RequestEditor({
           </div>
         )}
         {activeTab === 'Body' && (
-          <div className="flex-1 overflow-hidden flex flex-col p-3">
+          <div className="flex-1 overflow-hidden flex flex-col gap-2 p-3">
             <BodyEditor body={body} onChange={onBodyChange} onPickFile={onPickFile} />
+            {(body.type === 'json' || body.type === 'none') && (
+              <BodyGuide request={{
+                method, url,
+                headers: headers.filter(h => h.enabled && h.name).map(h => ({ name: h.name, value: h.value })),
+                queryParams: queryParams.filter(p => p.enabled && p.name).map(p => ({ name: p.name, value: p.value })),
+                body: body.type === 'json' ? { type: 'json', content: body.content } : null,
+              }} />
+            )}
           </div>
         )}
         {activeTab === 'Auth' && (

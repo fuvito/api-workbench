@@ -1,6 +1,6 @@
 # See and check a request body against the spec
 
-Status: **Proposed** (B-168)
+Status: **Built** (B-168, 2026-12-28)
 
 ## Summary
 
@@ -75,3 +75,4 @@ User guide (request editor), engineering changelog, release note.
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-28 | Proposal written | Claude, asked by the owner |
+| 2026-12-28 | Accepted with the three recommendations, and built | Owner |
