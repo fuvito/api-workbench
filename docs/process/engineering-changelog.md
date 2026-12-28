@@ -2878,3 +2878,9 @@ A scenario folder that does not exist printed a warning, then "No scenario steps
 **Behaviour change.** A CI step that passed with such a warning now fails with exit 2.
 
 **Not done.** Not released. Release note to add then: "Fix, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read."
+
+## 2026-12-28: colours in the source view of the spec panel
+
+The owner asked for some colour, "not too much". Field names, the method where an operation starts, status codes by class and comments are coloured; values keep the text colour. Own per-line rules (`lib/specColors.ts`), no new dependency, only the drawn lines. Guards: `specColors.test.ts`, `spec-panel.spec.ts` (both themes).
+
+**Not done.** Not released; a release note is due: "New, in the app: the spec's source is shown with colours for field names, methods, status codes and comments." Folding and an outline view were raised by the owner and are not built.

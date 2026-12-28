@@ -5,6 +5,8 @@ import type { SpecView } from '@/lib/bridge'
 import { methodClass, methodLabel } from '@/lib/methodColors'
 import { inputCls } from '@/lib/styles'
 import { findInLines } from '@/lib/findInLines'
+import { proseLines, specSpans } from '@/lib/specColors'
+import type { Span } from '@/lib/specColors'
 import type { FindOptions, Match } from '@/lib/findInLines'
 import { SpecFindBar } from './SpecFindBar'
 import { SpecStructure } from './SpecStructure'
@@ -17,9 +19,11 @@ const UNMEASURED_ROWS = 80
 
 type Ref = { ref: string; target: number; line: number }
 
-// A line cut where a match or the reference starts or ends, so both can be shown on it.
-function LineText({ text, reference, matches, current, onRef }: {
+// A line cut where a colour, a match or the reference starts or ends, so all can be shown on it.
+// A match is not coloured: its own background is what has to be read.
+function LineText({ text, spans, reference, matches, current, onRef }: {
   text: string
+  spans: Span[]
   reference?: Ref
   matches?: Match[]
   current?: Match
@@ -27,12 +31,13 @@ function LineText({ text, reference, matches, current, onRef }: {
 }) {
   const refFrom = reference ? text.indexOf(reference.ref) : -1
   const refTo = refFrom < 0 ? -1 : refFrom + reference!.ref.length
-  if (!matches && refFrom < 0) return <span>{text}</span>
-  const cuts = [...new Set([0, text.length, ...(matches ?? []).flatMap(m => [m.from, m.to]), ...(refFrom < 0 ? [] : [refFrom, refTo])])].sort((a, b) => a - b)
+  if (!matches && refFrom < 0 && spans.length === 0) return <span>{text}</span>
+  const edges = [...spans, ...(matches ?? [])].flatMap(m => [m.from, m.to])
+  const cuts = [...new Set([0, text.length, ...edges, ...(refFrom < 0 ? [] : [refFrom, refTo])])].sort((a, b) => a - b)
   const piece = (from: number, to: number) => {
     const match = matches?.find(m => from >= m.from && to <= m.to)
     const part = text.slice(from, to)
-    if (!match) return <span key={from}>{part}</span>
+    if (!match) return <span key={from} className={spans.find(s => from >= s.from && to <= s.to)?.className}>{part}</span>
     return <mark key={from} data-current={match === current || undefined} className={cn('rounded-sm text-inherit', match === current ? 'bg-amber-400/70 outline outline-1 outline-amber-400' : 'bg-amber-400/30')}>{part}</mark>
   }
   const pieces = (from: number, to: number) => cuts.slice(0, -1).map((c, i) => c >= from && cuts[i + 1] <= to ? piece(c, cuts[i + 1]) : null)
@@ -79,6 +84,14 @@ function SourceLines({ view, mark, goTo, onRef, matches, current }: {
     return out
   }, [matches])
 
+  const prose = useMemo(() => proseLines(view.lines), [view.lines])
+  const methods = useMemo(() => {
+    const at = new Map(view.operations.map(o => [o.line, o.method]))
+    // a part of a spec lists no operations; its title starts with the method of its first line
+    const method = view.operations.length === 0 ? /^[A-Z]+(?= \/)/.exec(view.title)?.[0] : undefined
+    return method ? at.set(view.first, method) : at
+  }, [view])
+
   // the current match is brought into view, sideways too
   useLayoutEffect(() => {
     const el = box.current
@@ -109,7 +122,7 @@ function SourceLines({ view, mark, goTo, onRef, matches, current }: {
             return (
               <div key={n} data-line={n} data-marked={marked || undefined} style={{ height: ROW, lineHeight: `${ROW}px` }} className={cn('flex whitespace-pre border-l-2 pr-4', marked ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/15' : 'border-transparent')}>
                 <span aria-hidden className="select-none shrink-0 pr-3 pl-2 text-right text-[var(--color-muted-foreground)]" style={{ minWidth: `${digits + 3}ch` }}>{n}</span>
-                <LineText text={text} reference={ref} matches={byLine.get(from + i)} current={current} onRef={onRef} />
+                <LineText text={text} spans={prose.has(from + i) ? [] : specSpans(text, methods.get(n))} reference={ref} matches={byLine.get(from + i)} current={current} onRef={onRef} />
               </div>
             )
           })}

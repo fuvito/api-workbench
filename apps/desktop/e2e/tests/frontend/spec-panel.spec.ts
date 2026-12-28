@@ -47,6 +47,12 @@ for (const [width, placement] of [[1280, 'beside'], [900, 'over']] as const) {
       await panel.getByRole('tab', { name: 'Source' }).click()
       await expect(panel.locator('[data-line="122"]')).toHaveAttribute('data-marked', 'true')
       await expect(panel.locator('[data-line="122"]')).toBeInViewport()
+      // the method, a field name and a status code each have a colour of their own; a value has none
+      const colour = (line: number, text: string) => panel.locator(`[data-line="${line}"]`).getByText(text, { exact: true }).evaluate(el => getComputedStyle(el).color)
+      const colours = [await colour(120, 'get'), await colour(121, 'responses'), await colour(122, "'200'")]
+      const plain = await panel.getByRole('region', { name: 'Spec source' }).evaluate(el => getComputedStyle(el).color)
+      expect(new Set([...colours, plain]).size).toBe(4)
+      await page.screenshot({ path: `test-results/spec-source-${width}-${theme}.png` })
       await expect(panel).toBeInViewport({ ratio: 1 })
       await page.keyboard.press('Escape')
       await expect(panel).toBeHidden()
