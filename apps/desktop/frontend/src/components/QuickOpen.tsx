@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { Search, FileCode, FlaskConical, Globe, FilePlus, FlaskConical as NewScenarioIcon, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { methodClass } from '@/lib/methodColors'
+import { methodClass, methodLabel } from '@/lib/methodColors'
 import type { FileNode, ScenarioInfo, EnvInfo } from '@/lib/bridge'
 
 function flattenFiles(nodes: FileNode[]): FileNode[] {
@@ -157,11 +157,11 @@ export function QuickOpen({
                   <li key={file.path} ref={isSelected ? selectedRef : undefined}>
                     <button type="button" onClick={() => commit(item)} className={baseClass}>
                       {file.method ? (
-                        <span className={cn('text-label font-mono font-bold w-7 shrink-0', methodClass(file.method))}>
-                          {file.method.slice(0, 3)}
+                        <span className={cn('text-label font-mono font-bold w-9 shrink-0', methodClass(file.method))}>
+                          {methodLabel(file.method)}
                         </span>
                       ) : (
-                        <FileCode size={12} className="text-[var(--color-muted-foreground)] shrink-0 w-7" />
+                        <FileCode size={12} className="text-[var(--color-muted-foreground)] shrink-0 w-9" />
                       )}
                       <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{displayName(file)}</span>
                       {folder && (
@@ -176,7 +176,7 @@ export function QuickOpen({
                 return (
                   <li key={scenario.path} ref={isSelected ? selectedRef : undefined}>
                     <button type="button" onClick={() => commit(item)} className={baseClass}>
-                      <FlaskConical size={12} className="text-purple-400 shrink-0 w-7" />
+                      <FlaskConical size={12} className="text-purple-400 shrink-0 w-9" />
                       <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{scenario.title}</span>
                       {scenario.folder && (
                         <span className="text-label text-[var(--color-muted-foreground)] shrink-0">{scenario.folder}</span>
@@ -190,7 +190,7 @@ export function QuickOpen({
                 return (
                   <li key={env.path} ref={isSelected ? selectedRef : undefined}>
                     <button type="button" onClick={() => commit(item)} className={baseClass}>
-                      <Globe size={12} className="text-cyan-400 shrink-0 w-7" />
+                      <Globe size={12} className="text-cyan-400 shrink-0 w-9" />
                       <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{env.name}</span>
                       <span className="text-label text-[var(--color-muted-foreground)] shrink-0">Switch env</span>
                     </button>
@@ -202,8 +202,8 @@ export function QuickOpen({
                 <li key={item.id} ref={isSelected ? selectedRef : undefined}>
                   <button type="button" onClick={() => commit(item)} className={baseClass}>
                     {item.id === 'new-request'
-                      ? <FilePlus size={12} className="text-[var(--color-accent-text)] shrink-0 w-7" />
-                      : <NewScenarioIcon size={12} className="text-purple-400 shrink-0 w-7" />}
+                      ? <FilePlus size={12} className="text-[var(--color-accent-text)] shrink-0 w-9" />
+                      : <NewScenarioIcon size={12} className="text-purple-400 shrink-0 w-9" />}
                     <span className="text-xs text-[var(--color-foreground)] truncate flex-1">{item.label}</span>
                     <span className="text-label text-[var(--color-muted-foreground)] shrink-0">{item.hint}</span>
                   </button>

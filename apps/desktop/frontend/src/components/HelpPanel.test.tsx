@@ -6,7 +6,7 @@ vi.mock('@/lib/bridge', () => ({
 }))
 
 import * as bridge from '@/lib/bridge'
-import { HelpPanel, helpPicture } from './HelpPanel'
+import { slugify, HelpPanel, helpPicture } from './HelpPanel'
 import { extractScenarioYaml } from '@/lib/helpDocs'
 
 const b = vi.mocked(bridge)
@@ -247,5 +247,12 @@ describe('pictures in the guide', () => {
     expect(img).toHaveAttribute('src', '/help/17-workspace-page-light.png')
     rerender(<HelpPanel onClose={vi.fn()} theme="dark" />)
     expect(screen.getByAltText('The Workspace page')).toHaveAttribute('src', '/help/17-workspace-page-dark.png')
+  })
+})
+
+describe('slugify', () => {
+  it('gives a heading the id GitHub gives it, which the links in the guide use', () => {
+    expect(slugify('9. Coverage — coverage tracking')).toBe('9-coverage--coverage-tracking')
+    expect(slugify('11. CI/CD integration')).toBe('11-cicd-integration')
   })
 })

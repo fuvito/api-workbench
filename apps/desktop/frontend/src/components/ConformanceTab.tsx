@@ -1,3 +1,4 @@
+import { share } from '@/lib/coverage-report'
 import { viewRunSpec, viewSpec } from '@/lib/bridge'
 import { ViewInSpecLink, ViewSpecButton } from './SpecButtons'
 import { useMainSpec } from '@/lib/mainSpec'
@@ -24,12 +25,11 @@ function Tile({ label, value, total, tone }: { label: string; value: number; tot
   const color = tone === 'neutral' || !active
     ? 'text-[var(--color-foreground)]'
     : tone === 'good' ? 'text-emerald-400' : tone === 'bad' ? 'text-red-400' : 'text-amber-400'
-  const share = total > 0 ? Math.round((value / total) * 100) : 0
   return (
     <div className="rounded bg-[var(--color-background)] px-3 py-2.5">
       <div className="text-caption text-[var(--color-muted-foreground)]">{label}</div>
       <div className={cn('text-xl font-semibold tabular-nums', color)}>{value}</div>
-      <div className="text-caption text-[var(--color-muted-foreground)]">{share}% of {total}</div>
+      <div className="text-caption text-[var(--color-muted-foreground)]">{share(value, total)}% of {total}</div>
     </div>
   )
 }

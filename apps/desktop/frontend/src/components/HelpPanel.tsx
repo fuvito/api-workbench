@@ -11,11 +11,9 @@ export type HelpTab = 'guide' | 'spec' | 'example' | 'prompt' | 'check'
 type Tab = HelpTab
 type Props = { onClose: () => void; initialTab?: Tab; theme?: string }
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+// The same ids as GitHub gives the headings, so a link in the guide works in both places.
+export function slugify(text: string): string {
+  return text.toLowerCase().trim().replace(/[^\p{L}\p{N}_\- ]/gu, '').replace(/ /g, '-')
 }
 
 function textContent(node: React.ReactNode): string {

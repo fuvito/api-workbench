@@ -674,10 +674,10 @@ func (s *Spec) ScenarioCoverage(executed []ExecutedRequest) *ScenarioCoverageRes
 				exercisedCodes[k] = make(map[int]struct{})
 			}
 			exercisedCodes[k][ex.StatusCode] = struct{}{}
-			exercisedLastMs[k] = ex.DurationMs
-			if ex.DurationMs > exercisedSlowestMs[k] {
-				exercisedSlowestMs[k] = ex.DurationMs
-			}
+			// 0 means that no time was recorded, so a response within a millisecond counts as 1
+			ms := max(ex.DurationMs, 1)
+			exercisedLastMs[k] = ms
+			exercisedSlowestMs[k] = max(exercisedSlowestMs[k], ms)
 		}
 		if ex.HadAuth {
 			exercisedHadAuth[k] = true

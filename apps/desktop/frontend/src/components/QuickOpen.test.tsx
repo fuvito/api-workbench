@@ -42,7 +42,7 @@ describe('QuickOpen listing', () => {
   it('strips data-file extensions and shows the parent folder and method', () => {
     setup()
     expect(screen.getByText('GET')).toBeInTheDocument()
-    expect(screen.getByText('POS')).toBeInTheDocument()
+    expect(screen.getByText('POST')).toBeInTheDocument()
     expect(screen.getAllByText('users')).toHaveLength(2)
     expect(screen.getByText('auth')).toBeInTheDocument()
   })

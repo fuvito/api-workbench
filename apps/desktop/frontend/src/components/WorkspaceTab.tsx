@@ -1,6 +1,7 @@
 import { EnvPicker } from '@/components/EnvPicker'
 import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock, X } from 'lucide-react'
 import { PanelMenu } from '@/components/PanelMenu'
+import { workspaceName } from '@/lib/workspaceName'
 import { MainSpecSection } from '@/components/MainSpecSection'
 import { WorkspaceDescription } from '@/components/WorkspaceDescription'
 import { cn } from '@/lib/utils'
@@ -103,7 +104,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
         <header className="flex flex-wrap items-start gap-x-3 gap-y-2">
           <div className="flex-1 min-w-[12rem]">
             <h1 className={cn(pageTitleCls, 'truncate')}>
-              {overview.name || 'Workspace'}
+              {(overview.temporary ? workspaceName(overview.path).name : overview.name) || 'Workspace'}
               {overview.temporary && (
                 <span className={badgeCls('warn') + ' ml-2 align-middle tracking-normal'}>temporary</span>
               )}
@@ -217,7 +218,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
               </div>
               <p data-testid="env-source">
                 <span className="font-medium">{overview.environmentName || 'None selected'}</span>
-                <span className="block text-[var(--color-muted-foreground)]">{ENV_SOURCE_LABEL[overview.environmentSource]}</span>
+                {overview.environmentSource !== 'none' && <span className="block text-[var(--color-muted-foreground)]">{ENV_SOURCE_LABEL[overview.environmentSource]}</span>}
               </p>
               {overview.envVars.length > 0 && (
                 <ul aria-label="Environment variables" className="mt-2 flex flex-col gap-1">

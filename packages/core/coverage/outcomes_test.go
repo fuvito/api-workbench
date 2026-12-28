@@ -54,7 +54,7 @@ func TestOutcomesNeverNegative(t *testing.T) {
 }
 
 func TestShare(t *testing.T) {
-	cases := []struct{ n, total, want int }{{1, 3, 33}, {2, 3, 67}, {10, 14, 71}, {0, 0, 0}, {5, 0, 0}, {1, 2, 50}, {1, 200, 1}}
+	cases := []struct{ n, total, want int }{{1, 3, 33}, {2, 3, 67}, {10, 14, 71}, {0, 0, 0}, {5, 0, 0}, {1, 2, 50}, {1, 200, 0}, {15, 24, 62}, {9, 24, 38}}
 	for _, c := range cases {
 		if got := Share(c.n, c.total); got != c.want {
 			t.Errorf("Share(%d,%d) = %d, want %d", c.n, c.total, got, c.want)

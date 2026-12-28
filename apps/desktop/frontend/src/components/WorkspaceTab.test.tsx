@@ -213,6 +213,18 @@ describe('WorkspaceTab', () => {
   })
 })
 
+describe('WorkspaceTab names', () => {
+  it('calls the demo by its name, not by its random folder', () => {
+    show({ ...base, name: 'clrsig-demo-3743444329', path: 'C:\\Temp\\clrsig-demo-3743444329', temporary: true })
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Demo Server')
+  })
+
+  it('says once that no environment is selected', () => {
+    show({ ...base, environmentName: '', environmentPath: '', environmentSource: 'none' })
+    expect(screen.getByTestId('env-source').textContent).toBe('None selected')
+  })
+})
+
 describe('WorkspaceTab project file card', () => {
   beforeEach(() => { vi.clearAllMocks() })
 

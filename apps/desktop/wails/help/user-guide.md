@@ -14,7 +14,7 @@
 6. [Sending requests and reading responses](#6-sending-requests-and-reading-responses)
 7. [Importing an OpenAPI specification](#7-importing-an-openapi-specification)
 8. [Scenarios and Contract Validation](#8-scenarios-and-contract-validation)
-9. [Coverage — coverage tracking](#9-contracts--coverage-tracking)
+9. [Coverage — coverage tracking](#9-coverage--coverage-tracking)
 10. [CLI usage](#10-cli-usage)
 11. [CI/CD integration](#11-cicd-integration)
 12. [Settings](#12-settings)
@@ -950,7 +950,7 @@ Use `--format json` for machine-readable output suitable for CI tooling:
 
 ### `clrsig bundle`
 
-A **bundle** (see [section 7](#importing-a-bundle-environments-scenarios)) can be run, checked, imported and exported from the command line, with the same behaviour as the desktop app.
+A **bundle** (see [section 7](#importing-a-bundle-environments--scenarios)) can be run, checked, imported and exported from the command line, with the same behaviour as the desktop app.
 
 ```bash
 # Run every scenario in a bundle, straight from the file — no workspace needed
@@ -1123,7 +1123,7 @@ clrsig coverage quality openapi.yaml --workspace . -f html -o reports/contracts.
 clrsig coverage reset   openapi.yaml --workspace .
 ```
 
-`quality` prints the four quality signals from [section 9](#9-contracts--coverage-tracking). Gaps are only reported (exit `0`); with `--fail-on-gaps` it exits `1` when there is a gap **or nothing was recorded** for the spec. A workspace folder that does not exist is an error (exit `2`) in every `coverage` command. Both `list` and `quality` also write `--format csv|markdown|html` (with `--output`); these are the same reports the desktop Coverage **Export** menu produces, because both use the same code.
+`quality` prints the four quality signals from [section 9](#9-coverage--coverage-tracking). Gaps are only reported (exit `0`); with `--fail-on-gaps` it exits `1` when there is a gap **or nothing was recorded** for the spec. A workspace folder that does not exist is an error (exit `2`) in every `coverage` command. Both `list` and `quality` also write `--format csv|markdown|html` (with `--output`); these are the same reports the desktop Coverage **Export** menu produces, because both use the same code.
 
 ### `clrsig mcp`
 
@@ -1354,7 +1354,7 @@ The Help panel (the `?` icon at the bottom of the Activity Rail, or the **Help**
 3. Give the assistant your API: paste the OpenAPI/Swagger document, or give it a URL to the document. (If the assistant cannot open web pages it will ask you to paste the document.)
 4. Answer its few questions — which environments you want, how authentication works, whether tests may create and delete data, and what to focus on. It then proposes a list of scenarios; reply `go` to generate them.
 5. The assistant replies with **one code block**: a bundle containing an environment, optional reusable requests and several scenarios, followed by notes on what to fill in.
-6. Copy the code block and import it with **File → Import → Bundle (environments + scenarios)…** ([section 7](#importing-a-bundle-environments-scenarios)).
+6. Copy the code block and import it with **File → Import → Bundle (environments + scenarios)…** ([section 7](#importing-a-bundle-environments--scenarios)).
 7. Select the new environment and fill in its placeholder values (base URL, credentials, and so on), then run the scenarios.
 
 ### What the assistant is told to do

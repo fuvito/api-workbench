@@ -2949,6 +2949,9 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - New, in the app: **Run Results** shows under each failed scenario the first step that failed and why
 - Changed, in the app: the tips no longer cover the first workspace you ever open; the project file card shows only when there is one; a scenario's coverage is no longer red
 - Fixed: a spec address that does not answer is reported in plain words first
+- New: `clrsig version`, the same as `--version`
+- Fixed, in the app: names in the scenario and request lists use the whole width; tabs show methods as POST, PATCH and HEAD; links in the User Guide find their section
+- Changed: a response within a millisecond is recorded in Coverage as 1 ms, not as no time; percentages of one total add up to 100
 - Changed, please check CI: `clrsig conform --base-url` without `http://` or `https://` is refused before anything is sent
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
@@ -2984,3 +2987,7 @@ From `docs/reports/check-2026-12-28.md`. **N-01:** the scenario header kept its 
 ## 2026-12-28: first-time user check, N-05 to N-12
 
 `firstFailure` gives a batch run's row its reason (explanation, error, assertion, then spec violation). `offerTips` remembers the first workspace in local storage. The Workspace page shows a spec's path from the workspace; the stored spelling, which keys coverage, is unchanged. `executor.FetchError` words the known causes of a failed download and keeps the original error in the chain; used wherever a spec is read from an address except Find a spec. `application.CheckBaseURL` is shared by `init`, `conform`, the MCP server and the Conformance page; an address with a `{{variable}}` is let through. Risk: a `baseUrl` without a scheme in `clrsig.yaml` now ends with exit 2; before, every request failed. Guarded by firstFailure.test, RunnerTab.test, WorkspaceTab.test, ScenarioViewer.test, App.test, tips.spec, fetch_error_test, base_url_test and conform_base_url_test.
+
+## 2026-12-28: first-time user check, N-13 to N-21
+
+Hover buttons of the scenario and request rows float over the row's end instead of keeping room. `coverage.Share` and `share` round a half to the even number (62.5 and 37.5 give 62 and 38), in the app and the reports. The validator records at least 1 ms for a response, because 0 means no time. `versionCmd` is hidden, so the guides keep to `--version`; the surface snapshot has an addition. The Help window gives headings the ids GitHub does. README's sample is real output. Guarded by anchors_test (every in-page link of the help pages and the README), version_test, outcomes_test, coverage-report.test, HelpPanel.test, WorkspaceTab.test and scenarios.spec.

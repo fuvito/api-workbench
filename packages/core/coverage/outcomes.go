@@ -45,5 +45,10 @@ func Share(count, total int) int {
 	if total <= 0 {
 		return 0
 	}
-	return (count*100 + total/2) / total
+	down, rest := count*100/total, count*100%total*2
+	// a half goes to the even number, so two parts of one total add up to 100
+	if rest > total || (rest == total && down%2 == 1) {
+		return down + 1
+	}
+	return down
 }

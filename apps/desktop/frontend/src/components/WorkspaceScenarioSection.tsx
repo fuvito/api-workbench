@@ -123,7 +123,7 @@ function ScenarioRow({
         e.dataTransfer.effectAllowed = 'move'
       }}
       className={cn(
-        'group flex items-center gap-1.5 pr-2 py-0.5 text-xs transition-colors cursor-grab active:cursor-grabbing border-l-2',
+        'group relative flex items-center gap-1.5 pr-2 py-0.5 text-xs transition-colors cursor-grab active:cursor-grabbing border-l-2',
         isActive
           ? 'bg-[var(--color-muted)] text-[var(--color-foreground)] border-[var(--color-accent)]'
           : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] border-transparent',
@@ -159,7 +159,7 @@ function ScenarioRow({
         </button>
       )}
       {!renamingScenarioPath && (onDuplicateScenario || onDeleteScenario) && (
-        <div className="flex items-center shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+        <div className="flex items-center absolute right-1 top-1/2 -translate-y-1/2 z-10 rounded bg-[var(--color-card)] shadow opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           {onDuplicateScenario && (
             <button
               type="button"
@@ -237,7 +237,7 @@ function FolderRow({
           if (src) onMoveScenario?.(src, node.relPath)
         }}
         className={cn(
-          'group flex items-center gap-1.5 pr-2 py-0.5 hover:bg-[var(--color-muted)] transition-colors cursor-pointer',
+          'group relative flex items-center gap-1.5 pr-2 py-0.5 hover:bg-[var(--color-muted)] transition-colors cursor-pointer',
           isDragOver && 'bg-[var(--color-accent)]/10 outline outline-1 outline-[var(--color-accent)]/40',
         )}
         style={{ paddingLeft: `${8 + indent * 12}px` }}
@@ -268,7 +268,7 @@ function FolderRow({
         )}
 
         {!renamingFolderPath && (
-          <div className="flex items-center shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+          <div className="flex items-center gap-0.5 absolute right-1 top-1/2 -translate-y-1/2 z-10 rounded bg-[var(--color-card)] shadow opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
             {onRunFolder && (
               <button
                 type="button"

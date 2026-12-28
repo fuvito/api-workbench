@@ -46,9 +46,9 @@ describe('TabBar rendering', () => {
     expect(screen.getByText(name)).toBeInTheDocument()
   })
 
-  it('abbreviates unknown methods to three letters', () => {
+  it('shows an unknown method in full', () => {
     setup({ tabs: [{ id: 'x', name: 'n', method: 'PROPFIND', isDirty: false }], activeTabId: 'x' })
-    expect(screen.getByText('PRO')).toBeInTheDocument()
+    expect(screen.getByText('PROPFIND')).toBeInTheDocument()
   })
 
   it('marks only the active tab selected and focusable', () => {

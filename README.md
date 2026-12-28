@@ -18,19 +18,20 @@ Clear Signal answers both, for HTTP APIs (request and response), described by Op
 ![Clear Signal demo — scenario run and conformance check](docs/demo.gif)
 
 ```
-$ clrsig conform openapi.yaml --base-url http://localhost:8080
+$ clrsig conform openapi.yaml --base-url http://localhost:8080 --var id=1
 
-Conformance: Petstore API v1.0.0
-  PASS  GET    /pets          200  12ms
-  PASS  POST   /pets          201   8ms
-  FAIL  GET    /pets/{id}     200   6ms
-        └─ response body does not match schema:
-           missing required field "owner"
-           "price" is "string", expected "number"
-  PASS  DELETE /pets/{id}     204   3ms
+Petstore API  1.0.0
+Base URL: http://localhost:8080
 
-FAILED  3 passed, 1 failed  (29ms)
-Exit code: 1
+  PASS  GET     /pets  200  2ms
+  PASS  POST    /pets  201  1ms
+  FAIL  GET     /pets/{id}  200  1ms
+         ✗ Error at "/price": value must be a number
+Value:
+  "10"
+  PASS  DELETE  /pets/{id}  204  1ms
+
+FAILED  4 operations  ·  3 passed  ·  1 failed  ·  0 skipped  6ms
 ```
 
 One command. No test files to write. The spec is the source of truth.
@@ -45,7 +46,7 @@ One command. No test files to write. The spec is the source of truth.
 
 **Breaking change detection** — `clrsig diff v1.yaml v2.yaml` tells you exactly which changes will break clients before you ship.
 
-**The Coverage page** — a live scorecard for every OpenAPI spec you test: per-operation coverage and last result, plus quality signals that show what you have *not* proven yet. [See below.](#the-contracts-page)
+**The Coverage page** — a live scorecard for every OpenAPI spec you test: per-operation coverage and last result, plus quality signals that show what you have *not* proven yet. [See below.](#the-coverage-page)
 
 **Conformance, without a terminal** — pick an OpenAPI spec in the desktop app, press run, and see which operations match it and which do not. Read requests only by default. [See below.](#check-conformance-from-the-desktop)
 

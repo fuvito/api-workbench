@@ -46,7 +46,22 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(importCmd())
 	root.AddCommand(initCmd())
 	root.AddCommand(configCmd())
+	root.AddCommand(versionCmd())
 	return root
+}
+
+// versionCmd answers what many people type first. It is hidden: --version is the documented way.
+func versionCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:    "version",
+		Short:  "Print the version, like --version",
+		Args:   cobra.NoArgs,
+		Hidden: true,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), "clrsig version %s\n", cmd.Root().Version)
+			return err
+		},
+	}
 }
 
 func main() {

@@ -44,6 +44,10 @@ export function operationOutcomes(e: OutcomeSource): OperationOutcomes {
   }
 }
 
+// A half goes to the even number, so two parts of one total add up to 100 (62.5 and 37.5: 62 and 38).
 export function share(count: number, total: number): number {
-  return total > 0 ? Math.round((count / total) * 100) : 0
+  if (total <= 0) return 0
+  const down = Math.floor((count * 100) / total)
+  const rest = (count * 100) % total * 2
+  return rest > total || (rest === total && down % 2 === 1) ? down + 1 : down
 }

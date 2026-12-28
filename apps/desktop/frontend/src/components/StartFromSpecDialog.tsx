@@ -245,7 +245,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor="start-server" className={labelCls}>Server the requests go to</label>
                     <input id="start-server" value={server} spellCheck={false} list="start-servers" placeholder="http://localhost:8080"
-                      onChange={e => setServer(e.target.value)} className={cn(inputCls, 'text-xs font-mono')} />
+                      onChange={e => setServer(e.target.value)} className={cn(inputCls, 'px-2.5 py-1.5 text-xs font-mono')} />
                     <datalist id="start-servers">{info.servers.map(s => <option key={s} value={s} />)}</datalist>
                     <p className="text-caption text-[var(--color-muted-foreground)]">
                       {info.servers.length === 0 ? 'The spec declares no full address: type one.' : info.servers.length === 1 ? 'The address the spec declares. Change it if you test another server.' : `The spec declares ${info.servers.length} addresses: ${info.servers.join(', ')}`}
@@ -269,7 +269,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                   ))}
                   <label className="flex items-start gap-2 text-xs">
                     <input type="checkbox" checked={smoke} onChange={e => setSmoke(e.target.checked)} className="mt-0.5" />
-                    <span>Make read-only smoke scenarios: a step for each GET or HEAD operation that needs nothing the spec does not give</span>
+                    <span>Make read-only smoke scenarios: one step for each GET or HEAD operation that has all its values</span>
                   </label>
                 </>
               )}

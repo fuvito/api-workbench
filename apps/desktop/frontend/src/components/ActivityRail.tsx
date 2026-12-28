@@ -232,11 +232,11 @@ export function ActivityRail({
             aria-label={`Stop ${runningServer.name}`}
             className={cn(
               'flex items-center h-9 text-emerald-400 hover:text-red-400 hover:bg-[var(--color-muted)] transition-colors',
-              expanded ? 'gap-2 px-3' : 'justify-center w-11',
+              expanded ? 'gap-2.5 px-3' : 'justify-center w-11',
             )}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse shrink-0" aria-hidden />
-            {expanded && <span className="text-label font-medium flex-1 truncate">{runningServer.label}</span>}
+            <span className="w-4 shrink-0 flex justify-center" aria-hidden><span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" /></span>
+            {expanded && <span className="text-xs font-medium flex-1 truncate text-left">{runningServer.label}</span>}
           </button>
         )}
 

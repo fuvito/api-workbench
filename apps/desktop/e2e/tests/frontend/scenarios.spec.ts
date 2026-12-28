@@ -480,6 +480,19 @@ test.describe('Scenario management — run all', () => {
   })
 })
 
+test('a folder name uses the width of the list, and its buttons appear over the end of the row', async ({ page }) => {
+  await page.addInitScript(() => {
+    ;(window as any).__bridge.scenarios = [{ title: 'health', path: '/workspace/scenarios/2-partial-coverage/health.yaml', folder: '2-partial-coverage', stepCount: 1 }]
+  })
+  await gotoApp(page)
+  const name = page.locator('aside').getByText('2-partial-coverage', { exact: true })
+  await expect(name).toBeVisible()
+  expect(await name.evaluate(el => el.scrollWidth <= el.clientWidth), 'the name is cut').toBe(true)
+  await name.hover()
+  await page.locator('aside').getByTitle('New subfolder').click()
+  await expect(page.locator('aside').getByRole('textbox').last()).toBeFocused()
+})
+
 test.describe('Scenario env picker', () => {
   async function withEnvironments(page: Page) {
     await page.addInitScript(`

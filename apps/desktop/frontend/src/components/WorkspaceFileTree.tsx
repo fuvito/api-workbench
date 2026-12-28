@@ -121,7 +121,7 @@ export function TreeNode({
       >
         <div
           className={cn(
-            'group flex items-center gap-1.5 hover:bg-[var(--color-muted)] transition-colors cursor-pointer',
+            'group relative flex items-center gap-1.5 pr-2 hover:bg-[var(--color-muted)] transition-colors cursor-pointer',
             isDragOver && 'bg-[var(--color-accent)]/10 outline outline-1 outline-[var(--color-accent)]/40',
           )}
           style={{ paddingLeft: `${8 + indent}px` }}
@@ -158,7 +158,7 @@ export function TreeNode({
             )}
           </div>
           {!isRenaming && (
-            <div className="flex items-center gap-0.5 mr-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+            <div className="flex items-center gap-0.5 absolute right-1 top-1/2 -translate-y-1/2 z-10 rounded bg-[var(--color-card)] shadow opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
               {onNewRequestInFolder && (
                 <button
                   type="button"
@@ -232,7 +232,7 @@ export function TreeNode({
         e.dataTransfer.effectAllowed = 'move'
       }}
       className={cn(
-        'group flex items-center gap-1.5 py-0.5 text-xs transition-colors cursor-grab active:cursor-grabbing',
+        'group relative flex items-center gap-1.5 pr-2 py-0.5 text-xs transition-colors cursor-grab active:cursor-grabbing',
         isActive
           ? 'bg-[var(--color-muted)] text-[var(--color-foreground)] border-l-2 border-[var(--color-accent)]'
           : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] border-l-2 border-transparent',
@@ -272,7 +272,7 @@ export function TreeNode({
         </button>
       )}
       {!isRenaming && (onDuplicateFile || onDelete) && (
-        <div className="flex items-center mr-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity shrink-0">
+        <div className="flex items-center absolute right-1 top-1/2 -translate-y-1/2 z-10 rounded bg-[var(--color-card)] shadow opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           {onDuplicateFile && (
             <button
               type="button"

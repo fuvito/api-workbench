@@ -696,5 +696,10 @@
         "default": "false"
       }
     ]
+  },
+  {
+    "path": "clrsig version",
+    "hidden": true,
+    "flags": []
   }
 ]

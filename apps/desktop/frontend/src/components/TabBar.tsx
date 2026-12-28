@@ -1,4 +1,4 @@
-import { methodClass } from '@/lib/methodColors'
+import { methodClass, methodLabel } from '@/lib/methodColors'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { X, Plus, BarChart2, Play, Terminal, ShieldCheck, FileSearch, LayoutDashboard, Bot, Settings } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -11,11 +11,6 @@ export type TabInfo = {
   isDirty: boolean
   kind?: 'request' | 'scenario' | 'coverage' | 'runner' | 'cli' | 'conformance' | 'specreport' | 'agentreadiness' | 'workspace' | 'settings'
   filePath?: string | null
-}
-
-const TAB_METHOD_ABBR: Record<string, string> = {
-  GET: 'GET', POST: 'PST', PUT: 'PUT', PATCH: 'PCH',
-  DELETE: 'DEL', HEAD: 'HED', OPTIONS: 'OPT',
 }
 
 type TabBarProps = {
@@ -136,7 +131,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
                 <TabKindIcon name={tab.name} kind={tab.kind} />
               ) : (
                 <span className={cn('shrink-0 font-mono font-bold text-label', methodClass(tab.method))}>
-                  {TAB_METHOD_ABBR[tab.method] ?? tab.method.slice(0, 3)}
+                  {methodLabel(tab.method)}
                 </span>
               )}
               <span className="truncate flex-1 text-xs">

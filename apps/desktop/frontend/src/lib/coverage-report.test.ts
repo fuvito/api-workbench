@@ -66,5 +66,6 @@ describe('share', () => {
     expect(share(1, 3)).toBe(33)
     expect(share(2, 3)).toBe(67)
     expect(share(0, 0)).toBe(0)
+    expect([share(15, 24), share(9, 24)]).toEqual([62, 38])
   })
 })
