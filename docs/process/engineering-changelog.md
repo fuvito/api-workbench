@@ -2939,3 +2939,5 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - Changed, in the app: the Workspace page is in two even columns, and the workspace name is no longer under **Workspace** on the left bar
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
+
+B-242, same day: the full local check and the vulnerability scan passed; the owner tried both **Choose…** folder dialogs in the real app; the screenshots and tip pictures were made again. CI was started by hand; its result was not yet in when this was written.
