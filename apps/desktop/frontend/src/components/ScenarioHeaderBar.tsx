@@ -138,31 +138,34 @@ export function ScenarioHeaderBar({
         </span>
       )}
 
-      <EnvPicker />
+      {/* one item, so a narrow window never parts the environment from Run */}
+      <div className="ml-auto flex items-center gap-2">
+        <EnvPicker />
 
-      {running && onCancel ? (
-        <button
-          type="button"
-          onClick={onCancel}
-          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors bg-amber-500/15 text-amber-400 hover:bg-amber-500/25"
-        >
-          <Square size={12} /> Stop
-        </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onRun}
-          disabled={running || !detailLoaded || noSteps}
-          title={noSteps ? 'Add a step to run' : undefined}
-          className={cn(
-            primaryButtonCls, 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs',
-          )}
-        >
-          {running
-            ? <><Loader2 size={12} className="animate-spin" /> Running…</>
-            : <><Play size={12} /> Run</>}
-        </button>
-      )}
+        {running && onCancel ? (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold transition-colors bg-amber-500/15 text-amber-400 hover:bg-amber-500/25"
+          >
+            <Square size={12} /> Stop
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onRun}
+            disabled={running || !detailLoaded || noSteps}
+            title={noSteps ? 'Add a step to run' : undefined}
+            className={cn(
+              primaryButtonCls, 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs',
+            )}
+          >
+            {running
+              ? <><Loader2 size={12} className="animate-spin" /> Running…</>
+              : <><Play size={12} /> Run</>}
+          </button>
+        )}
+      </div>
     </div>
   )
 }

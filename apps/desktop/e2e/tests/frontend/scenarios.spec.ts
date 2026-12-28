@@ -531,6 +531,25 @@ test.describe('Scenario env picker', () => {
     await expect(picker.getByRole('option', { name: 'Production' })).toBeAttached()
   })
 
+  for (const width of [900, 1280]) {
+    test(`Run stays beside the environment after a run at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await withScenarios(page, { detail: SCENARIO_DETAIL, result: {
+        title: 'User flow', passed: true, durationMs: 1480, steps: [], coverage: { covered: 16, total: 24, percent: 66, exercised: [], missed: [] },
+      } })
+      await withEnvironments(page)
+      await gotoApp(page)
+      await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
+      const run = page.getByRole('button', { name: 'Run', exact: true })
+      await run.click()
+      await expect(page.getByRole('button', { name: /^Coverage 16/ })).toBeVisible()
+      const picker = (await page.getByRole('combobox', { name: 'Environment', exact: true }).boundingBox())!
+      const button = (await run.boundingBox())!
+      expect(Math.abs(picker.y + picker.height / 2 - button.y - button.height / 2)).toBeLessThan(5)
+      await expect(run).toBeInViewport({ ratio: 1 })
+    })
+  }
+
   test('the environment chosen beside Run is the one the scenario runs against', async ({ page }) => {
     await withScenarios(page, { detail: SCENARIO_DETAIL })
     await withEnvironments(page)

@@ -2991,3 +2991,5 @@ From `docs/reports/check-2026-12-28.md`. **N-01:** the scenario header kept its 
 ## 2026-12-28: first-time user check, N-13 to N-21
 
 Hover buttons of the scenario and request rows float over the row's end instead of keeping room. `coverage.Share` and `share` round a half to the even number (62.5 and 37.5 give 62 and 38), in the app and the reports. The validator records at least 1 ms for a response, because 0 means no time. `versionCmd` is hidden, so the guides keep to `--version`; the surface snapshot has an addition. The Help window gives headings the ids GitHub does. README's sample is real output. Guarded by anchors_test (every in-page link of the help pages and the README), version_test, outcomes_test, coverage-report.test, HelpPanel.test, WorkspaceTab.test and scenarios.spec.
+
+After the check, same day: a scenario step not sent for want of a value no longer advises `--var` in the app (`Runner.WithValueHint`), and the scenario header keeps the environment and **Run** together when it wraps. Guarded by missing_value_hint_test and scenarios.spec.

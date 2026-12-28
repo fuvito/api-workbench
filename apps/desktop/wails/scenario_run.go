@@ -200,6 +200,7 @@ func (s *ScenarioService) RunScenario(path, envPath string, fromStep int) Scenar
 	} else {
 		runner = scenario.New(exec)
 	}
+	runner.WithValueHint("set it in the environment chosen beside Run or in the scenario's variables, or extract it in an earlier step")
 
 	env := s.workspace.ActiveEnvironment()
 	if envPath != "" {

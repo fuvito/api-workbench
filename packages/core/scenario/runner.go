@@ -112,6 +112,8 @@ type Runner struct {
 	asserter *assertions.Evaluator
 	spec     *openapi.Spec // nil if no spec binding
 
+	valueHint string // how the caller's user gives a missing value
+
 	engine *variables.Engine // nil: a fresh random seed for every run
 	key    string
 	onStep func(number, total int, label string)
@@ -128,13 +130,22 @@ func (r *Runner) WithEngine(engine *variables.Engine, key string) *Runner {
 }
 
 func New(exec *executor.Executor) *Runner {
-	return &Runner{exec: exec, asserter: assertions.New()}
+	return &Runner{exec: exec, asserter: assertions.New(), valueHint: commandLineHint}
 }
 
 // NewWithSpec creates a Runner that automatically validates each step's response
 // against the provided OpenAPI spec, and enables operationId-based schema assertions.
 func NewWithSpec(exec *executor.Executor, spec *openapi.Spec) *Runner {
-	return &Runner{exec: exec, asserter: assertions.NewWithSpec(spec), spec: spec}
+	return &Runner{exec: exec, asserter: assertions.NewWithSpec(spec), spec: spec, valueHint: commandLineHint}
+}
+
+const commandLineHint = "set it in the environment, with --var, in the scenario's variables, or extract it in an earlier step"
+
+// WithValueHint replaces the advice given when a step is not sent for want of a value. The default
+// names --var, which only the command line has.
+func (r *Runner) WithValueHint(hint string) *Runner {
+	r.valueHint = hint
+	return r
 }
 
 // OnStep sets a function called before each step that runs, with its number out of how many, so a
@@ -323,7 +334,7 @@ func (r *Runner) runStep(ctx context.Context, step *domain.ScenarioStep, resolve
 		}
 		sr.missing = missing
 		sr.Error = "not sent: no value for " + strings.Join(refs, ", ") +
-			" (set it in the environment, with --var, in the scenario's variables, or extract it in an earlier step)"
+			" (" + r.valueHint + ")"
 		return sr
 	}
 
