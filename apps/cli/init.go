@@ -132,7 +132,9 @@ To get a GitHub workflow as well, run: clrsig init github-actions`,
 
 // initFromSpec makes the workspace the desktop's Start from a spec makes, with the smoke scenarios.
 func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL string, dryRun, copySpec bool) error {
+	wait := startBusy("reading the spec")
 	src, err := startspec.Read(cmd.Context(), specFlag)
+	wait.stop()
 	if err != nil {
 		return fmt.Errorf("--spec: %w", err)
 	}

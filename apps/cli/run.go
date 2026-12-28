@@ -288,7 +288,10 @@ func executeScenario(cmd *cobra.Command, scenarioPath, seedKey string, s *domain
 	for _, ref := range scenario.ResolveRequestRefs(s, refDirs...) {
 		fmt.Fprintf(cmd.ErrOrStderr(), "warning: requestRef %q could not be loaded\n", ref)
 	}
+	wait := startBusy("clrsig run " + filepath.Base(scenarioPath))
+	runner.OnStep(func(number, total int, label string) { wait.set(fmt.Sprintf("step %d of %d %s", number, total, label)) })
 	result := runner.Run(context.Background(), s, env)
+	wait.stop()
 	result.RevealExtracted = o.showExtracted
 	result.ToolVersion = version
 

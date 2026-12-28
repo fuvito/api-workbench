@@ -2860,3 +2860,9 @@ Saving a scenario in the app removed `validateSpec` from its steps: the editor n
 **Also fixed.** The menu bar opened as soon as Alt went down, so every Alt combination opened the File menu. It now opens when Alt is let go on its own.
 
 **What guards it.** `findInLines.test.ts`, `spec-panel.spec.ts`, `main-spec.spec.ts`, `cli_spec_view_test.go`, `MenuBar.test.tsx`. Not tried in the real app.
+
+## 2026-12-27: clrsig shows that it is working
+
+A slow server or a long check printed nothing until the end, which looked like a hang. After one second a status line on stderr shows a spinner, what is running (scenario step, or operations done of the check) and the time. Only when stderr is a terminal, so CI logs and pipes are unchanged. Guarded by `busy_test.go`.
+
+**Not done.** In Git Bash's own window (mintty) stderr is a pipe, so nothing is shown there.

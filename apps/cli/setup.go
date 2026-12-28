@@ -56,10 +56,12 @@ func runConformSetup(cmd *cobra.Command, exec *executor.Executor, file string, e
 		keep = append(keep, name)
 	}
 	dir := filepath.Dir(file)
+	wait := startBusy("running the --setup scenario")
 	out := application.RunSetup(context.Background(), application.SetupInput{
 		Exec: exec, Scenario: sc, Env: setupEnv, Keep: keep,
 		RefDirs: []string{dir, filepath.Join(dir, "..", "requests")},
 	})
+	wait.stop()
 	for _, ref := range out.Unresolved {
 		fmt.Fprintf(cmd.ErrOrStderr(), "warning: requestRef %q in the --setup scenario could not be loaded\n", ref)
 	}

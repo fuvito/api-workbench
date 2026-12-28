@@ -740,6 +740,8 @@ A failure shows the text of the spec that the run used. When that text is no lon
 
 This section is the short reference. For every command with examples, what you will see and what to do next, read the [detailed command-line guide](https://github.com/fuvito/api-workbench/blob/main/docs/guides/cli/README.md).
 
+While `clrsig` waits for longer than a second (a run, a check, a request or a spec read from an address), a status line shows that it is working, how far it is and for how long. It appears only in a terminal and goes to stderr, so output files, pipes and CI logs do not change.
+
 The CLI uses the same Go execution engine as the desktop application. Build it once and use it in any terminal or CI pipeline — no behavioural differences between interactive testing and CI.
 
 ### The CLI Command Builder

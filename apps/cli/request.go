@@ -67,7 +67,9 @@ Exit codes:
 			var resp *domain.Response
 			execErr := variables.NotSendable(resolver, env, resolved, "set it in the environment file given with --env")
 			if execErr == nil {
+				wait := startBusy("clrsig request: waiting for the server")
 				resp, execErr = newExecutor().Execute(context.Background(), resolved)
+				wait.stop()
 			}
 
 			method := string(resolved.Method)

@@ -194,7 +194,11 @@ needs and the ones nothing provides, and exits 0 once the spec has been read.`,
 					return err
 				}
 			}
+			wait := startBusy("clrsig conform")
 			out := application.RunConformance(context.Background(), application.ConformInput{
+				Progress: func(done, total int, op conformance.OperationResult) {
+					wait.set(fmt.Sprintf("%d of %d operations done", done, total))
+				},
 				Exec:              exec,
 				Spec:              spec,
 				BaseURL:           baseURL,
@@ -214,6 +218,7 @@ needs and the ones nothing provides, and exits 0 once the spec has been read.`,
 				Scope:             scope,
 				ToolVersion:       version,
 			})
+			wait.stop()
 			result, cov, negResult := out.Result, out.Coverage, out.Negative
 
 			// Hash the spec bytes to group runs of the same spec in history.
@@ -406,6 +411,10 @@ func fetchSpec(src string) (data []byte, format string, err error) {
 const specFetchTimeout = 30 * time.Second
 
 func fetchSpecWith(src string, read func(kind, path string) ([]byte, error), client *http.Client) (data []byte, format string, err error) {
+	if strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://") {
+		wait := startBusy("reading the spec from its address")
+		defer wait.stop()
+	}
 	if strings.HasPrefix(src, "http://") || strings.HasPrefix(src, "https://") {
 		resp, fetchErr := client.Get(src)
 		if fetchErr != nil {
