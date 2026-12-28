@@ -514,7 +514,10 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
               onChange={e => {
                 const chosen = e.target.value
                 setByAddress(chosen === ADDRESS)
-                if (chosen === ADDRESS) { setAddress(''); setSpecPath('') } else setSpecPath(chosen)
+                if (chosen !== ADDRESS) { setSpecPath(chosen); return }
+                // what was there before comes back, so choosing something else loses nothing
+                setAddress(a => a || (isAddress(specPath) ? specPath : main?.address ? main.spec : ''))
+                setSpecPath('')
               }}
               className={inputClass}
             >

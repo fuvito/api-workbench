@@ -685,6 +685,17 @@ describe('starting values from the workspace project file', () => {
     await waitFor(() => expect(bridge.runConformance).toHaveBeenCalledWith(expect.objectContaining({ allowWrites: false })))
   })
 
+  it('keeps the address when another choice is tried and Web address is chosen again', async () => {
+    bridge.getConformContext.mockResolvedValue({ ...ctx, projectDefaults: { ...defaults, specPath: 'https://example.com/api.yaml' } })
+    render(<ConformanceTab />)
+    const box = await screen.findByLabelText('Web address of the spec')
+    expect(box).toHaveValue('https://example.com/api.yaml')
+    const spec = screen.getByRole('combobox', { name: /^Spec/ })
+    fireEvent.change(spec, { target: { value: '' } })
+    fireEvent.change(spec, { target: { value: 'address:' } })
+    expect(screen.getByLabelText('Web address of the spec')).toHaveValue('https://example.com/api.yaml')
+  })
+
   it('ignores a spec that is not among the workspace files, and does nothing without a file', async () => {
     bridge.getConformContext.mockResolvedValue({ ...ctx, projectDefaults: { ...defaults, specPath: '/elsewhere/api.yaml' } })
     const { unmount } = render(<ConformanceTab />)

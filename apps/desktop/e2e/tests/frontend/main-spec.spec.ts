@@ -15,3 +15,27 @@ test('the main spec set on the Workspace page is where the other pages start', a
   await openTool(page, 'Spec Report')
   await expect(page.getByTestId('spec-report-page').getByLabel('Spec in this workspace')).toHaveValue('/workspace/specs/shop.yaml')
 })
+
+test('a main spec at an address is still there after trying another choice', async ({ page }) => {
+  await gotoApp(page)
+  await page.getByRole('button', { name: 'Workspace', exact: true }).click()
+  const card = page.getByRole('region', { name: 'Main spec' })
+  await card.getByRole('button', { name: 'Set' }).click()
+  await card.getByLabel('Choose the main spec').selectOption('address:')
+  await card.getByLabel('Web address of the main spec').fill('https://example.com/openapi.yaml')
+  await card.getByRole('button', { name: 'Save' }).click()
+
+  await page.getByRole('button', { name: 'Conformance', exact: true }).click()
+  const box = page.getByLabel('Web address of the spec')
+  await expect(box).toHaveValue('https://example.com/openapi.yaml')
+  await page.locator('#conf-spec').selectOption('')
+  await page.locator('#conf-spec').selectOption('address:')
+  await expect(box).toHaveValue('https://example.com/openapi.yaml')
+})
+
+test('a spec file the list does not have can be chosen', async ({ page }) => {
+  await gotoApp(page)
+  await page.getByRole('button', { name: 'Conformance', exact: true }).click()
+  await page.getByRole('button', { name: 'Choose file…' }).click()
+  await expect(page.locator('#conf-spec')).toHaveValue('/elsewhere/big.json')
+})
