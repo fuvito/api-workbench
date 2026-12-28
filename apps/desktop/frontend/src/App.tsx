@@ -41,6 +41,7 @@ import type {CliBuilderPreset} from '@/components/CliBuilderTab'
 import {WorkspaceImportDialog} from '@/components/WorkspaceImportDialog'
 import {BundleImportDialog} from '@/components/BundleImportDialog'
 import {StartFromSpecDialog} from '@/components/StartFromSpecDialog'
+import {NewWorkspaceDialog} from '@/components/NewWorkspaceDialog'
 import {ImportReportDialog} from '@/components/ImportReportDialog'
 import {Sidebar} from '@/components/Sidebar'
 import {AboutDialog} from '@/components/AboutDialog'
@@ -283,6 +284,7 @@ export default function App() {
 
   // Modal / overlay state
   const [startFromSpec, setStartFromSpec] = useState(false)
+  const [newWorkspaceOpen, setNewWorkspaceOpen] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
   const [showSandbox, setShowSandbox] = useState(false)
   const [showTips, setShowTips] = useState(false)
@@ -575,6 +577,7 @@ export default function App() {
     showTips: () => setShowTips(true),
     showBundleImport: () => setShowBundleImport(true),
     showStartFromSpec: () => setStartFromSpec(true),
+    showNewWorkspace: () => setNewWorkspaceOpen(true),
     localProjects,
     showSandbox: () => setShowSandbox(true),
   })
@@ -759,6 +762,15 @@ export default function App() {
         />
       )}
 
+      {newWorkspaceOpen && (
+        <NewWorkspaceDialog
+          onClose={() => setNewWorkspaceOpen(false)}
+          onCreated={folder => {
+            setNewWorkspaceOpen(false)
+            requestWorkspaceSwitch(() => { void workspace.handleOpenWorkspaceByPath(folder) })
+          }}
+        />
+      )}
       {startFromSpec && (
         <StartFromSpecDialog
           suggestedFolder={workspaceOverview.overview && workspaceOverview.overview.requests === 0 && workspaceOverview.overview.scenarios === 0 && !workspaceOverview.overview.temporary ? workspace.workspacePath ?? '' : ''}
@@ -870,7 +882,7 @@ export default function App() {
                     fileTree={workspace.fileTree}
                     history={workspace.history}
                     onOpenWorkspace={workspace.handleOpenWorkspace}
-                    onNewWorkspace={workspace.handleNewWorkspace}
+                    onNewWorkspace={() => setNewWorkspaceOpen(true)}
                     onSelectFile={workspace.handleSelectFile}
                     onDeleteFile={workspace.handleDeleteFile}
                     onDuplicateFile={workspace.handleDuplicateFile}
@@ -1203,7 +1215,7 @@ export default function App() {
           recentWorkspaces={workspace.recentWorkspaces}
           demoStarting={demo.demoStarting}
           demoRunning={demo.demoRunning}
-          onNewWorkspace={workspace.handleNewWorkspace}
+          onNewWorkspace={() => setNewWorkspaceOpen(true)}
           onOpenWorkspace={workspace.handleOpenWorkspace}
           onStartFromSpec={() => setStartFromSpec(true)}
           onOpenRecentWorkspace={workspace.handleOpenWorkspaceByPath}

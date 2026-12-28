@@ -3,8 +3,9 @@ import { FileCode, FolderOpen, Loader2, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { buttonCls as baseButtonCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { inputCls } from '@/lib/styles'
-import { createFromSpec, inspectStartSpec, pickSpecStartFile, pickSpecStartFolder, previewSpecStart, viewStartSpec } from '@/lib/bridge'
+import { createFromSpec, inspectStartSpec, pickSpecStartFile, previewSpecStart, viewStartSpec } from '@/lib/bridge'
 import { useSpecPanel } from '@/lib/specPanel'
+import { NewWorkspaceFields, useNewWorkspaceForm } from './NewWorkspaceFields'
 import { ViewSpecButton } from './SpecButtons'
 import type { SpecStartInfo, SpecStartResult } from '@/lib/bridge'
 import { SpecPageFinder } from './SpecPageFinder'
@@ -100,7 +101,12 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
   const [source, setSource] = useState('')
   const [info, setInfo] = useState<SpecStartInfo | null>(null)
   const [server, setServer] = useState('')
-  const [folder, setFolder] = useState(suggestedFolder)
+  const cut = Math.max(suggestedFolder.lastIndexOf('/'), suggestedFolder.lastIndexOf('\\'))
+  const form = useNewWorkspaceForm({
+    initialName: suggestedFolder.slice(cut + 1),
+    initialLocation: cut > 0 ? suggestedFolder.slice(0, cut) : '',
+    suggestedName: info && !info.error ? info.title : '',
+  })
   const [smoke, setSmoke] = useState(true)
   const [copySpec, setCopySpec] = useState(false)
   const [preview, setPreview] = useState<{ key: string; result: SpecStartResult } | null>(null)
@@ -108,7 +114,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
 
-  const input = { source: source.trim(), folder: folder.trim(), server: server.trim(), smoke, copySpec: copySpec && where === 'address' }
+  const input = { source: source.trim(), folder: form.folder, server: server.trim(), smoke, copySpec: copySpec && where === 'address', description: form.description.trim() }
   const key = JSON.stringify(input)
   // a preview counts only for exactly what is in the fields now
   const current = preview && preview.key === key ? preview.result : null
@@ -143,11 +149,6 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
     if (!path) return
     setSource(path)
     await read(path)
-  }
-
-  async function chooseFolder() {
-    const path = await attempt('folder', pickSpecStartFolder)
-    if (path) setFolder(path)
   }
 
   async function showPreview() {
@@ -240,13 +241,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                       {info.servers.length === 0 ? 'The spec declares no full address: type one.' : info.servers.length === 1 ? 'The address the spec declares. Change it if you test another server.' : `The spec declares ${info.servers.length} addresses: ${info.servers.join(', ')}`}
                     </p>
                   </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="start-folder" className={labelCls}>Folder for the workspace</label>
-                    <div className="flex gap-2">
-                      <input id="start-folder" value={folder} spellCheck={false} onChange={e => setFolder(e.target.value)} className={cn(inputCls, 'flex-1 min-w-0 text-xs font-mono')} />
-                      <button type="button" onClick={() => void chooseFolder()} disabled={!!busy} className={sideCls}><FolderOpen size={12} aria-hidden /> Choose folder…</button>
-                    </div>
-                  </div>
+                  <NewWorkspaceFields form={form} existing="kept" />
                   {where === 'address' && (info.mustCopy ? (
                     <p className="text-caption text-[var(--color-muted-foreground)]">A copy of the spec is kept in <code>specs/</code>: the address holds credentials, which are not written into a project.</p>
                   ) : (

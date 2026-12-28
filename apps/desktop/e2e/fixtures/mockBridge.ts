@@ -138,6 +138,7 @@ export function setupMockBridge() {
 
   const bridge =(window as unknown as Record<string, Record<string, unknown>>)['__bridge']
 
+  const descriptions: Record<string, string> = {}
   ;(window as unknown as Record<string, unknown>)['go'] = {
     main: {
       App: {
@@ -243,7 +244,16 @@ export function setupMockBridge() {
         GetEnvironment: () => Promise.resolve({ name: '', variables: [] }),
         ActiveEnvironment: noopNull,
         OpenWorkspace: () => { bridge['workspacePath'] = '/workspace'; return Promise.resolve('/workspace') },
-        NewWorkspace: () => { bridge['workspacePath'] = '/workspace'; return Promise.resolve('/workspace') },
+        NewWorkspaceLocation: () => Promise.resolve('/home/me'),
+        PickWorkspaceLocation: () => Promise.resolve('/work'),
+        WorkspaceFolder: (location: string, name: string) => Promise.resolve({ folder: `${location}/${name}` }),
+        CreateWorkspace: (location: string, name: string, description: string) => {
+          // the mock's overview always reports /workspace
+          if (description) descriptions['/workspace'] = descriptions[`${location}/${name}`] = description
+          return Promise.resolve({ folder: `${location}/${name}` })
+        },
+        GetWorkspaceDescriptions: (folders: string[]) => Promise.resolve(Object.fromEntries(folders.filter(f => descriptions[f]).map(f => [f, descriptions[f]]))),
+        SetWorkspaceDescription: (text: string) => { descriptions['/workspace'] = descriptions[bridge['workspacePath'] as string] = text; return Promise.resolve('') },
         CloseWorkspace: () => { bridge['workspacePath'] = ''; return Promise.resolve() },
         OpenWorkspaceByPath: (path: string) => { bridge['workspacePath'] = path; return Promise.resolve(path) },
         GetRecentWorkspaces: () => Promise.resolve(bridge['recentWorkspaces'] ?? []),

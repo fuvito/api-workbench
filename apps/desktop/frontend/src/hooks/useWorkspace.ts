@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import {
-  openWorkspace, newWorkspace, closeWorkspace, getWorkspacePath, listRequests,
+  openWorkspace, closeWorkspace, getWorkspacePath, listRequests,
   loadRequest, saveRequest, openRequest, deleteRequest,
   createFolder, deleteFolder, renameFolder, renameRequest, moveRequest,
   listEnvironments, selectEnvironment, getActiveEnvironment, getEnvironment,
@@ -121,20 +121,6 @@ export function useWorkspace(deps: {
       }
     } catch (err) {
       console.error('open workspace:', err)
-    }
-  }
-
-  async function handleNewWorkspace() {
-    try {
-      const path = await newWorkspace()
-      if (path) {
-        setWorkspacePath(path)
-        const tree = await refreshWorkspace()
-        await Promise.all([openFirstFileInTree(tree), refreshHistory()])
-        onWorkspaceOpened?.()
-      }
-    } catch (err) {
-      console.error('new workspace:', err)
     }
   }
 
@@ -463,7 +449,7 @@ export function useWorkspace(deps: {
   return {
     workspacePath, fileTree, environments, activeEnv, envVarMap, importing, importError, history, scenarioList, recentWorkspaces,
     refreshFileTree, refreshWorkspace, refreshHistory, openFirstFileInTree,
-    handleOpenWorkspace, handleNewWorkspace, handleCloseWorkspace, handleOpenWorkspaceByPath, closeTabsOfWorkspace,
+    handleOpenWorkspace, handleCloseWorkspace, handleOpenWorkspaceByPath, closeTabsOfWorkspace,
     handleSelectFile, handleOpenRequest, handleEnvChange,
     handleClearHistory, handleDuplicateFile, handleMoveFile,
     deletingFilePath, setDeletingFilePath, confirmDeleteFile, handleDeleteFile,

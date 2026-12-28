@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -27,6 +26,7 @@ type WorkspaceService struct {
 	activeEnv        *domain.Environment
 	recentWorkspaces []string
 	workspaceEnvs    map[string]string
+	lastLocation     string
 	// activeEnvSource says why the active environment is the one it is: "remembered" (restored for
 	// this workspace), "chosen" (picked this session), "temporary" (a Demo or Conformance workspace
 	// selected its own) or "none". It is derived, never persisted.
@@ -49,6 +49,7 @@ func NewWorkspaceService() *WorkspaceService {
 		ctx:              context.Background(),
 		recentWorkspaces: prunedRecentWorkspaces(cfg.RecentWorkspaces),
 		workspaceEnvs:    cleanedKeys(cfg.WorkspaceEnvs),
+		lastLocation:     cfg.LastLocation,
 	}
 	ws.persistConfig()
 	return ws
@@ -276,29 +277,4 @@ headers:
 		return err
 	}
 	return nil
-}
-
-// NewWorkspace opens a dialog to pick or create a directory and initialises workspace structure.
-func (w *WorkspaceService) NewWorkspace() (string, error) {
-	dir, err := runtime.OpenDirectoryDialog(w.ctx, runtime.OpenDialogOptions{
-		Title: "Choose Workspace Folder (new or existing)",
-	})
-	if err != nil {
-		return "", err
-	}
-	if dir == "" {
-		return w.workspacePath, nil
-	}
-	// Create example structure only if directory is empty
-	entries, _ := os.ReadDir(dir)
-	if len(entries) == 0 {
-		if err := createExampleWorkspace(dir); err != nil {
-			log.Printf("creating example workspace: %v", err)
-		}
-	}
-	w.enterWorkspace(dir)
-	w.addRecentWorkspace(dir)
-	w.persistConfig()
-	w.syncTitle()
-	return dir, nil
 }

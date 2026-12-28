@@ -31,7 +31,9 @@ A **workspace** is an ordinary folder on your filesystem. Clear Signal reads and
 
 **To open an existing workspace:** use **File → Open Workspace** in the menu bar, or choose **Switch workspace folder** in the **…** menu at the top of the Requests panel. That menu also holds New folder, Paste here and Refresh; **New request** and **Import** stay beside it. The Scenarios panel is the same: **Run all** and **New scenario** stay visible, and New scenario from template, New folder and Refresh are in its **…** menu.
 
-**To create a new workspace:** use **File → New Workspace**, then pick an empty folder. Clear Signal creates a starter structure with a sample environment and a sample request so you can see the layout immediately.
+**To create a new workspace:** use **File → New Workspace**. Give it a **Name** (also the name of its folder) and a **Location** (the folder it is created in); the form shows the folder that will be made. A **Description** is optional. Clear Signal creates a starter structure with a sample environment and a sample request so you can see the layout immediately. A folder that is already there and not empty is refused: use **Open Workspace** for it. **Start from a Spec** asks for the same three things; there, files already in the folder are kept.
+
+The description is for people only. It shows on the **Workspace** page, where it can be changed, and under the name in the recent list. It is written as `description` in `clrsig.yaml`; `clrsig` 0.32.0 and earlier refuse a project file with this key.
 
 When a workspace is opened, the first request file found in the tree is loaded automatically into the editor — no need to click a file manually to get started.
 

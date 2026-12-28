@@ -3,7 +3,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react'
 import type { SpecStartResult } from '@/lib/bridge'
 
 vi.mock('@/lib/bridge', () => ({
-  pickSpecStartFile: vi.fn(), pickSpecStartFolder: vi.fn(), inspectStartSpec: vi.fn(), previewSpecStart: vi.fn(), createFromSpec: vi.fn(),
+  pickSpecStartFile: vi.fn(), newWorkspaceLocation: vi.fn(), pickWorkspaceLocation: vi.fn(), workspaceFolder: vi.fn(), inspectStartSpec: vi.fn(), previewSpecStart: vi.fn(), createFromSpec: vi.fn(),
 }))
 
 import * as bridge from '@/lib/bridge'
@@ -24,7 +24,9 @@ beforeEach(() => {
   b.previewSpecStart.mockResolvedValue(made)
   b.createFromSpec.mockResolvedValue(made)
   b.pickSpecStartFile.mockResolvedValue('/downloads/pets.yaml')
-  b.pickSpecStartFolder.mockResolvedValue('/work/pets')
+  b.newWorkspaceLocation.mockResolvedValue('/home')
+  b.pickWorkspaceLocation.mockResolvedValue('/work')
+  b.workspaceFolder.mockImplementation(async (location, name) => ({ folder: `${location}/${name}` }))
 })
 
 function setup(suggestedFolder?: string) {
@@ -49,9 +51,11 @@ describe('StartFromSpecDialog', () => {
     expect(screen.getByLabelText(/Server the requests/)).toHaveValue('https://pets.test')
     expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument()
 
-    await d.click(/Choose folder/)
+    await d.click(/Choose…/)
+    d.type(/^Name/, 'pets')
+    await act(async () => {})
     await d.click('Preview')
-    expect(b.previewSpecStart).toHaveBeenCalledWith({ source: '/downloads/pets.yaml', folder: '/work/pets', server: 'https://pets.test', smoke: true, copySpec: false })
+    expect(b.previewSpecStart).toHaveBeenCalledWith({ source: '/downloads/pets.yaml', folder: '/work/pets', server: 'https://pets.test', smoke: true, copySpec: false, description: '' })
     expect(b.createFromSpec).not.toHaveBeenCalled()
     expect(screen.getByRole('region', { name: 'Preview' })).toHaveTextContent('Nothing is written yet')
     expect(screen.getByRole('list', { name: 'To be made' })).toHaveTextContent('environments/local.yaml')
@@ -79,7 +83,9 @@ describe('StartFromSpecDialog', () => {
   it('asks for a new preview when something changes, so Create never makes what was not shown', async () => {
     const d = setup('/work/pets')
     await d.pickFile()
-    expect(screen.getByLabelText(/Folder for the workspace/)).toHaveValue('/work/pets')
+    expect(screen.getByLabelText(/^Name/)).toHaveValue('pets')
+    expect(screen.getByLabelText(/^Location/)).toHaveValue('/work')
+    await act(async () => {})
     await d.click('Preview')
     expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled()
     d.type(/Server the requests/, 'http://localhost:9')

@@ -26,6 +26,7 @@ function primeBackend(workspace: string) {
   b.listScenarios.mockResolvedValue(workspace ? [{ title: 'Smoke', path: `${workspace}/scenarios/smoke.yaml` }] : [])
   b.getRecentWorkspaces.mockResolvedValue((workspace ? [workspace] : ['/recent/one']) as never)
   b.getHistory.mockResolvedValue([])
+  b.getWorkspaceDescriptions.mockResolvedValue({})
   b.getSettings.mockResolvedValue(settings as never)
   b.loadResponseCache.mockResolvedValue(null as never)
   b.setHasDirtyTabs.mockResolvedValue(undefined as never)

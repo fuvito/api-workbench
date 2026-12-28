@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react'
 import type { FileNode, RequestFileIO } from '@/lib/bridge'
 
 vi.mock('@/lib/bridge', () => ({
-  openWorkspace: vi.fn(), newWorkspace: vi.fn(), closeWorkspace: vi.fn(), getWorkspacePath: vi.fn(), listRequests: vi.fn(),
+  openWorkspace: vi.fn(), closeWorkspace: vi.fn(), getWorkspacePath: vi.fn(), listRequests: vi.fn(),
   loadRequest: vi.fn(), saveRequest: vi.fn(), openRequest: vi.fn(), deleteRequest: vi.fn(),
   createFolder: vi.fn(), deleteFolder: vi.fn(), renameFolder: vi.fn(), renameRequest: vi.fn(), moveRequest: vi.fn(),
   listEnvironments: vi.fn(), selectEnvironment: vi.fn(), getActiveEnvironment: vi.fn(), getEnvironment: vi.fn(),
@@ -123,7 +123,6 @@ describe('refreshWorkspace', () => {
 describe('opening workspaces', () => {
   it.each([
     ['handleOpenWorkspace', () => b.openWorkspace, undefined],
-    ['handleNewWorkspace', () => b.newWorkspace, undefined],
     ['handleOpenWorkspaceByPath', () => b.openWorkspaceByPath, '/ws'],
   ] as const)('%s opens the first request and notifies the app', async (name, mock, arg) => {
     primeRefresh()
@@ -185,15 +184,13 @@ describe('opening workspaces', () => {
 
   it('logs rather than throws when a dialog fails', async () => {
     b.openWorkspace.mockRejectedValue(new Error('x'))
-    b.newWorkspace.mockRejectedValue(new Error('x'))
     b.openWorkspaceByPath.mockRejectedValue(new Error('x'))
     const { result } = setup()
     await act(async () => {
       await result.current.ws.handleOpenWorkspace()
-      await result.current.ws.handleNewWorkspace()
       await result.current.ws.handleOpenWorkspaceByPath('/x')
     })
-    expect(console.error).toHaveBeenCalledTimes(3)
+    expect(console.error).toHaveBeenCalledTimes(2)
   })
 })
 

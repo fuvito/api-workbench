@@ -17,8 +17,10 @@ type workspaceConfig struct {
 	// WorkspaceEnvs remembers the selected environment per workspace: workspace
 	// path -> environment file path relative to that workspace.
 	WorkspaceEnvs map[string]string `json:"workspaceEnvs,omitempty"`
-	WindowWidth   int               `json:"windowWidth,omitempty"`
-	WindowHeight  int               `json:"windowHeight,omitempty"`
+	// LastLocation is the parent folder of the last workspace made.
+	LastLocation string `json:"lastLocation,omitempty"`
+	WindowWidth  int    `json:"windowWidth,omitempty"`
+	WindowHeight int    `json:"windowHeight,omitempty"`
 }
 
 func configPath() (string, error) {
@@ -83,6 +85,7 @@ func (w *WorkspaceService) persistConfig() {
 		ActiveEnvPath:    w.activeEnvPath,
 		RecentWorkspaces: w.recentWorkspaces,
 		WorkspaceEnvs:    w.workspaceEnvs,
+		LastLocation:     w.lastLocation,
 	})
 }
 

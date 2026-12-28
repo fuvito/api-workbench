@@ -29,13 +29,15 @@ var FileNames = []string{"clrsig.yaml", "clrsig.yml", "clrsig.json"}
 // Config is the content of a project file. Every key is optional. Pointers tell "not set" from
 // false or zero, so a file that says readOnly: false overrides nothing by accident.
 type Config struct {
-	SchemaVersion string   `json:"schemaVersion"`
-	Spec          string   `json:"spec,omitempty"`
-	Environment   string   `json:"environment,omitempty"`
-	BaseURL       string   `json:"baseUrl,omitempty"`
-	Conform       *Conform `json:"conform,omitempty"`
-	Run           *Run     `json:"run,omitempty"`
-	Reports       []string `json:"reports,omitempty"`
+	SchemaVersion string `json:"schemaVersion"`
+	// Description is shown to people; no command reads it.
+	Description string   `json:"description,omitempty"`
+	Spec        string   `json:"spec,omitempty"`
+	Environment string   `json:"environment,omitempty"`
+	BaseURL     string   `json:"baseUrl,omitempty"`
+	Conform     *Conform `json:"conform,omitempty"`
+	Run         *Run     `json:"run,omitempty"`
+	Reports     []string `json:"reports,omitempty"`
 
 	path string
 	dir  string
@@ -254,7 +256,7 @@ func Parse(data []byte, filename string) (*Config, error) {
 func Keys() []string {
 	var out []string
 	for _, k := range sectionKeys[""] {
-		if k == "schemaVersion" || k == "conform" || k == "run" {
+		if k == "schemaVersion" || k == "description" || k == "conform" || k == "run" {
 			continue
 		}
 		out = append(out, k)
@@ -268,7 +270,7 @@ func Keys() []string {
 }
 
 var sectionKeys = map[string][]string{
-	"":        {"schemaVersion", "spec", "environment", "baseUrl", "conform", "run", "reports"},
+	"":        {"schemaVersion", "description", "spec", "environment", "baseUrl", "conform", "run", "reports"},
 	"conform": {"readOnly", "negative", "failOn", "requestTimeoutMs", "maxResponseTimeMs", "maxResponseTimeFor", "tags", "paths", "baseline", "setup"},
 	"run":     {"scenarios", "failFast"},
 }
@@ -353,7 +355,7 @@ func stripExtensions(m map[string]any) {
 }
 
 var knownKeys = []string{
-	"schemaVersion", "spec", "environment", "baseUrl", "conform", "run", "reports",
+	"schemaVersion", "description", "spec", "environment", "baseUrl", "conform", "run", "reports",
 	"readOnly", "negative", "failOn", "requestTimeoutMs", "maxResponseTimeMs", "maxResponseTimeFor", "tags", "paths", "baseline",
 	"scenarios", "failFast", "setup",
 }

@@ -514,6 +514,8 @@ The defaults of a project for the flags that repeat. Read by `clrsig conform`, `
 ```yaml
 schemaVersion: "1"                    # required — the quoted string "1"; a newer version is refused
 
+description: Orders and payments      # shown in the app; no command reads it. Releases up to 0.32.0 refuse this key
+
 spec: specs/openapi.yaml              # conform: the spec argument
 environment: environments/ci.yaml     # conform, run: --env
 baseUrl: http://localhost:8080        # conform: --base-url

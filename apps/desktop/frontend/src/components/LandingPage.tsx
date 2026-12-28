@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { getWorkspaceDescriptions } from '@/lib/bridge'
 import { FileCode, FolderOpen, FolderPlus, Play, Clock, ChevronRight, Loader2, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
@@ -22,6 +24,17 @@ export function LandingPage({
   recentWorkspaces, demoStarting, demoRunning,
   onNewWorkspace, onOpenWorkspace, onStartFromSpec, onOpenRecentWorkspace, onTryDemo, onStopDemo,
 }: Props) {
+  const [descriptions, setDescriptions] = useState<Record<string, string>>({})
+  const listed = recentWorkspaces.slice(0, 6)
+  const key = JSON.stringify(listed)
+  useEffect(() => {
+    const folders = JSON.parse(key) as string[]
+    if (folders.length === 0) return
+    let current = true
+    getWorkspaceDescriptions(folders).then(d => { if (current) setDescriptions(d) }).catch(() => {})
+    return () => { current = false }
+  }, [key])
+
   const demo = demoRunning ? (
             <button key="demo"
               type="button"
@@ -125,7 +138,7 @@ export function LandingPage({
               Recent
             </p>
             <ul className="grid grid-cols-3 gap-x-2">
-              {recentWorkspaces.slice(0, 6).map(p => (
+              {listed.map(p => (
                 <li key={p} className="min-w-0">
                   <button
                     type="button"
@@ -136,6 +149,7 @@ export function LandingPage({
                     <FolderOpen size={12} className="shrink-0 opacity-50" />
                     <div className="flex-1 min-w-0">
                       <span className="font-medium text-[var(--color-foreground)] truncate block">{workspaceName(p)}</span>
+                      {descriptions[p] && <span className="text-label text-[var(--color-muted-foreground)] truncate block">{descriptions[p]}</span>}
                       {/* Right-to-left box so a long path is cut at its start and keeps the folder; bdi keeps the path itself in order. */}
                       <span dir="rtl" className="text-label text-[var(--color-muted-foreground)] truncate block text-left"><bdi dir="ltr">{p}</bdi></span>
                     </div>

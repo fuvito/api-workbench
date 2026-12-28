@@ -27,6 +27,7 @@ export type AppMenuContext = {
   showTips: () => void
   showBundleImport: () => void
   showStartFromSpec: () => void
+  showNewWorkspace: () => void
   // true only in a development run of the app
   localProjects?: boolean
   showSandbox: () => void
@@ -38,7 +39,7 @@ export function buildAppMenus({
   contractPort, contractStarting, handleStartContractServer, handleStopContractServer,
   requestWorkspaceSwitch, requestDevServerStart, requestCloseWorkspace,
   handleExportWorkspace, handleImportWorkspace, handleExportBundle,
-  showHelp, showAbout, showTips, showBundleImport, showStartFromSpec, localProjects, showSandbox,
+  showHelp, showAbout, showTips, showBundleImport, showStartFromSpec, showNewWorkspace, localProjects, showSandbox,
 }: AppMenuContext): MenuDef[] {
   // Menus — context-sensitive: landing (no workspace) vs full (workspace open)
   const helpMenu: MenuDef = {
@@ -133,7 +134,7 @@ export function buildAppMenus({
       label: 'File',
       items: [
         { kind: 'action', label: 'Open Workspace…',  onClick: () => requestWorkspaceSwitch(workspace.handleOpenWorkspace) },
-        { kind: 'action', label: 'New Workspace…',   onClick: () => requestWorkspaceSwitch(workspace.handleNewWorkspace) },
+        { kind: 'action', label: 'New Workspace…',   onClick: showNewWorkspace },
         { kind: 'action', label: 'Start from a Spec…', onClick: showStartFromSpec },
         { kind: 'action', label: 'Close Workspace',  onClick: requestCloseWorkspace },
         { kind: 'separator' },
@@ -188,7 +189,7 @@ export function buildAppMenus({
       label: 'File',
       items: [
         { kind: 'action', label: 'Open Workspace…', onClick: workspace.handleOpenWorkspace },
-        { kind: 'action', label: 'New Workspace…',  onClick: workspace.handleNewWorkspace },
+        { kind: 'action', label: 'New Workspace…',  onClick: showNewWorkspace },
         { kind: 'action', label: 'Start from a Spec…', onClick: showStartFromSpec },
         recentWorkspacesSubmenu,
         { kind: 'separator' },

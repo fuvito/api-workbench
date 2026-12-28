@@ -2900,3 +2900,11 @@ The owner clicked View in spec on an Agent Readiness warning and saw the explana
 ## 2026-12-28: folding and an outline in the source view of the spec panel
 
 Blocks fold by indentation (`lib/specFold.ts`, YAML and indented JSON); Outline keeps only what leads to an operation; a search match or a jump opens what holds it. Guards: `specFold.test.ts`, `spec-panel.spec.ts`. **Not done.** Not released; add to the release note.
+
+## 2026-12-28: a new workspace is named and placed; a workspace has a description
+
+New Workspace and Start from a Spec ask for a name (also the folder), a location and an optional description, instead of a folder dialog ([proposal](../enhancements/2026-12-28-new-workspace.md)). Name rules and the path are in `core/scaffold`; `description` is a new key of the project file, written by `projectconfig.SetDescription`. Guards: `newfolder_test.go`, `description_test.go`, `new_workspace_test.go`, `NewWorkspaceDialog.test.tsx`, `new-workspace.spec.ts`.
+
+**Behaviour change.** New Workspace no longer adopts an existing folder (Open Workspace does). `clrsig` 0.32.0 and earlier refuse a project file that has a description.
+
+**Not done.** Not released; the release note must say both changes. The documentation screenshots, course chapters and Learn videos still show the old flow. The folder dialogs were not tried in the real app.

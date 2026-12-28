@@ -8,8 +8,6 @@ export function FindSpecBehindPage(arg1:string):Promise<main.SpecDiscoveryIO>;
 
 export function Inspect(arg1:string):Promise<main.SpecStartInfoIO>;
 
-export function PickFolder():Promise<string>;
-
 export function PickSpecFile():Promise<string>;
 
 export function Preview(arg1:main.SpecStartInputIO):Promise<main.SpecStartResultIO>;

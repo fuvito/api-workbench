@@ -14,10 +14,6 @@ export function Inspect(arg1) {
   return window['go']['main']['SpecStartService']['Inspect'](arg1);
 }
 
-export function PickFolder() {
-  return window['go']['main']['SpecStartService']['PickFolder']();
-}
-
 export function PickSpecFile() {
   return window['go']['main']['SpecStartService']['PickSpecFile']();
 }

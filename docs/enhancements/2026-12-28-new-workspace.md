@@ -1,6 +1,6 @@
 # New workspace by name and location, and a workspace description
 
-Status: **Proposed**
+Status: **Done** (not released)
 
 ## 1. Summary
 
@@ -76,3 +76,4 @@ User guide, `format-spec.md`, screenshots of the two dialogs and the Workspace p
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-28 | Proposed | Claude |
+| 2026-12-28 | Accepted; all three recommendations (`description`, refuse a folder that is not empty, show on the Workspace page and the recent list) | Owner |

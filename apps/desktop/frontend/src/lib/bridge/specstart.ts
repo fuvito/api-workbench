@@ -2,7 +2,6 @@
 // Part of lib/bridge.ts, which is what the rest of the app imports.
 import {
   PickSpecFile as WailsPickSpecFile,
-  PickFolder as WailsPickFolder,
   Inspect as WailsInspect,
   Preview as WailsPreview,
   Create as WailsCreate,
@@ -30,6 +29,7 @@ export interface SpecStartInput {
   smoke: boolean
   /** Keep a copy of a spec read from an address. */
   copySpec: boolean
+  description: string
 }
 
 export interface SpecStartNeeded {
@@ -59,10 +59,6 @@ export interface SpecStartResult {
 
 export async function pickSpecStartFile(): Promise<string> {
   return WailsPickSpecFile()
-}
-
-export async function pickSpecStartFolder(): Promise<string> {
-  return WailsPickFolder()
 }
 
 export interface SpecCandidate {

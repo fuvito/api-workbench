@@ -2,6 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import { LandingPage } from './LandingPage'
 
+vi.mock('@/lib/bridge', () => ({ getWorkspaceDescriptions: vi.fn(async (folders: string[]) => (folders.includes('/work/shop') ? { '/work/shop': 'Orders and payments' } : {})) }))
+
 function setup(over: Partial<React.ComponentProps<typeof LandingPage>> = {}) {
   const props: React.ComponentProps<typeof LandingPage> = {
     recentWorkspaces: [],
@@ -85,5 +87,12 @@ describe('LandingPage', () => {
     expect(screen.queryByRole('button', { name: /Try the demo/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Stop demo/ }))
     expect(p.onStopDemo).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('LandingPage descriptions', () => {
+  it('shows the description of a recent workspace under its name', async () => {
+    setup({ recentWorkspaces: ['/work/shop', '/work/other'] })
+    expect(await screen.findByText('Orders and payments')).toBeInTheDocument()
   })
 })

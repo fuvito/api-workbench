@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/fuvito/api-workbench/packages/core/openapi"
+	"github.com/fuvito/api-workbench/packages/core/projectconfig"
+	"github.com/fuvito/api-workbench/packages/core/redact"
 	"github.com/fuvito/api-workbench/packages/core/startspec"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -80,6 +82,8 @@ type SpecStartInputIO struct {
 	Smoke bool `json:"smoke"`
 	// CopySpec keeps a copy of a spec read from an address.
 	CopySpec bool `json:"copySpec"`
+	// Description is written into the project file when given.
+	Description string `json:"description"`
 }
 
 // SpecStartNeededIO is a value the requests take that the new environment does not have yet.
@@ -120,11 +124,6 @@ func (s *SpecStartService) PickSpecFile() (string, error) {
 			{DisplayName: "All Files (*.*)", Pattern: "*.*"},
 		},
 	})
-}
-
-// PickFolder opens a folder dialog; empty when cancelled.
-func (s *SpecStartService) PickFolder() (string, error) {
-	return runtime.OpenDirectoryDialog(s.ctx, runtime.OpenDialogOptions{Title: "Folder for the new workspace", CanCreateDirectories: true})
 }
 
 // Inspect reads the spec and says what it holds.
@@ -175,9 +174,19 @@ func (s *SpecStartService) Preview(input SpecStartInputIO) SpecStartResultIO {
 // the app uses when the folder is opened, unless the folder has a remembered choice.
 func (s *SpecStartService) Create(input SpecStartInputIO) SpecStartResultIO {
 	out := s.run(input, false)
-	if out.Error != "" || s.ws == nil || isTempWorkspace(out.Folder) {
+	if out.Error != "" {
 		return out
 	}
+	if input.Description != "" {
+		if err := projectconfig.SetDescription(out.Folder, input.Description); err != nil {
+			out.Error = redact.Credentials(err.Error())
+			return out
+		}
+	}
+	if s.ws == nil || isTempWorkspace(out.Folder) {
+		return out
+	}
+	s.ws.rememberLocation(out.Folder)
 	if _, chosen := s.ws.workspaceEnvs[out.Folder]; !chosen {
 		if s.ws.workspaceEnvs == nil {
 			s.ws.workspaceEnvs = map[string]string{}

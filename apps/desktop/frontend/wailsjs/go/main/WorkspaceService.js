@@ -26,6 +26,10 @@ export function CreateFolder(arg1, arg2) {
   return window['go']['main']['WorkspaceService']['CreateFolder'](arg1, arg2);
 }
 
+export function CreateWorkspace(arg1, arg2, arg3) {
+  return window['go']['main']['WorkspaceService']['CreateWorkspace'](arg1, arg2, arg3);
+}
+
 export function DeleteEnvironment(arg1) {
   return window['go']['main']['WorkspaceService']['DeleteEnvironment'](arg1);
 }
@@ -62,6 +66,10 @@ export function GetRecentWorkspaces() {
   return window['go']['main']['WorkspaceService']['GetRecentWorkspaces']();
 }
 
+export function GetWorkspaceDescriptions(arg1) {
+  return window['go']['main']['WorkspaceService']['GetWorkspaceDescriptions'](arg1);
+}
+
 export function GetWorkspacePath() {
   return window['go']['main']['WorkspaceService']['GetWorkspacePath']();
 }
@@ -86,8 +94,8 @@ export function MoveRequest(arg1, arg2) {
   return window['go']['main']['WorkspaceService']['MoveRequest'](arg1, arg2);
 }
 
-export function NewWorkspace() {
-  return window['go']['main']['WorkspaceService']['NewWorkspace']();
+export function NewWorkspaceLocation() {
+  return window['go']['main']['WorkspaceService']['NewWorkspaceLocation']();
 }
 
 export function OpenInExplorer(arg1) {
@@ -116,6 +124,10 @@ export function ParseEnvironmentYAML(arg1) {
 
 export function PickFile(arg1) {
   return window['go']['main']['WorkspaceService']['PickFile'](arg1);
+}
+
+export function PickWorkspaceLocation() {
+  return window['go']['main']['WorkspaceService']['PickWorkspaceLocation']();
 }
 
 export function RenameFolder(arg1, arg2) {
@@ -154,8 +166,16 @@ export function SelectEnvironment(arg1) {
   return window['go']['main']['WorkspaceService']['SelectEnvironment'](arg1);
 }
 
+export function SetWorkspaceDescription(arg1) {
+  return window['go']['main']['WorkspaceService']['SetWorkspaceDescription'](arg1);
+}
+
 export function ValidateEnvironmentYAML(arg1) {
   return window['go']['main']['WorkspaceService']['ValidateEnvironmentYAML'](arg1);
+}
+
+export function WorkspaceFolder(arg1, arg2) {
+  return window['go']['main']['WorkspaceService']['WorkspaceFolder'](arg1, arg2);
 }
 
 export function WorkspaceHasSecrets() {

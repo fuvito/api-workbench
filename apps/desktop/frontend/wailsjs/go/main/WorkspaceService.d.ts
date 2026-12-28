@@ -15,6 +15,8 @@ export function CopyRequest(arg1:string,arg2:string):Promise<string>;
 
 export function CreateFolder(arg1:string,arg2:string):Promise<string>;
 
+export function CreateWorkspace(arg1:string,arg2:string,arg3:string):Promise<main.NewWorkspaceIO>;
+
 export function DeleteEnvironment(arg1:string):Promise<void>;
 
 export function DeleteFolder(arg1:string):Promise<void>;
@@ -33,6 +35,8 @@ export function GetEnvironmentRaw(arg1:string):Promise<string>;
 
 export function GetRecentWorkspaces():Promise<Array<string>>;
 
+export function GetWorkspaceDescriptions(arg1:Array<string>):Promise<Record<string, string>>;
+
 export function GetWorkspacePath():Promise<string>;
 
 export function ListEnvironments():Promise<Array<main.EnvironmentInfoIO>>;
@@ -45,7 +49,7 @@ export function LoadResponseCache(arg1:string):Promise<main.ResponseCacheIO>;
 
 export function MoveRequest(arg1:string,arg2:string):Promise<string>;
 
-export function NewWorkspace():Promise<string>;
+export function NewWorkspaceLocation():Promise<string>;
 
 export function OpenInExplorer(arg1:string):Promise<string>;
 
@@ -60,6 +64,8 @@ export function OpenWorkspaceByPath(arg1:string):Promise<string>;
 export function ParseEnvironmentYAML(arg1:string):Promise<main.EnvironmentIO>;
 
 export function PickFile(arg1:string):Promise<string>;
+
+export function PickWorkspaceLocation():Promise<string>;
 
 export function RenameFolder(arg1:string,arg2:string):Promise<string>;
 
@@ -79,6 +85,10 @@ export function ScanWorkspaceImport():Promise<main.ScanImportResultIO>;
 
 export function SelectEnvironment(arg1:string):Promise<void>;
 
+export function SetWorkspaceDescription(arg1:string):Promise<string>;
+
 export function ValidateEnvironmentYAML(arg1:string):Promise<string>;
+
+export function WorkspaceFolder(arg1:string,arg2:string):Promise<main.NewWorkspaceIO>;
 
 export function WorkspaceHasSecrets():Promise<boolean>;

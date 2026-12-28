@@ -21,17 +21,24 @@ var (
 
 // SetSpec writes spec as the spec: of the project file in folder, or removes it when spec is empty.
 // Only that line changes, so comments and order stay. A folder without a project file gets one.
-func SetSpec(folder, spec string) error {
+func SetSpec(folder, spec string) error { return setText(folder, "spec", spec) }
+
+// SetDescription does the same for description:.
+func SetDescription(folder, description string) error {
+	return setText(folder, "description", strings.TrimSpace(strings.ReplaceAll(description, "\r\n", "\n")))
+}
+
+func setText(folder, key, value string) error {
 	path, err := InFolder(folder)
 	if err != nil {
 		return err
 	}
 	if path == "" {
-		if spec == "" {
+		if value == "" {
 			return nil
 		}
 		path = filepath.Join(folder, FileNames[0])
-		return writeChecked(path, []byte("schemaVersion: \"1\"\nspec: "+scalar(spec)+"\n"))
+		return writeChecked(path, []byte("schemaVersion: \"1\"\n"+key+": "+scalar(value)+"\n"))
 	}
 	// a file that cannot be used is not rewritten: the change could hide what is wrong with it
 	if _, err := Load(path); err != nil {
@@ -43,9 +50,9 @@ func SetSpec(folder, spec string) error {
 	}
 	var out []byte
 	if strings.EqualFold(filepath.Ext(path), ".json") {
-		out, err = setJSONSpec(data, spec)
+		out, err = setJSON(data, key, value)
 	} else {
-		out, err = setYAMLSpec(data, spec)
+		out, err = setYAML(data, key, value)
 	}
 	if err != nil {
 		return fmt.Errorf("%s: %w", filepath.Base(path), err)
@@ -57,25 +64,29 @@ func scalar(s string) string {
 	if rePlain.MatchString(s) && !strings.HasSuffix(s, ":") && !slices.Contains([]string{"true", "false", "null", "~"}, s) {
 		return s
 	}
-	quoted, _ := json.Marshal(s)
-	return string(quoted)
+	// a JSON string is a YAML one; & < > stay readable
+	var quoted bytes.Buffer
+	enc := json.NewEncoder(&quoted)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(s)
+	return strings.TrimSuffix(quoted.String(), "\n")
 }
 
-func setJSONSpec(data []byte, spec string) ([]byte, error) {
+func setJSON(data []byte, key, value string) ([]byte, error) {
 	values := map[string]any{}
 	if err := json.Unmarshal(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")), &values); err != nil {
 		return nil, err
 	}
-	if spec == "" {
-		delete(values, "spec")
+	if value == "" {
+		delete(values, key)
 	} else {
-		values["spec"] = spec
+		values[key] = value
 	}
 	out, err := json.MarshalIndent(values, "", "  ")
 	return append(out, '\n'), err
 }
 
-func setYAMLSpec(data []byte, spec string) ([]byte, error) {
+func setYAML(data []byte, key, value string) ([]byte, error) {
 	var doc yaml.Node
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		return nil, err
@@ -85,7 +96,7 @@ func setYAMLSpec(data []byte, spec string) ([]byte, error) {
 		newline = "\r\n"
 	}
 	lines := strings.Split(strings.ReplaceAll(string(data), "\r\n", "\n"), "\n")
-	byHand := fmt.Errorf("spec is written in a way the app does not change: edit the file by hand")
+	byHand := fmt.Errorf("%s is written in a way the app does not change: edit the file by hand", key)
 
 	at, comment, schemaAt := -1, "", -1
 	if len(doc.Content) > 0 {
@@ -98,7 +109,7 @@ func setYAMLSpec(data []byte, spec string) ([]byte, error) {
 			switch k.Value {
 			case "schemaVersion":
 				schemaAt = k.Line - 1
-			case "spec":
+			case key:
 				block := v.Style&(yaml.LiteralStyle|yaml.FoldedStyle) != 0
 				continued := k.Line < len(lines) && strings.HasPrefix(lines[k.Line], " ")
 				if v.Kind != yaml.ScalarNode || v.Line != k.Line || block || continued {
@@ -109,19 +120,19 @@ func setYAMLSpec(data []byte, spec string) ([]byte, error) {
 		}
 	}
 
-	line := "spec: " + scalar(spec)
+	line := key + ": " + scalar(value)
 	if comment != "" {
 		line += "  " + comment
 	}
 	// the note above the line says where the old spec came from
 	dropNote := func() {
-		if at > 0 && reCopiedFrom.MatchString(lines[at-1]) {
+		if key == "spec" && at > 0 && reCopiedFrom.MatchString(lines[at-1]) {
 			lines = slices.Delete(lines, at-1, at)
 			at--
 		}
 	}
 	switch {
-	case at >= 0 && spec == "":
+	case at >= 0 && value == "":
 		dropNote()
 		lines = slices.Delete(lines, at, at+1)
 	case at >= 0:
@@ -129,9 +140,9 @@ func setYAMLSpec(data []byte, spec string) ([]byte, error) {
 			dropNote()
 			lines[at] = line
 		}
-	case spec == "":
+	case value == "":
 	default:
-		if i := slices.IndexFunc(lines, reCommentedSpec.MatchString); i >= 0 {
+		if i := slices.IndexFunc(lines, reCommentedSpec.MatchString); key == "spec" && i >= 0 {
 			lines[i] = line
 		} else {
 			lines = slices.Insert(lines, schemaAt+1, line)

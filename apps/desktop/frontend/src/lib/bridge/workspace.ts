@@ -2,7 +2,12 @@
 // Part of lib/bridge.ts, which is what the rest of the app imports.
 import {
   OpenWorkspace as WailsOpenWorkspace,
-  NewWorkspace as WailsNewWorkspace,
+  NewWorkspaceLocation as WailsNewWorkspaceLocation,
+  PickWorkspaceLocation as WailsPickWorkspaceLocation,
+  WorkspaceFolder as WailsWorkspaceFolder,
+  CreateWorkspace as WailsCreateWorkspace,
+  GetWorkspaceDescriptions as WailsGetWorkspaceDescriptions,
+  SetWorkspaceDescription as WailsSetWorkspaceDescription,
   CloseWorkspace as WailsCloseWorkspace,
   GetWorkspacePath as WailsGetWorkspacePath,
   ListRequests as WailsListRequests,
@@ -56,11 +61,20 @@ export async function openWorkspace(): Promise<string> {
   return result as unknown as string
 }
 
-export async function newWorkspace(): Promise<string> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const result = await WailsNewWorkspace()
-  return result as unknown as string
+export interface NewWorkspace {
+  folder: string
+  /** The folder already holds something */
+  notEmpty?: boolean
+  error?: string
 }
+
+export const newWorkspaceLocation = async () => WailsNewWorkspaceLocation()
+export const pickWorkspaceLocation = async () => WailsPickWorkspaceLocation()
+export const workspaceFolder = async (location: string, name: string) => (await WailsWorkspaceFolder(location, name)) as unknown as NewWorkspace
+export const createWorkspace = async (location: string, name: string, description: string) =>
+  (await WailsCreateWorkspace(location, name, description)) as unknown as NewWorkspace
+export const getWorkspaceDescriptions = async (folders: string[]) => (await WailsGetWorkspaceDescriptions(folders)) as unknown as Record<string, string>
+export const setWorkspaceDescription = async (description: string) => WailsSetWorkspaceDescription(description)
 
 export async function closeWorkspace(): Promise<void> {
   await WailsCloseWorkspace()

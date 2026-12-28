@@ -5,6 +5,8 @@ import type { WorkspaceOverview } from '@/lib/bridge'
 
 const bridge = vi.hoisted(() => ({
   openInExplorer: vi.fn(),
+  getWorkspaceDescriptions: vi.fn(() => new Promise<Record<string, string>>(() => {})),
+  setWorkspaceDescription: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
