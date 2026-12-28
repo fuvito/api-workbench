@@ -2910,3 +2910,5 @@ New Workspace and Start from a Spec ask for a name (also the folder), a location
 **Not done.** Not released; the release note must say both changes. The documentation screenshots, course chapters and Learn videos still show the old flow. The folder dialogs were not tried in the real app.
 
 **Workspace page, same day.** The description sits under the workspace name, Main spec moved beside Specs, and Environment comes before Project file: results and what is checked on the left, setup on the right.
+
+**Spec panel, same day.** **Source** is the first tab and the one a part of the spec opens in (owner). Structured is one tab away.

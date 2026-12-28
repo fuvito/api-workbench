@@ -118,7 +118,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                       <li key={k} className="break-words">
                         {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
                         {i.what}
-                        {placeOf(i) && <ViewInSpecLink label={`View in spec: ${i.what}`} source load={() => viewReportSpec(placeOf(i)!)} className="ml-2" />}
+                        {placeOf(i) && <ViewInSpecLink label={`View in spec: ${i.what}`} load={() => viewReportSpec(placeOf(i)!)} className="ml-2" />}
                         {!g.fix && <span className="block text-[var(--color-muted-foreground)]">Fix: {i.fix}</span>}
                       </li>
                     ))}

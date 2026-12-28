@@ -41,7 +41,9 @@ for (const [width, placement] of [[1280, 'beside'], [900, 'over']] as const) {
 
       const panel = page.getByTestId('spec-panel')
       await expect(panel).toHaveAttribute('data-placement', placement)
-      // the fields come first, with the one concerned marked; the source is one tab away
+      // the source comes first; the fields, with the one concerned marked, are one tab away
+      await expect(panel.getByRole('tab', { name: 'Source' })).toHaveAttribute('aria-selected', 'true')
+      await panel.getByRole('tab', { name: 'Structured' }).click()
       await expect(panel.locator('[data-marked]')).toContainText('name')
       await expect(panel.locator('[data-marked]')).toBeInViewport()
       await page.screenshot({ path: `test-results/spec-structured-${width}-${theme}.png` })

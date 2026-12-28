@@ -209,14 +209,14 @@ function Operations({ view, onPick }: { view: SpecView; onPick: (line: number) =
 }
 
 /** What the panel shows; `load.id` changes with every request. */
-export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string; source?: boolean }; onClose: () => void }) {
+export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string }; onClose: () => void }) {
   const [stack, setStack] = useState<SpecView[]>([])
   const [error, setError] = useState('')
   const [mark, setMark] = useState<[number, number]>([0, 0])
   const [goTo, setGoTo] = useState({ line: 0, id: 0 })
   const close = useRef<HTMLButtonElement>(null)
   const view = stack[stack.length - 1]
-  const [tab, setTab] = useState<'structured' | 'source'>('structured')
+  const [tab, setTab] = useState<'source' | 'structured'>('source')
   const [finding, setFinding] = useState(false)
   const [query, setQuery] = useState('')
   const [options, setOptions] = useState<FindOptions>({ matchCase: false, words: false, regex: false })
@@ -275,7 +275,7 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
     let current = true
     setStack([])
     setError('')
-    setTab(load.source ? 'source' : 'structured')
+    setTab('source')
     setFinding(false)
     setQuery('')
     load.run()
@@ -320,7 +320,7 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
       {load.about && <p className="shrink-0 truncate px-3 pb-2 text-caption" title={load.about}>{load.about}</p>}
       {!!view?.sections?.length && (
         <div role="tablist" aria-label="View of the spec" className="shrink-0 flex gap-1 px-3 pb-2">
-          {(['structured', 'source'] as const).map(t => (
+          {(['source', 'structured'] as const).map(t => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (t === 'structured') setFinding(false) }} className={cn('rounded px-2 py-0.5 text-xs', tab === t ? 'bg-[var(--color-muted)] font-semibold' : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]')}>
               {t === 'structured' ? 'Structured' : 'Source'}
             </button>

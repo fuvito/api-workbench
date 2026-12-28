@@ -64,7 +64,7 @@ describe('Spec panel', () => {
     expect(screen.queryByRole('list', { name: 'Operations' })).not.toBeInTheDocument()
   })
 
-  it('shows the fields first, marks the one concerned and reads a reference when opened', async () => {
+  it('opens as source, shows the fields on request, marks the one concerned and reads a reference when opened', async () => {
     vi.mocked(viewSpecFields).mockResolvedValue([{ name: 'city', type: 'string', required: false }])
     render(show(() => Promise.resolve({
       ...part,
@@ -74,7 +74,9 @@ describe('Spec panel', () => {
       ],
     })))
     open()
-    expect(await screen.findByRole('tab', { name: 'Structured' })).toHaveAttribute('aria-selected', 'true')
+    expect(await screen.findByRole('tab', { name: 'Source' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getAllByRole('tab').map(t => t.textContent)).toEqual(['Source', 'Structured'])
+    fireEvent.click(screen.getByRole('tab', { name: 'Structured' }))
     expect(document.querySelector('[data-marked]')).toHaveTextContent('ageintegerrequired')
     // the section the message is not about stays closed
     expect(screen.queryByText('limit')).not.toBeInTheDocument()

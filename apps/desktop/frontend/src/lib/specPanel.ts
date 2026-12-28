@@ -5,7 +5,7 @@ export type SpecPanelApi = {
   /** Shows what `load` returns; `overDialog` keeps the panel above an open dialog, `about` repeats
    *  the message the reader came from, `source` starts on the spec's own lines, for a finding about
    *  how the spec is written */
-  show: (load: () => Promise<SpecView>, options?: { overDialog?: boolean; about?: string; source?: boolean }) => void
+  show: (load: () => Promise<SpecView>, options?: { overDialog?: boolean; about?: string }) => void
   close: () => void
 }
 
