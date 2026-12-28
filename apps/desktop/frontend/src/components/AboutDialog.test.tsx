@@ -37,6 +37,15 @@ describe('AboutDialog', () => {
     expect(screen.getByText('cobra')).toBeInTheDocument()
   })
 
+  it('shows each dependency as a short link that opens its page', () => {
+    render(<AboutDialog onClose={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Legal' }))
+    const link = screen.getByRole('button', { name: 'remarkjs/react-markdown' })
+    expect(link).toHaveAttribute('title', 'https://github.com/remarkjs/react-markdown')
+    fireEvent.click(link)
+    expect(external.openExternal).toHaveBeenCalledWith('https://github.com/remarkjs/react-markdown')
+  })
+
   it('switches back to About', () => {
     render(<AboutDialog onClose={vi.fn()} />)
     fireEvent.click(screen.getByRole('button', { name: 'Legal' }))

@@ -44,7 +44,7 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="bg-[var(--color-section)] rounded-lg shadow-2xl flex flex-col w-[520px] max-h-[90vh]"
+        className="bg-[var(--color-section)] rounded-lg shadow-2xl flex flex-col w-[600px] max-w-[calc(100vw-2rem)] max-h-[90vh]"
         onClick={e => e.stopPropagation()}
       >
         {/* Header band with icon */}
@@ -168,14 +168,18 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
                 <div className="flex flex-col divide-y divide-[var(--color-border)]">
                   {THIRD_PARTY.map(dep => (
                     <div key={dep.name} className="flex items-baseline gap-3 py-1.5 text-xs">
-                      <span className="text-[var(--color-foreground)] shrink-0 w-52">{dep.name}</span>
+                      <span className="text-[var(--color-foreground)] shrink-0 w-48">{dep.name}</span>
                       <span className="text-[var(--color-muted-foreground)] font-mono text-label shrink-0 w-24">{dep.license}</span>
-                      <span className="text-[var(--color-muted-foreground)] text-label truncate">{dep.url}</span>
+                      {/* the short name, so that the whole link shows; the full address is its tooltip */}
+                      <button type="button" title={`https://${dep.url}`} onClick={() => openExternal(`https://${dep.url}`)}
+                        className="min-w-0 text-left text-label break-words text-[var(--color-muted-foreground)] underline decoration-[var(--color-border)] underline-offset-2 hover:text-[var(--color-foreground)]">
+                        {dep.url.slice(dep.url.indexOf('/') + 1)}
+                      </button>
                     </div>
                   ))}
                 </div>
                 <p className="mt-3 text-label text-[var(--color-muted-foreground)]">
-                  Apache 2.0 licensed dependencies are used unmodified. Full license texts are available at the URLs above.
+                  Apache 2.0 licensed dependencies are used unmodified. Full license texts are available at the links above.
                 </p>
               </div>
 
