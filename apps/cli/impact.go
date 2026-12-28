@@ -29,7 +29,7 @@ change path, so you know what will stop passing before you ship the revision.
 Exit codes:
   0  no scenarios are affected by breaking changes
   1  one or more scenario steps match a breaking change
-  2  spec parse or configuration error`,
+  2  a spec, a named path, a scenario file or a referenced request could not be read`,
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			baseData, baseFmt, err := fetchSpec(args[0])
@@ -62,24 +62,34 @@ Exit codes:
 				}
 			}
 
+			// A mistyped path would otherwise leave nothing to check and end as "nothing is affected".
+			for _, a := range args[2:] {
+				if _, err := os.Stat(a); err != nil {
+					return fmt.Errorf("cannot read scenario path: %w", err)
+				}
+			}
 			scenarioPaths, err := expandScenarioArgs(cmd, args[2:], noRecursive)
 			if err != nil {
 				return err
 			}
 			var affected []impactScenario
+			unread := 0
 			for _, path := range scenarioPaths {
 				data, err := os.ReadFile(path)
 				if err != nil {
+					unread++
 					fmt.Fprintf(cmd.ErrOrStderr(), "warning: skipping %s: %v\n", path, err)
 					continue
 				}
 				sc, err := serialization.ParseScenarioFile(data, path)
 				if err != nil {
+					unread++
 					fmt.Fprintf(cmd.ErrOrStderr(), "warning: skipping %s: %v\n", path, err)
 					continue
 				}
 
 				for _, ref := range scenario.ResolveRequestRefs(sc, requestRefDirs(path)...) {
+					unread++
 					fmt.Fprintf(cmd.ErrOrStderr(), "warning: %s: requestRef %q could not be loaded, so that step was not checked\n", path, ref)
 				}
 				var hits []impactStep
@@ -165,7 +175,9 @@ Exit codes:
 						fmt.Fprintf(&sb, "  [%s] %s %s — %s\n", c.Level, c.Method, c.Path, c.Text)
 					}
 					fmt.Fprintln(&sb)
-					if len(affected) == 0 {
+					if len(affected) == 0 && unread > 0 {
+						fmt.Fprintln(&sb, "No match in what could be read; the result is incomplete.")
+					} else if len(affected) == 0 {
 						fmt.Fprintln(&sb, "No scenario steps match the breaking change paths.")
 					} else {
 						fmt.Fprintf(&sb, "Affected scenarios (%d):\n", len(affected))
@@ -207,6 +219,9 @@ Exit codes:
 
 			if len(affected) > 0 {
 				return &exitError{1}
+			}
+			if unread > 0 {
+				return fmt.Errorf("the result is incomplete: %d scenario file(s) or referenced request(s) could not be read (see the warnings above)", unread)
 			}
 			return nil
 		},

@@ -173,6 +173,7 @@ These tell you what has **not** been proven yet. They are signals, not failures:
 | CS-DIFF-002 | Warning-level change | A change that may matter (oasdiff level **WARN**). | caught (passed through) | `TestDiff_FailOnThresholds` |
 | CS-DIFF-003 | Informational change | A change that is safe to ship (oasdiff level **INFO**). | caught (passed through) | `TestDiff_FailOnThresholds`; examples: `endpoint-added`, `api-version-changed` |
 | CS-IMP-001 | Scenario step hits a breaking change | A step's method and path match an operation that has a breaking change. Only changes that name a method and a path are matched. A placeholder in the step URL (`{{baseUrl}}/users/{{userId}}`) stands for one path segment. | caught | `TestImpactPathMatches_PathParam`, `TestImpact_PlaceholderInThePathIsMatched` |
+| CS-IMP-002 | Impact result is incomplete | A scenario path, a scenario file or a referenced request could not be read, so "nothing is affected" cannot be said. A mistyped scenario folder in CI, for example. Up to 0.32.0 this was a warning and exit 0. | caught | `TestImpact_WhatCannotBeReadIsNeverACleanResult` |
 
 `diff` uses [oasdiff](https://github.com/oasdiff/oasdiff)'s rules and levels as they are (rule IDs such as `endpoint-added`); this file does not copy its list. `--fail-on breaking|warning|info` sets which level fails the run.
 

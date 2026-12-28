@@ -58,7 +58,7 @@ clrsig impact docs/guides/cli/files/shop-v1.yaml docs/guides/cli/files/shop-v2.y
 | `Affected scenarios` | Files with a step that calls a broken path, with the step and the reason. |
 | `No scenario steps match the breaking change paths.` | None of the scenarios you gave calls them. |
 
-Exit code **0**: no scenario is affected; **1**: at least one step is; **2**: a spec or a file could not be read.
+Exit code **0**: no scenario is affected; **1**: at least one step is; **2**: a spec, a named path, a scenario file or a referenced request could not be read, so the result cannot be trusted as clean. An affected step still gives **1**.
 
 ## What to do next
 

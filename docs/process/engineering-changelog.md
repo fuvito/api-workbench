@@ -2870,3 +2870,11 @@ A slow server or a long check printed nothing until the end, which looked like a
 ## 2026-12-27: Version 0.32.0 prepared
 
 The owner tried the new spec features and asked for the release. Version, release notes, Action references and screenshots moved to 0.32.0. Tagged when CI and the vulnerability scan pass on the release commit. After the release: sandbox, course notes; the website when the owner asks.
+
+## 2026-12-28: `impact` no longer ends clean when something was not read (B-240)
+
+A scenario folder that does not exist printed a warning, then "No scenario steps match the breaking change paths." and exit 0, so a mistyped path in CI passed. The same held for a scenario that does not parse and for a `requestRef` that cannot be loaded. The exit codes already promised 2 for a file that could not be read. Guard: `TestImpact_WhatCannotBeReadIsNeverACleanResult`.
+
+**Behaviour change.** A CI step that passed with such a warning now fails with exit 2.
+
+**Not done.** Not released. Release note to add then: "Fix, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read."

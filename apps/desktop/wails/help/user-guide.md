@@ -1070,7 +1070,7 @@ clrsig impact openapi-v1.yaml openapi-v2.yaml scenarios
 - **`--fail-on breaking|warning|info`** (default `breaking`) sets how serious a change must be to fail the command: `warning` also fails on potentially breaking changes, `info` on any change at all. The exit code, the JUnit failures and the HTML and Markdown verdict all follow it. It cannot be combined with `--breaking-only`, which hides the changes a stricter level would fail on.
 - **`--against <git-ref>`** takes **one** spec file and compares it with its committed version at that ref (for example `origin/main`), read through git. It needs the `git` executable and a repository, and explains what is wrong when git is missing, the file is not in a repository, the ref is unknown (in CI, a shallow clone may need `fetch-depth: 0`), or the file does not exist at that ref.
 
-`impact` goes one step further: it reports which of your **scenario steps** match a breaking change, so you know what will stop passing before the new spec ships. Scenario arguments can be files or folders. It exits `1` when any scenario is affected. All three commands exit `2` on a parse error.
+`impact` goes one step further: it reports which of your **scenario steps** match a breaking change, so you know what will stop passing before the new spec ships. Scenario arguments can be files or folders. It exits `1` when any scenario is affected, and `2` when none is found but a named path, a scenario file or a referenced request could not be read. All three commands exit `2` on a parse error.
 
 ### `clrsig generate`, `request` and `validate`
 
