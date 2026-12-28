@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { SpecReportTab } from './SpecReportTab'
+import { SpecPanelArea } from './SpecPanelArea'
 
 const bridge = vi.hoisted(() => ({ getConformContext: vi.fn(), getSpecReport: vi.fn(), exportSpecReport: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(), findSpecBehindPage: vi.fn() }))
 vi.mock('@/lib/bridge', () => bridge)
@@ -38,9 +39,27 @@ describe('SpecReportTab', () => {
     expect(page).toHaveTextContent('may or may not be errors')
     expect(page).toHaveTextContent('1 possible problemCS-SPEC-007')
     expect(page).toHaveTextContent('line 5')
-    expect(page).toHaveTextContent('Fix: Correct the default.')
     expect(page).toHaveTextContent('104 more are in the downloaded report.')
     expect(onSelectionChange).toHaveBeenLastCalledWith('/ws/api.yaml')
+  })
+
+  it('says how to fix a finding in the side panel, not in the list, also when the finding has no place', async () => {
+    render(<SpecPanelArea resetKey="a"><SpecReportTab /></SpecPanelArea>)
+    await screen.findByRole('option', { name: 'specs/api.yaml' })
+    fireEvent.change(screen.getByLabelText('Spec in this workspace'), { target: { value: '/ws/api.yaml' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Show report' }))
+    await screen.findByTestId('spec-report-verdict')
+    expect(screen.getByTestId('spec-report-page')).not.toHaveTextContent('Correct the default.')
+
+    fireEvent.click(screen.getByRole('button', { name: 'How to fix: schema S' }))
+    const panel = screen.getByRole('complementary', { name: 'How to fix' })
+    expect(panel).toHaveTextContent('CS-SPEC-003')
+    expect(panel).toHaveTextContent('schema S')
+    expect(panel).toHaveTextContent('Test data.')
+    expect(panel).toHaveTextContent('Correct the default.')
+    expect(screen.queryByRole('button', { name: 'View in spec' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close how to fix' }))
+    expect(screen.queryByTestId('spec-panel')).not.toBeInTheDocument()
   })
 
   it('says which workspace specs are too large to be listed', async () => {

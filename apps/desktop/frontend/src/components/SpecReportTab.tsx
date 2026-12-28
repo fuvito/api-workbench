@@ -1,11 +1,10 @@
-import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { HEADING } from '@/lib/purposes'
 import { PageHeader } from '@/components/PageHeader'
 import { getSpecReport, exportSpecReport, saveContentToFile, viewReportSpec } from '@/lib/bridge'
 import type { SpecPlace, SpecReport, SpecSource } from '@/lib/bridge'
-import { ViewInSpecLink } from './SpecButtons'
+import { HowToFixLink, ViewInSpecLink } from './SpecButtons'
 import { cn } from '@/lib/utils'
 import { SpecPageFinder } from './SpecPageFinder'
 import { SpecReadSummary, SpecSourceForm, specButton as button, useSpecSource } from './SpecSourceForm'
@@ -113,16 +112,20 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                     <span className={g.severity === 'error' ? 'text-red-400' : g.severity === 'possible' ? 'text-sky-400' : 'text-amber-400'}>{plural(g.total, g.severity === 'possible' ? 'possible problem' : g.severity)}</span>
                     <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}
                   </summary>
-                  <WhyFix why={g.why} fix={g.fix} />
                   <ul className="mt-2 flex flex-col gap-1.5">
-                    {g.items.map((i, k) => (
-                      <li key={k} className="break-words">
-                        {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
-                        {i.what}
-                        {placeOf(i) && <ViewInSpecLink label={`View in spec: ${i.what}`} load={() => viewReportSpec(placeOf(i)!)} className="ml-2" />}
-                        {!g.fix && <span className="block text-[var(--color-muted-foreground)]">Fix: {i.fix}</span>}
-                      </li>
-                    ))}
+                    {g.items.map((i, k) => {
+                      const place = placeOf(i)
+                      const load = place ? () => viewReportSpec(place) : undefined
+                      const advice = { check: g.check, title: g.title, what: i.what, why: g.why, fix: g.fix || i.fix, line: i.line }
+                      return (
+                        <li key={k} className="break-words">
+                          {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
+                          {i.what}
+                          {load && <ViewInSpecLink label={`View in spec: ${i.what}`} advice={advice} load={load} className="ml-2" />}
+                          <HowToFixLink label={`How to fix: ${i.what}`} advice={advice} load={load} className="ml-2" />
+                        </li>
+                      )
+                    })}
                   </ul>
                   {g.total > g.items.length && <p className="mt-2 text-amber-400">{g.total - g.items.length} more are in the downloaded report.</p>}
                 </details>

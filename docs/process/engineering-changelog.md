@@ -2922,3 +2922,5 @@ The workspace name under the Workspace entry of the left bar is removed (owner).
 **Spec Review, same day.** Spec Report and Agent Readiness are headed **Spec Review** (owner asked for a title): both only read a spec. It is a grouping, not a third purpose.
 
 The spec panel’s **Source** and **Structured** tabs are a boxed switch with the chosen one outlined, like “Where is the spec?” (owner).
+
+**How to fix, same day.** Each finding of Spec Report and Agent Readiness has **How to fix**, shown in the spec panel in turn with the spec (owner). The why and fix texts moved there from the groups of the list; downloaded reports are unchanged. No new advice was written: before-and-after spec examples per check are not done.

@@ -1,4 +1,3 @@
-import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { HEADING } from '@/lib/purposes'
@@ -10,7 +9,7 @@ import { badgeCls } from '@/lib/styles'
 import { SpecPageFinder } from './SpecPageFinder'
 import { SpecReadSummary, SpecSourceForm, specButton as button, useSpecSource } from './SpecSourceForm'
 import type { SpecRequest } from './SpecSourceForm'
-import { ViewInSpecLink } from './SpecButtons'
+import { HowToFixLink, ViewInSpecLink } from './SpecButtons'
 import { viewAgentSpec } from '@/lib/bridge'
 import { parseOp } from '@/lib/coverage-report'
 
@@ -160,16 +159,20 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
                   <span className="ml-1.5 font-mono text-[var(--color-muted-foreground)]">{g.check}</span> {g.title}
                   {g.heuristic && <span className="ml-1.5 font-normal text-[var(--color-muted-foreground)]">(heuristic)</span>}
                 </summary>
-                <WhyFix why={g.why} fix={g.fix} />
                 <ul className="mt-2 flex flex-col gap-1.5">
-                  {g.items.map((i, k) => (
-                    <li key={k} className="break-words">
-                      {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
-                      <span className="font-mono">{i.operation}</span>
-                      {i.operation.includes(' /') && <ViewInSpecLink label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} load={() => viewAgentSpec(parseOp(i.operation))} className="ml-2" />}
-                      <span className="block text-[var(--color-muted-foreground)]">{i.evidence}</span>
-                    </li>
-                  ))}
+                  {g.items.map((i, k) => {
+                    const load = i.operation.includes(' /') ? () => viewAgentSpec(parseOp(i.operation)) : undefined
+                    const advice = { check: g.check, title: g.title, what: i.operation, evidence: i.evidence, why: g.why, fix: g.fix, line: i.line, heuristic: g.heuristic }
+                    return (
+                      <li key={k} className="break-words">
+                        {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
+                        <span className="font-mono">{i.operation}</span>
+                        {load && <ViewInSpecLink label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} advice={advice} load={load} className="ml-2" />}
+                        <HowToFixLink label={`How to fix: ${i.operation}, ${g.title}`} advice={advice} load={load} className="ml-2" />
+                        <span className="block text-[var(--color-muted-foreground)]">{i.evidence}</span>
+                      </li>
+                    )
+                  })}
                 </ul>
                 {g.total > g.items.length && <p className="mt-2 text-amber-400">{g.total - g.items.length} more are in the downloaded report.</p>}
               </details>

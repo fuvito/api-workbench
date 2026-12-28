@@ -209,7 +209,7 @@ function Operations({ view, onPick }: { view: SpecView; onPick: (line: number) =
 }
 
 /** What the panel shows; `load.id` changes with every request. */
-export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string }; onClose: () => void }) {
+export function SpecPanel({ load, onFix, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string }; onFix?: () => void; onClose: () => void }) {
   const [stack, setStack] = useState<SpecView[]>([])
   const [error, setError] = useState('')
   const [mark, setMark] = useState<[number, number]>([0, 0])
@@ -318,6 +318,7 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
         <button ref={close} type="button" onClick={onClose} aria-label="Close the spec" title="Close (Esc)" className="rounded p-1 hover:bg-[var(--color-muted)]"><X size={14} aria-hidden /></button>
       </div>
       {load.about && <p className="shrink-0 truncate px-3 pb-2 text-caption" title={load.about}>{load.about}</p>}
+      {onFix && <button type="button" onClick={onFix} className="shrink-0 self-start mx-3 mb-2 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)]">How to fix</button>}
       {!!view?.sections?.length && (
         <div role="tablist" aria-label="View of the spec" className="shrink-0 self-start mx-3 mb-2 inline-flex overflow-hidden rounded border border-[var(--color-button-border)]">
           {(['source', 'structured'] as const).map(t => (

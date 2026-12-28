@@ -174,6 +174,29 @@ for (const [name, show, method] of [['Agent Readiness', showAgentReadiness, 'Vie
   })
 }
 
+test('How to fix and the spec take turns in one panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await gotoApp(page)
+  await page.evaluate(() => {
+    const svc = (window as unknown as { go: { main: { ConformanceService: Record<string, unknown> } } }).go.main.ConformanceService
+    svc['ViewReportSpec'] = () => Promise.resolve({ name: 'shop.yaml', title: 'GET /items', first: 9, markFrom: 9, markTo: 9, note: '', reformatted: false, refs: [], operations: [], lines: ['    get:'] })
+  })
+  await showLocatedReport(page)
+  await page.getByRole('button', { name: /^How to fix:/ }).click()
+
+  const panel = page.getByTestId('spec-panel')
+  await expect(panel.getByRole('region', { name: 'How to fix it' })).toContainText('Add one.')
+  await expect(panel.getByRole('region', { name: 'Spec source' })).toHaveCount(0)
+  await page.screenshot({ path: 'test-results/how-to-fix.png' })
+  await panel.getByRole('button', { name: 'View in spec' }).click()
+  await expect(panel.getByRole('region', { name: 'Spec source' })).toContainText('get:')
+  await expect(panel.getByRole('region', { name: 'How to fix it' })).toHaveCount(0)
+  await panel.getByRole('button', { name: 'How to fix' }).click()
+  await expect(panel.getByRole('region', { name: 'What was found' })).toContainText('has no operationId')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+})
+
 test('the source folds by block, and Outline leaves the paths and methods', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 700 })
   await gotoApp(page)

@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { SpecView } from '@/lib/bridge'
 import { SpecPanelContext } from '@/lib/specPanel'
+import type { Advice } from '@/lib/specPanel'
 import { cn } from '@/lib/utils'
+import { FixPanel } from './FixPanel'
 import { SpecPanel } from './SpecPanel'
 
 const MIN = 320
@@ -12,11 +14,13 @@ const DEFAULT = 440
 const PAGE_MIN = 560
 const KEY = 'ui.specPanelWidth'
 
+type Shown = { id: number; overDialog: boolean; about?: string; advice?: Advice; run?: () => Promise<SpecView>; fixing: boolean }
+
 const clamp = (w: number) => Math.min(MAX, Math.max(MIN, w))
 
 /** The page and, on its right, the Spec panel that anything inside can open. */
 export function SpecPanelArea({ resetKey, children }: { resetKey: string; children: ReactNode }) {
-  const [load, setLoad] = useState<{ id: number; run: () => Promise<SpecView>; overDialog: boolean; about?: string } | null>(null)
+  const [load, setLoad] = useState<Shown | null>(null)
   const [width, setWidth] = useState(() => clamp(Number.parseInt(localStorage.getItem(KEY) ?? '', 10) || DEFAULT))
   const [room, setRoom] = useState(0)
   const area = useRef<HTMLDivElement>(null)
@@ -27,14 +31,22 @@ export function SpecPanelArea({ resetKey, children }: { resetKey: string; childr
     setLoad(null)
     opener.current?.focus()
   }, [])
-  const api = useMemo(() => ({
-    show: (run: () => Promise<SpecView>, options?: { overDialog?: boolean; about?: string }) => {
+  const api = useMemo(() => {
+    const open = (next: Omit<Shown, 'id'>) => {
       const from = document.activeElement as HTMLElement | null
       if (from && !from.closest('[data-spec-panel]')) opener.current = from
-      setLoad({ id: ++count.current, run, overDialog: !!options?.overDialog, about: options?.about })
-    },
-    close,
-  }), [close])
+      setLoad({ id: ++count.current, ...next })
+    }
+    return {
+      show: (run: () => Promise<SpecView>, options?: { overDialog?: boolean; about?: string; advice?: Advice }) =>
+        open({ run, overDialog: !!options?.overDialog, about: options?.about, advice: options?.advice, fixing: false }),
+      advise: (advice: Advice, run?: () => Promise<SpecView>) => open({ advice, run, about: advice.evidence, overDialog: false, fixing: true }),
+      close,
+    }
+  }, [close])
+
+  // the other view of the same finding
+  const turn = (fixing: boolean) => setLoad(now => now && { ...now, id: ++count.current, fixing })
 
   // another tab or workspace: what was shown belongs to the page left behind
   useEffect(() => { setLoad(null) }, [resetKey])
@@ -104,7 +116,9 @@ export function SpecPanelArea({ resetKey, children }: { resetKey: string; childr
               className="w-1 shrink-0 cursor-col-resize hover:bg-[var(--color-accent)] focus:bg-[var(--color-accent)] focus:outline-none"
             />
             <div className="min-w-0 flex-1">
-              <SpecPanel load={load} onClose={close} />
+              {load.fixing && load.advice
+                ? <FixPanel id={load.id} advice={load.advice} onViewSpec={load.run && (() => turn(false))} onClose={close} />
+                : <SpecPanel load={load as Shown & { run: () => Promise<SpecView> }} onFix={load.advice && (() => turn(true))} onClose={close} />}
             </div>
           </div>
         )}
