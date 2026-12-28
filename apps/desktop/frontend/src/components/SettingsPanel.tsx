@@ -18,7 +18,7 @@ type SettingsPanelProps = {
   onPreview?: (s: AppSettings) => void
 }
 
-// The sections of the left bar a user may hide, in the bar's order (the Go core keeps only these names).
+// Every section of the left bar but Workspace, in the bar's order (the Go core keeps only these names).
 const LEFT_BAR_SECTIONS = [
   { id: 'explorer', label: 'Requests' },
   { id: 'scenarios', label: 'Scenarios' },
@@ -29,15 +29,15 @@ const LEFT_BAR_SECTIONS = [
   { id: 'cli', label: 'CLI Command Builder' },
 ]
 
-// The tools: under the Tools entry of the left bar unless pinned to the bar itself.
+// The tools are on the bar only when pinned; the other sections are on it unless hidden.
 const TOOL_IDS = ['specreport', 'agentreadiness', 'cli']
 
 // Buttons that only tick the boxes above: they are not modes.
 const LEFT_BAR_PRESETS = [
-  { label: 'Everything', hide: [] as string[] },
-  { label: 'Requests only', hide: ['scenarios', 'conformance', 'specreport', 'coverage', 'agentreadiness', 'cli'] },
-  { label: 'Contract Validation', hide: ['conformance', 'specreport', 'agentreadiness', 'cli'] },
-  { label: 'Spec Conformance', hide: ['scenarios', 'agentreadiness', 'cli'] },
+  { label: 'Default', hide: [] as string[] },
+  { label: 'Requests only', hide: ['scenarios', 'conformance', 'coverage'] },
+  { label: 'Contract Validation', hide: ['conformance'] },
+  { label: 'Spec Conformance', hide: ['scenarios'] },
 ]
 
 export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview, draft, onDraft }: SettingsPanelProps) {
@@ -46,6 +46,7 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview, d
   const [portError, setPortError] = useState('')
   const hidden = local.hiddenSections ?? []
   const pinned = local.pinnedTools ?? []
+  const onBar = (id: string) => (TOOL_IDS.includes(id) ? pinned.includes(id) : !hidden.includes(id))
   const group = useSettingsGroup()
   const chooseGroup = chooseSettingsGroup
 
@@ -60,6 +61,18 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview, d
     if (key === 'demoServerPort' || key === 'conformanceServerPort') setPortError('')
     onDraft?.(updated)
     onPreview?.(updated)
+  }
+
+  function update(patch: Partial<AppSettings>) {
+    const updated = { ...local, ...patch }
+    setLocal(updated)
+    onDraft?.(updated)
+    onPreview?.(updated)
+  }
+
+  function place(id: string, on: boolean) {
+    if (TOOL_IDS.includes(id)) update({ pinnedTools: on ? [...pinned, id] : pinned.filter(p => p !== id) })
+    else update({ hiddenSections: on ? hidden.filter(h => h !== id) : [...hidden, id] })
   }
 
   function handleSave() {
@@ -122,60 +135,28 @@ export function SettingsPanel({ settings, onSave, onReset, onClose, onPreview, d
 
           {/* Left bar */}
           <section role="tabpanel" id="settings-panel-leftbar" aria-labelledby="settings-tab-leftbar" hidden={group !== 'leftbar'}>
-            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Show in the left bar</h3>
+            <h3 className={cn(sectionCaptionCls, 'mb-3')}>Show on the left bar</h3>
             <div className="flex flex-col gap-2.5">
               <p className="text-caption text-[var(--color-muted-foreground)]">
-                Nothing is switched off: a hidden page still opens from a link. Workspace, Settings and Help are always shown. Tools are under the Tools entry unless you tick "On the bar". Applied when you save.
+                What is not ticked is in the More (⋯) menu of the bar. Workspace, Settings and Help are always shown. Applied when you save.
               </p>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-                {LEFT_BAR_SECTIONS.filter(({ id }) => !TOOL_IDS.includes(id)).map(({ id, label }) => (
+                {LEFT_BAR_SECTIONS.map(({ id, label }) => (
                   <label key={id} className="flex items-center gap-2 text-xs text-[var(--color-foreground)] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={!hidden.includes(id)}
-                      onChange={e => set('hiddenSections', e.target.checked ? hidden.filter(h => h !== id) : [...hidden, id])}
-                      className="accent-[var(--color-accent)]"
-                    />
+                    <input type="checkbox" checked={onBar(id)} onChange={e => place(id, e.target.checked)} className="accent-[var(--color-accent)]" />
                     {label}
                   </label>
                 ))}
               </div>
-              <h4 className="mt-1 text-caption font-semibold text-[var(--color-muted-foreground)]">Tools</h4>
-              <ul className="flex flex-col divide-y divide-[var(--color-border)] rounded border border-[var(--color-border)]">
-                {LEFT_BAR_SECTIONS.filter(({ id }) => TOOL_IDS.includes(id)).map(({ id, label }) => (
-                  <li key={id} className="flex items-center gap-2 px-3 py-1.5">
-                    <label className="flex flex-1 items-center gap-2 text-xs text-[var(--color-foreground)] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={!hidden.includes(id)}
-                        onChange={e => set('hiddenSections', e.target.checked ? hidden.filter(h => h !== id) : [...hidden, id])}
-                        className="accent-[var(--color-accent)]"
-                      />
-                      {label}
-                    </label>
-                    <label className="flex items-center gap-1.5 text-caption text-[var(--color-muted-foreground)] cursor-pointer">
-                      <input
-                        type="checkbox"
-                        aria-label={`${label}: on the bar`}
-                        checked={pinned.includes(id)}
-                        disabled={hidden.includes(id)}
-                        onChange={e => set('pinnedTools', e.target.checked ? [...pinned, id] : pinned.filter(p => p !== id))}
-                        className="accent-[var(--color-accent)]"
-                      />
-                      On the bar
-                    </label>
-                  </li>
-                ))}
-              </ul>
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Left bar presets">
                 {LEFT_BAR_PRESETS.map(({ label, hide }) => {
-                  const current = LEFT_BAR_SECTIONS.every(({ id }) => hide.includes(id) === hidden.includes(id))
+                  const current = LEFT_BAR_SECTIONS.every(({ id }) => onBar(id) === !(TOOL_IDS.includes(id) || hide.includes(id)))
                   return (
                     <button
                       key={label}
                       type="button"
                       aria-pressed={current}
-                      onClick={() => set('hiddenSections', [...hide])}
+                      onClick={() => update({ hiddenSections: [...hide], pinnedTools: [] })}
                       className={cn(
                         'text-caption rounded border px-2 py-1 transition-colors',
                         current

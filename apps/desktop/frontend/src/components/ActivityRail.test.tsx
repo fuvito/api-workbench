@@ -25,9 +25,9 @@ describe('ActivityRail', () => {
     expect(screen.getByTitle('Expand rail')).toBeInTheDocument()
   })
 
-  it('renders the five working icons and the Tools entry, Workspace first; the tools are not on the bar until pinned', () => {
+  it('renders the five working icons and the More entry, Workspace first; the tools are not on the bar until pinned', () => {
     setup()
-    for (const name of ['Workspace', 'Requests', 'Scenarios', 'Coverage', 'Conformance', 'Tools']) {
+    for (const name of ['Workspace', 'Requests', 'Scenarios', 'Coverage', 'Conformance', 'More pages']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
     for (const name of ['Spec Report', 'Agent Readiness', 'CLI Command Builder']) {
@@ -37,25 +37,26 @@ describe('ActivityRail', () => {
     expect(first).toHaveAttribute('aria-label', 'Workspace')
   })
 
-  it('does not list a section the user hid, and keeps Workspace, Settings and Help whatever the setting says', () => {
-    setup({ hidden: ['scenarios', 'cli', 'workspace', 'settings', 'help'] })
+  it('puts a section the user took off the bar in the More menu, and keeps Workspace, Settings and Help whatever the setting says', () => {
+    setup({ hidden: ['scenarios', 'workspace', 'settings', 'help'] })
     expect(screen.queryByRole('button', { name: 'Scenarios' })).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Tools' }))
-    expect(screen.getAllByRole('menuitem').map(i => i.textContent)).toEqual(['Spec Report', 'Agent Readiness'])
+    fireEvent.click(screen.getByRole('button', { name: 'More pages' }))
+    expect(screen.getAllByRole('menuitem').map(i => i.textContent)).toEqual(['Scenarios', 'Spec Report', 'Agent Readiness', 'CLI Command Builder'])
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' })
     for (const name of ['Workspace', 'Requests', 'Conformance', 'Coverage', 'Settings', 'Help']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
   })
 
-  it('still draws a hidden section while its page is the one in use, so a link to it does not dead-end', () => {
-    const { unmount } = setup({ hidden: ['conformance', 'cli'], activeTab: 'conformance' })
-    expect(screen.getByRole('button', { name: 'Conformance' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Tools' })).not.toHaveAttribute('aria-current')
-    unmount()
-    setup({ hidden: ['conformance', 'cli'], activeTab: 'cli' })
-    expect(screen.getByRole('button', { name: 'Tools: CLI Command Builder' })).toHaveAttribute('aria-current', 'page')
+  it('lights the More entry while a page taken off the bar is the one in use', () => {
+    setup({ hidden: ['conformance'], activeTab: 'conformance' })
+    expect(screen.getByRole('button', { name: 'More pages: Conformance' })).toHaveAttribute('aria-current', 'page')
     expect(screen.queryByRole('button', { name: 'Conformance' })).not.toBeInTheDocument()
+  })
+
+  it('draws no line where a whole group is off the bar', () => {
+    setup({ hidden: ['scenarios'] })
+    expect(within(screen.getByRole('navigation', { name: 'Activity' })).getAllByRole('separator')).toHaveLength(2)
   })
 
   it('lists everything when nothing is hidden', () => {
@@ -78,32 +79,32 @@ describe('ActivityRail', () => {
     expect(lights[0]).toContain('--color-accent-text')
   })
 
-  it('keeps the five working destinations in order, then Tools, then Settings and Help', () => {
+  it('keeps the five working destinations in order, then More, then Settings and Help', () => {
     setup()
     const names = (el: Element) => Array.from(el.querySelectorAll('button'), b => b.getAttribute('aria-label') ?? b.textContent)
     const nav = screen.getByRole('navigation', { name: 'Activity' })
     expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage'])
-    expect(names(nav.nextElementSibling!).slice(0, 3)).toEqual(['Tools', 'Settings', 'Help'])
+    expect(names(nav.nextElementSibling!).slice(0, 3)).toEqual(['More pages', 'Settings', 'Help'])
   })
 
-  it('keeps a pinned tool on the bar, set apart by a line, and the rest under Tools', () => {
+  it('keeps a pinned tool on the bar, set apart by a line, and the rest under More', () => {
     setup({ pinned: ['agentreadiness', 'cli'] })
     const nav = screen.getByRole('navigation', { name: 'Activity' })
     expect(within(nav).getByRole('button', { name: 'Agent Readiness' })).toBeInTheDocument()
     expect(within(nav).getAllByRole('separator').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByRole('button', { name: 'CLI Command Builder' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Tools' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More pages' }))
     expect(screen.getAllByRole('menuitem').map(i => i.textContent)).toEqual(['Spec Report'])
   })
 
-  it('shows no Tools entry when every tool is pinned or hidden', () => {
-    setup({ pinned: ['specreport', 'agentreadiness'], hidden: ['cli'] })
-    expect(screen.queryByRole('button', { name: /^Tools/ })).not.toBeInTheDocument()
+  it('shows no More entry when everything is on the bar', () => {
+    setup({ pinned: ['specreport', 'agentreadiness', 'cli'] })
+    expect(screen.queryByRole('button', { name: /^More pages/ })).not.toBeInTheDocument()
   })
 
-  it('opens the Tools menu, moves with the arrow keys, opens a page, and closes with Escape', () => {
+  it('opens the More menu, moves with the arrow keys, opens a page, and closes with Escape', () => {
     const { props } = setup()
-    const entry = screen.getByRole('button', { name: 'Tools' })
+    const entry = screen.getByRole('button', { name: 'More pages' })
     expect(entry).toHaveAttribute('aria-haspopup', 'menu')
     fireEvent.click(entry)
     expect(entry).toHaveAttribute('aria-expanded', 'true')
@@ -124,22 +125,22 @@ describe('ActivityRail', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
-  it('closes the Tools menu when the user clicks elsewhere', () => {
+  it('closes the More menu when the user clicks elsewhere', () => {
     setup()
-    fireEvent.click(screen.getByRole('button', { name: 'Tools' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More pages' }))
     fireEvent.mouseDown(document.body)
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
 
-  it('lights the Tools entry without renaming it, expanded or not', () => {
+  it('lights the More entry without renaming it, expanded or not', () => {
     const { unmount } = setup({ activeTab: 'specreport', expanded: true })
-    const entry = screen.getByRole('button', { name: 'Tools: Spec Report' })
+    const entry = screen.getByRole('button', { name: 'More pages: Spec Report' })
     expect(entry).toHaveAttribute('aria-current', 'page')
-    expect(entry).toHaveTextContent('Tools')
+    expect(entry).toHaveTextContent('More')
     expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
     unmount()
     setup({ activeTab: 'explorer' })
-    expect(screen.getByRole('button', { name: 'Tools' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('button', { name: 'More pages' })).not.toHaveAttribute('aria-current')
   })
 
   it('lights exactly the icon the app names, whatever kind it is', () => {
@@ -159,7 +160,7 @@ describe('ActivityRail', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Coverage' }))
     fireEvent.click(screen.getByRole('button', { name: 'Workspace' }))
     fireEvent.click(screen.getByRole('button', { name: 'Conformance' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Tools' }))
+    fireEvent.click(screen.getByRole('button', { name: 'More pages' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'CLI Command Builder' }))
     expect(props.onTabClick).toHaveBeenNthCalledWith(1, 'scenarios')
     expect(props.onTabClick).toHaveBeenNthCalledWith(2, 'coverage')

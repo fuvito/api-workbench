@@ -19,9 +19,9 @@ export async function gotoApp(page: Page) {
 
 /**
  * Open a tool page (Spec Report, Agent Readiness, CLI Command Builder) from the left bar. The tools
- * are under the Tools entry unless the user pinned them, so the way to a tool is: Tools, then the item.
+ * are in the More menu unless the user put them on the bar, so the way to a tool is: More, then the item.
  */
 export async function openTool(page: Page, name: 'Spec Report' | 'Agent Readiness' | 'CLI Command Builder') {
-  await page.getByRole('button', { name: /^Tools/ }).click()
+  await page.getByRole('button', { name: /^More pages/ }).click()
   await page.getByRole('menuitem', { name }).click()
 }

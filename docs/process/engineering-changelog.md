@@ -2912,3 +2912,5 @@ New Workspace and Start from a Spec ask for a name (also the folder), a location
 **Workspace page, same day.** The description sits under the workspace name, Main spec moved beside Specs, and Environment comes before Project file: results and what is checked on the left, setup on the right.
 
 **Spec panel, same day.** **Source** is the first tab and the one a part of the spec opens in (owner). Structured is one tab away.
+
+**Left bar, same day.** Everything but Workspace, Settings and Help is on the bar or in its menu, one tick each in Settings (owner); the menu is now **More**, not Tools. No section can be removed altogether any more: what was hidden before is in More. No change to the settings file.

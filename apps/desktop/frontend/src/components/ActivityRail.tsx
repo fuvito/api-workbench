@@ -11,30 +11,27 @@ type NavItem = {
   tab: RailTab
   icon: React.ComponentType<{ size?: number; className?: string }>
   label: string
-  title: string
+  // items of one group sit together; a line separates the groups
+  group: number
+  // on the bar only when the user put it there (Settings, Left bar)
+  tool?: boolean
 }
 
+// Every section but Workspace, in the bar's order. Each is on the bar or in the More menu.
 const NAV_ITEMS: NavItem[] = [
-  { tab: 'explorer',  icon: FolderOpen, label: 'Requests',  title: 'Requests' },
-  { tab: 'scenarios', icon: Play,       label: 'Scenarios', title: 'Scenarios' },
+  { tab: 'explorer',  icon: FolderOpen, label: 'Requests', group: 0 },
+  { tab: 'scenarios', icon: Play,       label: 'Scenarios', group: 1 },
   // beside Scenarios: the two purposes are equal, and Coverage shows what their runs covered
-  { tab: 'conformance', icon: ShieldCheck, label: 'Conformance', title: 'Conformance' },
-  { tab: 'coverage',  icon: BarChart2,  label: 'Coverage', title: 'Coverage' },
-  // the report on a spec document, and Agent Readiness, are not the two purposes: each is set apart by a line
-  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', title: 'Spec Report' },
-  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', title: 'Agent Readiness' },
+  { tab: 'conformance', icon: ShieldCheck, label: 'Conformance', group: 2 },
+  { tab: 'coverage',  icon: BarChart2,  label: 'Coverage', group: 2 },
+  // the tools help with a purpose and are not one of the two purposes
+  { tab: 'specreport', icon: FileSearch, label: 'Spec Report', group: 3, tool: true },
+  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', group: 3, tool: true },
+  { tab: 'cli', icon: Terminal, label: 'CLI Command Builder', group: 3, tool: true },
 ]
 
-// The tools: they help with a purpose and are not one of the two purposes. Under the Tools entry
-// unless the user pinned them to the bar (Settings, Show in the left bar).
-const TOOLS: { tab: RailTab; icon: React.ComponentType<{ size?: number; className?: string }>; label: string }[] = [
-  { tab: 'specreport', icon: FileSearch, label: 'Spec Report' },
-  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness' },
-  { tab: 'cli', icon: Terminal, label: 'CLI Command Builder' },
-]
-
-function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
-  tools: typeof TOOLS
+function MoreEntry({ items: entries, activeTab, expanded, onOpen }: {
+  items: NavItem[]
   activeTab: RailTab
   expanded: boolean
   onOpen: (tab: RailTab) => void
@@ -43,9 +40,9 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
   const [anchor, setAnchor] = useState<{ left: number; bottom: number } | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
-  // Lit when one of the tools is the open page. The name stays: an entry that renames itself reads as
-  // if the other tools were gone.
-  const current = tools.find(t => t.tab === activeTab)
+  // Lit when one of its pages is the open one. The name stays: an entry that renames itself reads as
+  // if the other pages were gone.
+  const current = entries.find(t => t.tab === activeTab)
   const label = current?.label
 
   const close = (focusButton: boolean) => { setOpen(false); if (focusButton) button.current?.focus() }
@@ -79,8 +76,8 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
       <button
         ref={button}
         type="button"
-        title={expanded ? undefined : 'Tools'}
-        aria-label={current ? `Tools: ${label}` : 'Tools'}
+        title={expanded ? undefined : 'More pages'}
+        aria-label={current ? `More pages: ${label}` : 'More pages'}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-current={current ? 'page' : undefined}
@@ -95,19 +92,19 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
       >
         {current && <span className="absolute left-0 inset-y-1 w-[3px] rounded-r-full bg-current opacity-70" aria-hidden />}
         <MoreHorizontal size={16} className="shrink-0" aria-hidden />
-        {expanded && <span className="text-xs font-medium truncate flex-1 text-left">Tools</span>}
+        {expanded && <span className="text-xs font-medium truncate flex-1 text-left">More</span>}
         {expanded && <ChevronRight size={12} className="shrink-0 opacity-60" aria-hidden />}
       </button>
       {open && anchor && (
         <div
           ref={menu}
           role="menu"
-          aria-label="Tools"
+          aria-label="More pages"
           onKeyDown={onMenuKey}
           style={{ position: 'fixed', left: anchor.left, bottom: anchor.bottom }}
           className="z-50 min-w-[200px] rounded-lg border border-[var(--color-button-border)] bg-[var(--color-card)] p-1 shadow-xl"
         >
-          {tools.map(({ tab, icon: ToolIcon, label: toolLabel }) => (
+          {entries.map(({ tab, icon: ItemIcon, label: itemLabel }) => (
             <button
               key={tab}
               type="button"
@@ -119,8 +116,8 @@ function ToolsEntry({ tools, activeTab, expanded, onOpen }: {
                 'hover:bg-[var(--color-muted)] focus:bg-[var(--color-muted)] focus:outline-none',
               )}
             >
-              <ToolIcon size={14} className="shrink-0" aria-hidden />
-              {toolLabel}
+              <ItemIcon size={14} className="shrink-0" aria-hidden />
+              {itemLabel}
             </button>
           ))}
         </div>
@@ -139,10 +136,9 @@ type ActivityRailProps = {
   onShowHelp: () => void
   // The local server that is running, if any: it can be stopped from the bar.
   runningServer?: { label: string; name: string; onStop: () => void }
-  // Sections the user chose not to list. One that is the active page is still drawn, so a link that
-  // opens it never dead-ends; it goes again when the user moves on.
+  // Sections the user took off the bar; they are in the More menu.
   hidden?: readonly string[]
-  // Tools shown on the bar itself. The other tools are under the Tools entry.
+  // Tools the user put on the bar; the other tools are in the More menu.
   pinned?: readonly string[]
   // The open workspace, named under the Workspace entry while the bar is expanded.
   workspacePath?: string
@@ -152,10 +148,9 @@ export function ActivityRail({
   activeTab, expanded,
   onTabClick, onToggleExpanded, onShowSettings, onShowHelp, runningServer, hidden = [], pinned = [], workspacePath,
 }: ActivityRailProps) {
-  const listed = (tab: RailTab) => !hidden.includes(tab) || activeTab === tab
-  // A tool is on the bar when pinned; otherwise it is under Tools.
-  const onBar = (tab: RailTab) => listed(tab) && (!TOOLS.some(t => t.tab === tab) || pinned.includes(tab))
-  const underTools = TOOLS.filter(t => listed(t.tab) && !pinned.includes(t.tab))
+  const onBar = (item: NavItem) => (item.tool ? pinned.includes(item.tab) : !hidden.includes(item.tab))
+  const bar = NAV_ITEMS.filter(item => onBar(item) && item.tab !== 'cli')
+  const more = NAV_ITEMS.filter(item => !onBar(item))
   return (
     <div
       className="shrink-0 flex flex-col bg-[var(--color-rail)] overflow-hidden"
@@ -194,15 +189,15 @@ export function ActivityRail({
         {/* no width of its own, so a long name is cut and does not widen the bar */}
         {expanded && workspacePath && <WorkspaceBadge path={workspacePath} className="w-0 min-w-full max-w-none ml-0 pl-[38px] pr-2" />}
         <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />
-        {NAV_ITEMS.filter(({ tab }) => onBar(tab)).map(({ tab, icon: Icon, label, title }) => {
+        {bar.map(({ tab, icon: Icon, label, group }, i) => {
           const active = activeTab === tab
           return (
             <Fragment key={tab}>
-            {(tab === 'scenarios' || tab === 'conformance' || tab === NAV_ITEMS.find(i => onBar(i.tab) && TOOLS.some(t => t.tab === i.tab))?.tab) && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
+            {i > 0 && bar[i - 1].group !== group && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
               type="button"
-              title={expanded ? undefined : title}
-              aria-label={title}
+              title={expanded ? undefined : label}
+              aria-label={label}
               aria-current={active ? 'page' : undefined}
               onClick={() => onTabClick(tab)}
               className={cn(
@@ -244,12 +239,12 @@ export function ActivityRail({
           </button>
         )}
 
-        {underTools.length > 0 && (
-          <ToolsEntry tools={underTools} activeTab={activeTab} expanded={expanded} onOpen={onTabClick} />
+        {more.length > 0 && (
+          <MoreEntry items={more} activeTab={activeTab} expanded={expanded} onOpen={onTabClick} />
         )}
 
         {([
-          ...(onBar('cli') ? [{ icon: Terminal, label: 'CLI Command Builder', title: 'CLI Command Builder', onClick: () => onTabClick('cli'), active: activeTab === 'cli' }] : []),
+          ...(pinned.includes('cli') ? [{ icon: Terminal, label: 'CLI Command Builder', title: 'CLI Command Builder', onClick: () => onTabClick('cli'), active: activeTab === 'cli' }] : []),
           { icon: Settings,   label: 'Settings', title: 'Settings', onClick: onShowSettings },
           { icon: HelpCircle, label: 'Help',     title: 'Help',     onClick: onShowHelp },
         ] as { icon: React.ComponentType<{ size?: number; className?: string }>; label: string; title: string; onClick: () => void; active?: boolean }[]).map(({ icon: Icon, label, title, onClick, active }) => (

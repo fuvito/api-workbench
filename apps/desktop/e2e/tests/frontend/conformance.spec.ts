@@ -45,7 +45,7 @@ test.describe('Conformance page', () => {
     await page.getByRole('button', { name: 'Spec report', exact: true }).click()
     const report = page.getByTestId('spec-report-page')
     await expect(report.getByTestId('spec-report-verdict')).toHaveText('The spec loads: 0 errors, 1 warning')
-    await expect(page.getByRole('button', { name: 'Tools: Spec Report' })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('button', { name: 'More pages: Spec Report' })).toHaveAttribute('aria-current', 'page')
     await report.getByText('Operation without an operationId').click()
     await expect(report).toContainText('line 7')
     await expect(report.getByRole('button', { name: 'Download Markdown' })).toBeVisible()
@@ -69,7 +69,7 @@ test.describe('Conformance page', () => {
     await openTool(page, 'Agent Readiness')
     const report = page.getByTestId('agent-readiness-page')
     await expect(report.getByRole('heading', { name: /for AI agents/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Tools: Agent Readiness' })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('button', { name: 'More pages: Agent Readiness' })).toHaveAttribute('aria-current', 'page')
     await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
     // choosing a spec reads nothing: the button does
     await expect(report.getByTestId('agent-readiness-verdict')).toHaveCount(0)

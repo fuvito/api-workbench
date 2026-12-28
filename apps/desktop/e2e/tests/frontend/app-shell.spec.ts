@@ -105,14 +105,17 @@ test.describe('App shell', () => {
     await page.getByRole('checkbox', { name: 'CLI Command Builder', exact: true }).uncheck()
     await save()
     await expect(rail('CLI Command Builder')).toHaveCount(0)
-    // only what was hidden goes; Workspace, Settings and Help stay
+    // what is taken off the bar is one menu away; the rest of the bar stays
+    await rail('More pages').click()
+    await expect(page.getByRole('menuitem', { name: 'CLI Command Builder' })).toBeVisible()
+    await page.keyboard.press('Escape')
     for (const name of ['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Settings', 'Help']) {
       await expect(rail(name)).toBeVisible()
     }
 
     await rail('Settings').click()
     await page.getByRole('tab', { name: 'Left bar' }).click()
-    await page.getByRole('button', { name: 'Everything' }).click()
+    await page.getByRole('checkbox', { name: 'CLI Command Builder', exact: true }).check()
     await save()
     await expect(rail('CLI Command Builder')).toBeVisible()
   })

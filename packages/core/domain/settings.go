@@ -20,13 +20,13 @@ type Settings struct {
 	DemoServerPort        int `json:"demoServerPort,omitempty"`
 	ConformanceServerPort int `json:"conformanceServerPort,omitempty"`
 
-	// HiddenSections are the left bar's sections the user chose not to list (see
-	// CleanHiddenSections). It changes what the bar draws, never what the app can do.
+	// HiddenSections are the left bar's sections the user took off the bar; they are in the
+	// bar's More menu (see CleanHiddenSections). It changes what the bar draws, never what
+	// the app can do.
 	HiddenSections []string `json:"hiddenSections,omitempty"`
 
-	// PinnedTools are the tools shown on the left bar itself. The other tools are under the bar's
-	// Tools entry (see CleanPinnedTools). Nothing is pinned by default. A hidden section is not
-	// listed either way.
+	// PinnedTools are the tools shown on the left bar itself. The other tools are in the bar's
+	// More menu (see CleanPinnedTools). Nothing is pinned by default.
 	PinnedTools []string `json:"pinnedTools,omitempty"`
 }
 

@@ -154,72 +154,56 @@ describe('SettingsPanel Dev server ports', () => {
     expect(portProblem(70000, 0)).not.toBe('')
   })
 
-  describe('Show in the left bar', () => {
+  describe('Show on the left bar', () => {
     const setupLeft = (...args: Parameters<typeof setup>) => { const h = setup(...args); showGroup('Left bar'); return h }
     const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement
+    const main = ['Requests', 'Scenarios', 'Conformance', 'Coverage']
+    const tools = ['Spec Report', 'Agent Readiness', 'CLI Command Builder']
 
-    it('lists the five sections that can be hidden, all ticked by default, and says what is always shown', () => {
+    it('has one box for each section, the tools not ticked by default, and says where the rest is', () => {
       setupLeft()
-      for (const name of ['Requests', 'Scenarios', 'Conformance', 'Coverage', 'CLI Command Builder']) {
-        expect(box(name).checked).toBe(true)
-      }
-      expect(screen.getByText(/Workspace, Settings and Help are always shown/)).toBeInTheDocument()
+      for (const name of main) expect(box(name).checked).toBe(true)
+      for (const name of tools) expect(box(name).checked).toBe(false)
+      expect(screen.getByText(/is in the More \(⋯\) menu/)).toBeInTheDocument()
       expect(modifiedDots()).toHaveLength(0)
     })
 
-    it('hides a section when its box is cleared and saves the choice (the Go core puts the names in the bar\'s order)', () => {
+    it('saves a section taken off the bar and a tool put on it', () => {
       const h = setupLeft()
-      fireEvent.click(box('CLI Command Builder'))
       fireEvent.click(box('Scenarios'))
-      expect(box('Scenarios').checked).toBe(false)
+      fireEvent.click(box('CLI Command Builder'))
       fireEvent.click(screen.getByText('Save'))
-      expect(h.onSave).toHaveBeenCalledWith(expect.objectContaining({ hiddenSections: ['cli', 'scenarios'] }))
+      expect(h.onSave).toHaveBeenCalledWith(expect.objectContaining({ hiddenSections: ['scenarios'], pinnedTools: ['cli'] }))
     })
 
     it('brings a section back when its box is ticked again', () => {
-      setupLeft({ ...defaults, hiddenSections: ['cli', 'coverage'] })
-      expect(box('CLI Command Builder').checked).toBe(false)
-      fireEvent.click(box('CLI Command Builder'))
-      expect(box('CLI Command Builder').checked).toBe(true)
+      setupLeft({ ...defaults, hiddenSections: ['coverage'], pinnedTools: ['cli'] })
       expect(box('Coverage').checked).toBe(false)
-    })
-
-    it('lets a tool be pinned to the bar, saves the choice, and cannot pin a hidden tool', () => {
-      const h = setupLeft()
-      expect(box('Spec Report: on the bar').checked).toBe(false)
-      fireEvent.click(box('CLI Command Builder: on the bar'))
-      fireEvent.click(box('Spec Report: on the bar'))
-      fireEvent.click(screen.getByText('Save'))
-      expect(h.onSave).toHaveBeenCalledWith(expect.objectContaining({ pinnedTools: ['cli', 'specreport'] }))
-      fireEvent.click(box('Agent Readiness'))
-      expect(box('Agent Readiness: on the bar').disabled).toBe(true)
-      expect(screen.queryByRole('checkbox', { name: 'Scenarios: on the bar' })).not.toBeInTheDocument()
+      fireEvent.click(box('Coverage'))
+      expect(box('Coverage').checked).toBe(true)
+      expect(box('CLI Command Builder').checked).toBe(true)
     })
 
     it('has presets that only tick the boxes, and marks the one that matches', () => {
       setupLeft()
-      const everything = screen.getByRole('button', { name: 'Everything' })
-      expect(everything).toHaveAttribute('aria-pressed', 'true')
-      fireEvent.click(screen.getByRole('button', { name: 'Requests only' }))
-      expect(box('Requests').checked).toBe(true)
-      for (const name of ['Scenarios', 'Conformance', 'Coverage', 'CLI Command Builder']) expect(box(name).checked).toBe(false)
-      expect(screen.getByRole('button', { name: 'Requests only' })).toHaveAttribute('aria-pressed', 'true')
-      expect(everything).toHaveAttribute('aria-pressed', 'false')
-
-      fireEvent.click(screen.getByRole('button', { name: 'Contract Validation' }))
-      expect(box('Conformance').checked).toBe(false)
-      expect(box('Scenarios').checked).toBe(true)
-      expect(box('Coverage').checked).toBe(true)
-
-      fireEvent.click(screen.getByRole('button', { name: 'Spec Conformance' }))
-      expect(box('Scenarios').checked).toBe(false)
-      expect(box('Conformance').checked).toBe(true)
-
-      fireEvent.click(everything)
-      expect(everything).toHaveAttribute('aria-pressed', 'true')
+      const preset = (name: string) => screen.getByRole('button', { name })
+      const ticked = () => [...main, ...tools].filter(name => box(name).checked)
+      expect(preset('Default')).toHaveAttribute('aria-pressed', 'true')
+      fireEvent.click(preset('Requests only'))
+      expect(ticked()).toEqual(['Requests'])
+      expect(preset('Requests only')).toHaveAttribute('aria-pressed', 'true')
+      expect(preset('Default')).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(preset('Contract Validation'))
+      expect(ticked()).toEqual(['Requests', 'Scenarios', 'Coverage'])
+      fireEvent.click(preset('Spec Conformance'))
+      expect(ticked()).toEqual(['Requests', 'Conformance', 'Coverage'])
+      fireEvent.click(box('Spec Report'))
+      expect(preset('Spec Conformance')).toHaveAttribute('aria-pressed', 'false')
+      fireEvent.click(preset('Default'))
+      expect(ticked()).toEqual(main)
     })
 
-    it('does not save anything when the dialog is closed with Cancel', () => {
+    it('does not save anything when the page is closed with Cancel', () => {
       const h = setupLeft()
       fireEvent.click(box('CLI Command Builder'))
       fireEvent.click(screen.getByText('Cancel'))
