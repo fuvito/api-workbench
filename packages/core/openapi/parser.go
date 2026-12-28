@@ -149,9 +149,20 @@ func (s *Spec) ServerURLs(source string) []string {
 	return out
 }
 
-// GenerateRequests creates one domain.Request per operation in the spec.
-// baseURL overrides the first server URL when non-empty.
+// GenerateRequests creates one domain.Request per operation in the spec, to be sent as they are: a
+// body holds only what the spec requires or gives a value for. baseURL overrides the first server URL
+// when non-empty.
 func GenerateRequests(s *Spec, baseURL string) ([]GeneratedRequest, error) {
+	return generateRequests(s, baseURL, false)
+}
+
+// GenerateRequestFiles is GenerateRequests for requests the reader will edit: a body that would be
+// empty lists every field instead, so that they can be seen.
+func GenerateRequestFiles(s *Spec, baseURL string) ([]GeneratedRequest, error) {
+	return generateRequests(s, baseURL, true)
+}
+
+func generateRequests(s *Spec, baseURL string, allFields bool) ([]GeneratedRequest, error) {
 	base := baseURL
 	if base == "" && len(s.doc.Servers) > 0 {
 		base = strings.TrimRight(s.doc.Servers[0].URL, "/")
@@ -187,7 +198,7 @@ func GenerateRequests(s *Spec, baseURL string) ([]GeneratedRequest, error) {
 				continue
 			}
 
-			req := buildRequest(s.doc, base, method, path, withPathParameters(item, op))
+			req := buildRequest(s.doc, base, method, path, withPathParameters(item, op), allFields)
 			gr := GeneratedRequest{
 				Request:     req,
 				OperationID: op.OperationID,
@@ -374,7 +385,7 @@ func authFor(doc *openapi3.T, op *openapi3.Operation) (*domain.Auth, string) {
 	return nil, ""
 }
 
-func buildRequest(doc *openapi3.T, base, method, path string, op *openapi3.Operation) *domain.Request {
+func buildRequest(doc *openapi3.T, base, method, path string, op *openapi3.Operation, allFields bool) *domain.Request {
 	name := op.Summary
 	if name == "" {
 		name = op.OperationID
@@ -449,11 +460,11 @@ func buildRequest(doc *openapi3.T, base, method, path string, op *openapi3.Opera
 			return nil
 		}
 		if mt := pick("json"); mt != nil {
-			req.Body = &domain.RequestBody{Type: domain.BodyJSON, Content: buildBodyStub(mt)}
+			req.Body = &domain.RequestBody{Type: domain.BodyJSON, Content: buildBodyStub(mt, allFields)}
 		} else if mt := pick("x-www-form-urlencoded"); mt != nil {
-			req.Body = &domain.RequestBody{Type: domain.BodyFormURLEncoded, Content: buildOASFormStub(mt)}
+			req.Body = &domain.RequestBody{Type: domain.BodyFormURLEncoded, Content: buildOASFormStub(mt, allFields)}
 		} else if mt := pick("multipart/form-data"); mt != nil {
-			req.Body = &domain.RequestBody{Type: domain.BodyMultipart, Content: buildOASFormStub(mt)}
+			req.Body = &domain.RequestBody{Type: domain.BodyMultipart, Content: buildOASFormStub(mt, allFields)}
 		}
 	}
 

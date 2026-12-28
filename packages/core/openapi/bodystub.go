@@ -35,14 +35,15 @@ const maxStubDepth = 8
 //     a number, boolean, array or object, so that a value such as 9.99, true or [1,2] produces
 //     valid JSON once variables are filled in.
 //
-// Nested objects and arrays stay one placeholder holding a JSON value.
-func renderStub(s *stubSchema) string {
+// Nested objects and arrays stay one placeholder holding a JSON value. With allFields, an object that
+// would be empty by these rules lists every property that is not read-only.
+func renderStub(s *stubSchema, allFields bool) string {
 	if s == nil {
 		return "{}"
 	}
 	if s.Type == "array" {
 		if s.Items != nil && (s.Items.Type == "object" || len(s.Items.Props) > 0) {
-			return "[\n  " + strings.ReplaceAll(renderStub(s.Items), "\n", "\n  ") + "\n]"
+			return "[\n  " + strings.ReplaceAll(renderStub(s.Items, allFields), "\n", "\n  ") + "\n]"
 		}
 		return "[]"
 	}
@@ -63,6 +64,9 @@ func renderStub(s *stubSchema) string {
 	}
 	sort.Strings(optional)
 	fields = append(fields, optional...)
+	if len(fields) == 0 && allFields {
+		fields = s.writable()
+	}
 	if len(fields) == 0 {
 		return "{}"
 	}
@@ -78,6 +82,18 @@ func renderStub(s *stubSchema) string {
 	}
 	sb.WriteString("\n}")
 	return sb.String()
+}
+
+// writable are the names of the properties a client may send, sorted.
+func (s *stubSchema) writable() []string {
+	var names []string
+	for name, p := range s.Props {
+		if !p.ReadOnly {
+			names = append(names, name)
+		}
+	}
+	sort.Strings(names)
+	return names
 }
 
 // sample is the literal value taken from the schema: its example, else its default, else the first
@@ -191,7 +207,7 @@ func (s *stubSchema) merge(other *stubSchema) {
 }
 
 // buildBodyStub generates a JSON body template from a request body media type.
-func buildBodyStub(mt *openapi3.MediaType) string {
+func buildBodyStub(mt *openapi3.MediaType, allFields bool) string {
 	if mt == nil || mt.Schema == nil || mt.Schema.Value == nil {
 		return "{}"
 	}
@@ -200,12 +216,12 @@ func buildBodyStub(mt *openapi3.MediaType) string {
 			return string(b)
 		}
 	}
-	return renderStub(stubFromOpenAPI(mt.Schema.Value, 0))
+	return renderStub(stubFromOpenAPI(mt.Schema.Value, 0), allFields)
 }
 
 // buildOASFormStub generates the fields of a form or multipart body as name=value pairs: required
 // properties and ones with an example, each with its example or a {{name}} placeholder.
-func buildOASFormStub(mt *openapi3.MediaType) string {
+func buildOASFormStub(mt *openapi3.MediaType, allFields bool) string {
 	if mt == nil || mt.Schema == nil || mt.Schema.Value == nil {
 		return ""
 	}
@@ -226,6 +242,9 @@ func buildOASFormStub(mt *openapi3.MediaType) string {
 	}
 	sort.Strings(extra)
 	names = append(names, extra...)
+	if len(names) == 0 && allFields {
+		names = st.writable()
+	}
 	pairs := make([]string, 0, len(names))
 	for _, n := range names {
 		v := "{{" + n + "}}"
@@ -326,5 +345,5 @@ func stubFromSwagger2(s *swagger2Schema, defs map[string]swagger2Schema, depth i
 }
 
 func buildSwagger2BodyStub(s *swagger2Schema, defs map[string]swagger2Schema) string {
-	return renderStub(stubFromSwagger2(s, defs, 0))
+	return renderStub(stubFromSwagger2(s, defs, 0), true)
 }

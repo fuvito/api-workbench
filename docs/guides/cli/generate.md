@@ -104,7 +104,7 @@ Running the same command again, with nothing changed, is fine: files that alread
 |---|---|
 | `{{id}}` in the address | A path parameter. |
 | `auth` with `{{token}}` (or the key or basic form) | The operation's security scheme. |
-| A JSON body | The **required** fields, with the spec's examples or defaults where there are any, and `{{name}}` places otherwise. A body with no required field comes out as `{}`. |
+| A JSON body | The **required** fields, with the spec's examples or defaults where there are any, and `{{name}}` places otherwise. If that would leave the body empty, every field that is not read-only is listed with a `{{name}}` place: fill in or delete the lines before you send it. Releases up to 0.32.0 write `{}`. |
 
 Exit code **0** when the files were written (or were already as they would be); **2** when the spec could not be read or is not valid, or a file is in the way.
 
@@ -113,7 +113,6 @@ Exit code **0** when the files were written (or were already as they would be); 
 | Result | Next step |
 |---|---|
 | Files written | Fill an environment with the `{{…}}` names, then [`clrsig request`](request.md). |
-| A body is `{}` but the operation takes fields | The spec marks none as required; add them yourself (backlog B-047). |
 | The addresses point at the wrong server | Generate again into a new folder with `--base-url`. |
 | `nothing was written: … already there` | Keep your files: generate into a **new** folder and compare. Or, if you do not need them, add `--force`. |
 | The spec changed | Generate into a new folder and compare. |

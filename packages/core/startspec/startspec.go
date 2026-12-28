@@ -19,6 +19,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/reporting"
 	"github.com/fuvito/api-workbench/packages/core/scaffold"
 	"github.com/fuvito/api-workbench/packages/core/serialization"
+	"github.com/fuvito/api-workbench/packages/core/variables"
 )
 
 // Source is the spec as it was read: a file, or a document fetched from an address.
@@ -126,7 +127,7 @@ func Build(src Source, o Options) (Plan, error) {
 		return Plan{}, err
 	}
 	// the requests take the server from the environment, so another server needs one change
-	requests, err := openapi.GenerateRequests(spec, "{{baseUrl}}")
+	requests, err := openapi.GenerateRequestFiles(spec, "{{baseUrl}}")
 	if err != nil {
 		return Plan{}, fmt.Errorf("no requests could be made from the spec: %w", err)
 	}
@@ -134,6 +135,7 @@ func Build(src Source, o Options) (Plan, error) {
 	if err != nil {
 		return Plan{}, err
 	}
+	needed = withFileValues(needed, requests)
 	title, _ := spec.Info()
 	plan := Plan{Spec: "specs/" + specName(src, title), Copied: true, Needed: scaffold.Listable(needed)}
 	source := shownAddress(src.URL)
@@ -217,6 +219,31 @@ func Needed(spec *openapi.Spec, server string) ([]scaffold.NeededValue, error) {
 		out = append(out, v)
 	}
 	return out, nil
+}
+
+// withFileValues adds the values only the request files take: the fields listed in a body that would
+// otherwise be empty.
+func withFileValues(needed []scaffold.NeededValue, requests []openapi.GeneratedRequest) []scaffold.NeededValue {
+	at := map[string]int{}
+	for i, n := range needed {
+		at[n.Name] = i
+	}
+	added := len(needed)
+	for _, gr := range requests {
+		operation := string(gr.Request.Method) + " " + gr.Path
+		for _, name := range variables.UnresolvedPlaceholders(gr.Request) {
+			i, known := at[name]
+			switch {
+			case name == "baseUrl" || (known && i < added):
+				continue
+			case !known:
+				at[name], i = len(needed), len(needed)
+				needed = append(needed, scaffold.NeededValue{Name: name, Secret: reporting.IsSecretName(name)})
+			}
+			needed[i].UsedBy = append(needed[i].UsedBy, operation)
+		}
+	}
+	return needed
 }
 
 func checkServer(server string) error {

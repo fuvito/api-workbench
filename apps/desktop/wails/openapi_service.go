@@ -123,7 +123,7 @@ func (s *OpenAPIService) importFromBytes(data []byte, format, baseURL string) Im
 			return ImportResult{Error: fmt.Sprintf("parsing spec: %v", err)}
 		}
 		title, version = spec.Info()
-		reqs, err = openapi.GenerateRequests(spec, baseURL)
+		reqs, err = openapi.GenerateRequestFiles(spec, baseURL)
 		if err != nil {
 			return ImportResult{Error: fmt.Sprintf("generating requests: %v", err)}
 		}

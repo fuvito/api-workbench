@@ -110,3 +110,25 @@ func TestBuild_ValuesForAFolderThatHasAnEnvironmentAreRefused(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+// The fields listed in an otherwise empty body are values the workspace needs, so they are named.
+func TestBuild_NamesTheFieldsListedInAnEmptyBody(t *testing.T) {
+	spec := `openapi: 3.0.3
+info: {title: T, version: "1"}
+paths:
+  /people:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object, properties: {nickname: {type: string}}}
+      responses: {"200": {description: ok}}
+`
+	plan, err := Build(Source{Data: []byte(spec), Format: "yaml", Path: "t.yaml"}, Options{Server: "http://localhost:8080"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Needed) != 1 || plan.Needed[0].Name != "nickname" || strings.Join(plan.Needed[0].UsedBy, ",") != "POST /people" {
+		t.Fatalf("needed: %+v", plan.Needed)
+	}
+}

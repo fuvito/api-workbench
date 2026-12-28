@@ -2940,6 +2940,7 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - New: **Start from a spec** asks for the values the spec does not give, after **Preview**, so more operations get a smoke step. A credential is read from an environment variable and never typed. `clrsig init --smoke` takes the same values with `--var`
 - New, in the app: **How to fix** has **Copy for the provider**, a short message about the finding for whoever owns the API
 - Fixed, in the app: **About > Legal** shows each third-party link whole, and it opens the page
+- Changed: an imported or generated request whose body would be empty (no field is required or has a value in the spec) now lists every field as `{{name}}`. **It is not sent until you fill them in or delete the lines**; requests already saved are not changed
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
 
@@ -2958,3 +2959,7 @@ The left bar was still 208px on Linux (CI): its headings are wider in Linux font
 About > Legal (B-239): each dependency's address was cut off. It is now the short name as a link that opens the page, with the full address as its tooltip; the dialog is 600px. Guarded by AboutDialog.test and about.spec.
 
 How to fix has **Copy for the provider** (B-243, part): the finding as a plain message for whoever owns the API, built in FixPanel from the same texts the panel shows. Guarded by FixPanel.test and spec-panel.spec. Not done: a text per rule saying what a finding means for calling code.
+
+## 2026-12-28: an empty imported body lists its fields (B-047)
+
+`openapi.GenerateRequestFiles` (Import OpenAPI, Start from a spec, `clrsig generate`; Swagger 2.0 import always) lists every writable property when the required-and-sampled rule would give an empty JSON or form body. `GenerateRequests`, which conformance sends from, is unchanged. Start from a spec adds the listed names to the values it says are needed. Guarded by bodystub_files_test and startspec's values_test. Risk: an operation that accepted `{}` now needs the lines removed.

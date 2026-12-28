@@ -299,9 +299,9 @@ func TestParseSwagger2Bytes_BodyStub_Ref(t *testing.T) {
 				t.Error("expected JSON body for createUser")
 			}
 			// The User definition (resolved through $ref) declares id, username and email but marks none
-			// of them required, so the generated body asks for no values at all.
-			if got := strings.TrimSpace(r.Request.Body.Content); got != "{}" {
-				t.Errorf("a $ref'd schema without required properties should give {}, got %s", got)
+			// of them required, so the imported body lists them all rather than being empty.
+			if got := strings.TrimSpace(r.Request.Body.Content); got != "{\n  \"email\": \"{{email}}\",\n  \"id\": {{id}},\n  \"username\": \"{{username}}\"\n}" {
+				t.Errorf("a $ref'd schema without required properties should list every field, got %s", got)
 			}
 			return
 		}

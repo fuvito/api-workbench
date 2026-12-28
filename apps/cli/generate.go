@@ -49,7 +49,7 @@ as it is, and other files in the folder are never touched.`,
 			}
 
 			title, version := spec.Info()
-			reqs, err := openapi.GenerateRequests(spec, baseURL)
+			reqs, err := openapi.GenerateRequestFiles(spec, baseURL)
 			if err != nil {
 				return fmt.Errorf("generating requests: %w", err)
 			}
