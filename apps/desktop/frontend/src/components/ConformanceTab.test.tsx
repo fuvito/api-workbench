@@ -59,6 +59,26 @@ describe('ConformanceTab', () => {
     expect(screen.getByRole('checkbox', { name: /write requests/i })).not.toBeChecked()
   })
 
+  it('takes a web address and reads it only when asked', async () => {
+    render(<ConformanceTab />)
+    fireEvent.change(await screen.findByLabelText(/Spec/), { target: { value: 'address:' } })
+    fireEvent.change(screen.getByLabelText('Web address of the spec'), { target: { value: 'https://x.test/openapi.json' } })
+    expect(bridge.inspectConformSpec).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: /Run conformance check/ })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Read spec' }))
+    await waitFor(() => expect(bridge.inspectConformSpec).toHaveBeenCalledWith('https://x.test/openapi.json'))
+    await waitFor(() => expect(screen.getByRole('button', { name: /Run conformance check/ })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
+    await waitFor(() => expect(bridge.runConformance).toHaveBeenCalledWith(expect.objectContaining({ specPath: 'https://x.test/openapi.json' })))
+  })
+
+  it('fills in an address from clrsig.yaml without sending a request', async () => {
+    bridge.getConformContext.mockResolvedValue({ ...ctx, projectDefaults: { found: true, file: 'clrsig.yaml', applied: ['spec'], specPath: 'https://x.test/openapi.json', tags: [], paths: [], maxResponseTimeFor: [] } })
+    render(<ConformanceTab />)
+    expect(await screen.findByLabelText('Web address of the spec')).toHaveValue('https://x.test/openapi.json')
+    expect(bridge.inspectConformSpec).not.toHaveBeenCalled()
+  })
+
   it('shows the write count before the user opts in to writes', async () => {
     await chooseSpec()
     fireEvent.click(screen.getByRole('checkbox', { name: /write requests/i }))

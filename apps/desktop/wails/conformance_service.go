@@ -25,6 +25,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/reporting"
 	"github.com/fuvito/api-workbench/packages/core/scenario"
 	"github.com/fuvito/api-workbench/packages/core/serialization"
+	"github.com/fuvito/api-workbench/packages/core/startspec"
 	"github.com/fuvito/api-workbench/packages/core/variables"
 )
 
@@ -135,6 +136,10 @@ func projectDefaults(ws string) ConformDefaultsIO {
 	}
 	var notes []string
 	inside := func(key, value string) string {
+		// an address is offered for the spec only, and read when the user asks
+		if key == "spec" && isAddress(value) {
+			return value
+		}
 		if value == "" || strings.Contains(value, "://") {
 			return ""
 		}
@@ -248,15 +253,13 @@ type SpecIssueIO struct {
 // InspectConformSpec reads a spec so the page can show its default base URL and how many
 // operations would send a write request.
 func (s *ConformanceService) InspectConformSpec(specPath string) ConformSpecInfoIO {
-	if err := s.insideWorkspace("spec", specPath); err != nil {
-		return ConformSpecInfoIO{Error: err.Error()}
-	}
-	spec, err := loadSpecFile(specPath)
+	read, err := s.readConformSpec(specPath)
 	if err != nil {
-		return ConformSpecInfoIO{Error: err.Error()}
+		return ConformSpecInfoIO{Error: redact.Credentials(err.Error())}
 	}
+	spec := read.spec
 	title, version := spec.Info()
-	info := ConformSpecInfoIO{Title: title, Version: version, ServerURL: spec.FirstServerURL(), Lint: []SpecIssueIO{}}
+	info := ConformSpecInfoIO{Title: title, Version: version, ServerURL: read.server, Lint: []SpecIssueIO{}}
 	for _, i := range spec.Lint() {
 		info.Lint = append(info.Lint, SpecIssueIO{Check: i.Check, Severity: i.Severity, Where: i.Where, What: i.What, Why: i.Why, Fix: i.Fix})
 	}
@@ -285,6 +288,51 @@ func (s *ConformanceService) insideWorkspace(what, path string) error {
 		return fmt.Errorf("the %s %q is outside the open workspace %q, and Clear Signal reads only files inside it; copy the file into the workspace (for example into specs/) and choose it there", what, path, ws)
 	}
 	return nil
+}
+
+// conformSpec is a spec as the Conformance page reads it: a file of the workspace, or an address
+// that is read fresh every time.
+type conformSpec struct {
+	spec *openapi.Spec
+	text specText
+	// server is the first server the spec declares, made a full address for a spec that has one.
+	server string
+}
+
+func (s *ConformanceService) readConformSpec(source string) (conformSpec, error) {
+	if !isAddress(source) {
+		if err := s.insideWorkspace("spec", source); err != nil {
+			return conformSpec{}, err
+		}
+		if source == "" {
+			return conformSpec{}, fmt.Errorf("choose a spec")
+		}
+		data, err := os.ReadFile(source)
+		if err != nil {
+			return conformSpec{}, fmt.Errorf("reading spec: %w", err)
+		}
+		spec, err := parseSpecFile(source, data)
+		if err != nil {
+			return conformSpec{}, err
+		}
+		return conformSpec{spec: spec, text: specText{path: source, name: filepath.Base(source), data: data}, server: spec.FirstServerURL()}, nil
+	}
+	src, err := startspec.Read(s.ctx, source)
+	if err != nil {
+		return conformSpec{}, fmt.Errorf("reading spec: %w", err)
+	}
+	if openapi.IsWebPage(src.Data) {
+		return conformSpec{}, openapi.ErrWebPage
+	}
+	spec, err := openapi.ParseBytes(src.Data, src.Format)
+	if err != nil {
+		return conformSpec{}, fmt.Errorf("parsing spec: %w", err)
+	}
+	server := spec.FirstServerURL()
+	if full := spec.ServerURLs(source); !strings.Contains(server, "://") && len(full) > 0 {
+		server = full[0]
+	}
+	return conformSpec{spec: spec, text: specText{path: source, name: redact.Credentials(source), data: src.Data}, server: server}, nil
 }
 
 func loadSpecFile(path string) (*openapi.Spec, error) {
@@ -469,23 +517,22 @@ func IsLocalBaseURL(raw string) bool {
 // refuses a non-local base URL that the user has not confirmed, including a URL that only came
 // from the spec's servers.
 func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutputIO {
-	if err := s.insideWorkspace("spec", in.SpecPath); err != nil {
-		return ConformRunOutputIO{Error: err.Error()}
+	if !isAddress(in.SpecPath) {
+		if err := s.insideWorkspace("spec", in.SpecPath); err != nil {
+			return ConformRunOutputIO{Error: err.Error()}
+		}
 	}
 	if err := s.insideWorkspace("environment", in.EnvPath); err != nil {
 		return ConformRunOutputIO{Error: err.Error()}
 	}
-	specData, err := os.ReadFile(in.SpecPath)
+	read, err := s.readConformSpec(in.SpecPath)
 	if err != nil {
-		return ConformRunOutputIO{Error: "reading spec: " + err.Error()}
+		return ConformRunOutputIO{Error: "nothing was sent: " + redact.Credentials(err.Error())}
 	}
-	spec, err := parseSpecFile(in.SpecPath, specData)
-	if err != nil {
-		return ConformRunOutputIO{Error: err.Error()}
-	}
+	spec := read.spec
 	baseURL := strings.TrimRight(strings.TrimSpace(in.BaseURL), "/")
 	if baseURL == "" {
-		baseURL = spec.FirstServerURL()
+		baseURL = read.server
 	}
 	if baseURL == "" {
 		return ConformRunOutputIO{Error: "enter a base URL: the spec declares no server"}
@@ -495,7 +542,7 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	}
 
 	s.mu.Lock()
-	s.ran = specText{path: in.SpecPath, name: filepath.Base(in.SpecPath), data: specData}
+	s.ran = read.text
 	s.mu.Unlock()
 
 	env := s.ws.ActiveEnvironment()
@@ -624,7 +671,8 @@ func (s *ConformanceService) recordCoverage(in ConformRunInput, spec *openapi.Sp
 	if ws == "" {
 		return "Not added to coverage: no workspace is open."
 	}
-	specName := coverage.Identify(ws, in.SpecPath)
+	// an address with credentials in it is not written to the coverage store as it is
+	specName := coverage.Identify(ws, redact.Credentials(in.SpecPath))
 	var executed []openapi.ExecutedRequest
 	for _, op := range out.Result.Operations {
 		if op.Skipped || op.StatusCode == 0 {

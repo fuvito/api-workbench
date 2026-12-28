@@ -877,8 +877,15 @@ var catalog = []Command{
 			{
 				Name: "smoke", Kind: KindBool, Default: "false",
 				Label:    "Start from the spec, with smoke scenarios",
-				Help:     "Also copies the spec into specs/, makes one request file per operation and read-only smoke scenarios (GET and HEAD only). The server is the one given here, or else the spec's first. A spec web address is fetched.",
+				Help:     "Also makes one request file per operation and read-only smoke scenarios (GET and HEAD only). A spec file is copied into specs/; a web address is fetched and kept as the address. The server is the one given here, or else the spec's first.",
 				Requires: []Requirement{{Input: "spec"}},
+				Group:    GroupEssential,
+			},
+			{
+				Name: "copy-spec", Kind: KindBool, Default: "false",
+				Label:    "Keep a copy of the spec",
+				Help:     "For a spec at a web address: keeps a copy in specs/ instead of the address. The copy does not change when the address does.",
+				Requires: []Requirement{{Input: "smoke"}},
 				Group:    GroupEssential,
 			},
 			{

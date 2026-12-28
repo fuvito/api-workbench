@@ -45,6 +45,10 @@ const KIND_LABEL: Record<string, string> = {
   'other': 'other difference',
 }
 
+// the choice in the spec list that opens the address field
+const ADDRESS = 'address:'
+const isAddress = (spec: string) => /^https?:\/\/\S/.test(spec)
+
 function isWrite(method: string): boolean {
   const m = method.toUpperCase()
   return m !== 'GET' && m !== 'HEAD'
@@ -246,6 +250,10 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
   const [ctx, setCtx] = useState<ConformContext | null>(null)
   const [loadError, setLoadError] = useState('')
   const [specPath, setSpecPath] = useState('')
+  // a spec given by address: what is typed, and whether the address is being chosen. specPath takes
+  // it only when the user asks for it to be read.
+  const [byAddress, setByAddress] = useState(false)
+  const [address, setAddress] = useState('')
   const [info, setInfo] = useState<ConformSpecInfo | null>(null)
   const [baseUrl, setBaseUrl] = useState('')
   const [envPath, setEnvPath] = useState('')
@@ -282,7 +290,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
   if ((request ?? null) !== appliedRequest) {
     setAppliedRequest(request ?? null)
     if (request) {
-      if (request.specPath !== undefined) setSpecPath(request.specPath)
+      if (request.specPath !== undefined) { setSpecPath(request.specPath); setByAddress(false) }
       if (request.envPath !== undefined) setEnvPath(request.envPath)
     }
   }
@@ -307,6 +315,11 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
     if (!specPath && d.specPath && ctx.specs.some(f => f.path === d.specPath)) {
       pendingBaseUrl.current = d.baseUrl ?? ''
       setSpecPath(d.specPath)
+    } else if (!specPath && d.specPath && isAddress(d.specPath)) {
+      // filled in, not read: opening a workspace must not send a request by itself
+      pendingBaseUrl.current = d.baseUrl ?? ''
+      setByAddress(true)
+      setAddress(d.specPath)
     }
     if (!envPath && d.environmentPath && ctx.environments.some(f => f.path === d.environmentPath)) setEnvPath(d.environmentPath)
     if (d.tags?.length) setTagsText(d.tags.join(', '))
@@ -363,6 +376,13 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
   const recordPath = baselinePath || `${ctx.workspace}${sep}conform-baseline.yaml`
   const baselineExists = (ctx.baselines ?? []).some(f => f.path === recordPath)
   const recordLabel = (ctx.baselines ?? []).find(f => f.path === recordPath)?.label ?? recordPath.slice(ctx.workspace.length + 1)
+
+  const addressShown = byAddress || isAddress(specPath)
+  const readAddress = () => {
+    if (!isAddress(address.trim())) return
+    setSpecPath(address.trim())
+    setByAddress(true)
+  }
 
   async function record() {
     setConfirmRecord(false)
@@ -460,11 +480,35 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1">
             <label htmlFor="conf-spec" className="text-xs font-medium">Spec <span className="text-red-400">*</span></label>
-            <select id="conf-spec" value={specPath} onChange={e => setSpecPath(e.target.value)} className={inputClass}>
+            <select
+              id="conf-spec"
+              value={addressShown ? ADDRESS : specPath}
+              onChange={e => {
+                const chosen = e.target.value
+                setByAddress(chosen === ADDRESS)
+                if (chosen === ADDRESS) { setAddress(''); setSpecPath('') } else setSpecPath(chosen)
+              }}
+              className={inputClass}
+            >
               <option value="">Choose a spec…</option>
               {ctx.specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
+              <option value={ADDRESS}>Web address…</option>
             </select>
-            {ctx.specs.length === 0 && (
+            {addressShown && (
+              <div className="flex gap-2">
+                <input
+                  aria-label="Web address of the spec"
+                  value={address || (isAddress(specPath) ? specPath : '')}
+                  onChange={e => { setAddress(e.target.value); setSpecPath('') }}
+                  onKeyDown={e => { if (e.key === 'Enter') readAddress() }}
+                  placeholder="https://example.com/openapi.json"
+                  spellCheck={false}
+                  className={cn(inputClass, 'flex-1 min-w-0 font-mono')}
+                />
+                <button type="button" onClick={readAddress} disabled={!isAddress(address.trim())} className="shrink-0 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50">Read spec</button>
+              </div>
+            )}
+            {ctx.specs.length === 0 && !addressShown && (
               <p className="text-caption text-[var(--color-muted-foreground)]">No OpenAPI spec was found in this workspace. Import one from the Requests panel.</p>
             )}
             <LargeSpecsNote names={ctx.specsTooLarge} leftOut={ctx.specsLeftOut} />

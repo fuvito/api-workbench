@@ -102,12 +102,13 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
   const [server, setServer] = useState('')
   const [folder, setFolder] = useState(suggestedFolder)
   const [smoke, setSmoke] = useState(true)
+  const [copySpec, setCopySpec] = useState(false)
   const [preview, setPreview] = useState<{ key: string; result: SpecStartResult } | null>(null)
   const [done, setDone] = useState<SpecStartResult | null>(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
 
-  const input = { source: source.trim(), folder: folder.trim(), server: server.trim(), smoke }
+  const input = { source: source.trim(), folder: folder.trim(), server: server.trim(), smoke, copySpec: copySpec && where === 'address' }
   const key = JSON.stringify(input)
   // a preview counts only for exactly what is in the fields now
   const current = preview && preview.key === key ? preview.result : null
@@ -246,6 +247,21 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                       <button type="button" onClick={() => void chooseFolder()} disabled={!!busy} className={sideCls}><FolderOpen size={12} aria-hidden /> Choose folder…</button>
                     </div>
                   </div>
+                  {where === 'address' && (info.mustCopy ? (
+                    <p className="text-caption text-[var(--color-muted-foreground)]">A copy of the spec is kept in <code>specs/</code>: the address holds credentials, which are not written into a project.</p>
+                  ) : (
+                    <fieldset className="flex flex-col gap-1.5">
+                      <legend className={labelCls}>The spec in the workspace</legend>
+                      <label className="flex items-start gap-2 text-xs">
+                        <input type="radio" name="start-keep" checked={!copySpec} onChange={() => setCopySpec(false)} className="mt-0.5" />
+                        <span>Use the address: read again on every run, so it is what is published now</span>
+                      </label>
+                      <label className="flex items-start gap-2 text-xs">
+                        <input type="radio" name="start-keep" checked={copySpec} onChange={() => setCopySpec(true)} className="mt-0.5" />
+                        <span>Keep a copy in <code>specs/</code>: changes only when you change it, and works offline</span>
+                      </label>
+                    </fieldset>
+                  ))}
                   <label className="flex items-start gap-2 text-xs">
                     <input type="checkbox" checked={smoke} onChange={e => setSmoke(e.target.checked)} className="mt-0.5" />
                     <span>Make read-only smoke scenarios: a step for each GET or HEAD operation that needs nothing the spec does not give</span>

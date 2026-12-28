@@ -16,6 +16,8 @@ export interface SpecStartInfo {
   /** GET and HEAD operations, which a read-only check sends. */
   reads: number
   servers: string[]
+  /** An address with credentials in it cannot be kept in the project */
+  mustCopy?: boolean
   error?: string
 }
 
@@ -26,6 +28,8 @@ export interface SpecStartInput {
   server: string
   /** Also make read-only smoke scenarios. */
   smoke: boolean
+  /** Keep a copy of a spec read from an address. */
+  copySpec: boolean
 }
 
 export interface SpecStartNeeded {

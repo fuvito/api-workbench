@@ -26,7 +26,8 @@ Without a folder, `init` works in the current one.
 | `--spec` | The OpenAPI file or URL to write into `clrsig.yaml`. A file is read: it must parse, and the values its requests need are listed, commented out, in the environment files. | Without `--smoke`, a URL is written but **not** fetched, so no values are listed. |
 | `--base-url` | The server to check, written into `clrsig.yaml` and `environments/local.yaml`. | `http://localhost:8080` in the environment file. |
 | `--dry-run` | Prints what would be created and writes nothing. | With `--smoke` and a spec URL, the spec is still fetched. |
-| `--smoke` | Starts a workspace from the spec: also copies the spec into `specs/`, writes one request file per operation and read-only smoke scenarios into `scenarios/smoke/`. | Needs `--spec` (OpenAPI 3.0 or 3.1). The server is `--base-url`, or the first usable `servers` entry of the spec. |
+| `--smoke` | Starts a workspace from the spec: keeps a spec URL as the address (a spec file is copied into `specs/`), writes one request file per operation and read-only smoke scenarios into `scenarios/smoke/`. | Needs `--spec` (OpenAPI 3.0 or 3.1). The server is `--base-url`, or the first usable `servers` entry of the spec. |
+| `--copy-spec` | With `--smoke` and a spec URL: keeps a copy in `specs/` instead of the address. The copy does not change when the address does. | Needs `--smoke`. An address that holds credentials is always copied, never written into the project. |
 
 ## Options: `clrsig init github-actions`
 

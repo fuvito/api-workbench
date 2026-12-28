@@ -74,7 +74,7 @@ func smoke(plan *Plan, spec *openapi.Spec, server, folder string) error {
 			if group != "" {
 				title += ": " + group
 			}
-			sc = &domain.Scenario{SchemaVersion: "1", Title: title, Description: smokeDescription, SpecFile: "../../" + plan.Spec}
+			sc = &domain.Scenario{SchemaVersion: "1", Title: title, Description: smokeDescription, SpecFile: smokeSpecFile(*plan)}
 			groups[group] = sc
 			order = append(order, group)
 		}
@@ -171,4 +171,12 @@ func statusAssertion(success []string) domain.Assertion {
 		alternatives[i] = strings.ReplaceAll(s, "X", "[0-9]")
 	}
 	return domain.Assertion{Type: domain.AssertionStatus, Operator: domain.OperatorMatches, Expected: "^(" + strings.Join(alternatives, "|") + ")$"}
+}
+
+// smokeSpecFile is how a scenario in scenarios/smoke names the spec.
+func smokeSpecFile(plan Plan) string {
+	if !plan.Copied {
+		return plan.Spec
+	}
+	return "../../" + plan.Spec
 }

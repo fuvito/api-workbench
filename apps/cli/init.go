@@ -22,7 +22,7 @@ import (
 
 func initCmd() *cobra.Command {
 	var specFlag, baseURL string
-	var dryRun, smoke bool
+	var dryRun, smoke, copySpec bool
 
 	cmd := &cobra.Command{
 		Use:   "init [folder]",
@@ -37,8 +37,9 @@ network. With --dry-run it prints what it would create and writes nothing.
 With --spec and a local file, the new environment files also list, commented out, the values the
 requests built from the spec take.
 
-With --smoke, init makes the same workspace as "Start from a spec" in the desktop app: a copy of the
-spec in specs/, the project file, the environments, one request file per operation and read-only
+With --smoke, init makes the same workspace as "Start from a spec" in the desktop app: the spec (the
+address of a spec at a URL, which is read again on every run; a copy in specs/ of a file, or of an
+address with --copy-spec or with credentials in it), the project file, the environments, one request file per operation and read-only
 smoke scenarios in scenarios/smoke/. It needs --spec (a file, or a URL, which is then fetched), and
 takes the server from --base-url or else the first usable servers entry of the spec. The scenarios
 send only GET and HEAD; the operations that get none are listed with the reason.
@@ -57,11 +58,14 @@ To get a GitHub workflow as well, run: clrsig init github-actions`,
 			if st, err := os.Stat(absFolder); err == nil && !st.IsDir() {
 				return fmt.Errorf("%s is a file, not a folder", folder)
 			}
+			if copySpec && !smoke {
+				return errors.New("--copy-spec needs --smoke: without it a spec URL is written as it is")
+			}
 			if smoke {
 				if specFlag == "" {
 					return errors.New("--smoke needs --spec: the scenarios are made from a spec")
 				}
-				return initFromSpec(cmd, folder, absFolder, specFlag, baseURL, dryRun)
+				return initFromSpec(cmd, folder, absFolder, specFlag, baseURL, dryRun, copySpec)
 			}
 			if baseURL != "" {
 				u, err := url.Parse(baseURL)
@@ -119,14 +123,15 @@ To get a GitHub workflow as well, run: clrsig init github-actions`,
 	cmd.Flags().StringVar(&specFlag, "spec", "", "OpenAPI spec file or URL to write into clrsig.yaml (a file is checked to parse and the values it needs are listed in the environment files; a URL is not fetched)")
 	cmd.Flags().StringVar(&baseURL, "base-url", "", "Server to check, written into clrsig.yaml and environments/local.yaml (default http://localhost:8080 in the environment)")
 	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "Print what would be created and write nothing")
-	cmd.Flags().BoolVar(&smoke, "smoke", false, "With --spec: also copy the spec, make request files and read-only smoke scenarios (a spec URL is fetched)")
+	cmd.Flags().BoolVar(&smoke, "smoke", false, "With --spec: also make request files and read-only smoke scenarios (a spec URL is fetched and kept as the address; a file is copied)")
+	cmd.Flags().BoolVar(&copySpec, "copy-spec", false, "With --smoke and a spec URL: keep a copy of the spec in specs/ instead of the address")
 
 	cmd.AddCommand(initGitHubActionsCmd())
 	return cmd
 }
 
 // initFromSpec makes the workspace the desktop's Start from a spec makes, with the smoke scenarios.
-func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL string, dryRun bool) error {
+func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL string, dryRun, copySpec bool) error {
 	src, err := startspec.Read(cmd.Context(), specFlag)
 	if err != nil {
 		return fmt.Errorf("--spec: %w", err)
@@ -141,7 +146,7 @@ func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL strin
 		}
 		baseURL = info.Servers[0]
 	}
-	plan, err := startspec.Build(src, startspec.Options{Server: baseURL, Smoke: true, Folder: absFolder})
+	plan, err := startspec.Build(src, startspec.Options{Server: baseURL, Smoke: true, Folder: absFolder, CopySpec: copySpec})
 	if err != nil {
 		return err
 	}
@@ -163,6 +168,9 @@ func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL strin
 		fmt.Fprintln(w, "\nNothing to create: this folder is already set up.")
 	}
 	printNeeded(w, plan.Needed, out, "", dryRun)
+	if plan.CopyReason != "" {
+		fmt.Fprintf(w, "\nA copy of the spec is kept in %s: %s.\n", plan.Spec, plan.CopyReason)
+	}
 	printSmoke(w, plan, info.Operations)
 	fmt.Fprintln(w, "\nNothing was sent to the API. Next:")
 	if folder != "." {

@@ -57,7 +57,7 @@ func TestInitSmoke_ThenRunAndValidate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, want := range []string{"scenarios/smoke/pets.yaml", "requests/smoke-pets/pets/get-pets.yaml", "specs/openapi.yaml",
+	for _, want := range []string{"scenarios/smoke/pets.yaml", "requests/smoke-pets/pets/get-pets.yaml",
 		"Smoke scenarios: 1 of 3 operations", "needs a value for {{id}}:\n    GET /pets/{id}", "may change data:\n    POST /pets", "clrsig run scenarios/smoke"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
@@ -65,6 +65,13 @@ func TestInitSmoke_ThenRunAndValidate(t *testing.T) {
 	}
 	if cfg := readFile(t, filepath.Join(root, "clrsig.yaml")); !strings.Contains(cfg, "baseUrl: "+srv.URL) {
 		t.Errorf("clrsig.yaml:\n%s", cfg)
+	}
+	// the address is kept, not a copy, so every run reads what is published now
+	if cfg := readFile(t, filepath.Join(root, "clrsig.yaml")); !strings.Contains(cfg, srv.URL+"/openapi.yaml") {
+		t.Errorf("clrsig.yaml does not name the address:\n%s", cfg)
+	}
+	if _, err := os.Stat(filepath.Join(root, "specs", "openapi.yaml")); err == nil {
+		t.Error("a copy of the spec was made without --copy-spec")
 	}
 	if out, err = exec(t, "validate", "--strict", "--env", "environments/local.yaml", "scenarios/smoke"); err != nil {
 		t.Fatalf("validate --strict: %v\n%s", err, out)
@@ -79,12 +86,39 @@ func TestInitSmoke_ThenRunAndValidate(t *testing.T) {
 	}
 }
 
+func TestInitSmoke_KeepsACopyWhenAskedOrTheAddressHoldsCredentials(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(smokeSpec + "servers: [{url: \"/\"}]\n"))
+	}))
+	defer srv.Close()
+	for name, c := range map[string]struct {
+		args []string
+		says string
+	}{
+		"asked":       {[]string{"--spec", srv.URL + "/openapi.yaml", "--copy-spec"}, ""},
+		"credentials": {[]string{"--spec", srv.URL + "/openapi.yaml?token=s3cretvalue123"}, "credentials"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := project(t, nil)
+			out, err := exec(t, append([]string{"init", "--smoke"}, c.args...)...)
+			if err != nil || !strings.Contains(out, c.says) {
+				t.Fatalf("%v\n%s", err, out)
+			}
+			cfg := readFile(t, filepath.Join(root, "clrsig.yaml"))
+			if !strings.Contains(cfg, "spec: specs/openapi.yaml") || strings.Contains(cfg, "s3cretvalue123") {
+				t.Errorf("clrsig.yaml:\n%s", cfg)
+			}
+		})
+	}
+}
+
 func TestInitSmoke_WhatItRefuses(t *testing.T) {
 	root := project(t, map[string]string{"openapi.yaml": smokeSpec})
 	for want, args := range map[string][]string{
-		"--smoke needs --spec":     {"init", "--smoke"},
-		"give one with --base-url": {"init", "--smoke", "--spec", "openapi.yaml"},
-		"spec file not found":      {"init", "--smoke", "--spec", "nothing.yaml"},
+		"--smoke needs --spec":      {"init", "--smoke"},
+		"--copy-spec needs --smoke": {"init", "--spec", "openapi.yaml", "--copy-spec"},
+		"give one with --base-url":  {"init", "--smoke", "--spec", "openapi.yaml"},
+		"spec file not found":       {"init", "--smoke", "--spec", "nothing.yaml"},
 	} {
 		if out, err := exec(t, args...); err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%v: %v\n%s, want %q", args, err, out, want)

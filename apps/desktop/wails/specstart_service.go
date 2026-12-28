@@ -39,7 +39,9 @@ type SpecStartInfoIO struct {
 	Operations int      `json:"operations"`
 	Reads      int      `json:"reads"`
 	Servers    []string `json:"servers"`
-	Error      string   `json:"error,omitempty"`
+	// MustCopy is set for an address that holds credentials, so it cannot be kept in the project.
+	MustCopy bool   `json:"mustCopy,omitempty"`
+	Error    string `json:"error,omitempty"`
 }
 
 // SpecCandidateIO is a place where the spec behind a documentation page may be.
@@ -76,6 +78,8 @@ type SpecStartInputIO struct {
 	Server string `json:"server"`
 	// Smoke asks for read-only smoke scenarios.
 	Smoke bool `json:"smoke"`
+	// CopySpec keeps a copy of a spec read from an address.
+	CopySpec bool `json:"copySpec"`
 }
 
 // SpecStartNeededIO is a value the requests take that the new environment does not have yet.
@@ -132,6 +136,7 @@ func (s *SpecStartService) Inspect(source string) SpecStartInfoIO {
 		if info, err = startspec.Inspect(src); err == nil {
 			out.Title, out.Version, out.Operations, out.Reads = info.Title, info.Version, info.Operations, info.Reads
 			out.Servers = append(out.Servers, info.Servers...)
+			out.MustCopy = src.URL != "" && !startspec.Keepable(src.URL)
 		}
 	}
 	if err != nil {
@@ -204,7 +209,7 @@ func (s *SpecStartService) run(input SpecStartInputIO, dryRun bool) SpecStartRes
 	if err != nil {
 		return fail(err)
 	}
-	plan, err := startspec.Build(src, startspec.Options{Server: input.Server, Smoke: input.Smoke, Folder: folder})
+	plan, err := startspec.Build(src, startspec.Options{Server: input.Server, Smoke: input.Smoke, Folder: folder, CopySpec: input.CopySpec})
 	if err != nil {
 		return fail(err)
 	}

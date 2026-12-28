@@ -15,6 +15,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/conformance"
 	"github.com/fuvito/api-workbench/packages/core/importer"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
+	"github.com/fuvito/api-workbench/packages/core/redact"
 	"github.com/fuvito/api-workbench/packages/core/reporting"
 	"github.com/fuvito/api-workbench/packages/core/scaffold"
 	"github.com/fuvito/api-workbench/packages/core/serialization"
@@ -80,8 +81,12 @@ func Inspect(src Source) (Info, error) {
 // Plan is what would be made, so that a preview and the creation show the same thing.
 type Plan struct {
 	Entries []scaffold.Entry
-	// Spec is the copy of the spec, relative to the folder.
+	// Spec is what the project names: the address, or the copy of the spec relative to the folder.
 	Spec string
+	// Copied says that a copy was made. CopyReason says why when an address was not kept though a
+	// copy was not asked for.
+	Copied     bool
+	CopyReason string
 	// Needed are the values the requests take that the environment does not have yet.
 	Needed []scaffold.NeededValue
 	// Requests is the number of request files.
@@ -102,6 +107,9 @@ type Options struct {
 	// Folder is where the workspace will be, for the values its environment may already have. Only
 	// the smoke scenarios depend on it.
 	Folder string
+	// CopySpec keeps a copy of a spec that was read from an address. A spec read from a file is
+	// always copied.
+	CopySpec bool
 }
 
 // Build plans the workspace.
@@ -124,10 +132,18 @@ func Build(src Source, o Options) (Plan, error) {
 		return Plan{}, err
 	}
 	title, _ := spec.Info()
-	plan := Plan{Spec: "specs/" + specName(src, title), Needed: scaffold.Listable(needed)}
+	plan := Plan{Spec: "specs/" + specName(src, title), Copied: true, Needed: scaffold.Listable(needed)}
+	source := shownAddress(src.URL)
+	switch {
+	case src.URL == "" || o.CopySpec:
+	case !Keepable(src.URL):
+		plan.CopyReason = "the address holds credentials, which are not written into a project file"
+	default:
+		plan.Spec, plan.Copied, source = src.URL, false, ""
+	}
 	plan.Needed = slices.DeleteFunc(plan.Needed, func(v scaffold.NeededValue) bool { return v.Name == "baseUrl" })
 
-	project := scaffold.ProjectEntries(scaffold.ProjectOptions{Spec: plan.Spec, BaseURL: server, Needed: needed, Source: shownAddress(src.URL)})
+	project := scaffold.ProjectEntries(scaffold.ProjectOptions{Spec: plan.Spec, BaseURL: server, Needed: needed, Source: source})
 	for _, e := range project {
 		// the folders for requests and specs come with their files
 		if e.Dir && (e.Path == "requests" || e.Path == "specs") {
@@ -135,7 +151,9 @@ func Build(src Source, o Options) (Plan, error) {
 		}
 		plan.Entries = append(plan.Entries, e)
 	}
-	plan.Entries = append(plan.Entries, scaffold.Entry{Path: plan.Spec, Content: string(src.Data)})
+	if plan.Copied {
+		plan.Entries = append(plan.Entries, scaffold.Entry{Path: plan.Spec, Content: string(src.Data)})
+	}
 
 	taken := map[string]bool{}
 	for _, gr := range requests {
@@ -225,6 +243,13 @@ func specName(src Source, title string) string {
 		}
 	}
 	return "openapi" + ext
+}
+
+// Keepable says whether an address may be written into a project file: one with a user name, a
+// password or a token in it may not.
+func Keepable(address string) bool {
+	u, err := url.Parse(address)
+	return err == nil && u.User == nil && redact.Credentials(address) == address
 }
 
 // shownAddress is the address as it may be written into a file: no password and no query, where

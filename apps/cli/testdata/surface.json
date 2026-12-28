@@ -480,6 +480,11 @@
         "default": ""
       },
       {
+        "name": "copy-spec",
+        "type": "bool",
+        "default": "false"
+      },
+      {
         "name": "dry-run",
         "type": "bool",
         "default": "false"

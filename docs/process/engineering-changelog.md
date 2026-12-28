@@ -2820,3 +2820,13 @@ A finding now marks the field it is about, not only the response. The pointer in
 **Differs from the proposal.** The Request page does no spec check, so it has no link and needs no space rule.
 
 **Not done.** View spec in the CLI Command Builder. Search in the text of a whole spec (phase 3, optional). Not tried in the installed app.
+
+## 2026-12-27: A spec at an address, everywhere a spec is chosen
+
+From `docs/enhancements/2026-12-27-spec-by-address.md`. The Conformance page takes a web address, read again on every run; if it cannot be read, nothing is sent. **Start from a spec** and `clrsig init --smoke` now keep the address in `clrsig.yaml` and the smoke scenarios instead of copying; a copy is a choice (`--copy-spec`). A spec file is copied as before. No synchronisation, by decision.
+
+**Behaviour change.** `init --smoke --spec <address>` makes no file in `specs/` unless asked. An address holding credentials is still copied, so no secret is written into a project file.
+
+**What guards it.** `init_smoke_test.go`, the Conformance address test in the Wails package, and component tests for the page and the dialog.
+
+**Not done.** Coverage rows of a spec at an address have no View in spec link. A spec address that needs a sign-in cannot be read.

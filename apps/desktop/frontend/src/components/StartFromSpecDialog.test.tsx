@@ -51,7 +51,7 @@ describe('StartFromSpecDialog', () => {
 
     await d.click(/Choose folder/)
     await d.click('Preview')
-    expect(b.previewSpecStart).toHaveBeenCalledWith({ source: '/downloads/pets.yaml', folder: '/work/pets', server: 'https://pets.test', smoke: true })
+    expect(b.previewSpecStart).toHaveBeenCalledWith({ source: '/downloads/pets.yaml', folder: '/work/pets', server: 'https://pets.test', smoke: true, copySpec: false })
     expect(b.createFromSpec).not.toHaveBeenCalled()
     expect(screen.getByRole('region', { name: 'Preview' })).toHaveTextContent('Nothing is written yet')
     expect(screen.getByRole('list', { name: 'To be made' })).toHaveTextContent('environments/local.yaml')
@@ -62,6 +62,18 @@ describe('StartFromSpecDialog', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('Nothing was sent to the API')
     await d.click('Open Conformance')
     expect(d.onOpen).toHaveBeenCalledWith('/work/pets', { check: true })
+  })
+
+  it('keeps a spec address unless a copy is asked for', async () => {
+    const d = setup('/work/pets')
+    d.type(/Web address of the spec/, 'https://pets.test/openapi.yaml')
+    await d.click('Read spec')
+    expect(screen.getByRole('radio', { name: /Use the address/ })).toBeChecked()
+    await d.click('Preview')
+    expect(b.previewSpecStart).toHaveBeenLastCalledWith(expect.objectContaining({ copySpec: false }))
+    fireEvent.click(screen.getByRole('radio', { name: /Keep a copy/ }))
+    await d.click('Preview')
+    expect(b.previewSpecStart).toHaveBeenLastCalledWith(expect.objectContaining({ copySpec: true }))
   })
 
   it('asks for a new preview when something changes, so Create never makes what was not shown', async () => {
