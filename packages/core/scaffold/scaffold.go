@@ -37,6 +37,8 @@ type ProjectOptions struct {
 	// Needed are the values the requests built from the spec take. The new environment files list
 	// them commented out.
 	Needed []NeededValue
+	// Values are needed values the user gave. The local environment holds them.
+	Values []GivenValue
 	// Source is the address a copy of the spec was fetched from; the project file names it in a comment.
 	Source string
 }
@@ -50,6 +52,15 @@ type NeededValue struct {
 	UsedBy []string
 }
 
+// GivenValue is a needed value the user gave. A credential is a ${NAME} reference, never the value.
+type GivenValue struct {
+	Name, Value string
+	Secret      bool
+}
+
+// ProcessName is the process environment variable a value is read from.
+func ProcessName(name string) string { return processName(name) }
+
 // ProjectEntries lists what clrsig init creates, in the order it reports them.
 func ProjectEntries(o ProjectOptions) []Entry {
 	baseURL := o.BaseURL
@@ -58,7 +69,7 @@ func ProjectEntries(o ProjectOptions) []Entry {
 	}
 	return []Entry{
 		{Path: "clrsig.yaml", Content: projectFile(o), Alternatives: []string{"clrsig.yml", "clrsig.json"}},
-		{Path: "environments/local.yaml", Content: localEnvironment(baseURL) + neededValues(o.Needed, false, "baseUrl")},
+		{Path: "environments/local.yaml", Content: localWith(baseURL, o.Needed, o.Values)},
 		{Path: "environments/ci.yaml", Content: ciEnvironment + neededValues(o.Needed, true, "baseUrl", "token")},
 		{Path: "scenarios", Dir: true},
 		{Path: "requests", Dir: true},
@@ -99,6 +110,21 @@ func localEnvironment(baseURL string) string {
 		"variables:\n" +
 		"  - name: baseUrl\n" +
 		"    value: " + yamlScalar(baseURL) + "\n"
+}
+
+// localWith is the local environment with the values the user gave, and the rest as comments.
+func localWith(baseURL string, needed []NeededValue, values []GivenValue) string {
+	var b strings.Builder
+	b.WriteString(localEnvironment(baseURL))
+	defined := []string{"baseUrl"}
+	for _, v := range values {
+		defined = append(defined, v.Name)
+		fmt.Fprintf(&b, "  - name: %s\n    value: %s\n", yamlScalar(v.Name), yamlScalar(v.Value))
+		if v.Secret {
+			b.WriteString("    secret: true\n")
+		}
+	}
+	return b.String() + neededValues(needed, false, defined...)
 }
 
 // Listable returns the needed values the environment files can list: those whose name can be

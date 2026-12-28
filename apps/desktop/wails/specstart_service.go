@@ -10,6 +10,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/projectconfig"
 	"github.com/fuvito/api-workbench/packages/core/redact"
+	"github.com/fuvito/api-workbench/packages/core/scaffold"
 	"github.com/fuvito/api-workbench/packages/core/startspec"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -84,6 +85,8 @@ type SpecStartInputIO struct {
 	CopySpec bool `json:"copySpec"`
 	// Description is written into the project file when given.
 	Description string `json:"description"`
+	// Values are needed values the user gave, by name; a credential as a ${NAME} reference.
+	Values map[string]string `json:"values"`
 }
 
 // SpecStartNeededIO is a value the requests take that the new environment does not have yet.
@@ -91,6 +94,10 @@ type SpecStartNeededIO struct {
 	Name   string   `json:"name"`
 	Secret bool     `json:"secret"`
 	UsedBy []string `json:"usedBy"`
+	// EnvName is the process environment variable a credential is read from.
+	EnvName string `json:"envName"`
+	// Given says that the new environment will hold it.
+	Given bool `json:"given"`
 }
 
 // SpecStartResultIO is what would be made, or what was made.
@@ -218,7 +225,7 @@ func (s *SpecStartService) run(input SpecStartInputIO, dryRun bool) SpecStartRes
 	if err != nil {
 		return fail(err)
 	}
-	plan, err := startspec.Build(src, startspec.Options{Server: input.Server, Smoke: input.Smoke, Folder: folder, CopySpec: input.CopySpec})
+	plan, err := startspec.Build(src, startspec.Options{Server: input.Server, Smoke: input.Smoke, Folder: folder, CopySpec: input.CopySpec, Values: input.Values})
 	if err != nil {
 		return fail(err)
 	}
@@ -231,7 +238,7 @@ func (s *SpecStartService) run(input SpecStartInputIO, dryRun bool) SpecStartRes
 		out.LeftOut = append(out.LeftOut, SpecStartLeftOutIO(l))
 	}
 	for _, v := range plan.Needed {
-		out.Needed = append(out.Needed, SpecStartNeededIO{Name: v.Name, Secret: v.Secret, UsedBy: append([]string{}, v.UsedBy...)})
+		out.Needed = append(out.Needed, SpecStartNeededIO{Name: v.Name, Secret: v.Secret, UsedBy: append([]string{}, v.UsedBy...), EnvName: scaffold.ProcessName(v.Name), Given: input.Values[v.Name] != ""})
 	}
 	if err != nil {
 		return fail(err)

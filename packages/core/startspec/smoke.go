@@ -38,8 +38,8 @@ type LeftOut struct {
 
 // smoke adds one scenario per tag, with one step per GET or HEAD operation that can be sent with the
 // values at hand and whose response can be checked against the spec.
-func smoke(plan *Plan, spec *openapi.Spec, server, folder string) error {
-	env, err := environmentFor(server, folder)
+func smoke(plan *Plan, spec *openapi.Spec, server, folder string, given []scaffold.GivenValue) error {
+	env, err := environmentFor(server, folder, given)
 	if err != nil {
 		return err
 	}
@@ -114,8 +114,8 @@ func smoke(plan *Plan, spec *openapi.Spec, server, folder string) error {
 }
 
 // environmentFor is the environment the scenarios will first run with: the folder's local one when it
-// has one, since it is kept, otherwise the new one, which only knows the server.
-func environmentFor(server, folder string) (*domain.Environment, error) {
+// has one, since it is kept, otherwise the new one, which knows the server and the given values.
+func environmentFor(server, folder string, given []scaffold.GivenValue) (*domain.Environment, error) {
 	if folder != "" {
 		data, err := os.ReadFile(filepath.Join(folder, filepath.FromSlash(localEnvironment)))
 		switch {
@@ -129,7 +129,16 @@ func environmentFor(server, folder string) (*domain.Environment, error) {
 			return nil, fmt.Errorf("%s is in the folder and cannot be read: %w", localEnvironment, err)
 		}
 	}
-	return &domain.Environment{SchemaVersion: "1", Name: "Local", Variables: []domain.EnvironmentVariable{{Name: "baseUrl", Value: server}}}, nil
+	env := &domain.Environment{SchemaVersion: "1", Name: "Local", Variables: []domain.EnvironmentVariable{{Name: "baseUrl", Value: server}}}
+	for _, v := range given {
+		value := v.Value
+		if reference.MatchString(value) {
+			// the reader said the variable will be there: whether it is set now does not decide
+			value = "set"
+		}
+		env.Variables = append(env.Variables, domain.EnvironmentVariable{Name: v.Name, Value: value})
+	}
+	return env, nil
 }
 
 // notCheckable says why a smoke step for op could not be sent, or its answer not compared with the spec.

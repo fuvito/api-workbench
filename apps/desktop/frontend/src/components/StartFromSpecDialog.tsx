@@ -7,6 +7,7 @@ import { createFromSpec, inspectStartSpec, pickSpecStartFile, previewSpecStart, 
 import { useSpecPanel } from '@/lib/specPanel'
 import { NewWorkspaceFields, useNewWorkspaceForm } from './NewWorkspaceFields'
 import { ViewSpecButton } from './SpecButtons'
+import { SpecStartValues } from './SpecStartValues'
 import type { SpecStartInfo, SpecStartResult } from '@/lib/bridge'
 import { SpecPageFinder } from './SpecPageFinder'
 import { SpecWhereSwitch } from './SpecSourceForm'
@@ -23,6 +24,7 @@ type Props = {
 }
 
 const labelCls = sectionCaptionCls
+const LOCAL_ENV = 'environments/local.yaml'
 // no workspace list here: the dialog makes a new workspace
 const WHERE: { id: 'address' | 'file'; label: string }[] = [
   { id: 'address', label: 'Web address' },
@@ -45,14 +47,20 @@ function Files({ title, names }: { title: string; names: string[] }) {
 }
 
 function Needed({ result }: { result: SpecStartResult }) {
-  if (result.needed.length === 0) return <p className="text-xs">The requests need no further values.</p>
+  const missing = result.needed.filter(v => !v.given)
+  const variables = result.needed.filter(v => v.given && v.secret).map(v => v.envName)
+  const set = variables.length > 0 && (
+    <p className="text-xs">Before a run, set the environment {variables.length === 1 ? 'variable' : 'variables'} <code>{variables.join(', ')}</code>.</p>
+  )
+  if (missing.length === 0) return <>{set || <p className="text-xs">The requests need no further values.</p>}</>
   return (
     <div className="flex flex-col gap-1">
+      {set}
       <p className="text-xs">
-        You still need to give {result.needed.length === 1 ? 'this value' : 'these values'} in <code>environments/local.yaml</code>, where {result.needed.length === 1 ? 'it is' : 'they are'} listed as comments. Until then the operations that need them are not sent.
+        You still need to give {missing.length === 1 ? 'this value' : 'these values'} in <code>environments/local.yaml</code>, where {missing.length === 1 ? 'it is' : 'they are'} listed as comments. Until then the operations that need them are not sent.
       </p>
       <ul aria-label="Values still needed" className="text-caption text-[var(--color-muted-foreground)]">
-        {result.needed.map(v => (
+        {missing.map(v => (
           <li key={v.name}>
             <code className="text-[var(--color-foreground)]">{v.name}</code>{v.secret ? ' (a credential)' : ''}
             {v.usedBy.length > 0 && <> used by {v.usedBy.slice(0, 2).join(', ')}{v.usedBy.length > 2 ? ` and ${v.usedBy.length - 2} more` : ''}</>}
@@ -109,12 +117,13 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
   })
   const [smoke, setSmoke] = useState(true)
   const [copySpec, setCopySpec] = useState(false)
+  const [values, setValues] = useState<Record<string, string>>({})
   const [preview, setPreview] = useState<{ key: string; result: SpecStartResult } | null>(null)
   const [done, setDone] = useState<SpecStartResult | null>(null)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
 
-  const input = { source: source.trim(), folder: form.folder, server: server.trim(), smoke, copySpec: copySpec && where === 'address', description: form.description.trim() }
+  const input = { source: source.trim(), folder: form.folder, server: server.trim(), smoke, copySpec: copySpec && where === 'address', description: form.description.trim(), values: Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '')) }
   const key = JSON.stringify(input)
   // a preview counts only for exactly what is in the fields now
   const current = preview && preview.key === key ? preview.result : null
@@ -141,6 +150,7 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
     if (!result) return
     setInfo(result)
     setPreview(null)
+    setValues({})
     if (!result.error) setServer(result.servers[0] ?? '')
   }
 
@@ -264,12 +274,15 @@ export function StartFromSpecDialog({ suggestedFolder = '', onClose, onOpen }: P
                 </>
               )}
 
+              {info && !info.error && preview && (preview.result.kept.includes(LOCAL_ENV)
+                ? preview.result.needed.length > 0 && <p className="text-xs"><code>{LOCAL_ENV}</code> is there already and is kept: give missing values in that file.</p>
+                : <SpecStartValues needed={preview.result.needed} values={values} onChange={(name, value) => setValues(v => ({ ...v, [name]: value }))} />)}
+
               {current && (
                 <div role="region" aria-label="Preview" className="flex flex-col gap-2 rounded bg-[var(--color-background)] p-3">
                   <p className="text-xs font-semibold">{current.created.length === 0 ? 'Nothing to make: this folder is already set up.' : 'Nothing is written yet. Create will make:'}</p>
                   <Files title="To be made" names={current.created} />
                   <Files title="Kept as they are" names={current.kept} />
-                  <Needed result={current} />
                   {smoke && <Smoke result={current} made={false} />}
                 </div>
               )}

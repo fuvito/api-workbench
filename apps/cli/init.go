@@ -23,6 +23,7 @@ import (
 func initCmd() *cobra.Command {
 	var specFlag, baseURL string
 	var dryRun, smoke, copySpec bool
+	var vars []string
 
 	cmd := &cobra.Command{
 		Use:   "init [folder]",
@@ -61,11 +62,18 @@ To get a GitHub workflow as well, run: clrsig init github-actions`,
 			if copySpec && !smoke {
 				return errors.New("--copy-spec needs --smoke: without it a spec URL is written as it is")
 			}
+			if len(vars) > 0 && !smoke {
+				return errors.New("--var needs --smoke: the values are written into the environment made with it")
+			}
+			values, err := initValues(vars)
+			if err != nil {
+				return err
+			}
 			if smoke {
 				if specFlag == "" {
 					return errors.New("--smoke needs --spec: the scenarios are made from a spec")
 				}
-				return initFromSpec(cmd, folder, absFolder, specFlag, baseURL, dryRun, copySpec)
+				return initFromSpec(cmd, folder, absFolder, specFlag, baseURL, dryRun, copySpec, values)
 			}
 			if baseURL != "" {
 				u, err := url.Parse(baseURL)
@@ -126,12 +134,27 @@ To get a GitHub workflow as well, run: clrsig init github-actions`,
 	cmd.Flags().BoolVar(&smoke, "smoke", false, "With --spec: also make request files and read-only smoke scenarios (a spec URL is fetched and kept as the address; a file is copied)")
 	cmd.Flags().BoolVar(&copySpec, "copy-spec", false, "With --smoke and a spec URL: keep a copy of the spec in specs/ instead of the address")
 
+	cmd.Flags().StringArrayVar(&vars, "var", nil, "With --smoke: a value the requests need, as name=value, written into environments/local.yaml (repeat for more). A credential must be name=${NAME}: only the reference is written")
+
 	cmd.AddCommand(initGitHubActionsCmd())
 	return cmd
 }
 
+// initValues reads the --var name=value pairs. The message never repeats a value: it may be a secret.
+func initValues(pairs []string) (map[string]string, error) {
+	values := map[string]string{}
+	for _, pair := range pairs {
+		name, value, ok := strings.Cut(pair, "=")
+		if !ok || name == "" || value == "" {
+			return nil, fmt.Errorf("--var needs name=value")
+		}
+		values[name] = value
+	}
+	return values, nil
+}
+
 // initFromSpec makes the workspace the desktop's Start from a spec makes, with the smoke scenarios.
-func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL string, dryRun, copySpec bool) error {
+func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL string, dryRun, copySpec bool, values map[string]string) error {
 	wait := startBusy("reading the spec")
 	src, err := startspec.Read(cmd.Context(), specFlag)
 	wait.stop()
@@ -148,7 +171,7 @@ func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL strin
 		}
 		baseURL = info.Servers[0]
 	}
-	plan, err := startspec.Build(src, startspec.Options{Server: baseURL, Smoke: true, Folder: absFolder, CopySpec: copySpec})
+	plan, err := startspec.Build(src, startspec.Options{Server: baseURL, Smoke: true, Folder: absFolder, CopySpec: copySpec, Values: values})
 	if err != nil {
 		return err
 	}
@@ -169,7 +192,8 @@ func initFromSpec(cmd *cobra.Command, folder, absFolder, specFlag, baseURL strin
 	if len(out.Created) == 0 && !dryRun {
 		fmt.Fprintln(w, "\nNothing to create: this folder is already set up.")
 	}
-	printNeeded(w, plan.Needed, out, "", dryRun)
+	missing := slices.DeleteFunc(slices.Clone(plan.Needed), func(v scaffold.NeededValue) bool { return values[v.Name] != "" })
+	printNeeded(w, missing, out, "", dryRun)
 	if plan.CopyReason != "" {
 		fmt.Fprintf(w, "\nA copy of the spec is kept in %s: %s.\n", plan.Spec, plan.CopyReason)
 	}

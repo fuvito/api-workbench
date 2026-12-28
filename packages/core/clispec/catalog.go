@@ -889,6 +889,14 @@ var catalog = []Command{
 				Group:    GroupEssential,
 			},
 			{
+				Name: "var", Kind: KindString, Repeatable: true,
+				Label: "Values the requests need",
+				Help: "name=value, repeatable: written into environments/local.yaml of the new workspace. " +
+					"A credential must be name=${NAME}: only the reference to the environment variable is written.",
+				Requires: []Requirement{{Input: "smoke"}},
+				Group:    GroupAdvanced,
+			},
+			{
 				Name: "base-url", Kind: KindURL,
 				Label: "Server to check", Help: "Written into the project file and the local environment.",
 				Example: "http://localhost:8080", Group: GroupEssential,

@@ -14,7 +14,7 @@ const b = vi.mocked(bridge)
 const made: SpecStartResult = {
   folder: '/work/pets', spec: 'specs/pets.yaml', requests: 2,
   created: ['clrsig.yaml', 'environments/local.yaml', 'specs/pets.yaml'], kept: [],
-  needed: [{ name: 'token', secret: true, usedBy: ['POST /pets', 'GET /pets/{id}', 'DELETE /pets/{id}'] }],
+  needed: [{ name: 'token', secret: true, envName: 'TOKEN', usedBy: ['POST /pets', 'GET /pets/{id}', 'DELETE /pets/{id}'] }],
   scenarios: [], smokeSteps: 0, leftOut: [],
 }
 
@@ -55,17 +55,50 @@ describe('StartFromSpecDialog', () => {
     d.type(/^Name/, 'pets')
     await act(async () => {})
     await d.click('Preview')
-    expect(b.previewSpecStart).toHaveBeenCalledWith({ source: '/downloads/pets.yaml', folder: '/work/pets', server: 'https://pets.test', smoke: true, copySpec: false, description: '' })
+    expect(b.previewSpecStart).toHaveBeenCalledWith({ source: '/downloads/pets.yaml', folder: '/work/pets', server: 'https://pets.test', smoke: true, copySpec: false, description: '', values: {} })
     expect(b.createFromSpec).not.toHaveBeenCalled()
     expect(screen.getByRole('region', { name: 'Preview' })).toHaveTextContent('Nothing is written yet')
     expect(screen.getByRole('list', { name: 'To be made' })).toHaveTextContent('environments/local.yaml')
-    expect(screen.getByRole('list', { name: 'Values still needed' })).toHaveTextContent('token (a credential) used by POST /pets, GET /pets/{id} and 1 more')
+    expect(screen.getByRole('group', { name: 'Values the requests need' })).toHaveTextContent('used by POST /pets, GET /pets/{id} and 1 more')
 
     await d.click('Create')
     expect(screen.getByRole('heading', { name: 'Workspace made' })).toBeInTheDocument()
     expect(screen.getByRole('dialog')).toHaveTextContent('Nothing was sent to the API')
     await d.click('Open Conformance')
     expect(d.onOpen).toHaveBeenCalledWith('/work/pets', { check: true })
+  })
+
+  it('takes the missing values, a credential only as a reference, and previews again with them', async () => {
+    b.previewSpecStart.mockResolvedValue({ ...made, needed: [
+      { name: 'orderId', secret: false, usedBy: ['GET /orders/{orderId}'] },
+      { name: 'token', secret: true, envName: 'TOKEN', usedBy: ['GET /me'] },
+      { name: 'reason', secret: false, usedBy: ['DELETE /orders/{orderId}'] },
+    ] })
+    const d = setup('/work/pets')
+    await d.pickFile()
+    await act(async () => {})
+    await d.click('Preview')
+    expect(screen.getByText('Only used by operations that change data (1)')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: /token/ })).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'orderId' }), { target: { value: 'A-7' } })
+    fireEvent.click(screen.getByRole('checkbox', { name: /token is a credential/ }))
+    // the fields stay while the preview is out of date
+    expect(screen.getByRole('textbox', { name: 'orderId' })).toHaveValue('A-7')
+    expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument()
+
+    await d.click('Preview')
+    expect(b.previewSpecStart).toHaveBeenLastCalledWith(expect.objectContaining({ values: { orderId: 'A-7', token: '${TOKEN}' } }))
+  })
+
+  it('offers no fields when the folder keeps its local environment', async () => {
+    b.previewSpecStart.mockResolvedValue({ ...made, created: ['clrsig.yaml'], kept: ['environments/local.yaml'] })
+    const d = setup('/work/pets')
+    await d.pickFile()
+    await act(async () => {})
+    await d.click('Preview')
+    expect(screen.queryByRole('group', { name: 'Values the requests need' })).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toHaveTextContent('is there already and is kept')
   })
 
   it('keeps a spec address unless a copy is asked for', async () => {

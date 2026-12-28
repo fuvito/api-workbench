@@ -28,6 +28,7 @@ Without a folder, `init` works in the current one.
 | `--dry-run` | Prints what would be created and writes nothing. | With `--smoke` and a spec URL, the spec is still fetched. |
 | `--smoke` | Starts a workspace from the spec: keeps a spec URL as the address (a spec file is copied into `specs/`), writes one request file per operation and read-only smoke scenarios into `scenarios/smoke/`. | Needs `--spec` (OpenAPI 3.0 or 3.1). The server is `--base-url`, or the first usable `servers` entry of the spec. |
 | `--copy-spec` | With `--smoke` and a spec URL: keeps a copy in `specs/` instead of the address. The copy does not change when the address does. | Needs `--smoke`. An address that holds credentials is always copied, never written into the project. |
+| `--var` | With `--smoke`: a value the requests need, as `name=value`, written into the new `environments/local.yaml`. Repeat it for more. A credential must be `name=${NAME}`: only the reference is written. | Needs `--smoke`. Refused when `environments/local.yaml` is there already, or when no request takes that name. |
 
 ## Options: `clrsig init github-actions`
 
@@ -130,7 +131,14 @@ Nothing was sent to the API. Next:
 
 **What a smoke scenario is.** One per tag, with a step for each `GET` or `HEAD` operation that can be sent with the values there are. Each step checks the status the spec declares, and the response against the spec. An operation gets no step, and is listed with the reason, when it may change data, needs a request body, needs a value or a sign-in the environment does not have, declares no `2xx` response, or when its response could not be matched to it in the spec. A pass shows that those reads answered as the spec says. It says nothing about writes, signing in, data handed from one request to the next, or what your consumers need beyond the spec. Parameter values are the spec's examples: change one your server does not have. Some APIs change things on a `GET`; run only against a server where that is acceptable.
 
-A secured or `{id}` operation gets a step only if `environments/local.yaml` already has the value when `init --smoke` runs. Scenario files are never replaced: to make them again after adding a value, delete the file in `scenarios/smoke/` first.
+A secured or `{id}` operation gets a step only if it has its value when `init --smoke` runs: from `--var`, or from an `environments/local.yaml` that is there already. In single quotes, so that your shell leaves the reference alone:
+
+<!-- not run: needs your own spec and names -->
+```bash
+clrsig init my-smoke --smoke --spec openapi.yaml --var orderId=A-7 --var 'token=${API_TOKEN}'
+```
+
+ Scenario files are never replaced: to make them again after adding a value, delete the file in `scenarios/smoke/` first.
 
 ### 5. A workflow for GitHub Actions
 

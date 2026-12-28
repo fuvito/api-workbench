@@ -2945,3 +2945,9 @@ B-242, same day: the full local check and the vulnerability scan passed; the own
 **CI then failed on Linux** (browser tests): the new headings widened the left bar (206 px instead of 184, more with Linux fonts). The headings lost their letter spacing. The same run showed an older fault: in a narrow response pane the **…** menu opened past the pane’s edge and could not be clicked; `PanelMenu` is now placed against the window. Guards: `app-shell.spec.ts` (bar width), `response-viewer.spec.ts` (menu at 900 px).
 
 A line now separates the left bar from the side panel (owner: collapsed, the two ran together). The bar is one pixel wider for it, 45 and 185.
+
+The left bar was still 208px on Linux (CI): its headings are wider in Linux fonts. A heading no longer takes part in the bar's width (`w-0 min-w-full`) and wraps instead. Guarded by app-shell.spec, which widens the headings on purpose.
+
+## 2026-12-28: Start from a spec asks for the missing values (B-246, step 1)
+
+`startspec.Options.Values` writes values the user gave into the new `environments/local.yaml`, so more GET and HEAD operations get a smoke step. A credential is accepted only as `${NAME}`, unknown names and values with control characters or `{{` are refused, and nothing is accepted when the folder already has a local environment. Fields in the dialog; `--var` on `clrsig init --smoke` (surface snapshot updated: an addition). No file format change. Steps 2 (try before keeping) and 3 (list to detail) are not built.

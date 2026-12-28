@@ -30,12 +30,18 @@ export interface SpecStartInput {
   /** Keep a copy of a spec read from an address. */
   copySpec: boolean
   description: string
+  /** Needed values the user gave, by name; a credential as a ${NAME} reference. */
+  values?: Record<string, string>
 }
 
 export interface SpecStartNeeded {
   name: string
   secret: boolean
   usedBy: string[]
+  /** The environment variable a credential is read from. */
+  envName?: string
+  /** The new environment will hold it. */
+  given?: boolean
 }
 
 export interface SpecStartLeftOut {

@@ -110,6 +110,9 @@ type Options struct {
 	// CopySpec keeps a copy of a spec that was read from an address. A spec read from a file is
 	// always copied.
 	CopySpec bool
+	// Values are needed values the user gave, by name. A credential must be a ${NAME} reference.
+	// They are written into the new local environment.
+	Values map[string]string
 }
 
 // Build plans the workspace.
@@ -143,7 +146,11 @@ func Build(src Source, o Options) (Plan, error) {
 	}
 	plan.Needed = slices.DeleteFunc(plan.Needed, func(v scaffold.NeededValue) bool { return v.Name == "baseUrl" })
 
-	project := scaffold.ProjectEntries(scaffold.ProjectOptions{Spec: plan.Spec, BaseURL: server, Needed: needed, Source: source})
+	given, err := givenValues(plan.Needed, o.Values, o.Folder)
+	if err != nil {
+		return Plan{}, err
+	}
+	project := scaffold.ProjectEntries(scaffold.ProjectOptions{Spec: plan.Spec, BaseURL: server, Needed: needed, Values: given, Source: source})
 	for _, e := range project {
 		// the folders for requests and specs come with their files
 		if e.Dir && (e.Path == "requests" || e.Path == "specs") {
@@ -172,7 +179,7 @@ func Build(src Source, o Options) (Plan, error) {
 		plan.Requests++
 	}
 	if o.Smoke {
-		if err := smoke(&plan, spec, server, o.Folder); err != nil {
+		if err := smoke(&plan, spec, server, o.Folder, given); err != nil {
 			return Plan{}, err
 		}
 	}

@@ -1,6 +1,6 @@
 # Smarter Start from a Spec
 
-Status: **Proposed**
+Status: **Phase 1 built** (2026-12-28); phases 2 and 3 not agreed
 
 ## Summary
 
@@ -93,3 +93,4 @@ User guide (Start from a spec), `format-spec.md` (phase 3), the CLI guide for `i
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-28 | Proposal written | Claude, asked by the owner |
+| 2026-12-28 | Build phase 1 only | Owner |

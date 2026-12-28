@@ -1925,6 +1925,21 @@
           "group": "essential"
         },
         {
+          "name": "var",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Values the requests need",
+          "help": "name=value, repeatable: written into environments/local.yaml of the new workspace. A credential must be name=${NAME}: only the reference to the environment variable is written.",
+          "example": "",
+          "group": "advanced"
+        },
+        {
           "name": "base-url",
           "short": "",
           "positional": false,

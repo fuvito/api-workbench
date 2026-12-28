@@ -498,6 +498,11 @@
         "name": "spec",
         "type": "string",
         "default": ""
+      },
+      {
+        "name": "var",
+        "type": "stringArray",
+        "default": "[]"
       }
     ]
   },
