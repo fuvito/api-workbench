@@ -3,7 +3,6 @@ import { FolderOpen, Play, BarChart2, Settings, HelpCircle, ChevronsRight, Chevr
 import { cn } from '@/lib/utils'
 
 import type { RailIcon } from '@/lib/railIcons'
-import { WorkspaceBadge } from '@/components/WorkspaceBadge'
 
 export type RailTab = RailIcon
 
@@ -140,13 +139,11 @@ type ActivityRailProps = {
   hidden?: readonly string[]
   // Tools the user put on the bar; the other tools are in the More menu.
   pinned?: readonly string[]
-  // The open workspace, named under the Workspace entry while the bar is expanded.
-  workspacePath?: string
 }
 
 export function ActivityRail({
   activeTab, expanded,
-  onTabClick, onToggleExpanded, onShowSettings, onShowHelp, runningServer, hidden = [], pinned = [], workspacePath,
+  onTabClick, onToggleExpanded, onShowSettings, onShowHelp, runningServer, hidden = [], pinned = [],
 }: ActivityRailProps) {
   const onBar = (item: NavItem) => (item.tool ? pinned.includes(item.tab) : !hidden.includes(item.tab))
   const bar = NAV_ITEMS.filter(item => onBar(item) && item.tab !== 'cli')
@@ -186,8 +183,6 @@ export function ActivityRail({
             </button>
           )
         })()}
-        {/* no width of its own, so a long name is cut and does not widen the bar */}
-        {expanded && workspacePath && <WorkspaceBadge path={workspacePath} className="w-0 min-w-full max-w-none ml-0 pl-[38px] pr-2" />}
         <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />
         {bar.map(({ tab, icon: Icon, label, group }, i) => {
           const active = activeTab === tab

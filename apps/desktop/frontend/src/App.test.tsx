@@ -78,8 +78,8 @@ describe('App — workspace shell', () => {
   it('renders the rail, explorer tree and status bar', async () => {
     await ready()
     expect(screen.getByText('requests')).toBeInTheDocument()
-    // in the status bar, and again in the menu bar or on the left bar
-    expect(screen.getAllByText('ws')).toHaveLength(2)
+    // in the status bar; the left bar no longer repeats it
+    expect(screen.getAllByText('ws')).toHaveLength(1)
     expect(screen.getByTitle('Edit environment: local')).toBeInTheDocument()
   })
 

@@ -861,7 +861,6 @@ export default function App() {
               onShowSettings={() => showRailIcon('settings')}
               onShowHelp={() => setShowHelp(true)}
               runningServer={runningServer}
-              workspacePath={workspace.workspacePath}
               hidden={settings.settings.hiddenSections}
               pinned={settings.settings.pinnedTools}
             />
