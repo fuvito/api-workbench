@@ -307,7 +307,7 @@ func (s *ScenarioService) RunScenario(path, envPath string, fromStep int) Scenar
 	if loadedSpec != nil {
 		var executed []openapi.ExecutedRequest
 		for _, sr := range result.Steps {
-			if sr.Skipped || sr.Request == nil {
+			if sr.Skipped || sr.Request == nil || sr.Spec.OtherServer {
 				continue
 			}
 			statusCode := 0

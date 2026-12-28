@@ -82,6 +82,15 @@ describe('serializeScenarioToYAML — step basics', () => {
     expect(yaml).not.toContain('notes:')
   })
 
+  it('keeps validateSpec as the file has it', () => {
+    const yaml = serializeScenarioToYAML({ path: '', title: 'T', description: '', steps: [
+      { label: 'a', method: 'GET', url: '/a', validateSpec: false, assertions: [], extractions: [], headers: [], queryParams: [] },
+      { label: 'b', method: 'GET', url: '/b', validateSpec: true, assertions: [], extractions: [], headers: [], queryParams: [] },
+      { label: 'c', method: 'GET', url: '/c', assertions: [], extractions: [], headers: [], queryParams: [] },
+    ] } as unknown as ScenarioDetail)
+    expect(yaml.match(/validateSpec: \w+/g)).toEqual(['validateSpec: false', 'validateSpec: true'])
+  })
+
   it('emits disabled: true when step is disabled', () => {
     const yaml = serializeScenarioToYAML(minimal({
       steps: [{ label: 'Step', disabled: true, method: 'GET', url: '', assertions: [], extractions: [] }],

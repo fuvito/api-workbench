@@ -57,6 +57,9 @@ type SpecCheck struct {
 	State      SpecState
 	Reason     string
 	Violations []openapi.ValidationError
+	// OtherServer marks a step sent to a server the spec does not describe, which also keeps it out
+	// of the spec's coverage.
+	OtherServer bool
 }
 
 // Result holds the full outcome of running a scenario.
@@ -341,9 +344,15 @@ func (r *Runner) runStep(ctx context.Context, step *domain.ScenarioStep, resolve
 			doValidate = *step.ValidateSpec
 		}
 		path := urlPath(resolved.URL)
+		base, _ := resolver.Get("baseUrl")
+		servers := specServers(r.spec, resolver.Interpolate(base))
+		// validateSpec: true is the way to say that this step is the spec's all the same
+		other := servers != nil && !servers[origin(resolved.URL)] && (step.ValidateSpec == nil || !*step.ValidateSpec)
 		switch {
 		case !doValidate:
-			sr.Spec = SpecCheck{State: SpecNotChecked, Reason: "spec validation is turned off for this step"}
+			sr.Spec = SpecCheck{State: SpecNotChecked, OtherServer: other, Reason: "spec validation is turned off for this step"}
+		case other:
+			sr.Spec = SpecCheck{State: SpecNotChecked, OtherServer: true, Reason: "sent to another server (" + origin(resolved.URL) + "), not the one baseUrl names; set validateSpec: true on the step to compare it"}
 		case !r.spec.HasOperation(string(resolved.Method), path):
 			sr.Spec = SpecCheck{State: SpecNotChecked, Reason: "no matching operation in the spec"}
 		default:

@@ -2,6 +2,7 @@ package scenario_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/fuvito/api-workbench/packages/core/domain"
@@ -57,5 +58,39 @@ func TestRunner_NoSpecLeavesSpecCheckEmpty(t *testing.T) {
 		&domain.Scenario{Steps: []domain.ScenarioStep{getStep("a", good.URL+"/users/1")}}, nil)
 	if res.Steps[0].Spec.State != "" {
 		t.Errorf("no spec: state = %q, want empty", res.Steps[0].Spec.State)
+	}
+}
+
+// A step to another server is not compared with the spec, though its path is in it (B-238).
+func TestRunner_SpecCheckLeavesOtherServersAlone(t *testing.T) {
+	spec, err := openapi.ParseBytes([]byte(conformSpec), "yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	api := jsonServer(`{"id":1}`)
+	defer api.Close()
+	other := jsonServer(`{"name":"no id"}`)
+	defer other.Close()
+	on := true
+	cont := func(s *domain.ScenarioStep) { s.FailPolicy = domain.FailPolicyContinue }
+	s := &domain.Scenario{
+		Variables: []domain.EnvironmentVariable{{Name: "baseUrl", Value: api.URL}},
+		Steps: []domain.ScenarioStep{
+			getStep("the api", "{{baseUrl}}/users/1", cont),
+			getStep("another server", other.URL+"/users/1", cont),
+			getStep("asked for", other.URL+"/users/1", cont, func(s *domain.ScenarioStep) { s.ValidateSpec = &on }),
+		},
+	}
+	res := scenario.NewWithSpec(executor.New(executor.Options{}), spec).Run(context.Background(), s, nil)
+
+	if got := res.Steps[0].Spec; got.State != scenario.SpecMatched || got.OtherServer {
+		t.Errorf("the api: %+v", got)
+	}
+	got := res.Steps[1].Spec
+	if got.State != scenario.SpecNotChecked || !got.OtherServer || !strings.Contains(got.Reason, "another server") || !res.Steps[1].Passed {
+		t.Errorf("another server: %+v", got)
+	}
+	if got := res.Steps[2].Spec; got.State != scenario.SpecViolations || got.OtherServer {
+		t.Errorf("validateSpec: true must still compare: %+v", got)
 	}
 }

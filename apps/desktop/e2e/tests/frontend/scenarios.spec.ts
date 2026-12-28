@@ -659,6 +659,20 @@ test.describe('Scenario visual editor', () => {
     expect(savedYaml).toContain('timeoutMs: 3000')
   })
 
+  test('saving keeps validateSpec of a step the editor does not show', async ({ page }) => {
+    const detail = { ...SCENARIO_DETAIL, steps: [{ ...SCENARIO_DETAIL.steps[0], validateSpec: false }, SCENARIO_DETAIL.steps[1]] }
+    await withScenarios(page, { detail })
+    await gotoApp(page)
+    await openScenario(page)
+    await page.getByRole('button', { name: 'Advanced' }).click()
+    await page.getByTitle('Step timeout in milliseconds (0 = use global default)').first().fill('3000')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Run', exact: true })).toBeVisible()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const savedYaml = await page.evaluate(() => (window as any).__bridge.scenarioRaw)
+    expect(savedYaml).toContain('validateSpec: false')
+  })
+
   test('retry field defaults to 0 and delay input is disabled when attempts is 0', async ({ page }) => {
     await withScenarios(page, { detail: SCENARIO_DETAIL })
     await gotoApp(page)

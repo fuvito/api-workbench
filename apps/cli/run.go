@@ -310,7 +310,7 @@ func executeScenario(cmd *cobra.Command, scenarioPath, seedKey string, s *domain
 func executedRequests(result *scenario.Result) []openapi.ExecutedRequest {
 	var executed []openapi.ExecutedRequest
 	for _, sr := range result.Steps {
-		if sr.Request != nil && sr.Response != nil {
+		if sr.Request != nil && sr.Response != nil && !sr.Spec.OtherServer {
 			executed = append(executed, openapi.ExecutedRequest{
 				Method:     string(sr.Request.Method),
 				URL:        sr.Request.URL,

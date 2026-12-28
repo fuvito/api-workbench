@@ -173,7 +173,7 @@ steps:
 
     failPolicy: stop         # optional — stop (default) | continue | skip
     disabled: false          # optional — true skips this step without counting as failure
-    validateSpec: true       # optional — with specFile set, validate this step's response against the spec (default true); false opts the step out
+    validateSpec: true       # optional — with specFile set, validate this step's response against the spec (default: compared when sent to the spec's server); false opts the step out, true compares it wherever it goes
 
     timeoutMs: 0             # optional — per-step timeout in ms; overrides the request's own timeout
     retry:                   # optional — re-send the step after a network error or a 5xx response
@@ -255,6 +255,8 @@ steps:
 ### validateSpec
 
 When the scenario sets `specFile`, every step's response is also validated against the matching operation in that spec, and a violation fails the step. Set `validateSpec: false` on a step that intentionally returns something the spec does not describe, such as a negative test.
+
+A spec describes one server. A step sent to another server than the one `baseUrl` names (and than those the spec lists) is not compared and does not count in coverage; `validateSpec: true` compares it all the same. Without a `baseUrl` every step is compared.
 
 ---
 

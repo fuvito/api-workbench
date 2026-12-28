@@ -67,6 +67,8 @@ type StepDetailIO struct {
 	RequestExtensions string `json:"requestExtensions,omitempty"`
 	BodyExtensions    string `json:"bodyExtensions,omitempty"`
 	RetryExtensions   string `json:"retryExtensions,omitempty"`
+	// ValidateSpec is kept for saving; nil when the file does not say.
+	ValidateSpec *bool `json:"validateSpec,omitempty"`
 }
 
 // VariableIO is a scenario variable; the editor keeps them so saving does not drop them.

@@ -2842,3 +2842,13 @@ From `docs/enhancements/2026-12-27-main-spec.md`. Set, changed and removed on th
 ## 2026-12-27: Choose file for a spec
 
 Conformance and the Main spec card offered only what the workspace scan found. Both now have **Choose file…**. Conformance reads a file picked this way even outside the workspace, as Spec Report and Agent Readiness already did; a path nobody picked is still refused. The main spec must stay inside the workspace, because it is written into `clrsig.yaml`. Guarded by `TestConformanceReadsAPickedFileOutsideTheWorkspace` and `MainSpecSection.test.tsx`. Not tried in the real app.
+
+## 2026-12-27: A spec check leaves other servers alone (B-238)
+
+A scenario compared every step with its spec by method and path, so a call to a second server (an auth service) with a path the spec also has was judged by the wrong spec. A step is now compared when it goes to the server `baseUrl` names or one the spec lists; others are "not checked: another server" and do not count in coverage. `validateSpec: true` compares a step wherever it goes. Guarded by `TestRunner_SpecCheckLeavesOtherServersAlone`.
+
+**Behaviour change and risk.** A scenario whose API steps use another variable than `baseUrl`, while `baseUrl` is set to something else, stops being compared: the run says so on each step. Without a `baseUrl` nothing changes, so a two-server scenario without one is still compared as before.
+
+## 2026-12-27: The scenario editor keeps validateSpec
+
+Saving a scenario in the app removed `validateSpec` from its steps: the editor never loaded it, so a step opted out of the spec check was checked again. It is now carried and written back. There is no control for it in the editor. Guarded by `TestLoadScenarioKeepsValidateSpec`, a vitest and a browser test.

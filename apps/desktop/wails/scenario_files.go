@@ -133,17 +133,18 @@ func (s *ScenarioService) LoadScenario(path string) ScenarioDetailIO {
 	}
 	for _, step := range sc.Steps {
 		sd := StepDetailIO{
-			Label:       step.Label,
-			Notes:       step.Notes,
-			Disabled:    step.Disabled,
-			RequestRef:  step.RequestRef,
-			FailPolicy:  string(step.FailPolicy),
-			TimeoutMs:   step.TimeoutMs,
-			Extensions:  string(step.Extensions),
-			Headers:     []KVPairIO{},
-			QueryParams: []KVPairIO{},
-			Assertions:  []AssertionDetailIO{},
-			Extractions: []ExtractionDetailIO{},
+			ValidateSpec: step.ValidateSpec,
+			Label:        step.Label,
+			Notes:        step.Notes,
+			Disabled:     step.Disabled,
+			RequestRef:   step.RequestRef,
+			FailPolicy:   string(step.FailPolicy),
+			TimeoutMs:    step.TimeoutMs,
+			Extensions:   string(step.Extensions),
+			Headers:      []KVPairIO{},
+			QueryParams:  []KVPairIO{},
+			Assertions:   []AssertionDetailIO{},
+			Extractions:  []ExtractionDetailIO{},
 		}
 		if step.Retry != nil && step.Retry.MaxAttempts > 0 {
 			sd.RetryMaxAttempts = step.Retry.MaxAttempts

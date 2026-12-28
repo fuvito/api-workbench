@@ -48,6 +48,7 @@ export function serializeScenarioToYAML(d: ScenarioDetail): string {
       lines.push(`  - label: ${yamlScalar(step.label)}`)
       if (step.notes) lines.push(`    notes: ${yamlScalar(step.notes)}`)
       if (step.disabled) lines.push('    disabled: true')
+      if (step.validateSpec !== undefined && step.validateSpec !== null) lines.push(`    validateSpec: ${step.validateSpec}`)
       if (step.requestRef) {
         lines.push(`    requestRef: ${yamlScalar(step.requestRef)}`)
       } else if (step.method || step.url) {

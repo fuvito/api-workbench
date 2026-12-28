@@ -526,7 +526,7 @@ Keep the client secret out of the file: in the environment, give `clientSecret` 
 | `assertions` | Checks that must pass for the step to succeed. |
 | `failPolicy` | What to do if an assertion fails: `stop` (default — skips remaining steps), `continue` (keeps going), `skip` (skips **this** step if the step before it failed). Only that step counts: after a failure and then a passing step, a `skip` step runs. It also runs when the step before it was itself skipped by `skip`. A disabled step does not count. |
 | `disabled` | `true` skips the step without counting it as a failure. |
-| `validateSpec` | With `specFile` set, validate this step's response against the spec (default `true`). `false` opts the step out. |
+| `validateSpec` | With `specFile` set, validate this step's response against the spec. `false` opts the step out. A step sent to another server than the one `baseUrl` names (and than those the spec lists) is not compared and does not count in coverage; `validateSpec: true` compares it all the same. Without a `baseUrl` every step is compared. |
 | `timeoutMs` | Timeout for this step in milliseconds; overrides the request's own `timeout` and the global default. |
 | `retry.maxAttempts`, `retry.delayMs` | Re-send the step after a network error or a `5xx` response, up to `maxAttempts` attempts in total (1–10) with `delayMs` between them (at most 60000). A failed assertion or a `4xx` is never retried. Reports show the attempt count. |
 | request `followRedirects: false` | Return a `3xx` response as it is instead of following it, so a redirect declared in the spec can be checked. In the app: **No redirects** under **Options** next to Send, or **Don't follow redirects** in a step's advanced options. |

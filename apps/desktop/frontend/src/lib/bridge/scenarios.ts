@@ -92,6 +92,7 @@ export interface StepDetail {
   requestExtensions?: string
   bodyExtensions?: string
   retryExtensions?: string
+  validateSpec?: boolean
 }
 
 export interface ScenarioDetail {
