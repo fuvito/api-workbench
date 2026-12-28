@@ -3,6 +3,18 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.32.0 — 2026-12-27
+
+- New, in the app: the spec can be read where it is used. **View in spec** beside a failure or finding opens that part of the spec in a panel on the right, as a tree of fields or as text with the field marked. **View spec** beside a chosen spec opens the whole file, and **Ctrl+F** searches it
+- New, in the app: a workspace can name a **main spec**, a file or a web address, on the Workspace page. Conformance, Spec Report, Agent Readiness, Coverage and the CLI Command Builder start with it. It is the `spec:` line of `clrsig.yaml`
+- New, in the app: **Choose file…** picks a spec the list does not show, and Conformance takes a spec at a web address, read again on every run
+- New: **Start from a spec** keeps a web address as the address; `clrsig init --smoke --copy-spec` keeps a copy instead. Without `--copy-spec`, `init --smoke` now writes the address where it wrote a copy before
+- New: `clrsig` shows a status line while it waits (a run, a check, a request, a spec read from an address), in a terminal only, so CI logs and pipes are unchanged
+- Changed: a scenario's spec check no longer judges a step sent to another server than the one `baseUrl` names or the spec lists. Such a step is "not checked: another server" and does not count in coverage; `validateSpec: true` on the step checks it all the same. Without a `baseUrl` every step is checked, as before
+- Fixed: saving a scenario in the app removed `validateSpec` from its steps
+- Fixed, in the app: **Alt** with another key opened the File menu; the menu now opens when Alt is pressed and released on its own
+- No project file format or exit code changed
+
 ## 0.31.0 — 2026-12-27
 
 - Changed, in the app: the first look at each page is clearer. Every item in the left bar opens a page, Contract Validation and Spec Conformance are grouped there, main pages start with a large headline, long explanations and field help open when asked, and **Try the demo** comes first until you have a recent workspace

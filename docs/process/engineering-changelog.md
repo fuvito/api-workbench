@@ -2866,3 +2866,7 @@ Saving a scenario in the app removed `validateSpec` from its steps: the editor n
 A slow server or a long check printed nothing until the end, which looked like a hang. After one second a status line on stderr shows a spinner, what is running (scenario step, or operations done of the check) and the time. Only when stderr is a terminal, so CI logs and pipes are unchanged. Guarded by `busy_test.go`.
 
 **Not done.** In Git Bash's own window (mintty) stderr is a pipe, so nothing is shown there.
+
+## 2026-12-27: Version 0.32.0 prepared
+
+The owner tried the new spec features and asked for the release. Version, release notes, Action references and screenshots moved to 0.32.0. Tagged when CI and the vulnerability scan pass on the release commit. After the release: sandbox, course notes; the website when the owner asks.
