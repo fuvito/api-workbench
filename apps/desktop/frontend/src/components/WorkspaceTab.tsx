@@ -114,6 +114,8 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
           ]} />
         </header>
 
+        <WorkspaceDescription workspacePath={overview.path} onChanged={onRefresh} />
+
         {error && <p role="alert" className="text-xs text-red-400">{error}</p>}
 
         <WorkspaceStart requests={overview.requests} scenarios={overview.scenarios} specs={overview.specs.length} onStart={onStart} />
@@ -132,6 +134,8 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                 </ul>
               </section>
             )}
+
+            <MainSpecSection workspacePath={overview.path} onChanged={onRefresh} />
 
             {overview.specs.length === 0 ? (
               <p aria-label="Specs" className="text-xs text-[var(--color-muted-foreground)]">
@@ -198,29 +202,6 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
           </div>
 
           <aside className="flex flex-col gap-8">
-            <WorkspaceDescription workspacePath={overview.path} onChanged={onRefresh} />
-            <MainSpecSection workspacePath={overview.path} onChanged={onRefresh} />
-            <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
-              <h2 className={cn(sectionCaptionCls, 'mb-1')}>Project file</h2>
-              {overview.projectFile?.found ? (
-                <>
-                  <p className="font-mono">{overview.projectFile.path ?? 'clrsig.yaml'}</p>
-                  {overview.projectFile.error ? (
-                    <p className="mt-1 text-amber-400">Cannot be used: see Needs attention.</p>
-                  ) : (
-                    <p className="mt-1 text-[var(--color-muted-foreground)]">
-                      {overview.projectFile.keys.length === 0 ? 'Gives no settings.' : `Gives: ${overview.projectFile.keys.join(', ')}.`}{' '}
-                      From a terminal in this folder, <code>clrsig conform</code> uses these values; <code>clrsig config show</code> lists them.
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className="text-[var(--color-muted-foreground)]">
-                  No <code>clrsig.yaml</code> here. <code data-testid="init-command">clrsig init</code> makes one.
-                </p>
-              )}
-            </section>
-
             <section aria-label="Environment" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <h2 className={sectionCaptionCls}>Environment</h2>
@@ -242,6 +223,27 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                     </li>
                   ))}
                 </ul>
+              )}
+            </section>
+
+            <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
+              <h2 className={cn(sectionCaptionCls, 'mb-1')}>Project file</h2>
+              {overview.projectFile?.found ? (
+                <>
+                  <p className="font-mono">{overview.projectFile.path ?? 'clrsig.yaml'}</p>
+                  {overview.projectFile.error ? (
+                    <p className="mt-1 text-amber-400">Cannot be used: see Needs attention.</p>
+                  ) : (
+                    <p className="mt-1 text-[var(--color-muted-foreground)]">
+                      {overview.projectFile.keys.length === 0 ? 'Gives no settings.' : `Gives: ${overview.projectFile.keys.join(', ')}.`}{' '}
+                      From a terminal in this folder, <code>clrsig conform</code> uses these values; <code>clrsig config show</code> lists them.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-[var(--color-muted-foreground)]">
+                  No <code>clrsig.yaml</code> here. <code data-testid="init-command">clrsig init</code> makes one.
+                </p>
               )}
             </section>
 

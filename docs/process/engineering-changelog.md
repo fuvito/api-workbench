@@ -2908,3 +2908,5 @@ New Workspace and Start from a Spec ask for a name (also the folder), a location
 **Behaviour change.** New Workspace no longer adopts an existing folder (Open Workspace does). `clrsig` 0.32.0 and earlier refuse a project file that has a description.
 
 **Not done.** Not released; the release note must say both changes. The documentation screenshots, course chapters and Learn videos still show the old flow. The folder dialogs were not tried in the real app.
+
+**Workspace page, same day.** The description sits under the workspace name, Main spec moved beside Specs, and Environment comes before Project file: results and what is checked on the left, setup on the right.

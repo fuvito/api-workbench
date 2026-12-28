@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getWorkspaceDescriptions, setWorkspaceDescription } from '@/lib/bridge'
-import { inputCls, sectionCaptionCls } from '@/lib/styles'
+import { inputCls } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
 const button = 'rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)]'
 
-/** The Workspace page's card for the description: shown only, no command reads it. */
+/** The description under the workspace's name: shown only, no command reads it. */
 export function WorkspaceDescription({ workspacePath, onChanged }: { workspacePath: string; onChanged: () => void }) {
   const [saved, setSaved] = useState('')
   const [draft, setDraft] = useState<string | null>(null)
@@ -35,13 +35,12 @@ export function WorkspaceDescription({ workspacePath, onChanged }: { workspacePa
   }
 
   return (
-    <section aria-label="Description" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
-      <h2 className={cn(sectionCaptionCls, 'mb-1')}>Description</h2>
+    <section aria-label="Description" className="max-w-2xl text-xs">
       {draft === null ? (
-        <>
-          <p className={cn('whitespace-pre-wrap break-words', !saved && 'text-[var(--color-muted-foreground)]')}>{saved || 'None.'}</p>
-          <button type="button" onClick={() => setDraft(saved)} aria-label={saved ? 'Edit the description' : 'Add a description'} className={cn(button, 'mt-2')}>{saved ? 'Edit' : 'Add'}</button>
-        </>
+        <div className="flex items-baseline gap-2">
+          {saved && <p className="min-w-0 whitespace-pre-wrap break-words">{saved}</p>}
+          <button type="button" onClick={() => setDraft(saved)} aria-label={saved ? 'Edit the description' : 'Add a description'} className="shrink-0 underline text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]">{saved ? 'Edit' : 'Add a description'}</button>
+        </div>
       ) : (
         <>
           <textarea aria-label="Description of the workspace" autoFocus rows={3} value={draft} onChange={e => setDraft(e.target.value)} className={cn(inputCls, 'w-full resize-y px-2 py-1 text-xs')} />
