@@ -5,7 +5,7 @@ import { ScenarioMetaSection } from './ScenarioMetaSection'
 
 const bridge = vi.hoisted(() => ({
   getMainSpec: vi.fn(), setMainSpec: vi.fn(), mainSpecForScenario: vi.fn(), getConformContext: vi.fn(),
-  viewSpec: vi.fn(), viewScenarioSpec: vi.fn(),
+  viewSpec: vi.fn(), viewScenarioSpec: vi.fn(), pickSpecFile: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
@@ -36,6 +36,17 @@ describe('main spec', () => {
     expect(changed).toHaveBeenCalled()
     fireEvent.click(remove)
     await waitFor(() => expect(screen.getByRole('button', { name: 'Set' })).toBeInTheDocument())
+  })
+
+  it('takes a file the list does not have', async () => {
+    bridge.pickSpecFile.mockResolvedValue({ path: '/ws/deep/down/api.yaml' })
+    bridge.setMainSpec.mockResolvedValue({ ...none, error: 'no' })
+    render(<MainSpecSection workspacePath="/ws" onChanged={vi.fn()} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Set' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Choose file…' }))
+    await screen.findByRole('option', { name: '/ws/deep/down/api.yaml' })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(bridge.setMainSpec).toHaveBeenCalledWith('/ws/deep/down/api.yaml'))
   })
 
   it('is offered to a scenario without a spec and applied only on a click', async () => {

@@ -2838,3 +2838,7 @@ From `docs/enhancements/2026-12-27-main-spec.md`. Set, changed and removed on th
 **What guards it.** `setspec_test.go`, `main_spec_test.go`, `MainSpecSection.test.tsx`, `main-spec.spec.ts`.
 
 **Not done, and risk.** Not tried in the real app. The CLI Command Builder was not changed. A main spec file that the Conformance list does not show (too large or too deep) is not preselected there. Pushed with CI skipped, by the owner's word, until it has been tried.
+
+## 2026-12-27: Choose file for a spec
+
+Conformance and the Main spec card offered only what the workspace scan found. Both now have **Choose file…**. Conformance reads a file picked this way even outside the workspace, as Spec Report and Agent Readiness already did; a path nobody picked is still refused. The main spec must stay inside the workspace, because it is written into `clrsig.yaml`. Guarded by `TestConformanceReadsAPickedFileOutsideTheWorkspace` and `MainSpecSection.test.tsx`. Not tried in the real app.

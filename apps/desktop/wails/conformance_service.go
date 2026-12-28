@@ -301,8 +301,10 @@ type conformSpec struct {
 
 func (s *ConformanceService) readConformSpec(source string) (conformSpec, error) {
 	if !isAddress(source) {
-		if err := s.insideWorkspace("spec", source); err != nil {
-			return conformSpec{}, err
+		if !s.wasPicked(source) {
+			if err := s.insideWorkspace("spec", source); err != nil {
+				return conformSpec{}, err
+			}
 		}
 		if source == "" {
 			return conformSpec{}, fmt.Errorf("choose a spec")
@@ -517,7 +519,7 @@ func IsLocalBaseURL(raw string) bool {
 // refuses a non-local base URL that the user has not confirmed, including a URL that only came
 // from the spec's servers.
 func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutputIO {
-	if !isAddress(in.SpecPath) {
+	if !isAddress(in.SpecPath) && !s.wasPicked(in.SpecPath) {
 		if err := s.insideWorkspace("spec", in.SpecPath); err != nil {
 			return ConformRunOutputIO{Error: err.Error()}
 		}

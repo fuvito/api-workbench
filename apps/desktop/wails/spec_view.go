@@ -134,8 +134,10 @@ func (s *ConformanceService) ViewRunSpec(specPath string, place SpecPlaceIO) Spe
 		if isAddress(specPath) {
 			return SpecViewIO{Error: "run the check again to see the spec it used"}
 		}
-		if err := s.insideWorkspace("spec", specPath); err != nil {
-			return SpecViewIO{Error: err.Error()}
+		if !s.wasPicked(specPath) {
+			if err := s.insideWorkspace("spec", specPath); err != nil {
+				return SpecViewIO{Error: err.Error()}
+			}
 		}
 		data, err := os.ReadFile(specPath)
 		if err != nil {

@@ -6,6 +6,23 @@ import (
 	"testing"
 )
 
+func TestConformanceReadsAPickedFileOutsideTheWorkspace(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "api.yaml")
+	if err := os.WriteFile(outside, []byte("openapi: 3.0.3\ninfo: {title: T, version: '1'}\npaths: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := newTestConformanceService(t)
+	s.ws.workspacePath = t.TempDir()
+	if _, err := s.readConformSpec(outside); err == nil {
+		t.Fatal("a file nobody chose was read")
+	}
+	s.pickFile = func() (string, error) { return outside, nil }
+	s.PickSpecFile()
+	if _, err := s.readConformSpec(outside); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestMainSpec(t *testing.T) {
 	ws := t.TempDir()
 	spec := filepath.Join(ws, "specs", "api.yaml")

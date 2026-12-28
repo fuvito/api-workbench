@@ -8,7 +8,7 @@ import { Terminal, Play, Square, AlertTriangle, Download } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import {
-  getConformContext, inspectConformSpec, runConformance, cancelConformance,
+  getConformContext, inspectConformSpec, pickSpecFile, runConformance, cancelConformance,
   exportConformReport, recordConformBaseline, saveContentToFile, openInSystemViewer, onConformanceProgress,
 } from '@/lib/bridge'
 import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/lib/conformHelpers'
@@ -313,7 +313,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
     else if (d.note) parts.push(`${d.file ?? 'clrsig.yaml'} was found but gave nothing.`)
     if (d.note) parts.push(d.note + '.')
     setDefaultsNote(parts.join(' '))
-    if (!specPath && d.specPath && ctx.specs.some(f => f.path === d.specPath)) {
+    // a file the scan does not list is taken too, but only one inside the workspace
+    if (!specPath && d.specPath && !isAddress(d.specPath) && (ctx.specs.some(f => f.path === d.specPath) || d.specPath.startsWith(ctx.workspace))) {
       pendingBaseUrl.current = d.baseUrl ?? ''
       setSpecPath(d.specPath)
     } else if (!specPath && d.specPath && isAddress(d.specPath)) {
@@ -396,6 +397,15 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
   const recordLabel = (ctx.baselines ?? []).find(f => f.path === recordPath)?.label ?? recordPath.slice(ctx.workspace.length + 1)
 
   const addressShown = byAddress || isAddress(specPath)
+  async function chooseFile() {
+    try {
+      const file = await pickSpecFile()
+      if (file.error) setInfo({ title: '', version: '', serverUrl: '', reads: 0, writes: 0, error: file.error })
+      else if (file.path) { setByAddress(false); setSpecPath(file.path) }
+    } catch (e) {
+      setInfo({ title: '', version: '', serverUrl: '', reads: 0, writes: 0, error: String(e) })
+    }
+  }
   const readAddress = () => {
     if (!isAddress(address.trim())) return
     setSpecPath(address.trim())
@@ -510,8 +520,10 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
             >
               <option value="">Choose a spec…</option>
               {ctx.specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
+              {!addressShown && specPath && !ctx.specs.some(f => f.path === specPath) && <option value={specPath}>{specPath}</option>}
               <option value={ADDRESS}>Web address…</option>
             </select>
+            <button type="button" onClick={() => void chooseFile()} className="self-start rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)]">Choose file…</button>
             {addressShown && (
               <div className="flex gap-2">
                 <input

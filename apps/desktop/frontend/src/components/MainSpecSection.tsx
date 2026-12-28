@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getConformContext, viewSpec } from '@/lib/bridge'
+import { getConformContext, pickSpecFile, viewSpec } from '@/lib/bridge'
 import type { CliFile } from '@/lib/bridge'
 import { ViewSpecButton } from '@/components/SpecButtons'
 import { changeMainSpec, useMainSpec } from '@/lib/mainSpec'
@@ -39,6 +39,17 @@ export function MainSpecSection({ workspacePath, onChanged }: { workspacePath: s
     }
   }
 
+  async function chooseFile() {
+    setError('')
+    try {
+      const file = await pickSpecFile()
+      if (file.error) setError(file.error)
+      else if (file.path) setChoice(file.path)
+    } catch (e) {
+      setError(String(e))
+    }
+  }
+
   function edit() {
     setChoice(main?.address ? ADDRESS : main?.spec ?? '')
     setAddress(main?.address ? main.spec : '')
@@ -58,8 +69,10 @@ export function MainSpecSection({ workspacePath, onChanged }: { workspacePath: s
           <select aria-label="Choose the main spec" value={choice} onChange={e => setChoice(e.target.value)} className={cn(inputCls, 'px-2 py-1 text-xs')}>
             <option value="">Choose a spec…</option>
             {specs.map(f => <option key={f.path} value={f.path}>{f.label}</option>)}
+            {choice && choice !== ADDRESS && !specs.some(f => f.path === choice) && <option value={choice}>{choice}</option>}
             <option value={ADDRESS}>Web address…</option>
           </select>
+          <button type="button" onClick={() => void chooseFile()} className={cn(button, 'self-start')}>Choose file…</button>
           {choice === ADDRESS && (
             <input aria-label="Web address of the main spec" value={address} onChange={e => setAddress(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && valid) void save(value) }} placeholder="https://example.com/openapi.json" spellCheck={false} className={cn(inputCls, 'px-2 py-1 text-xs font-mono')} />
           )}

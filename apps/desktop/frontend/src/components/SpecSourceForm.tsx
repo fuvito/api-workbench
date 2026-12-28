@@ -57,7 +57,7 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
     if (main.address) {
       setWhere('address')
       setTyped(main.spec)
-    } else if (specs.some(f => f.path === main.spec)) {
+    } else if (!main.missing) {
       setChoice(main.spec)
     }
   }, [main, specs]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,9 +72,14 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
     onAsk(request.select ? null : { specPath: request.specPath, scenarioPath: request.scenarioPath })
   }, [request?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const chosen = specs.some(f => f.path === choice) ? choice : ''
+  // a spec the scan does not list, named as the main spec or asked for by another page, is offered too
+  const listed = [...specs]
+  for (const path of [main && !main.address && !main.missing ? main.spec : '', choice]) {
+    if (path && !listed.some(f => f.path === path)) listed.push({ path, label: path })
+  }
+  const chosen = choice
   const toRead = where === 'workspace' ? chosen : where === 'address' ? typed.trim() : picked
-  const readLabel = where === 'workspace' ? (specs.find(f => f.path === chosen)?.label ?? chosen) : toRead
+  const readLabel = where === 'workspace' ? (listed.find(f => f.path === chosen)?.label ?? chosen) : toRead
   useEffect(() => { onSelectionChange?.(chosen) }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function chooseWhere(next: SpecWhere) {
@@ -100,7 +105,7 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
   }
 
   return {
-    specs, tooLarge, leftOut, readSpecs, where, chooseWhere, typed, picked, chosen, toRead, readLabel, browse,
+    specs: listed, tooLarge, leftOut, readSpecs, where, chooseWhere, typed, picked, chosen, toRead, readLabel, browse,
     setTyped: (v: string) => edit(setTyped, v),
     setChoice: (v: string) => edit(setChoice, v),
   }
