@@ -5,7 +5,9 @@ import { cn } from '@/lib/utils'
 import { exportRunReport, saveContentToFile, openInSystemViewer } from '@/lib/bridge'
 import type { RunReportFormat } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
-import { primaryButtonCls, buttonCls, pageTitleCls, pageTitleTextCls } from '@/lib/styles'
+import { primaryButtonCls, buttonCls, pageTitleTextCls } from '@/lib/styles'
+import { PageHeader } from '@/components/PageHeader'
+import { PURPOSE } from '@/lib/purposes'
 
 type RunnerTabProps = {
   runAllState: RunAllState | null
@@ -94,7 +96,7 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
   if (!runAllState) {
     return (
       <div className="flex-1 overflow-auto px-8 pt-6 pb-6 flex flex-col gap-5">
-        <h1 className={pageTitleCls}>Check that what worked still works</h1>
+        <PageHeader purpose={PURPOSE.scenarios} title="Check that what worked still works" />
         <div className="flex flex-wrap items-center gap-2">
           {onNewScenario && (
             <button type="button" onClick={onNewScenario} className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')}>New scenario</button>

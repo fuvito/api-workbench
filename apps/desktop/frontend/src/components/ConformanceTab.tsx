@@ -5,6 +5,7 @@ import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useRef, useState } from 'react'
 import { LargeSpecsNote } from './LargeSpecsNote'
 import { Terminal, Play, Square, AlertTriangle, Download } from 'lucide-react'
+import { PURPOSE } from '@/lib/purposes'
 import { PageHeader } from '@/components/PageHeader'
 import { cn } from '@/lib/utils'
 import {
@@ -458,7 +459,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
       <div className="shrink-0 px-8 pt-6 pb-2 flex items-start gap-3">
         <div className="flex-1 min-w-0">
           {/* after a run the result is the headline of the page */}
-          {!(output && !output.error) && <PageHeader title="Check an API against its spec" />}
+          {!(output && !output.error) && <PageHeader purpose={PURPOSE.conformance} title="Check an API against its spec" />}
           {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
         </div>
         {onOpenCliBuilder && (

@@ -2916,3 +2916,5 @@ New Workspace and Start from a Spec ask for a name (also the folder), a location
 **Left bar, same day.** Everything but Workspace, Settings and Help is on the bar or in its menu, one tick each in Settings (owner); the menu is now **More**, not Tools. No section can be removed altogether any more: what was hidden before is in More. No change to the settings file.
 
 The workspace name under the Workspace entry of the left bar is removed (owner). The status bar keeps it, and the menu bar still shows it while the left bar is collapsed.
+
+**Purposes named, same day.** Contract Validation and Spec Conformance are headings on the left bar and in More, the tooltip of the collapsed bar, and a caption over the titles of Scenarios, Conformance and Coverage (owner). Page names are unchanged; Coverage is under Spec Conformance because it counts only what has a spec.

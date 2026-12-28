@@ -54,6 +54,21 @@ describe('ActivityRail', () => {
     expect(screen.queryByRole('button', { name: 'Conformance' })).not.toBeInTheDocument()
   })
 
+  it('names the purpose above its pages, on the bar, in the menu and in the tooltip of the narrow bar', () => {
+    const headings = () => Array.from(document.querySelectorAll('p'), p => p.textContent)
+    const wide = setup({ expanded: true })
+    expect(headings()).toEqual(['Contract Validation', 'Spec Conformance'])
+    wide.unmount()
+    const off = setup({ expanded: true, hidden: ['conformance', 'coverage'] })
+    expect(headings()).toEqual(['Contract Validation'])
+    fireEvent.click(screen.getByRole('button', { name: 'More pages' }))
+    expect(headings()).toEqual(['Contract Validation', 'Spec Conformance'])
+    off.unmount()
+    setup({ expanded: false })
+    expect(headings()).toEqual([])
+    expect(screen.getByRole('button', { name: 'Coverage' })).toHaveAttribute('title', 'Spec Conformance: Coverage')
+  })
+
   it('draws no line where a whole group is off the bar', () => {
     setup({ hidden: ['scenarios'] })
     expect(within(screen.getByRole('navigation', { name: 'Activity' })).getAllByRole('separator')).toHaveLength(2)

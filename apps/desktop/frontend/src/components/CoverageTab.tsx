@@ -9,7 +9,8 @@ import { getAccumulatedCoverage, resetAccumulatedCoverage, saveContentToFile, op
 import { QualityPanel } from './QualityPanel'
 import { ViewInSpecLink } from './SpecButtons'
 import { viewCoverageSpec } from '@/lib/bridge'
-import { inputCls, sectionCaptionCls, sectionCaptionTypeCls, pageTitleCls } from '@/lib/styles'
+import { inputCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { PURPOSE } from '@/lib/purposes'
 import { parseOp, specLabel, operationOutcomes, share } from '@/lib/coverage-report'
 
 type Props = {
@@ -448,7 +449,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
         {specFile ? (
           <>
             <div className="flex-1 min-w-0">
-              <h1 className={pageTitleCls}>See what your runs cover</h1>
+              <PageHeader purpose={PURPOSE.coverage} title="See what your runs cover" />
               <p className="mt-1 text-sm font-mono text-[var(--color-muted-foreground)] truncate"><span>{specLabel(specFile)}</span>{specFile !== specLabel(specFile) && <span title={specFile}> ({specFile})</span>}</p>
             </div>
             <div className="shrink-0 flex items-center gap-2">
@@ -466,7 +467,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
           </>
         ) : (
           <div className="flex-1 min-w-0">
-            <PageHeader title="See what your runs cover" />
+            <PageHeader purpose={PURPOSE.coverage} title="See what your runs cover" />
           </div>
         )}
       </div>

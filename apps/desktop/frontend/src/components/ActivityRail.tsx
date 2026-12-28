@@ -3,6 +3,8 @@ import { FolderOpen, Play, BarChart2, Settings, HelpCircle, ChevronsRight, Chevr
 import { cn } from '@/lib/utils'
 
 import type { RailIcon } from '@/lib/railIcons'
+import { PURPOSE } from '@/lib/purposes'
+import { sectionCaptionCls } from '@/lib/styles'
 
 export type RailTab = RailIcon
 
@@ -103,9 +105,11 @@ function MoreEntry({ items: entries, activeTab, expanded, onOpen }: {
           style={{ position: 'fixed', left: anchor.left, bottom: anchor.bottom }}
           className="z-50 min-w-[200px] rounded-lg border border-[var(--color-button-border)] bg-[var(--color-card)] p-1 shadow-xl"
         >
-          {entries.map(({ tab, icon: ItemIcon, label: itemLabel }) => (
+          {entries.map(({ tab, icon: ItemIcon, label: itemLabel }, i) => (
+            <Fragment key={tab}>
+            {PURPOSE[tab] && PURPOSE[tab] !== PURPOSE[entries[i - 1]?.tab] && <p role="presentation" className={cn(sectionCaptionCls, 'px-3 pt-2 pb-1')}>{PURPOSE[tab]}</p>}
+            {!PURPOSE[tab] && PURPOSE[entries[i - 1]?.tab] && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
-              key={tab}
               type="button"
               role="menuitem"
               onClick={() => { setOpen(false); onOpen(tab) }}
@@ -118,6 +122,7 @@ function MoreEntry({ items: entries, activeTab, expanded, onOpen }: {
               <ItemIcon size={14} className="shrink-0" aria-hidden />
               {itemLabel}
             </button>
+            </Fragment>
           ))}
         </div>
       )}
@@ -189,9 +194,10 @@ export function ActivityRail({
           return (
             <Fragment key={tab}>
             {i > 0 && bar[i - 1].group !== group && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
+            {expanded && PURPOSE[tab] && PURPOSE[tab] !== PURPOSE[bar[i - 1]?.tab] && <p className={cn(sectionCaptionCls, 'px-3 pt-1 pb-0.5 whitespace-nowrap')}>{PURPOSE[tab]}</p>}
             <button
               type="button"
-              title={expanded ? undefined : label}
+              title={expanded ? undefined : PURPOSE[tab] ? `${PURPOSE[tab]}: ${label}` : label}
               aria-label={label}
               aria-current={active ? 'page' : undefined}
               onClick={() => onTabClick(tab)}
