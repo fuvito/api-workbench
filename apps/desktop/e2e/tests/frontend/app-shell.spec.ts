@@ -152,8 +152,11 @@ test.describe('App shell', () => {
 
   test('the headings do not make the expanded left bar wider than designed', async ({ page }) => {
     await gotoApp(page)
-    const rail = await page.getByRole('navigation', { name: 'Activity' }).boundingBox()
-    expect(rail!.width).toBeLessThanOrEqual(186)
+    const rail = page.getByRole('navigation', { name: 'Activity' })
+    expect((await rail.boundingBox())!.width).toBeLessThanOrEqual(186)
+    // fonts differ between systems: however wide a heading comes out, the page names set the width
+    await page.addStyleTag({ content: 'nav p { letter-spacing: 0.4em !important }' })
+    expect((await rail.boundingBox())!.width).toBeLessThanOrEqual(186)
   })
 
   // The URL is the most important field of the request screen: at 1280 px it must stay usable, with

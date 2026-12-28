@@ -194,7 +194,7 @@ export function ActivityRail({
           return (
             <Fragment key={tab}>
             {i > 0 && bar[i - 1].group !== group && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
-            {expanded && HEADING[tab] && HEADING[tab] !== HEADING[bar[i - 1]?.tab] && <p className={cn(railCaptionCls, 'px-3 pt-1 pb-0.5 whitespace-nowrap')}>{HEADING[tab]}</p>}
+            {expanded && HEADING[tab] && HEADING[tab] !== HEADING[bar[i - 1]?.tab] && <p className={cn(railCaptionCls, 'w-0 min-w-full px-3 pt-1 pb-0.5')}>{HEADING[tab]}</p>}
             <button
               type="button"
               title={expanded ? undefined : HEADING[tab] ? `${HEADING[tab]}: ${label}` : label}
