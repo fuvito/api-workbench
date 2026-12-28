@@ -200,7 +200,7 @@ describe('ActivityRail', () => {
 
   it('is narrow and label-free when collapsed', () => {
     const { container } = setup()
-    expect((container.firstChild as HTMLElement).style.width).toBe('44px')
+    expect((container.firstChild as HTMLElement).style.width).toBe('45px')
     expect(screen.queryByText('Collapse')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Requests' })).toHaveAttribute('title', 'Requests')
   })
@@ -209,7 +209,7 @@ describe('ActivityRail', () => {
     const { container } = setup({ expanded: true })
     const rail = container.firstChild as HTMLElement
     expect(rail.style.width).toBe('max-content')
-    expect(rail.style.minWidth).toBe('184px')
+    expect(rail.style.minWidth).toBe('185px')
     expect(rail.style.maxWidth).toBe('40vw')
     expect(screen.getByText('Requests')).toBeInTheDocument()
     expect(screen.getByText('Coverage')).toBeInTheDocument()

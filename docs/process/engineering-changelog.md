@@ -2943,3 +2943,5 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 B-242, same day: the full local check and the vulnerability scan passed; the owner tried both **Choose…** folder dialogs in the real app; the screenshots and tip pictures were made again. CI was started by hand; its result was not yet in when this was written.
 
 **CI then failed on Linux** (browser tests): the new headings widened the left bar (206 px instead of 184, more with Linux fonts). The headings lost their letter spacing. The same run showed an older fault: in a narrow response pane the **…** menu opened past the pane’s edge and could not be clicked; `PanelMenu` is now placed against the window. Guards: `app-shell.spec.ts` (bar width), `response-viewer.spec.ts` (menu at 900 px).
+
+A line now separates the left bar from the side panel (owner: collapsed, the two ran together). The bar is one pixel wider for it, 45 and 185.

@@ -155,11 +155,11 @@ export function ActivityRail({
   const more = NAV_ITEMS.filter(item => !onBar(item))
   return (
     <div
-      className="shrink-0 flex flex-col bg-[var(--color-rail)] overflow-hidden"
+      className="shrink-0 flex flex-col bg-[var(--color-rail)] border-r border-[var(--color-border)] overflow-hidden"
       // expanded: as wide as the longest name needs, whatever the font and the font size setting, but not
       // narrower than the look we designed (184), and not more than 40% of the window, so that an
       // extreme font cannot take the whole screen (a fixed 320 cut a name at 24 px in a wide font)
-      style={expanded ? { width: 'max-content', minWidth: 184, maxWidth: '40vw' } : { width: 44 }}
+      style={expanded ? { width: 'max-content', minWidth: 185, maxWidth: '40vw' } : { width: 45 }}
     >
       {/* Primary nav */}
       <nav role="navigation" aria-label="Activity" className="flex flex-col py-1 mt-1">
