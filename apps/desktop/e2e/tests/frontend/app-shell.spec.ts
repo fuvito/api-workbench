@@ -150,6 +150,12 @@ test.describe('App shell', () => {
     expect(url!.x + url!.width).toBeLessThan(response!.x - 12)
   })
 
+  test('the headings do not make the expanded left bar wider than designed', async ({ page }) => {
+    await gotoApp(page)
+    const rail = await page.getByRole('navigation', { name: 'Activity' }).boundingBox()
+    expect(rail!.width).toBeLessThanOrEqual(186)
+  })
+
   // The URL is the most important field of the request screen: at 1280 px it must stay usable, with
   // the timeout and redirect options wrapping to a second line instead of squeezing it.
   test('the request URL field keeps a usable width at 1280 px', async ({ page }) => {

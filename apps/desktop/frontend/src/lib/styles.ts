@@ -59,3 +59,6 @@ export const badgeCls = (tone: BadgeTone) => 'rounded px-1.5 py-0.5 text-label f
 // alone and add the colour.
 export const sectionCaptionTypeCls = 'text-label font-semibold uppercase tracking-widest'
 export const sectionCaptionCls = sectionCaptionTypeCls + ' text-[var(--color-muted-foreground)]'
+// The left bar's headings have no extra letter spacing: it made the bar wider than its names need, which
+// takes room from the page (more with the fonts of Linux)
+export const railCaptionCls = 'text-label font-semibold uppercase text-[var(--color-muted-foreground)]'

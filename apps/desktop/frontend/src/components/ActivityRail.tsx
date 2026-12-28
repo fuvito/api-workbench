@@ -3,8 +3,8 @@ import { FolderOpen, Play, BarChart2, Settings, HelpCircle, ChevronsRight, Chevr
 import { cn } from '@/lib/utils'
 
 import type { RailIcon } from '@/lib/railIcons'
+import { railCaptionCls } from '@/lib/styles'
 import { HEADING } from '@/lib/purposes'
-import { sectionCaptionCls } from '@/lib/styles'
 
 export type RailTab = RailIcon
 
@@ -107,7 +107,7 @@ function MoreEntry({ items: entries, activeTab, expanded, onOpen }: {
         >
           {entries.map(({ tab, icon: ItemIcon, label: itemLabel }, i) => (
             <Fragment key={tab}>
-            {HEADING[tab] && HEADING[tab] !== HEADING[entries[i - 1]?.tab] && <p role="presentation" className={cn(sectionCaptionCls, 'px-3 pt-2 pb-1')}>{HEADING[tab]}</p>}
+            {HEADING[tab] && HEADING[tab] !== HEADING[entries[i - 1]?.tab] && <p role="presentation" className={cn(railCaptionCls, 'px-3 pt-2 pb-1')}>{HEADING[tab]}</p>}
             {!HEADING[tab] && HEADING[entries[i - 1]?.tab] && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
             <button
               type="button"
@@ -194,7 +194,7 @@ export function ActivityRail({
           return (
             <Fragment key={tab}>
             {i > 0 && bar[i - 1].group !== group && <div role="separator" className="my-1 mx-2 border-t border-[var(--color-border)]" />}
-            {expanded && HEADING[tab] && HEADING[tab] !== HEADING[bar[i - 1]?.tab] && <p className={cn(sectionCaptionCls, 'px-3 pt-1 pb-0.5 whitespace-nowrap')}>{HEADING[tab]}</p>}
+            {expanded && HEADING[tab] && HEADING[tab] !== HEADING[bar[i - 1]?.tab] && <p className={cn(railCaptionCls, 'px-3 pt-1 pb-0.5 whitespace-nowrap')}>{HEADING[tab]}</p>}
             <button
               type="button"
               title={expanded ? undefined : HEADING[tab] ? `${HEADING[tab]}: ${label}` : label}

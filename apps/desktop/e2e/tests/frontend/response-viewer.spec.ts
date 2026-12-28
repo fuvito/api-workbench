@@ -33,6 +33,15 @@ test.describe('Response viewer', () => {
     await page.getByRole('menuitem', { name: 'Switch to pretty view' }).click()
   })
 
+  test('in a narrow response pane the … menu stays inside the window and can be used', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 600 })
+    await sendRequest(page)
+    await page.getByRole('button', { name: 'More response actions' }).click()
+    await expect(page.getByRole('menu', { name: 'More response actions' })).toBeInViewport({ ratio: 1 })
+    await page.getByRole('menuitem', { name: 'Switch to raw view' }).click()
+    await expect(page.locator('[data-testid="response-body"]')).toContainText('{"ok":true}')
+  })
+
   test('copy button shows checkmark after clicking', async ({ page }) => {
     await sendRequest(page)
     // Grant clipboard permissions so writeText succeeds

@@ -2941,3 +2941,5 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
 
 B-242, same day: the full local check and the vulnerability scan passed; the owner tried both **Choose…** folder dialogs in the real app; the screenshots and tip pictures were made again. CI was started by hand; its result was not yet in when this was written.
+
+**CI then failed on Linux** (browser tests): the new headings widened the left bar (206 px instead of 184, more with Linux fonts). The headings lost their letter spacing. The same run showed an older fault: in a narrow response pane the **…** menu opened past the pane’s edge and could not be clicked; `PanelMenu` is now placed against the window. Guards: `app-shell.spec.ts` (bar width), `response-viewer.spec.ts` (menu at 900 px).
