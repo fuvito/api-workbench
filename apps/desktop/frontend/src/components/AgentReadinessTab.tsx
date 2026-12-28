@@ -97,7 +97,7 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
 function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (item: typeof DOWNLOADS[number]) => void }) {
   const name = [report.title, report.version].filter(Boolean).join(' ')
   return (
-    <section data-testid="agent-readiness-result" aria-label="Result" className="flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
+    <section data-testid="agent-readiness-result" aria-label="Result" className="shrink-0 flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
       <div className={cn('flex flex-wrap items-center gap-2 px-4 py-3 border-l-4', verdictBand[report.verdict])}>
         <p data-testid="agent-readiness-verdict" className={cn('flex-1 min-w-[12rem] font-semibold text-sm', verdictColor[report.verdict])}>
           {report.verdictText.charAt(0).toUpperCase() + report.verdictText.slice(1)}
@@ -165,7 +165,7 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
                     <li key={k} className="break-words">
                       {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
                       <span className="font-mono">{i.operation}</span>
-                      {i.operation.includes(' /') && <ViewInSpecLink label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} load={() => viewAgentSpec(parseOp(i.operation))} className="ml-2" />}
+                      {i.operation.includes(' /') && <ViewInSpecLink label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} source load={() => viewAgentSpec(parseOp(i.operation))} className="ml-2" />}
                       <span className="block text-[var(--color-muted-foreground)]">{i.evidence}</span>
                     </li>
                   ))}

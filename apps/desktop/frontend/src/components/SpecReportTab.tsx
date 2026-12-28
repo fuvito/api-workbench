@@ -88,7 +88,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
         )}
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
         {report && (
-          <section data-testid="spec-report-result" aria-label="Result" className="flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
+          <section data-testid="spec-report-result" aria-label="Result" className="shrink-0 flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
             <div className={cn('flex flex-wrap items-center gap-2 px-4 py-3 border-l-4', verdictBad ? 'border-l-red-400 bg-red-400/10' : 'border-l-emerald-400 bg-emerald-400/10')}>
               <p data-testid="spec-report-verdict" className={cn('flex-1 min-w-[12rem] font-semibold text-sm', verdictBad ? 'text-red-400' : 'text-emerald-400')}>
                 {!report.loads ? 'The spec does not load' : report.errors > 0 ? 'The spec loads, with errors' : 'The spec loads'}
@@ -118,7 +118,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                       <li key={k} className="break-words">
                         {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
                         {i.what}
-                        {placeOf(i) && <ViewInSpecLink label={`View in spec: ${i.what}`} load={() => viewReportSpec(placeOf(i)!)} className="ml-2" />}
+                        {placeOf(i) && <ViewInSpecLink label={`View in spec: ${i.what}`} source load={() => viewReportSpec(placeOf(i)!)} className="ml-2" />}
                         {!g.fix && <span className="block text-[var(--color-muted-foreground)]">Fix: {i.fix}</span>}
                       </li>
                     ))}

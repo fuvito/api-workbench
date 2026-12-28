@@ -40,7 +40,7 @@ function Section({ tone, title, summary, defaultOpen = true, children }: {
   const [open, setOpen] = useState(defaultOpen)
   const t = TONES[tone]
   return (
-    <section aria-label={title} className={cn('rounded border overflow-hidden', t.frame)}>
+    <section aria-label={title} className={cn('shrink-0 rounded border overflow-hidden', t.frame)}>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}

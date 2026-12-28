@@ -2884,3 +2884,15 @@ A scenario folder that does not exist printed a warning, then "No scenario steps
 The owner asked for some colour, "not too much". Field names, the method where an operation starts, status codes by class and comments are coloured; values keep the text colour. Own per-line rules (`lib/specColors.ts`), no new dependency, only the drawn lines. Guards: `specColors.test.ts`, `spec-panel.spec.ts` (both themes).
 
 **Not done.** Not released; a release note is due: "New, in the app: the spec's source is shown with colours for field names, methods, status codes and comments." Folding and an outline view were raised by the owner and are not built.
+
+## 2026-12-28: a long Agent Readiness or Spec Report result could not be scrolled
+
+The owner could not see the bottom of an Agent Readiness result. The result box has `overflow-hidden` and sits in a scrolling flex column, so it shrank to the window and cut off its own end; Spec Report was built the same way. The box no longer shrinks. The request and response boxes of a scenario step got the same as a precaution (not reproduced). Guard: `report-scroll.spec.ts`.
+
+**Not done.** Not released; a release note is due: "Fix, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end."
+
+## 2026-12-28: View in spec on a readiness or report finding now shows the spec
+
+The owner clicked View in spec on an Agent Readiness warning and saw the explanation, not the spec: the panel opened on the field tree, which has nothing to mark for a finding about how the spec is written (a missing summary, say). Those two pages now open it on Source; the tabs still switch. Conformance and scenario failures open on Structured as before. Guard: `spec-panel.spec.ts`.
+
+**Not done.** Not released; a release note is due: "Fix, in the app: View in spec from Agent Readiness and Spec Report shows the spec's lines."

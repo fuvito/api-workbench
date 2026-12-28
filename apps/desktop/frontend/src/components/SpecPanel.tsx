@@ -184,7 +184,7 @@ function Operations({ view, onPick }: { view: SpecView; onPick: (line: number) =
 }
 
 /** What the panel shows; `load.id` changes with every request. */
-export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string }; onClose: () => void }) {
+export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string; source?: boolean }; onClose: () => void }) {
   const [stack, setStack] = useState<SpecView[]>([])
   const [error, setError] = useState('')
   const [mark, setMark] = useState<[number, number]>([0, 0])
@@ -241,7 +241,7 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
     let current = true
     setStack([])
     setError('')
-    setTab('structured')
+    setTab(load.source ? 'source' : 'structured')
     setFinding(false)
     setQuery('')
     load.run()

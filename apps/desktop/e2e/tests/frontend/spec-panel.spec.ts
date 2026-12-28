@@ -1,5 +1,6 @@
 import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 import type { Page } from '@playwright/test'
+import { showAgentReadiness } from '../../fixtures/agentReadiness.js'
 
 // A spec of 50,000 lines and the part of it one failure is about, served by the mock bridge.
 async function withSpec(page: Page, theme: 'dark' | 'light') {
@@ -133,3 +134,40 @@ test('Ctrl+F searches a whole long spec: count, next, previous and options', asy
   await page.keyboard.press('Escape')
   await expect(panel).toBeHidden()
 })
+
+// a report whose finding names a place, so it has a link to it
+async function showLocatedReport(page: Page) {
+  await page.evaluate(() => {
+    const svc = (window as unknown as { go: { main: { ConformanceService: Record<string, unknown> } } }).go.main.ConformanceService
+    svc['SpecReport'] = () => Promise.resolve({ source: 'shop.yaml', loads: true, errors: 0, warnings: 1, possible: 0, groups: [{ check: 'CS-SPEC-001', title: 'Operation without an operationId', severity: 'warning', why: '', fix: '', total: 1, items: [{ what: 'GET /items has no operationId.', fix: 'Add one.', line: 9, operation: 'GET /items' }] }] })
+  })
+  await openTool(page, 'Spec Report')
+  const report = page.getByTestId('spec-report-page')
+  await report.getByRole('radio', { name: 'Web address' }).click()
+  await report.getByLabel('Web address of the spec').fill('https://api.example.com/openapi.yaml')
+  await report.getByRole('button', { name: 'Show report' }).click()
+  await report.getByText('Operation without an operationId').click()
+}
+
+// A finding about how the spec is written shows the lines, not only the tree of its fields.
+for (const [name, show, method] of [['Agent Readiness', showAgentReadiness, 'ViewAgentSpec'], ['Spec Report', showLocatedReport, 'ViewReportSpec']] as const) {
+  test(`${name}: View in spec opens on the spec's own lines`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 700 })
+    await gotoApp(page)
+    await page.evaluate(method => {
+      const svc = (window as unknown as { go: { main: { ConformanceService: Record<string, unknown> } } }).go.main.ConformanceService
+      svc[method] = () => Promise.resolve({
+        name: 'shop.yaml', title: 'GET /items', first: 9, markFrom: 0, markTo: 0, note: '', reformatted: false, refs: [], operations: [],
+        lines: ['    get:', '      operationId: listItems'],
+        sections: [{ title: 'Response 200', fields: [{ name: 'id', type: 'integer' }] }],
+      })
+    }, method)
+    await show(page)
+    await page.getByRole('button', { name: /^View in spec/ }).first().click()
+
+    const panel = page.getByTestId('spec-panel')
+    await expect(panel.getByRole('region', { name: 'Spec source' })).toContainText('operationId: listItems')
+    await panel.getByRole('tab', { name: 'Structured' }).click()
+    await expect(panel.getByRole('region', { name: 'Spec fields' })).toContainText('id')
+  })
+}
