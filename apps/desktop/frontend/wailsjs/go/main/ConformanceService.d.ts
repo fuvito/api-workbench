@@ -14,13 +14,19 @@ export function ExportSpecReport(arg1:main.SpecSourceIO,arg2:string):Promise<mai
 
 export function GetConformContext():Promise<main.ConformContextIO>;
 
+export function GetMainSpec():Promise<main.MainSpecIO>;
+
 export function InspectConformSpec(arg1:string):Promise<main.ConformSpecInfoIO>;
+
+export function MainSpecForScenario(arg1:string):Promise<string>;
 
 export function PickSpecFile():Promise<main.PickedSpecIO>;
 
 export function RecordConformBaseline(arg1:string):Promise<main.RecordedBaselineIO>;
 
 export function RunConformance(arg1:main.ConformRunInput):Promise<main.ConformRunOutputIO>;
+
+export function SetMainSpec(arg1:string):Promise<main.MainSpecIO>;
 
 export function SpecReport(arg1:main.SpecSourceIO):Promise<main.SpecReportIO>;
 

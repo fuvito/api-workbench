@@ -698,6 +698,12 @@ The command line produces the same reports, and its `coverage list` and `coverag
 
 The tab refreshes automatically whenever you switch to it and after any scenario run completes (individual or run-all).
 
+### The main spec of a workspace
+
+Optional. On the **Workspace** page, **Main spec** > **Set**, choose a spec file of the workspace or a **Web address**. Conformance, Spec Report, Agent Readiness and Coverage then start with it, and you can still choose another there. An address is filled in and read only when you press the page's button. A scenario is never checked against it by itself: while its spec field is empty, **Use the main spec** puts it there.
+
+It is the `spec:` line of `clrsig.yaml`, so it travels with the project and `clrsig conform` uses it too; `clrsig run` does not. The app changes only that line and keeps your comments (a `clrsig.json` is rewritten with its keys sorted). A workspace without a project file gets one. **Remove** takes the line out and leaves the spec file alone.
+
 ### The Conformance page
 
 Open it from **Conformance** (shield icon) in the Activity Rail. Spec Conformance without a terminal: choose a spec, a base URL (it starts as the spec's first server) and an environment, then **Run conformance check**. Every operation is called once and its response is checked against the spec. After a run, the Summary panel on the right holds **Export report**, **Record as baseline** and the four totals (Covered, Not covered, Passing, Failing). An operation whose request still has a `{{placeholder}}` with no value is not sent: it shows as **NOT SENT**, is counted under Not covered, never as Passing, the headline says "N could not be checked", and a **Missing values** box lists every name once with a button that adds them to *Variable overrides*. **After a run** the form folds into one line (spec, environment, address, and whether writes are on) with **Change what is checked**, and **Run again** repeats the run. Each failure is one line in the list: its status, the operation and the first thing wrong. Click a line to open its full explanation (expected, got, where, why, fix) beside the list; the verdict, every failing line, the counts and the warnings are always on the page.

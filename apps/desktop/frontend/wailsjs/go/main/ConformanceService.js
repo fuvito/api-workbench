@@ -26,8 +26,16 @@ export function GetConformContext() {
   return window['go']['main']['ConformanceService']['GetConformContext']();
 }
 
+export function GetMainSpec() {
+  return window['go']['main']['ConformanceService']['GetMainSpec']();
+}
+
 export function InspectConformSpec(arg1) {
   return window['go']['main']['ConformanceService']['InspectConformSpec'](arg1);
+}
+
+export function MainSpecForScenario(arg1) {
+  return window['go']['main']['ConformanceService']['MainSpecForScenario'](arg1);
 }
 
 export function PickSpecFile() {
@@ -40,6 +48,10 @@ export function RecordConformBaseline(arg1) {
 
 export function RunConformance(arg1) {
   return window['go']['main']['ConformanceService']['RunConformance'](arg1);
+}
+
+export function SetMainSpec(arg1) {
+  return window['go']['main']['ConformanceService']['SetMainSpec'](arg1);
 }
 
 export function SpecReport(arg1) {

@@ -34,6 +34,7 @@ import type {StartAction} from '@/components/WorkspaceStart'
 import type {SidebarRequest} from '@/types'
 import {CliBuilderSidebarPanel} from '@/components/CliBuilderSidebarPanel'
 import {useWorkspaceOverview} from '@/hooks/useWorkspaceOverview'
+import {useMainSpec} from '@/lib/mainSpec'
 import {RunnerTab} from '@/components/RunnerTab'
 import {CliBuilderTab} from '@/components/CliBuilderTab'
 import type {CliBuilderPreset} from '@/components/CliBuilderTab'
@@ -401,6 +402,7 @@ export default function App() {
 
   // The Workspace page and the Workspace sidebar read one snapshot, so they never disagree. It is read
   // while either is on screen and again when a run, a Coverage change or an environment change happens.
+  const mainSpec = useMainSpec(workspace.workspacePath)
   const workspaceOverview = useWorkspaceOverview({
     workspacePath: workspace.workspacePath,
     enabled: tabs.activeTab?.kind === 'workspace' || (sidebarOpen && railTab === 'workspace'),
@@ -1079,7 +1081,7 @@ export default function App() {
                   >
                     <CoverageTab
                       workspacePath={workspace.workspacePath}
-                      specFile={selectedCoverageSpecFile}
+                      specFile={selectedCoverageSpecFile ?? (mainSpec?.written || null)}
                       refreshTrigger={coverageRefreshTrigger}
                     />
                   </div>

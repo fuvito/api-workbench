@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { FolderOpen } from 'lucide-react'
 import { getConformContext, pickSpecFile, viewSpec } from '@/lib/bridge'
 import { ViewSpecButton } from './SpecButtons'
+import { useMainSpec } from '@/lib/mainSpec'
 import type { CliFile, SpecSource } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { buttonCls as baseButtonCls, inputCls, primaryButtonCls, sectionCaptionCls, selectCls } from '@/lib/styles'
@@ -48,8 +49,22 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
   }, [])
   useEffect(() => { readSpecs() }, [workspacePath, readSpecs])
 
+  // the workspace's main spec is where the form starts; what was chosen on the page is kept
+  const main = useMainSpec(workspacePath)
+  const touched = useRef(false)
+  useEffect(() => {
+    if (!main?.spec || touched.current || choice || typed || picked) return
+    if (main.address) {
+      setWhere('address')
+      setTyped(main.spec)
+    } else if (specs.some(f => f.path === main.spec)) {
+      setChoice(main.spec)
+    }
+  }, [main, specs]) // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!request) return
+    touched.current = true
     setWhere('workspace')
     setTyped('')
     setPicked('')
@@ -63,11 +78,13 @@ export function useSpecSource({ workspacePath, request, onSelectionChange, onAsk
   useEffect(() => { onSelectionChange?.(chosen) }, [chosen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function chooseWhere(next: SpecWhere) {
+    touched.current = true
     setWhere(next)
     onAsk(null)
     onError('')
   }
   function edit(set: (v: string) => void, value: string) {
+    touched.current = true
     set(value)
     onAsk(null)
   }

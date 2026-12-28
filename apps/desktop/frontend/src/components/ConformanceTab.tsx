@@ -1,5 +1,6 @@
 import { viewRunSpec, viewSpec } from '@/lib/bridge'
 import { ViewInSpecLink, ViewSpecButton } from './SpecButtons'
+import { useMainSpec } from '@/lib/mainSpec'
 import { WhyFix } from '@/components/WhyFix'
 import { useEffect, useRef, useState } from 'react'
 import { LargeSpecsNote } from './LargeSpecsNote'
@@ -333,6 +334,23 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
     if (d.maxResponseTimeFor?.length) setPathLimitsText(d.maxResponseTimeFor.join('\n'))
     if (d.tags?.length || d.paths?.length || d.negative || d.failOnWarning || d.requestTimeoutMs > 0 || d.maxResponseTimeMs > 0 || d.maxResponseTimeFor?.length || d.setupPath || d.baselinePath) setOptionsOpen(true)
   }, [ctx]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the main spec set or changed while the page is open: taken when nothing else was chosen
+  const main = useMainSpec(ctx?.workspace)
+  const lastMain = useRef<string | null>(null)
+  useEffect(() => {
+    if (!main) return
+    const before = lastMain.current
+    lastMain.current = main.spec
+    // the first reading is the start, which clrsig.yaml's own values already cover
+    if (before === null || before === main.spec || output || !main.spec) return
+    const untouched = before !== '' && (specPath === before || (byAddress && address === before))
+    if (!untouched && (specPath || byAddress)) return
+    getConformContext().then(setCtx).catch(() => {})
+    setByAddress(main.address)
+    setAddress(main.address ? main.spec : '')
+    setSpecPath(main.address ? '' : main.spec)
+  }, [main]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!running) return

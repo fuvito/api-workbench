@@ -1,6 +1,7 @@
 import { EnvPicker } from '@/components/EnvPicker'
 import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock, X } from 'lucide-react'
 import { PanelMenu } from '@/components/PanelMenu'
+import { MainSpecSection } from '@/components/MainSpecSection'
 import { cn } from '@/lib/utils'
 import { openInExplorer } from '@/lib/bridge'
 import type { AttentionItem, DashEnvResult, DashSpec, EnvironmentSource, WorkspaceOverview } from '@/lib/bridge'
@@ -196,6 +197,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
           </div>
 
           <aside className="flex flex-col gap-8">
+            <MainSpecSection workspacePath={overview.path} onChanged={onRefresh} />
             <section aria-label="Project file" data-testid="project-file-card" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
               <h2 className={cn(sectionCaptionCls, 'mb-1')}>Project file</h2>
               {overview.projectFile?.found ? (

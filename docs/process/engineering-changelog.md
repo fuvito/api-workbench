@@ -2830,3 +2830,11 @@ From `docs/enhancements/2026-12-27-spec-by-address.md`. The Conformance page tak
 **What guards it.** `init_smoke_test.go`, the Conformance address test in the Wails package, and component tests for the page and the dialog.
 
 **Not done.** Coverage rows of a spec at an address have no View in spec link. A spec address that needs a sign-in cannot be read.
+
+## 2026-12-27: A main spec for a workspace
+
+From `docs/enhancements/2026-12-27-main-spec.md`. Set, changed and removed on the Workspace page; it is `spec:` in `clrsig.yaml`, so no format changed. Conformance, Spec Report, Agent Readiness and Coverage start with it; a scenario gets it only on **Use the main spec**. The core edits the one line and checks the result loads before replacing the file (`projectconfig.SetSpec`).
+
+**What guards it.** `setspec_test.go`, `main_spec_test.go`, `MainSpecSection.test.tsx`, `main-spec.spec.ts`.
+
+**Not done, and risk.** Not tried in the real app. The CLI Command Builder was not changed. A main spec file that the Conformance list does not show (too large or too deep) is not preselected there. Pushed with CI skipped, by the owner's word, until it has been tried.

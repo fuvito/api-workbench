@@ -308,7 +308,17 @@ export function setupMockBridge() {
         ExportAgentReadiness: () => Promise.resolve({ content: '<!DOCTYPE html>' }),
         PickSpecFile: () => Promise.resolve({ path: '/elsewhere/big.json' }),
         ExportSpecReport: () => Promise.resolve({ content: '<!DOCTYPE html>' }),
-        GetConformContext: () => Promise.resolve(bridge['conformContext']),
+        // as in the app, a main spec reaches the Conformance page through the project file's values
+        GetConformContext: () => {
+          const main = bridge['mainSpec'] as { spec?: string } | undefined
+          return Promise.resolve(main?.spec ? { ...(bridge['conformContext'] as object), projectDefaults: { found: true, applied: ['spec'], specPath: main.spec, tags: [], paths: [], maxResponseTimeFor: [] } } : bridge['conformContext'])
+        },
+        GetMainSpec: () => Promise.resolve(bridge['mainSpec'] ?? { written: '', spec: '', address: false }),
+        SetMainSpec: (spec: string) => {
+          bridge['mainSpec'] = { written: spec.replace('/workspace/', ''), spec, address: /^https?:/.test(spec) }
+          return Promise.resolve(bridge['mainSpec'])
+        },
+        MainSpecForScenario: () => Promise.resolve('../specs/shop.yaml'),
         InspectConformSpec: () => Promise.resolve({ title: 'Shop', version: '1', serverUrl: 'http://localhost:8120', reads: 3, writes: 2 }),
         RunConformance: (input: { baseUrl: string; allowWrites: boolean; confirmedRemote: boolean; negative: boolean; tags: string[] }) => {
           bridge['conformRuns'] = [...((bridge['conformRuns'] as unknown[]) ?? []), input]
