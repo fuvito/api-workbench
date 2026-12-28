@@ -193,14 +193,8 @@ func (s *SpecStartService) Create(input SpecStartInputIO) SpecStartResultIO {
 	if s.ws == nil || isTempWorkspace(out.Folder) {
 		return out
 	}
+	s.ws.chooseLocalEnvironment(out.Folder)
 	s.ws.rememberLocation(out.Folder)
-	if _, chosen := s.ws.workspaceEnvs[out.Folder]; !chosen {
-		if s.ws.workspaceEnvs == nil {
-			s.ws.workspaceEnvs = map[string]string{}
-		}
-		s.ws.workspaceEnvs[out.Folder] = filepath.Join("environments", "local.yaml")
-		s.ws.persistConfig()
-	}
 	return out
 }
 

@@ -42,6 +42,9 @@ func TestCreateWorkspace(t *testing.T) {
 	}
 
 	w.enterWorkspace(want)
+	if env := w.GetActiveEnvironment(); env == nil || env.Path != filepath.Join(want, "environments", "local.yaml") {
+		t.Errorf("a new workspace opens with its environment chosen, so its example request can be sent: %+v", env)
+	}
 	if msg := w.SetWorkspaceDescription("changed"); msg != "" {
 		t.Fatal(msg)
 	}

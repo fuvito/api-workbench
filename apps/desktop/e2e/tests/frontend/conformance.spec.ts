@@ -16,7 +16,7 @@ test.describe('Conformance page', () => {
 
     await run.click()
     const summary = page.getByRole('region', { name: 'Summary' })
-    for (const label of ['Covered', 'Not covered', 'Passing', 'Failing']) await expect(summary).toContainText(label)
+    for (const label of ['Checked', 'Not checked', 'Passing', 'Failing']) await expect(summary).toContainText(label)
     await expect(summary).toContainText('read requests only')
 
     await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations break the spec')

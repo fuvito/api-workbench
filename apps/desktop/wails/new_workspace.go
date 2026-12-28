@@ -78,8 +78,21 @@ func (w *WorkspaceService) CreateWorkspace(location, name, description string) N
 		out.Error = redact.Credentials(err.Error())
 		return out
 	}
+	w.chooseLocalEnvironment(out.Folder)
 	w.rememberLocation(out.Folder)
 	return out
+}
+
+// chooseLocalEnvironment makes the environment a new workspace is made with the one it opens with,
+// unless one was already chosen: without it the first request has no {{baseUrl}} and is not sent.
+func (w *WorkspaceService) chooseLocalEnvironment(folder string) {
+	if _, chosen := w.workspaceEnvs[folder]; chosen {
+		return
+	}
+	if w.workspaceEnvs == nil {
+		w.workspaceEnvs = map[string]string{}
+	}
+	w.workspaceEnvs[folder] = filepath.Join("environments", "local.yaml")
 }
 
 func (w *WorkspaceService) rememberLocation(folder string) {

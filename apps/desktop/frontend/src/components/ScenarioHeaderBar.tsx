@@ -1,16 +1,13 @@
 import { EnvPicker } from '@/components/EnvPicker'
 import { Play, Loader2, CheckCircle2, Save, X, Clock, FileCode, Square, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { ScenarioResult, EnvInfo } from '@/lib/bridge'
+import type { ScenarioResult } from '@/lib/bridge'
 import { primaryButtonCls } from '@/lib/styles'
 
 type Props = {
   title: string
   saving: boolean
   detailLoaded: boolean
-  environments: EnvInfo[]
-  selectedEnvPath: string
-  onEnvPathChange: (path: string) => void
   onTitleChange: (title: string) => void
   result: ScenarioResult | null
   running: boolean
@@ -31,7 +28,7 @@ type Props = {
 
 export function ScenarioHeaderBar({
   title, saving, detailLoaded,
-  environments, selectedEnvPath, onEnvPathChange, onTitleChange,
+  onTitleChange,
   result, running, onShowStats, onRun, onCancel,
   saveError, savedFlash, isDirty,
   onDiscard, onSave, onShowYaml, onGetCliCommand,
@@ -70,22 +67,6 @@ export function ScenarioHeaderBar({
         >
           <Terminal size={14} aria-hidden /> CLI
         </button>
-      )}
-
-      {environments.length > 0 && (
-        <select
-          value={selectedEnvPath}
-          onChange={e => onEnvPathChange(e.target.value)}
-          title="Environment for this run"
-          className={cn(
-            'min-w-0 max-w-[12rem] truncate text-xs rounded px-2 py-0.5 border outline-none cursor-pointer',
-            'bg-[var(--color-input)] border-[var(--color-input-border)]',
-            selectedEnvPath ? 'text-[var(--color-accent-text)]' : 'text-[var(--color-muted-foreground)]',
-          )}
-        >
-          <option value="">No environment</option>
-          {environments.map(env => <option key={env.path} value={env.path}>{env.name}</option>)}
-        </select>
       )}
 
       {result && !running && (

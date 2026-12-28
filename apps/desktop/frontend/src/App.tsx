@@ -1113,7 +1113,6 @@ export default function App() {
                       isActive={t.id === activeTabId}
                       saveSignal={t.scenarioSaveSignal}
                       theme={settings.settings.theme}
-                      environments={workspace.environments}
                       activeEnvPath={workspace.activeEnv?.path ?? ''}
                       onResultChange={r => updateTab(t.id, { scenarioResult: r })}
                       onRunningChange={running => updateTab(t.id, { scenarioRunning: running })}

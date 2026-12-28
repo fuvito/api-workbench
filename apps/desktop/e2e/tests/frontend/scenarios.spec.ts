@@ -497,14 +497,14 @@ test.describe('Scenario env picker', () => {
     await withEnvironments(page)
     await gotoApp(page)
     await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
-    await expect(page.getByTitle('Environment for this run')).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Environment', exact: true })).toBeVisible()
   })
 
   test('env picker is not shown when no environments are configured', async ({ page }) => {
     await withScenarios(page, { detail: SCENARIO_DETAIL })
     await gotoApp(page)
     await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
-    await expect(page.getByTitle('Environment for this run')).not.toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Environment', exact: true })).not.toBeVisible()
   })
 
   test('env picker lists all environments with a no-environment option', async ({ page }) => {
@@ -512,10 +512,28 @@ test.describe('Scenario env picker', () => {
     await withEnvironments(page)
     await gotoApp(page)
     await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
-    const picker = page.getByTitle('Environment for this run')
+    const picker = page.getByRole('combobox', { name: 'Environment', exact: true })
     await expect(picker.getByRole('option', { name: 'No environment' })).toBeAttached()
     await expect(picker.getByRole('option', { name: 'Staging' })).toBeAttached()
     await expect(picker.getByRole('option', { name: 'Production' })).toBeAttached()
+  })
+
+  test('the environment chosen beside Run is the one the scenario runs against', async ({ page }) => {
+    await withScenarios(page, { detail: SCENARIO_DETAIL })
+    await withEnvironments(page)
+    await gotoApp(page)
+    await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
+    const picker = page.getByRole('combobox', { name: 'Environment', exact: true })
+    await expect(picker).toHaveCount(1)
+    await page.evaluate(() => {
+      const service = (window as any).go.main.ScenarioService
+      const run = service.RunScenario
+      service.RunScenario = (path: string, env: string, from: number) => { (window as any).__ranWith = env; return run(path, env, from) }
+    })
+    await picker.selectOption({ label: 'Production' })
+    await expect(picker).toHaveValue('/ws/environments/production.yaml')
+    await page.getByRole('button', { name: 'Run', exact: true }).click()
+    await expect.poll(() => page.evaluate(() => (window as any).__ranWith)).toBe('/ws/environments/production.yaml')
   })
 })
 

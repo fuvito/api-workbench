@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
+import { EnvContext } from './EnvPicker'
 import { ScenarioHeaderBar } from './ScenarioHeaderBar'
 import type { ScenarioResult } from '@/lib/bridge'
 
@@ -17,14 +18,11 @@ function result(over: Partial<ScenarioResult> = {}): ScenarioResult {
   }
 }
 
-function setup(over: Partial<React.ComponentProps<typeof ScenarioHeaderBar>> = {}) {
-  const props: React.ComponentProps<typeof ScenarioHeaderBar> = {
+function headerProps(over: Partial<React.ComponentProps<typeof ScenarioHeaderBar>> = {}): React.ComponentProps<typeof ScenarioHeaderBar> {
+  return {
     title: 'My scenario',
     saving: false,
     detailLoaded: true,
-    environments: [],
-    selectedEnvPath: '',
-    onEnvPathChange: vi.fn(),
     onTitleChange: vi.fn(),
     result: null,
     running: false,
@@ -39,6 +37,10 @@ function setup(over: Partial<React.ComponentProps<typeof ScenarioHeaderBar>> = {
     onShowYaml: vi.fn(),
     ...over,
   }
+}
+
+function setup(over: Partial<React.ComponentProps<typeof ScenarioHeaderBar>> = {}) {
+  const props = headerProps(over)
   render(<ScenarioHeaderBar {...props} />)
   return props
 }
@@ -60,8 +62,8 @@ describe('ScenarioHeaderBar', () => {
 
   it('offers the CLI command only when the screen can open it', () => {
     const { unmount } = render(<ScenarioHeaderBar {...({
-      title: 't', saving: false, detailLoaded: true, environments: [], selectedEnvPath: '',
-      onEnvPathChange: vi.fn(), onTitleChange: vi.fn(), result: null, running: false,
+      title: 't', saving: false, detailLoaded: true,
+      onTitleChange: vi.fn(), result: null, running: false,
       onShowStats: vi.fn(), onRun: vi.fn(), saveError: null, savedFlash: false, isDirty: false,
       onDiscard: vi.fn(), onSave: vi.fn(), onShowYaml: vi.fn(),
     } as React.ComponentProps<typeof ScenarioHeaderBar>)} />)
@@ -74,24 +76,15 @@ describe('ScenarioHeaderBar', () => {
     expect(onGetCliCommand).toHaveBeenCalledTimes(1)
   })
 
-  it('hides the environment picker without environments', () => {
-    setup()
-    expect(screen.queryByTitle('Environment for this run')).not.toBeInTheDocument()
-  })
-
-  it('lists environments, reflects the selection and reports changes', () => {
-    const p = setup({ environments: envs, selectedEnvPath: '/e/prod.yaml' })
-    const select = screen.getByTitle('Environment for this run') as HTMLSelectElement
-    expect(select.value).toBe('/e/prod.yaml')
-    expect(Array.from(select.options).map(o => o.textContent)).toEqual(['No environment', 'local', 'prod'])
-    expect(select.className).toContain('text-[var(--color-accent-text)]')
-    fireEvent.change(select, { target: { value: '/e/local.yaml' } })
-    expect(p.onEnvPathChange).toHaveBeenCalledWith('/e/local.yaml')
-  })
-
-  it('mutes the picker when no environment is chosen', () => {
-    setup({ environments: envs })
-    expect(screen.getByTitle('Environment for this run').className).toContain('text-[var(--color-muted-foreground)]')
+  it('has one environment box, the active environment, beside Run', () => {
+    const onEnvChange = vi.fn()
+    const choice = { environments: envs, activeEnv: envs[0], onEnvChange, onEditEnv: vi.fn() }
+    render(<EnvContext.Provider value={choice}><ScenarioHeaderBar {...headerProps()} /></EnvContext.Provider>)
+    const boxes = screen.getAllByRole('combobox')
+    expect(boxes).toHaveLength(1)
+    expect(boxes[0]).toHaveAccessibleName('Environment')
+    fireEvent.change(boxes[0], { target: { value: envs[1].path } })
+    expect(onEnvChange).toHaveBeenCalledWith(envs[1].path)
   })
 
   describe('result badge', () => {

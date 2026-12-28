@@ -2942,6 +2942,10 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - Fixed, in the app: **About > Legal** shows each third-party link whole, and it opens the page
 - Changed: an imported or generated request whose body would be empty (no field is required or has a value in the spec) now lists every field as `{{name}}`. **It is not sent until you fill them in or delete the lines**; requests already saved are not changed
 - New, in the app: with a main spec, the **Body** tab shows the fields the operation takes and what in the body does not fit
+- Fixed, in the app: a scenario had two environment boxes, and **the one beside Run was not used by the run**. There is now one, beside **Run**; it is the environment of the whole workspace, not of one scenario tab
+- Fixed, in the app: a workspace made with **New Workspace** opens with its environment chosen, so its example request can be sent
+- Changed, in the app: Conformance counts operations as **Checked** and **Not checked**; Covered and Not covered are for Coverage only
+- Fixed, in the app: a failed assertion names the field or header it is about
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
 
@@ -2968,3 +2972,7 @@ How to fix has **Copy for the provider** (B-243, part): the finding as a plain m
 ## 2026-12-28: the request body against the spec (B-168)
 
 `openapi.Spec.GuideBody` (operation by method and path, top-level fields, unknown names, body-only validation so a wrong parameter cannot hide a body fault, nothing checked while a variable has no value) and `ConformanceService.CheckBody` / `ViewBodySpec`, which use the workspace's main spec, read again when a file changes and once for an address. `BodyGuide.tsx` shows it under the editor. Nothing is sent or changed. Guarded by bodyguide_test, body_guide_test, BodyGuide.test and body-guide.spec. Not done: nested fields, scenario steps, parameters, a command-line counterpart. Not tried in the real app.
+
+## 2026-12-28: first-time user check, N-01 to N-04
+
+From `docs/reports/check-2026-12-28.md`. **N-01:** the scenario header kept its own environment choice after the shared picker was put beside Run, and the run used the hidden older one. `ScenarioViewer` now runs against the active environment only. Behaviour change: two scenario tabs can no longer have different environments. **N-02:** `CreateWorkspace` chooses `environments/local.yaml`, with the same helper as Start from a spec. **N-03:** labels on the Conformance page only; the JSON fields and reports are unchanged. **N-04:** `assertionText` puts the field, header or `status` before the message for the app; reports already print the assertion's name first and are unchanged. Guarded by ScenarioHeaderBar.test, ScenarioViewer.test, scenarios.spec (the environment a run gets), new_workspace_test, assertion_text_test and conformance.spec.

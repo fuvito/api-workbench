@@ -958,8 +958,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
         {output && !output.error ? (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <Tile label="Covered" value={output.covered} total={output.total} tone="neutral" />
-              <Tile label="Not covered" value={output.notCovered} total={output.total} tone="warn" />
+              <Tile label="Checked" value={output.covered} total={output.total} tone="neutral" />
+              <Tile label="Not checked" value={output.notCovered} total={output.total} tone="warn" />
               <Tile label="Passing" value={output.passing} total={output.total} tone="good" />
               <Tile label="Failing" value={output.failing} total={output.total} tone="bad" />
             </div>
@@ -969,7 +969,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
           </>
         ) : (
           <p className="text-xs text-[var(--color-muted-foreground)]">
-            After a run, the totals appear here: Covered, Not covered, Passing and Failing.
+            After a run, the totals appear here: Checked, Not checked, Passing and Failing.
           </p>
         )}
         {selectedOp && (

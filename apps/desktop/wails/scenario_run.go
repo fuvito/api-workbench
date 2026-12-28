@@ -287,10 +287,7 @@ func (s *ScenarioService) RunScenario(path, envPath string, fromStep int) Scenar
 			}
 		}
 		for _, ar := range sr.Assertions {
-			message := ar.Message
-			if ar.Passed && message == "" {
-				message = reporting.AssertionLabel(ar.Assertion)
-			}
+			message := assertionText(ar)
 			step.Assertions = append(step.Assertions, AssertionResultIO{
 				Type:    string(ar.Assertion.Type),
 				Passed:  ar.Passed,
@@ -474,4 +471,29 @@ func withSteps(r ScenarioResultIO) ScenarioResultIO {
 		r.Steps = []StepResultIO{}
 	}
 	return r
+}
+
+// assertionText is the line the app shows for one assertion. The message of a comparison quotes only
+// the two values, so a failure starts with the field or header they belong to. Reports print
+// reporting.AssertionLabel before the message and need no name in it.
+func assertionText(ar domain.AssertionResult) string {
+	if ar.Message == "" {
+		if ar.Passed {
+			return reporting.AssertionLabel(ar.Assertion)
+		}
+		return ""
+	}
+	name := ""
+	switch ar.Assertion.Type {
+	case domain.AssertionJSONPath:
+		name = ar.Assertion.Path
+	case domain.AssertionHeader:
+		name = "header " + ar.Assertion.Path
+	case domain.AssertionStatus:
+		name = "status"
+	}
+	if ar.Passed || name == "" || strings.Contains(ar.Message, name) {
+		return ar.Message
+	}
+	return redact.Credentials(name + ": " + ar.Message)
 }

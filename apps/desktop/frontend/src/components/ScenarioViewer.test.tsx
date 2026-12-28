@@ -274,7 +274,7 @@ describe('ScenarioViewer — editing', () => {
       steps: [step({ label: 'One', url: '{{region}}/{{user}}/{{ghost}}' })],
     }))
     b.getEnvironment.mockResolvedValue({ path: '/e/dev.yaml', name: 'dev', variables: [{ name: 'region', value: 'eu', secret: false }] })
-    mount({ environments: [{ path: '/e/dev.yaml', name: 'dev' }], activeEnvPath: '/e/dev.yaml' } as never)
+    mount({ activeEnvPath: '/e/dev.yaml' })
     await loaded()
     const bar = await screen.findByLabelText('Variables in the URL')
     await waitFor(() => expect(bar).toHaveTextContent('region = eu'))
@@ -510,7 +510,7 @@ describe('ScenarioViewer — saving', () => {
 describe('ScenarioViewer — running', () => {
   it('runs the scenario with the selected environment and reports lifecycle', async () => {
     b.runScenario.mockResolvedValue(resultOf([{ passed: true }]))
-    const { spies } = mount({ environments: [{ name: 'local', path: '/e/local.yaml' }], activeEnvPath: '/e/local.yaml' })
+    const { spies } = mount({ activeEnvPath: '/e/local.yaml' })
     await loaded()
     fireEvent.click(screen.getByRole('button', { name: /^Run/ }))
     await waitFor(() => expect(b.runScenario).toHaveBeenCalledWith('/ws/scenarios/s.yaml', '/e/local.yaml', 0))
@@ -531,11 +531,11 @@ describe('ScenarioViewer — running', () => {
     expect(await screen.findByRole('status', { name: 'Earlier results' })).toHaveTextContent('in "after" is a failure')
   })
 
-  it('lets the user change the environment before running', async () => {
+  it('runs against the environment chosen after the scenario was opened', async () => {
     b.runScenario.mockResolvedValue(resultOf([{ passed: true }]))
-    mount({ environments: [{ name: 'local', path: '/e/local.yaml' }, { name: 'prod', path: '/e/prod.yaml' }] })
+    const { spies, rerender } = mount({ activeEnvPath: '/e/local.yaml' })
     await loaded()
-    fireEvent.change(screen.getByTitle('Environment for this run'), { target: { value: '/e/prod.yaml' } })
+    rerender(<Harness spies={spies} activeEnvPath="/e/prod.yaml" />)
     fireEvent.click(screen.getByRole('button', { name: /^Run/ }))
     await waitFor(() => expect(b.runScenario).toHaveBeenCalledWith('/ws/scenarios/s.yaml', '/e/prod.yaml', 0))
   })

@@ -5,7 +5,7 @@ import {
 } from '@/lib/bridge'
 import type { EnvVars } from '@/lib/stepVars'
 import { DiscardChangesDialog } from '@/components/ConfirmDialogs'
-import type { ScenarioDetail, ScenarioResult, StepDetail, EnvInfo, AccumulatedCoverage, ScenarioVariable } from '@/lib/bridge'
+import type { ScenarioDetail, ScenarioResult, StepDetail, AccumulatedCoverage, ScenarioVariable } from '@/lib/bridge'
 import { serializeScenarioToYAML } from './scenario-yaml'
 import { ScenarioHeaderBar } from './ScenarioHeaderBar'
 import { ScenarioSetupPane, type SetupTab } from './ScenarioSetupPane'
@@ -22,7 +22,6 @@ type Props = {
   isActive?: boolean
   saveSignal?: number
   theme?: 'dark' | 'light'
-  environments?: EnvInfo[]
   activeEnvPath?: string
   onResultChange: (result: ScenarioResult | null) => void
   onRunningChange: (running: boolean) => void
@@ -35,12 +34,11 @@ type Props = {
 
 export function ScenarioViewer({
   scenarioPath, scenarioName, result, running, isActive = true, saveSignal, theme = 'dark',
-  environments = [], activeEnvPath = '',
+  activeEnvPath = '',
   onResultChange, onRunningChange, onDirtyChange, onRunComplete, onOpenSpecReport, onGetCliCommand,
 }: Props) {
   const [detail, setDetail] = useState<ScenarioDetail | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [selectedEnvPath, setSelectedEnvPath] = useState(activeEnvPath)
   const [selection, setSelection] = useState<'setup' | number | null>(null)
   const [setupTab, setSetupTab] = useState<SetupTab>('definition')
   const selectedStepIndex = selection === 'setup' ? null : selection
@@ -71,9 +69,9 @@ export function ScenarioViewer({
   useEffect(() => {
     let cancelled = false
     async function load() {
-      if (!selectedEnvPath) { setEnvVars({}); return }
+      if (!activeEnvPath) { setEnvVars({}); return }
       try {
-        const env = await getEnvironment(selectedEnvPath)
+        const env = await getEnvironment(activeEnvPath)
         if (cancelled) return
         setEnvVars(Object.fromEntries((env?.variables ?? []).filter(v => v.name).map(v => [v.name, { value: v.value, secret: !!v.secret }])))
       } catch {
@@ -82,7 +80,7 @@ export function ScenarioViewer({
     }
     load()
     return () => { cancelled = true }
-  }, [selectedEnvPath])
+  }, [activeEnvPath])
   const [leftPanelPct, setLeftPanelPct] = useState<number>(() => {
     const saved = Number(localStorage.getItem('ui.scenarioStepPanelPct'))
     return isNaN(saved) || saved === 0 ? 35 : Math.min(50, Math.max(20, saved))
@@ -105,7 +103,6 @@ export function ScenarioViewer({
     setSaveError(null)
     setVisualDetail(null)
     setVisualDirty(false)
-    setSelectedEnvPath(activeEnvPath)
     setSelection(null)
     setSetupTab('definition')
     setAccumulatedCoverage(null)
@@ -212,7 +209,7 @@ export function ScenarioViewer({
     onRunningChange(true)
     onResultChange(null)
     try {
-      const r = await runScenario(scenarioPath, selectedEnvPath, 0)
+      const r = await runScenario(scenarioPath, activeEnvPath, 0)
       applyRunResult(r)
       const firstFailed = (r.steps ?? []).findIndex(s => !s.passed && !s.skipped)
       if (firstFailed >= 0) setSelectedStepIndex(firstFailed)
@@ -240,7 +237,7 @@ export function ScenarioViewer({
     onRunningChange(true)
     onResultChange(null)
     try {
-      const r = await runScenario(scenarioPath, selectedEnvPath, fromStep)
+      const r = await runScenario(scenarioPath, activeEnvPath, fromStep)
       applyRunResult(r)
       const firstFailed = (r.steps ?? []).findIndex(s => !s.passed && !s.skipped)
       if (firstFailed >= 0) setSelectedStepIndex(firstFailed)
@@ -437,9 +434,6 @@ export function ScenarioViewer({
         title={visualDetail?.title ?? scenarioName}
         saving={saving}
         detailLoaded={!!detail}
-        environments={environments}
-        selectedEnvPath={selectedEnvPath}
-        onEnvPathChange={setSelectedEnvPath}
         onTitleChange={t => updateMeta({ title: t })}
         result={result}
         running={running}

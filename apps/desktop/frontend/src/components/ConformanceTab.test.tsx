@@ -93,7 +93,7 @@ describe('ConformanceTab', () => {
       specPath: '/ws/api.yaml', baseUrl: 'http://localhost:8120', envPath: '', allowWrites: false, confirmedRemote: false,
       tags: [], paths: [], negative: false, failFast: false, failOnWarning: false, setupScenario: '', baselinePath: '', timeoutMs: 0, maxResponseTimeMs: 0, maxResponseTimeFor: [], recordCoverage: false, vars: [],
     })
-    for (const label of ['Covered', 'Not covered', 'Passing', 'Failing']) expect(screen.getByText(label)).toBeInTheDocument()
+    for (const label of ['Checked', 'Not checked', 'Passing', 'Failing']) expect(screen.getByText(label)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Not run' })).toHaveTextContent('write request, not sent')
   })
 
@@ -103,10 +103,10 @@ describe('ConformanceTab', () => {
     expect(within(summary).queryByRole('button', { name: /Export report/ })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
     await screen.findByRole('region', { name: 'Conformance results' })
-    for (const label of ['Covered', 'Not covered', 'Passing', 'Failing']) expect(within(summary).getByText(label)).toBeInTheDocument()
+    for (const label of ['Checked', 'Not checked', 'Passing', 'Failing']) expect(within(summary).getByText(label)).toBeInTheDocument()
     expect(within(summary).getByRole('button', { name: /Export report/ })).toBeEnabled()
     const report = screen.getByRole('region', { name: 'Conformance results' })
-    expect(within(report).queryByText('Covered')).not.toBeInTheDocument()
+    expect(within(report).queryByText('Checked')).not.toBeInTheDocument()
   })
 
   it('lists the failures first, each with what was expected, what came back, why and how to fix it', async () => {

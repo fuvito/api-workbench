@@ -123,7 +123,7 @@ test.describe('scenario and request editors at 900 px with long names', () => {
   test('a long environment name does not push Run off the screen', async ({ page }) => {
     await openScenario(page)
     await expect(page.getByRole('button', { name: /^Run/ }).first()).toBeInViewport({ ratio: 1 })
-    const select = (await page.getByTitle('Environment for this run').boundingBox())!
+    const select = (await page.getByRole('combobox', { name: 'Environment', exact: true }).boundingBox())!
     expect(select.x + select.width).toBeLessThanOrEqual(900)
   })
 
