@@ -718,12 +718,13 @@ Under **Options** you can limit the run to tags or path prefixes, set the reques
 
 The **Spec panel** shows a spec inside the app, on the right. It is read-only.
 
-- **View in spec**, beside a failure on the Conformance page or a finding on the Spec Report page, opens the lines of that operation or component and marks the place. For a wrong field in a response, the mark is on the response, not yet on the field itself.
+- **View in spec**, beside a message, opens the part of the spec it is about: a failure on the Conformance page, a failed spec check of a scenario run, a finding on the Spec Report or Agent Readiness page, and an operation on the Coverage page.
+- An operation or a schema opens as **Structured**: its parameters, request body and responses as a tree of fields, with the type of each and whether it is required. **Source** shows the lines of the spec. For a wrong or missing field in a body, both mark that field. Where the spec does not say for certain which declaration applies (for example one of several `oneOf` shapes), the nearest certain part is marked and the panel says why.
 - **View spec**, beside the place where a spec is chosen (Conformance, Spec Report, Agent Readiness, **Start from a spec**, and a scenario's spec file), opens the whole file. Find an operation in the box at the top and select it to jump there. Use it to check that you have the right spec before you run anything.
 
-An underlined `$ref` can be selected to see what it refers to; **Back** returns. Drag the left edge of the panel to change its width. In a narrow window the panel lies over the page. **Esc** closes it.
+In **Structured**, open a referenced part with the arrow beside it. In **Source**, an underlined `$ref` can be selected to see what it refers to; **Back** returns. Drag the left edge of the panel to change its width. In a narrow window the panel lies over the page. **Esc** closes it.
 
-A failure shows the text of the spec that the run used. References into other files are not followed.
+A failure shows the text of the spec that the run used. When that text is no longer held (the app was restarted since), the file is read again and the panel says the spec may have changed; a spec at an address is not fetched again, so run again to see it. Coverage offers no link for a spec at an address. If a spec cannot be read, **View spec** marks the line where reading stopped. References into other files are not followed.
 
 ## 10. CLI usage
 

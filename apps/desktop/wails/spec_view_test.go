@@ -100,15 +100,37 @@ func TestSpecPanelMarksEveryFailureOfARealRun(t *testing.T) {
 				continue
 			}
 			seen++
-			v := svc.ViewRunSpec(spec, SpecPlaceIO{Method: op.Method, Path: op.SpecPath, Status: op.StatusCode, Part: f.Part, Where: f.Where})
+			v := svc.ViewRunSpec(spec, SpecPlaceIO{Method: op.Method, Path: op.SpecPath, Status: op.StatusCode, Part: f.Part, Where: f.Where, Pointer: f.Pointer})
 			if v.Error != "" || v.MarkFrom == 0 {
 				t.Errorf("%s %s (%s %q): %q, marked line %d", op.Method, op.SpecPath, f.Part, f.Where, v.Error, v.MarkFrom)
 				continue
 			}
 			t.Logf("%s | %s %q → %s", v.Title, f.Part, f.Where, strings.TrimSpace(v.Lines[v.MarkFrom-v.First]))
+			var marks []string
+			for _, sec := range v.Sections {
+				if sec.Marked {
+					marks = append(marks, sec.Title)
+				}
+				marks = append(marks, markedFields(sec.Fields)...)
+			}
+			if len(marks) == 0 {
+				t.Errorf("%s | %s %q: nothing is marked in the structured view", v.Title, f.Part, f.Where)
+			}
+			t.Logf("  structured: %v", marks)
 		}
 	}
 	if seen < 6 {
 		t.Errorf("only %d findings", seen)
 	}
+}
+
+func markedFields(fields []SpecFieldIO) []string {
+	var out []string
+	for _, f := range fields {
+		if f.Marked {
+			out = append(out, f.Name)
+		}
+		out = append(out, markedFields(f.Children)...)
+	}
+	return out
 }

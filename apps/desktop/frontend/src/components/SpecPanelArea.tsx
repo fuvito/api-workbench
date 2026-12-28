@@ -16,7 +16,7 @@ const clamp = (w: number) => Math.min(MAX, Math.max(MIN, w))
 
 /** The page and, on its right, the Spec panel that anything inside can open. */
 export function SpecPanelArea({ resetKey, children }: { resetKey: string; children: ReactNode }) {
-  const [load, setLoad] = useState<{ id: number; run: () => Promise<SpecView>; overDialog: boolean } | null>(null)
+  const [load, setLoad] = useState<{ id: number; run: () => Promise<SpecView>; overDialog: boolean; about?: string } | null>(null)
   const [width, setWidth] = useState(() => clamp(Number.parseInt(localStorage.getItem(KEY) ?? '', 10) || DEFAULT))
   const [room, setRoom] = useState(0)
   const area = useRef<HTMLDivElement>(null)
@@ -28,10 +28,10 @@ export function SpecPanelArea({ resetKey, children }: { resetKey: string; childr
     opener.current?.focus()
   }, [])
   const api = useMemo(() => ({
-    show: (run: () => Promise<SpecView>, options?: { overDialog?: boolean }) => {
+    show: (run: () => Promise<SpecView>, options?: { overDialog?: boolean; about?: string }) => {
       const from = document.activeElement as HTMLElement | null
       if (from && !from.closest('[data-spec-panel]')) opener.current = from
-      setLoad({ id: ++count.current, run, overDialog: !!options?.overDialog })
+      setLoad({ id: ++count.current, run, overDialog: !!options?.overDialog, about: options?.about })
     },
     close,
   }), [close])

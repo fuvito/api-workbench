@@ -18,6 +18,10 @@ async function withSpec(page: Page, theme: 'dark' | 'light') {
       name: 'shop.yaml', title: 'GET /items/{id} → 200', first: 120, markFrom: 122, markTo: 126, note: '', reformatted: false, operations: [],
       lines: ['    get:', '      responses:', "        '200':", '          content:', '            application/json:', '              schema:', "                $ref: '#/components/schemas/Item'"],
       refs: [{ line: 126, ref: '#/components/schemas/Item', target: 300 }],
+      sections: [{ title: 'Response 200 (application/json)', open: true, fields: [
+        { name: 'id', type: 'integer', required: true },
+        { name: 'name', type: 'string', required: true, marked: true },
+      ] }],
     })
   }, theme)
 }
@@ -36,6 +40,11 @@ for (const [width, placement] of [[1280, 'beside'], [900, 'over']] as const) {
 
       const panel = page.getByTestId('spec-panel')
       await expect(panel).toHaveAttribute('data-placement', placement)
+      // the fields come first, with the one concerned marked; the source is one tab away
+      await expect(panel.locator('[data-marked]')).toContainText('name')
+      await expect(panel.locator('[data-marked]')).toBeInViewport()
+      await page.screenshot({ path: `test-results/spec-structured-${width}-${theme}.png` })
+      await panel.getByRole('tab', { name: 'Source' }).click()
       await expect(panel.locator('[data-line="122"]')).toHaveAttribute('data-marked', 'true')
       await expect(panel.locator('[data-line="122"]')).toBeInViewport()
       await expect(panel).toBeInViewport({ ratio: 1 })

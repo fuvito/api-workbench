@@ -73,7 +73,7 @@ export function ScenarioSetupPane({
         ) : (
           <>
             {result && <ScenarioRunInfo result={result} />}
-            {result && <SpecConformance steps={result.steps} specFile={detail.specFile} />}
+            {result && <SpecConformance steps={result.steps} specFile={detail.specFile} scenarioPath={scenarioPath} />}
             {result?.specNote && (
               <p data-testid="no-spec-note" className="shrink-0 px-4 py-2 text-xs text-[var(--color-muted-foreground)]">{result.specNote}</p>
             )}

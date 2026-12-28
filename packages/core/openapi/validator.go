@@ -56,6 +56,9 @@ type ValidationError struct {
 	Expected string
 	Got      string
 	Variable string
+	// Pointer is where in a body the value that does not fit is (names and array positions), from
+	// the validator; nil when it is not about a place in a body.
+	Pointer []string
 }
 
 func (e ValidationError) Error() string {
@@ -550,11 +553,11 @@ func parseSchemaErrors(err error) []ValidationError {
 	}
 	if multi, ok := err.(schemaErr); ok {
 		for _, e := range multi.Unwrap() {
-			errs = append(errs, ValidationError{Message: e.Error()})
+			errs = append(errs, ValidationError{Message: e.Error(), Pointer: pointerOf(e)})
 		}
 	} else {
-		for _, message := range problems(err) {
-			errs = append(errs, ValidationError{Message: message})
+		for _, p := range problems(err) {
+			errs = append(errs, ValidationError{Message: p.message, Pointer: p.pointer})
 		}
 	}
 	return errs

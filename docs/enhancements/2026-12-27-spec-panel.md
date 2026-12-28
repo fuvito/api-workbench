@@ -1,6 +1,6 @@
 # Spec panel: show the part of the spec a message is about
 
-**Status:** Accepted (2026-12-27). Phase 1 built 2026-12-27, not released; phase 2 not started.
+**Status:** Accepted (2026-12-27). Phases 1 and 2 built 2026-12-27, not released.
 
 ## 1. Summary
 
@@ -67,6 +67,8 @@ The window is at least 900 px wide and starts at 1280 px. The panel does not fit
 | Conformance, Spec Report, Agent Readiness (no side panel) | beside, page keeps about 795 px | over the page |
 | Coverage, Scenarios (side panel 224 px) | beside, page keeps about 570 px | over the page |
 | Request | in place of the request editor | in place of the request editor |
+
+When phase 2 was built, the Request page turned out to do no spec check: it has no link, so its row above was not built.
 
 The side panel is never closed or resized by the app to make room.
 

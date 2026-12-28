@@ -2810,3 +2810,13 @@ From `docs/enhancements/2026-12-27-spec-panel.md`. The core cuts out and marks t
 **What guards it.** `sourceview_test.go`; `spec_view_test.go`, which includes a real run against the Conformance Server where every failure must mark lines; `SpecPanel.test.tsx`; `spec-panel.spec.ts` (900 and 1280 px, both themes, 50,000 lines).
 
 **Not done.** Field-level highlight and the other places (phase 2). The Request page space rule, which only phase 2 needs. View spec in the CLI Command Builder. Not tried in the installed app.
+
+## 2026-12-27: Spec panel, phase 2
+
+A finding now marks the field it is about, not only the response. The pointer into the body comes from the validator's schema error (`ValidationError.Pointer`), and the core walks the spec along it (`openapi/specfields.go`). It never guesses: with `oneOf`, `anyOf`, a field declared twice by `allOf`, or a field the schema does not declare, the nearest certain part is marked with a note. An operation or schema also opens as a **Structured** field tree, the default view; referenced parts are read when opened. **View in spec** was added to scenario run results, Coverage rows and Agent Readiness findings, and **View spec** marks the line where an unreadable spec stopped. A run keeps the spec text it used, so a spec at an address is not fetched again. The findings sent to the app carry the pointer; reports and saved files are unchanged.
+
+**What guards it.** `specfields_test.go` (3.0 and 3.1); `spec_view_test.go`, where every failure of a real run must mark both views; `SpecPanel.test.tsx`; `spec-panel.spec.ts`.
+
+**Differs from the proposal.** The Request page does no spec check, so it has no link and needs no space rule.
+
+**Not done.** View spec in the CLI Command Builder. Search in the text of a whole spec (phase 3, optional). Not tried in the installed app.

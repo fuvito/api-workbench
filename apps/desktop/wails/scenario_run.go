@@ -191,6 +191,7 @@ func (s *ScenarioService) RunScenario(path, envPath string, fromStep int) Scenar
 			return s.refuseRun(entry, sc, notRunUnusableSpec, msg)
 		}
 		specParts = [][]byte{specData}
+		s.workspace.runSpecs.Store(path, specText{path: sc.SpecFile, name: redact.Credentials(sc.SpecFile), data: specData})
 	}
 
 	var runner *scenario.Runner

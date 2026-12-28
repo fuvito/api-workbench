@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import { viewSpecRef } from '@/lib/bridge'
+import { viewSpecFields, viewSpecRef } from '@/lib/bridge'
 import type { SpecView } from '@/lib/bridge'
 import { SpecPanelArea } from './SpecPanelArea'
 import { ViewInSpecLink, ViewSpecButton } from './SpecButtons'
 
-vi.mock('@/lib/bridge', () => ({ viewSpecRef: vi.fn() }))
+vi.mock('@/lib/bridge', () => ({ viewSpecRef: vi.fn(), viewSpecFields: vi.fn() }))
 
 const part: SpecView = {
   name: 'pets.yaml', title: 'GET /pets → 200', first: 10, markFrom: 11, markTo: 11, note: '', reformatted: false,
@@ -62,6 +62,27 @@ describe('Spec panel', () => {
     fireEvent.click(screen.getByRole('button', { name: /owners/ }))
     expect(marked()).toEqual(['40000'])
     expect(screen.queryByRole('list', { name: 'Operations' })).not.toBeInTheDocument()
+  })
+
+  it('shows the fields first, marks the one concerned and reads a reference when opened', async () => {
+    vi.mocked(viewSpecFields).mockResolvedValue([{ name: 'city', type: 'string', required: false }])
+    render(show(() => Promise.resolve({
+      ...part,
+      sections: [
+        { title: 'Parameters', fields: [{ name: 'limit', type: 'query · integer', required: false }] },
+        { title: 'Response 200', open: true, fields: [{ name: 'age', type: 'integer', required: true, marked: true }, { name: 'home', type: 'Address', required: false, ref: '#/components/schemas/Address' }] },
+      ],
+    })))
+    open()
+    expect(await screen.findByRole('tab', { name: 'Structured' })).toHaveAttribute('aria-selected', 'true')
+    expect(document.querySelector('[data-marked]')).toHaveTextContent('ageintegerrequired')
+    // the section the message is not about stays closed
+    expect(screen.queryByText('limit')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Fields of home' }))
+    expect(await screen.findByText('city')).toBeInTheDocument()
+    expect(viewSpecFields).toHaveBeenCalledWith('#/components/schemas/Address')
+    fireEvent.click(screen.getByRole('tab', { name: 'Source' }))
+    expect(marked()).toEqual(['11'])
   })
 
   it('says what is wrong when the spec cannot be shown', async () => {

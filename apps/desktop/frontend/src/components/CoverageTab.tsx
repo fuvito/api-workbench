@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils'
 import type { AccumulatedCoverage } from '@/lib/bridge'
 import { getAccumulatedCoverage, resetAccumulatedCoverage, saveContentToFile, openInSystemViewer, exportCoverageReport } from '@/lib/bridge'
 import { QualityPanel } from './QualityPanel'
+import { ViewInSpecLink } from './SpecButtons'
+import { viewCoverageSpec } from '@/lib/bridge'
 import { inputCls, sectionCaptionCls, sectionCaptionTypeCls, pageTitleCls } from '@/lib/styles'
 import { parseOp, specLabel, operationOutcomes, share } from '@/lib/coverage-report'
 
@@ -62,8 +64,9 @@ function relTime(iso: string): string {
   return `${Math.floor(h / 24)}d ago`
 }
 
-function OpRow({ op, lastResult }: {
+function OpRow({ op, specFile, lastResult }: {
   op: string
+  specFile: string
   lastResult?: { lastPassed: boolean; lastRunAt: string; lastDurationMs?: number; slowestDurationMs?: number; failedIn?: string[] }
 }) {
   const { method, path } = parseOp(op)
@@ -78,7 +81,11 @@ function OpRow({ op, lastResult }: {
       )}>
         {method}
       </span>
-      <span className="font-mono text-[var(--color-foreground)] flex-1 min-w-0 truncate" title={path}>{path}</span>
+      <span className="flex min-w-0 flex-1 items-baseline gap-2">
+        <span className="min-w-0 truncate font-mono text-[var(--color-foreground)]" title={path}>{path}</span>
+        {/* a spec at an address is not fetched again to show one operation */}
+        {!/^https?:\/\//.test(specFile) && <ViewInSpecLink label={`View in spec: ${op}`} load={() => viewCoverageSpec(specFile, { method, path })} className="shrink-0 whitespace-nowrap" />}
+      </span>
       <span className="w-24 shrink-0 text-right">
         {lastResult
           ? lastResult.lastPassed
@@ -116,11 +123,14 @@ function TableHeader() {
 
 function SpecDetailPanel({
   entry: all,
+  specFile,
   environment,
   onEnvironment,
   onReset,
 }: {
   entry: AccumulatedCoverage
+  /** The spec as the scenarios name it */
+  specFile: string
   /** The key of the environment shown, or empty for all of them. */
   environment: string
   onEnvironment: (key: string) => void
@@ -244,7 +254,7 @@ function SpecDetailPanel({
               <span className="text-label text-emerald-400/80 tabular-nums">{covered.length}</span>
             </button>
             {coveredOpen && covered.map(op => (
-              <OpRow key={op} op={op} lastResult={entry.operationResults?.[op]} />
+              <OpRow key={op} op={op} specFile={specFile} lastResult={entry.operationResults?.[op]} />
             ))}
           </section>
         )}
@@ -267,7 +277,7 @@ function SpecDetailPanel({
                 </span>
               )}
             </button>
-            {missedOpen && missed.map(op => <OpRow key={op} op={op} />)}
+            {missedOpen && missed.map(op => <OpRow key={op} op={op} specFile={specFile} />)}
           </section>
         )}
 
@@ -471,7 +481,7 @@ export function CoverageTab({ workspacePath, specFile, refreshTrigger }: Props) 
           </p>
         </div>
       ) : specEntry ? (
-        <SpecDetailPanel entry={specEntry} environment={environment} onEnvironment={key => setChoice({ spec: specFile ?? '', key })} onReset={handleReset} />
+        <SpecDetailPanel entry={specEntry} specFile={specFile} environment={environment} onEnvironment={key => setChoice({ spec: specFile ?? '', key })} onReset={handleReset} />
       ) : loading ? (
         <div className="flex flex-col items-center justify-center flex-1 gap-3">
           <RefreshCw size={20} className="animate-spin text-[var(--color-muted-foreground)]" />

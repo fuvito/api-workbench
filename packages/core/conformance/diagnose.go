@@ -59,6 +59,9 @@ type Finding struct {
 	Why      string
 	Fix      string
 	Detail   string // the validator's own message, unchanged
+	// Pointer is where in a body the finding is, as a JSON pointer, for marking the field in the
+	// spec.
+	Pointer string
 }
 
 // WhereText says where the finding is, in words: `response header "X-Total-Count"`,
@@ -110,10 +113,14 @@ func Diagnose(op OperationResult) []Finding {
 		})
 	}
 	for _, v := range op.RequestViolations {
-		out = append(out, diagnoseRequest(op, v))
+		f := diagnoseRequest(op, v)
+		f.Pointer = openapi.JSONPointer(v.Pointer)
+		out = append(out, f)
 	}
 	for _, v := range op.Violations {
-		out = append(out, diagnoseViolation(op, v))
+		f := diagnoseViolation(op, v)
+		f.Pointer = openapi.JSONPointer(v.Pointer)
+		out = append(out, f)
 	}
 	for i := range out {
 		out[i].CheckID = checkIDFor(out[i])

@@ -9,6 +9,9 @@ import { badgeCls } from '@/lib/styles'
 import { SpecPageFinder } from './SpecPageFinder'
 import { SpecReadSummary, SpecSourceForm, specButton as button, useSpecSource } from './SpecSourceForm'
 import type { SpecRequest } from './SpecSourceForm'
+import { ViewInSpecLink } from './SpecButtons'
+import { viewAgentSpec } from '@/lib/bridge'
+import { parseOp } from '@/lib/coverage-report'
 
 /** A spec another page asks this one to read. A new id asks again. */
 export type AgentReadinessRequest = SpecRequest
@@ -162,6 +165,7 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
                     <li key={k} className="break-words">
                       {i.line > 0 && <span className="mr-1.5 font-mono text-[var(--color-muted-foreground)]">line {i.line}</span>}
                       <span className="font-mono">{i.operation}</span>
+                      {i.operation.includes(' /') && <ViewInSpecLink label={`View in spec: ${i.operation}, ${g.title}`} about={i.evidence} load={() => viewAgentSpec(parseOp(i.operation))} className="ml-2" />}
                       <span className="block text-[var(--color-muted-foreground)]">{i.evidence}</span>
                     </li>
                   ))}

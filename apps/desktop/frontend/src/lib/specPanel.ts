@@ -2,8 +2,9 @@ import { createContext, useContext } from 'react'
 import type { SpecView } from '@/lib/bridge'
 
 export type SpecPanelApi = {
-  /** Shows what `load` returns; `overDialog` keeps the panel above an open dialog */
-  show: (load: () => Promise<SpecView>, options?: { overDialog?: boolean }) => void
+  /** Shows what `load` returns; `overDialog` keeps the panel above an open dialog, `about` repeats
+   *  the message the reader came from */
+  show: (load: () => Promise<SpecView>, options?: { overDialog?: boolean; about?: string }) => void
   close: () => void
 }
 

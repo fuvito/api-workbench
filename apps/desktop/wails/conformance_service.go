@@ -380,6 +380,8 @@ type ConformFindingIO struct {
 	Why      string `json:"why"`
 	Fix      string `json:"fix"`
 	Detail   string `json:"detail,omitempty"`
+	// Pointer is the field in the body, for marking it in the spec.
+	Pointer string `json:"pointer,omitempty"`
 }
 
 // findingsIO converts diagnosed findings for the frontend.
@@ -388,7 +390,7 @@ func findingsIO(fs []conformance.Finding) []ConformFindingIO {
 	for _, f := range fs {
 		out = append(out, ConformFindingIO{
 			Kind: f.Kind, CheckID: f.CheckID, Severity: string(f.Severity), Part: f.Part, Where: f.Where, Spec: f.Spec, Summary: f.Summary, Expected: f.Expected,
-			Got: f.Got, Why: f.Why, Fix: f.Fix, Detail: f.Detail,
+			Got: f.Got, Why: f.Why, Fix: f.Fix, Detail: f.Detail, Pointer: f.Pointer,
 		})
 	}
 	return out

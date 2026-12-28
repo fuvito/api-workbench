@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/fuvito/api-workbench/packages/core/domain"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -16,6 +17,9 @@ import (
 // ---- WorkspaceService ----
 
 type WorkspaceService struct {
+	// runSpecs holds, by scenario path, the spec text the last run of each scenario used, so that the
+	// Spec panel shows what was checked.
+	runSpecs         sync.Map
 	ctx              context.Context
 	wailsReady       bool // true once the real Wails ctx is available
 	workspacePath    string

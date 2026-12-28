@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode/utf8"
 
@@ -33,9 +35,13 @@ type Place struct {
 	Component string
 	// Ref is a reference inside the document, such as "#/components/schemas/Pet".
 	Ref string
+	// Pointer is the field of a body that a finding is about.
+	Pointer []string
 }
 
-func (p Place) whole() bool { return p == Place{} }
+func (p Place) whole() bool {
+	return p.Method == "" && p.Path == "" && p.Status == 0 && p.Part == "" && p.Where == "" && p.Component == "" && p.Ref == ""
+}
 
 // SourceRef is a reference written on one of the lines shown.
 type SourceRef struct {
@@ -68,12 +74,15 @@ type SourceView struct {
 	Refs        []SourceRef
 	// Operations lists the operations of a whole spec.
 	Operations []SourceOperation
+	// Sections are the fields of an operation or a schema, for the structured view.
+	Sections []Section
 }
 
 type source struct {
 	lines       []string
 	root        *yaml.Node
 	reformatted bool
+	problem     error
 }
 
 type found struct {
@@ -93,7 +102,7 @@ func openSource(data []byte) source {
 	text := strings.ReplaceAll(string(data), "\r\n", "\n")
 	s.lines = strings.Split(strings.TrimSuffix(text, "\n"), "\n")
 	var doc yaml.Node
-	if yaml.Unmarshal(data, &doc) == nil && len(doc.Content) > 0 {
+	if s.problem = yaml.Unmarshal(data, &doc); s.problem == nil && len(doc.Content) > 0 {
 		s.root = doc.Content[0]
 	}
 	return s
@@ -220,6 +229,7 @@ func ViewSource(data []byte, place Place) (SourceView, error) {
 	if place.whole() {
 		v := s.view(s.all(), 0)
 		v.Operations = s.operations()
+		s.markUnreadable(&v)
 		return v, nil
 	}
 	if s.root == nil {
@@ -255,11 +265,72 @@ func (s source) viewComponent(where string) (SourceView, error) {
 	}
 	v := s.view(at, maxExcerptLines)
 	v.Title = strings.Join(keys, ".")
+	if len(keys) == 3 && keys[1] == "schemas" {
+		v.Sections = s.schemaSections(keys[2], at)
+	}
 	return v, nil
 }
 
+var reErrorLine = regexp.MustCompile(`\bline (\d+)`)
+
+// markUnreadable points out the line the parser stopped at, when the text cannot be read.
+func (s source) markUnreadable(v *SourceView) {
+	if s.problem == nil {
+		return
+	}
+	if m := reErrorLine.FindStringSubmatch(s.problem.Error()); m != nil {
+		line, _ := strconv.Atoi(m[1])
+		v.MarkFrom = min(max(line, 1), len(s.lines))
+		v.MarkTo = v.MarkFrom
+	}
+	v.Note = joinNotes(v.Note, "The spec cannot be read: "+strings.TrimPrefix(s.problem.Error(), "yaml: "))
+}
+
+// pathItem finds the path item for a path as the spec writes it, or for the path of a request that
+// was sent: values in place of {names}, perhaps behind a server's base path.
+func (s source) pathItem(path string) (found, string, bool) {
+	if at, ok := s.walk("paths", path); ok {
+		return at, path, true
+	}
+	paths, ok := s.walk("paths")
+	if !ok || paths.value.Kind != yaml.MappingNode {
+		return found{}, "", false
+	}
+	sent := pointerParts(path)
+	best, bestScore := "", 0
+	for i := 0; i+1 < len(paths.value.Content); i += 2 {
+		key := paths.value.Content[i].Value
+		parts := pointerParts(key)
+		if len(parts) == 0 || len(parts) > len(sent) {
+			continue
+		}
+		literal, match := 0, true
+		for j, p := range parts {
+			switch got := sent[len(sent)-len(parts)+j]; {
+			case strings.HasPrefix(p, "{") && strings.HasSuffix(p, "}"):
+			case p == got:
+				literal++
+			default:
+				match = false
+			}
+		}
+		// the longer path wins, then the one with more of its segments written out
+		if score := len(parts)*100 + literal + 1; match && score > bestScore {
+			best, bestScore = key, score
+		}
+	}
+	if best == "" {
+		return found{}, "", false
+	}
+	at, ok := s.walk("paths", best)
+	return at, best, ok
+}
+
 func (s source) viewOperation(place Place) (SourceView, error) {
-	item, ok := s.walk("paths", place.Path)
+	item, path, ok := s.pathItem(place.Path)
+	if ok {
+		place.Path = path
+	}
 	if !ok {
 		return SourceView{}, fmt.Errorf("the path %s is not in this spec", place.Path)
 	}
@@ -273,22 +344,30 @@ func (s source) viewOperation(place Place) (SourceView, error) {
 		return SourceView{}, fmt.Errorf("%s %s is not in this spec", strings.ToUpper(place.Method), place.Path)
 	}
 	mark, note, status := s.mark(item, op, place)
+	section, certain := mark, 0
+	if mark.from > 0 && len(place.Pointer) > 0 {
+		if schema, ok := s.bodySchema(mark, place.Part); ok {
+			at := s.fieldAt(schema, place.Pointer)
+			mark, section, certain = at.mark, at.section, at.certain
+			note = joinNotes(note, at.note)
+		}
+	}
 	v := s.view(op, maxExcerptLines)
 	v.Title = strings.ToUpper(place.Method) + " " + place.Path
 	if status != "" {
 		v.Title += " → " + status
 	}
 	v.Note = joinNotes(note, v.Note)
-	if mark.from == 0 {
-		return v, nil
+	if mark.from > 0 {
+		// a mark outside the operation is in a component it refers to: show that instead
+		if mark.from < op.from || mark.from > op.to {
+			title := v.Title
+			v = s.view(section, maxExcerptLines)
+			v.Title, v.Note = title, joinNotes(note, "Shown from the part of the spec that this operation refers to.")
+		}
+		v.MarkFrom, v.MarkTo = mark.from, mark.to
 	}
-	// a mark outside the operation is in a component it refers to: show that instead
-	if mark.from < op.from || mark.from > op.to {
-		title := v.Title
-		v = s.view(mark, maxExcerptLines)
-		v.Title, v.Note = title, joinNotes(note, "Shown from the part of the spec that this operation refers to.")
-	}
-	v.MarkFrom, v.MarkTo = mark.from, mark.to
+	v.Sections = s.operationSections(item, op, status, mark.from, place.Pointer[:certain])
 	return v, nil
 }
 

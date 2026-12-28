@@ -4,6 +4,7 @@ import { viewSpecRef } from '@/lib/bridge'
 import type { SpecView } from '@/lib/bridge'
 import { methodClass, methodLabel } from '@/lib/methodColors'
 import { inputCls } from '@/lib/styles'
+import { SpecStructure } from './SpecStructure'
 import { cn } from '@/lib/utils'
 
 const ROW = 18
@@ -99,7 +100,7 @@ function Operations({ view, onPick }: { view: SpecView; onPick: (line: number) =
       />
       {open && (
         // the press must not take the focus from the box, or the list would close before the click
-        <ul aria-label="Operations" onMouseDown={e => e.preventDefault()} className="absolute left-3 right-3 top-full -mt-1 z-10 max-h-[50vh] overflow-y-auto rounded border border-[var(--color-border)] bg-[var(--color-card)] py-1 shadow-xl">
+        <ul aria-label="Operations" onMouseDown={e => e.preventDefault()} className="absolute left-3 right-3 top-full -mt-1 z-10 max-h-[50vh] overflow-y-auto rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] py-1 shadow-xl">
           {shown.slice(0, 200).map(o => (
             <li key={`${o.method} ${o.path}`}>
               <button type="button" onClick={() => pick(o.line)} className="w-full flex gap-2 px-2 py-0.5 text-left font-mono text-caption hover:bg-[var(--color-muted)]">
@@ -117,13 +118,15 @@ function Operations({ view, onPick }: { view: SpecView; onPick: (line: number) =
 }
 
 /** What the panel shows; `load.id` changes with every request. */
-export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView> }; onClose: () => void }) {
+export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Promise<SpecView>; about?: string }; onClose: () => void }) {
   const [stack, setStack] = useState<SpecView[]>([])
   const [error, setError] = useState('')
   const [mark, setMark] = useState<[number, number]>([0, 0])
   const [goTo, setGoTo] = useState({ line: 0, id: 0 })
   const close = useRef<HTMLButtonElement>(null)
   const view = stack[stack.length - 1]
+  const [tab, setTab] = useState<'structured' | 'source'>('structured')
+  const structured = tab === 'structured' && !!view?.sections?.length
 
   const present = useCallback((v: SpecView) => {
     setMark([v.markFrom, v.markTo])
@@ -134,6 +137,7 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
     let current = true
     setStack([])
     setError('')
+    setTab('structured')
     load.run()
       .then(v => { if (current) { if (v.error) setError(v.error); else { setStack([v]); present(v) } } })
       .catch(e => { if (current) setError(String(e)) })
@@ -151,7 +155,7 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
     // a whole spec holds what is referred to; a part is asked for it
     if (view.operations.length > 0) { jump(ref.target); return }
     viewSpecRef(ref.ref)
-      .then(v => { if (v.error) setError(v.error); else { setStack(s => [...s, v]); present(v) } })
+      .then(v => { if (v.error) setError(v.error); else { setTab('source'); setStack(s => [...s, v]); present(v) } })
       .catch(e => setError(String(e)))
   }
 
@@ -172,11 +176,23 @@ export function SpecPanel({ load, onClose }: { load: { id: number; run: () => Pr
         </div>
         <button ref={close} type="button" onClick={onClose} aria-label="Close the spec" title="Close (Esc)" className="rounded p-1 hover:bg-[var(--color-muted)]"><X size={14} aria-hidden /></button>
       </div>
+      {load.about && <p className="shrink-0 truncate px-3 pb-2 text-caption" title={load.about}>{load.about}</p>}
+      {!!view?.sections?.length && (
+        <div role="tablist" aria-label="View of the spec" className="shrink-0 flex gap-1 px-3 pb-2">
+          {(['structured', 'source'] as const).map(t => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn('rounded px-2 py-0.5 text-xs', tab === t ? 'bg-[var(--color-muted)] font-semibold' : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)]')}>
+              {t === 'structured' ? 'Structured' : 'Source'}
+            </button>
+          ))}
+        </div>
+      )}
       {view?.note && <p data-testid="spec-panel-note" className="shrink-0 px-3 pb-2 text-caption text-amber-400">{view.note}</p>}
       {error && <p role="alert" className="shrink-0 px-3 pb-2 text-xs text-red-400 break-words">{error}</p>}
       {!view && !error && <p className="flex items-center gap-2 px-3 text-xs text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
       {view && view.operations.length > 0 && <Operations key={view.name} view={view} onPick={jump} />}
-      {view && <SourceLines view={view} mark={mark} goTo={goTo} onRef={follow} />}
+      {view && (structured
+        ? <SpecStructure key={`${load.id} ${stack.length}`} sections={view.sections!} />
+        : <SourceLines view={view} mark={mark} goTo={goTo} onRef={follow} />)}
     </div>
   )
 }

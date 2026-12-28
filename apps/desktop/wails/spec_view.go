@@ -21,6 +21,8 @@ type SpecPlaceIO struct {
 	Where string `json:"where"`
 	// Component is a place such as components.schemas.Pet, as the Spec Report writes it.
 	Component string `json:"component"`
+	// Pointer is the field of a body a finding is about, as a JSON pointer.
+	Pointer string `json:"pointer"`
 }
 
 type SpecRefIO struct {
@@ -35,6 +37,34 @@ type SpecOperationIO struct {
 	Line   int    `json:"line"`
 }
 
+// SpecFieldIO is one row of the structured view.
+type SpecFieldIO struct {
+	Name     string        `json:"name"`
+	Type     string        `json:"type"`
+	Required bool          `json:"required"`
+	Ref      string        `json:"ref,omitempty"`
+	Marked   bool          `json:"marked,omitempty"`
+	Children []SpecFieldIO `json:"children,omitempty"`
+}
+
+type SpecSectionIO struct {
+	Title  string        `json:"title"`
+	Marked bool          `json:"marked,omitempty"`
+	Open   bool          `json:"open,omitempty"`
+	Fields []SpecFieldIO `json:"fields"`
+}
+
+func specFieldsIO(fields []openapi.Field) []SpecFieldIO {
+	out := make([]SpecFieldIO, len(fields))
+	for i, f := range fields {
+		out[i] = SpecFieldIO{Name: f.Name, Type: f.Type, Required: f.Required, Ref: f.Ref, Marked: f.Marked}
+		if len(f.Children) > 0 {
+			out[i].Children = specFieldsIO(f.Children)
+		}
+	}
+	return out
+}
+
 // SpecViewIO is what the Spec panel draws.
 type SpecViewIO struct {
 	Name        string            `json:"name"`
@@ -47,6 +77,7 @@ type SpecViewIO struct {
 	Reformatted bool              `json:"reformatted"`
 	Refs        []SpecRefIO       `json:"refs"`
 	Operations  []SpecOperationIO `json:"operations"`
+	Sections    []SpecSectionIO   `json:"sections"`
 	Error       string            `json:"error,omitempty"`
 }
 
@@ -66,7 +97,10 @@ func specViewIO(name string, data []byte, place openapi.Place, note string) Spec
 	out := SpecViewIO{
 		Name: name, Title: v.Title, Lines: v.Lines, First: v.First, MarkFrom: v.MarkFrom, MarkTo: v.MarkTo,
 		Note: strings.TrimSpace(note + " " + v.Note), Reformatted: v.Reformatted,
-		Refs: []SpecRefIO{}, Operations: []SpecOperationIO{},
+		Refs: []SpecRefIO{}, Operations: []SpecOperationIO{}, Sections: []SpecSectionIO{},
+	}
+	for _, sec := range v.Sections {
+		out.Sections = append(out.Sections, SpecSectionIO{Title: sec.Title, Marked: sec.Marked, Open: sec.Open, Fields: specFieldsIO(sec.Fields)})
 	}
 	for _, r := range v.Refs {
 		out.Refs = append(out.Refs, SpecRefIO(r))
@@ -78,7 +112,7 @@ func specViewIO(name string, data []byte, place openapi.Place, note string) Spec
 }
 
 func (p SpecPlaceIO) place() openapi.Place {
-	return openapi.Place{Method: p.Method, Path: p.Path, Status: p.Status, Part: p.Part, Where: p.Where, Component: p.Component}
+	return openapi.Place{Method: p.Method, Path: p.Path, Status: p.Status, Part: p.Part, Where: p.Where, Component: p.Component, Pointer: openapi.PointerSteps(p.Pointer)}
 }
 
 // show makes the view and remembers its text, so a reference in it can be followed.
@@ -120,12 +154,58 @@ func (s *ConformanceService) ViewReportSpec(place SpecPlaceIO) SpecViewIO {
 	return s.show(specText{name: shown.name, data: shown.data}, place.place(), "")
 }
 
+// ViewAgentSpec shows the operation a finding of the Agent Readiness report shown is about.
+func (s *ConformanceService) ViewAgentSpec(place SpecPlaceIO) SpecViewIO {
+	s.mu.Lock()
+	shown := s.shownAgent
+	s.mu.Unlock()
+	if shown.data == nil {
+		return SpecViewIO{Error: "check readiness again: the spec the report was made from is no longer held"}
+	}
+	return s.show(specText{name: shown.name, data: shown.data}, place.place(), "")
+}
+
+// ViewResultSpec shows the part of the spec a failed check of a scenario run is about, from the
+// text that run used. A spec at an address is not fetched again for this.
+func (s *ConformanceService) ViewResultSpec(scenarioPath, specFile string, place SpecPlaceIO) SpecViewIO {
+	if held, ok := s.ws.runSpecs.Load(scenarioPath); ok {
+		if text := held.(specText); text.path == specFile {
+			return s.show(text, place.place(), "")
+		}
+	}
+	if isAddress(specFile) {
+		return SpecViewIO{Error: "run the scenario again to see the spec it was checked against"}
+	}
+	return s.viewSpecFile(scenarioPath, specFile, place.place(), changedSinceRun)
+}
+
+// ViewCoverageSpec shows an operation of the spec file that coverage is counted against.
+func (s *ConformanceService) ViewCoverageSpec(specFile string, place SpecPlaceIO) SpecViewIO {
+	if isAddress(specFile) {
+		return SpecViewIO{Error: "a spec at an address is not fetched again to show one operation"}
+	}
+	return s.viewSpecFile("", specFile, place.place(), "")
+}
+
+func isAddress(spec string) bool {
+	return strings.HasPrefix(spec, "http://") || strings.HasPrefix(spec, "https://")
+}
+
 // ViewSpecRef follows a reference in the spec shown last.
 func (s *ConformanceService) ViewSpecRef(ref string) SpecViewIO {
 	s.mu.Lock()
 	text := s.viewed
 	s.mu.Unlock()
 	return specViewIO(text.name, text.data, openapi.Place{Ref: ref}, "")
+}
+
+// ViewSpecFields gives the fields of a referenced part of the spec shown last, for a reference
+// opened in the structured view.
+func (s *ConformanceService) ViewSpecFields(ref string) []SpecFieldIO {
+	s.mu.Lock()
+	text := s.viewed
+	s.mu.Unlock()
+	return specFieldsIO(openapi.ViewFields(text.data, ref))
 }
 
 // ViewSpec shows a whole spec, read under the rules of the Spec Report.
@@ -140,6 +220,11 @@ func (s *ConformanceService) ViewSpec(source SpecSourceIO) SpecViewIO {
 // ViewScenarioSpec shows the spec named in a scenario's spec field, saved or not, read as a run of
 // that scenario reads it.
 func (s *ConformanceService) ViewScenarioSpec(scenarioPath, specFile string) SpecViewIO {
+	return s.viewSpecFile(scenarioPath, specFile, openapi.Place{}, "")
+}
+
+// viewSpecFile reads a spec as a scenario names it: an address, or a file beside the scenario.
+func (s *ConformanceService) viewSpecFile(scenarioPath, specFile string, place openapi.Place, note string) SpecViewIO {
 	dir := ""
 	if scenarioPath != "" {
 		if err := s.insideWorkspace("scenario", scenarioPath); err != nil {
@@ -153,7 +238,7 @@ func (s *ConformanceService) ViewScenarioSpec(scenarioPath, specFile string) Spe
 	if err != nil {
 		return SpecViewIO{Error: redact.Credentials(fmt.Sprintf("reading specFile %q: %v", specFile, err))}
 	}
-	return s.show(specText{name: redact.Credentials(specFile), data: data}, openapi.Place{}, "")
+	return s.show(specText{name: redact.Credentials(specFile), data: data}, place, note)
 }
 
 // ViewSpec shows the whole spec a workspace is about to be made from, read as Read spec reads it.

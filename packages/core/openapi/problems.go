@@ -28,8 +28,22 @@ var (
 const rootReason = "jsonschema validation failed"
 
 // problems splits a schema error into the messages of its independent problems, sorted.
-func problems(err error) []string {
-	var out []string
+// problem is one thing wrong with a value: the message, and where in the value it is.
+type problem struct {
+	message string
+	pointer []string
+}
+
+func pointerOf(err error) []string {
+	var se *openapi3.SchemaError
+	if errors.As(err, &se) {
+		return se.JSONPointer()
+	}
+	return nil
+}
+
+func problems(err error) []problem {
+	var out []problem
 	var walk func(error)
 	walk = func(err error) {
 		if list, ok := err.(openapi3.MultiError); ok {
@@ -48,10 +62,10 @@ func problems(err error) []string {
 				return
 			}
 		}
-		out = append(out, ordered(err))
+		out = append(out, problem{ordered(err), pointerOf(err)})
 	}
 	walk(err)
-	sort.Strings(out)
+	sort.SliceStable(out, func(i, j int) bool { return out[i].message < out[j].message })
 	return out
 }
 

@@ -180,6 +180,8 @@ export interface ConformFinding {
   // network) and what in it (a field path, a header name, the status code)
   part?: string
   where?: string
+  // the field of the body, as a JSON pointer
+  pointer?: string
   // where the expectation comes from in the spec, for example "GET /a → response 200 → headers → X-Total-Count"
   spec?: string
   summary: string

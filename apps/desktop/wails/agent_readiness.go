@@ -58,18 +58,20 @@ type shownAgent struct {
 	source SpecSourceIO
 	name   string
 	report *agentready.Report
+	// data is the text the report was made from, for the Spec panel
+	data []byte
 }
 
-func (s *ConformanceService) analyzeAgent(source SpecSourceIO) (string, *agentready.Report, error) {
+func (s *ConformanceService) analyzeAgent(source SpecSourceIO) (string, []byte, *agentready.Report, error) {
 	name, data, format, err := s.readSource(source)
 	if err != nil {
-		return "", nil, err
+		return "", nil, nil, err
 	}
 	spec, err := openapi.ParseBytes(data, format)
 	if err != nil {
-		return "", nil, fmt.Errorf("the spec does not load, so its readiness cannot be read (the Spec Report says why): %w", err)
+		return "", nil, nil, fmt.Errorf("the spec does not load, so its readiness cannot be read (the Spec Report says why): %w", err)
 	}
-	return name, agentready.Analyze(spec, data), nil
+	return name, data, agentready.Analyze(spec, data), nil
 }
 
 var agentSafetyOrder = []agentready.SafetyClass{agentready.ReadOnly, agentready.ChangesData, agentready.Destructive, agentready.CannotTell}
@@ -81,9 +83,9 @@ var agentSafetyWords = map[agentready.SafetyClass]string{
 // AgentReadiness reads a spec and says how ready its operations are to be offered to AI agents as
 // tools: the same report as clrsig agent-readiness. Nothing is sent to the API the spec describes.
 func (s *ConformanceService) AgentReadiness(source SpecSourceIO) AgentReadinessIO {
-	name, report, err := s.analyzeAgent(source)
+	name, data, report, err := s.analyzeAgent(source)
 	s.mu.Lock()
-	s.shownAgent = shownAgent{source: source, name: name, report: report}
+	s.shownAgent = shownAgent{source: source, name: name, report: report, data: data}
 	s.mu.Unlock()
 	empty := AgentReadinessIO{Safety: []AgentSafetyIO{}, Confirm: []string{}, Groups: []AgentGroupIO{}}
 	if err != nil {
@@ -145,7 +147,7 @@ func (s *ConformanceService) ExportAgentReadiness(source SpecSourceIO, format st
 	s.mu.Unlock()
 	name, report, err := shown.name, shown.report, error(nil)
 	if shown.source != source || report == nil {
-		name, report, err = s.analyzeAgent(source)
+		name, _, report, err = s.analyzeAgent(source)
 	}
 	if err != nil {
 		return RunReportIO{Error: redact.Credentials(err.Error())}

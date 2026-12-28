@@ -80,7 +80,8 @@ function ProblemCard({ op, specPath }: { op: ConformOperation; specPath: string 
           {f.part !== 'network' && (
             <ViewInSpecLink
               label={`View in spec: ${f.summary}`}
-              load={() => viewRunSpec(specPath, { method: op.method, path: specStyle(shownPath(op)), status: op.statusCode, part: f.part, where: f.where })}
+              about={f.summary}
+              load={() => viewRunSpec(specPath, { method: op.method, path: specStyle(shownPath(op)), status: op.statusCode, part: f.part, where: f.where, pointer: f.pointer })}
             />
           )}
         </div>
