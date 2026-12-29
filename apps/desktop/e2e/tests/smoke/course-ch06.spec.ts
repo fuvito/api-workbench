@@ -12,7 +12,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 const BASE = 'http://127.0.0.1:34215'
-const OUT = 'C:/dev/clrsig-project-notes/course-walkthrough/assets/screenshots'
+const OUT = 'C:/dev/clrsig-project-notes/course-clearsignal/assets/screenshots'
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(300_000)

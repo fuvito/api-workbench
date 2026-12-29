@@ -3,7 +3,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 
 export const BASE = 'http://127.0.0.1:34215'
-export const OUT = 'C:/dev/clrsig-project-notes/course-walkthrough/assets/screenshots'
+export const OUT = 'C:/dev/clrsig-project-notes/course-clearsignal/assets/screenshots'
 
 export async function shot(page: Page, name: string) {
   fs.mkdirSync(OUT, { recursive: true })
