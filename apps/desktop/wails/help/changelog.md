@@ -3,6 +3,28 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.33.0 — 2026-12-28
+
+- Changed, please check CI: Conformance and `clrsig conform` use the spec's own value for a path parameter such as `{id}` when nothing else gives one, for GET and HEAD only, so more operations are checked. A 404 or 410 to it is **not checked**, which fails the run as a missing value always has: give a real value
+- Changed, please check CI: `clrsig conform --base-url` without `http://` or `https://` is refused before anything is sent
+- Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
+- Fixed, in the app: a scenario had two environment boxes, and **the one beside Run was not used by the run**. There is now one, beside **Run**; it is the environment of the whole workspace, not of one scenario tab
+- Changed, in the app: every page with a result starts with its verdict, then the failures, then the rest. **Run Results** says under each failed scenario which step failed first and why. After a run a step shows its **Result**. **YAML**, **CLI** and **Coverage** of a scenario are in the **…** menu after **Run**
+- Changed, in the app: the left bar names **Contract Validation**, **Spec Conformance** and **Spec Review** over their pages. **Spec Report** and **Agent Readiness** are on the bar. **Tools** is now **More**, and any page but Workspace can be moved into it in Settings (Left bar)
+- Changed, in the app: **New Workspace** asks for a name, a location and an optional description, and makes the folder. It no longer adopts a folder that has files in it; use **Open Workspace** for that. **Start from a spec** asks for the same three. A new workspace opens with its environment chosen
+- New: a workspace can have a description, shown on the Workspace page and in the recent list. It is `description:` in `clrsig.yaml`. **`clrsig` 0.32.0 and earlier refuse a project file that has it**
+- Changed, in the app: the Workspace page shows only the environment values that are not set, and one card for the main spec and the other specs
+- New: **Start from a spec** asks for the values the spec does not give, after **Preview**, so more operations get a smoke step. A credential is read from an environment variable and never typed. `clrsig init --smoke` takes the same values with `--var`
+- New, in the app: **How to fix** on each Spec Report and Agent Readiness finding says what was found, why it matters and what to do, and **Copy for the provider** gives a short message for whoever owns the API
+- Changed, in the app: the spec panel opens as **Source**, with colours, folding and an **Outline** of paths and methods
+- New, in the app: with a main spec, the **Body** tab of a request shows the fields the operation takes and what in the body does not fit
+- Changed: an imported or generated request whose body would be empty (no field is required or has a value in the spec) now lists every field as `{{name}}`. **It is not sent until you fill them in or delete the lines**; requests already saved are not changed
+- Changed, in the app: Conformance counts operations as **Checked** and **Not checked**; Covered and Not covered are for Coverage only. A low coverage is no longer red
+- Fixed: a failed assertion in the app names the field or header it is about, and a spec address that does not answer is reported in plain words first
+- Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end; names in the scenario and request lists use the whole width; tabs show POST, PATCH and HEAD whole; links in the User Guide find their section; the third-party links in **About > Legal** open
+- Changed: a response within a millisecond is recorded in Coverage as 1 ms, not as no time; percentages of one total add up to 100
+- New: `clrsig version`, the same as `--version`
+
 ## 0.32.0 — 2026-12-27
 
 - New, in the app: the spec can be read where it is used. **View in spec** beside a failure or finding opens that part of the spec in a panel on the right, as a tree of fields or as text with the field marked. **View spec** beside a chosen spec opens the whole file, and **Ctrl+F** searches it

@@ -3003,3 +3003,7 @@ Agreed with the owner after a look at the interface. `Verdict` is the shared hea
 ## 2026-12-28: the spec's example for a path parameter in Conformance (B-247)
 
 `GeneratedRequest.PathValues` holds the spec's values for GET and HEAD; the request keeps its `{{name}}`, so `withPathValues` can let a defined value win. 404 and 410 give `OperationResult.ExampleNotFound` with `Blocked` set (CS-RUN-057): it fails the run like a missing value, is not covered, and a baseline treats it as not checked. JSON: `counts.notChecked`, and `fromSpec` in `--list`, both only when present. Behaviour change: an operation that was not sent can now pass or show a real violation. Risk: a server that answers 400 or 403 to the example, where the spec does not declare it, is a failure. Not done: negative probes, methods other than GET and HEAD. Guarded by path_example_test, ConformanceTab.test and conformance.spec.
+
+## 2026-12-28: Version 0.33.0 prepared
+
+The owner asked for the release. Version, release notes (shortened from the draft of the same day, which stays as it was) and Action references moved to 0.33.0. Tagged when CI, the macOS tests and the vulnerability scan pass on the release commit. After it: the sandbox expectations (CS-RUN-057 can replace CS-RUN-001 for a read whose path has an example) and the course notes; the website waits for the owner.

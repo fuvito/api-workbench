@@ -68,7 +68,7 @@ variables:
     secret: true
 ```
 
-For GET and HEAD, a path parameter with no value takes the spec's own (its example, default or first enum value; from the next release). If the server answers 404 or 410 to it, the operation is **not checked** and the run fails, as with a missing value: give an id the server has. Other methods never use the spec's value.
+For GET and HEAD, a path parameter with no value takes the spec's own (its example, default or first enum value; from 0.33.0). If the server answers 404 or 410 to it, the operation is **not checked** and the run fails, as with a missing value: give an id the server has. Other methods never use the spec's value.
 
 An operation with a value **nothing provides** is **not sent**, because the request would not test it. An **empty** value counts as missing in the path and in credentials; elsewhere (query, header, cookie and body values, and a basic password) it is sent empty ([CS-GAP-013](../../../apps/desktop/wails/help/what-we-check.md)). In scripts, a flag wins over the project file, and `--var` wins over the environment file.
 
