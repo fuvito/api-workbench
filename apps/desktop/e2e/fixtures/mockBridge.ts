@@ -352,6 +352,7 @@ export function setupMockBridge() {
             needsId
               ? ({
                   operationId: 'getItem', method: 'GET', path: '/items/{{id}}', status: 'blocked', statusCode: 0, durationMs: 0, violations: [],
+                  notFound: bridge['conformExampleNotFound'] === true,
                   findings: [{ kind: 'missing-value', where: 'id', summary: 'No value for {{id}}', got: 'not sent', why: 'The request needs {{id}} but nothing provides it. It was not sent, so nothing was compared with the spec.', fix: 'Add id to the environment, or give it as an override (id=…).', detail: 'not sent: no value for {{id}}' }],
                 })
               : op('getItem', 'GET', '/items/{{id}}', 'failed', 200, ['Error at "/price": value must be a number']),
@@ -367,7 +368,7 @@ export function setupMockBridge() {
           return Promise.resolve({
             ...empty, specTitle: 'Shop', writes: input.allowWrites, durationMs: 21, operations, total: 5, covered,
             notCovered: 5 - covered, passing: operations.filter(o => o.status === 'passed').length, failing: needsId ? 0 : 1, probes,
-            missingValues: needsId ? ['id'] : [], blockedOperations: blockedCount,
+            missingValues: needsId && !bridge['conformExampleNotFound'] ? ['id'] : [], blockedOperations: bridge['conformExampleNotFound'] ? 0 : blockedCount,
             // as the Go side sends them: the sidebar's pass or fail mark reads these
             failed: operations.some(o => o.status === 'failed' || o.status === 'blocked'), outcome: operations.some(o => o.status === 'failed' || o.status === 'blocked') ? 'failed' : 'passed',
           })

@@ -119,6 +119,20 @@ test.describe('Conformance page', () => {
     await expect(page.getByRole('region', { name: 'Negative probes' })).toContainText('1 accepted by the server')
   })
 
+  test('an operation whose example id the server does not have is not checked, not failed', async ({ page }) => {
+    await page.addInitScript(() => { Object.assign((window as unknown as { __bridge: Record<string, unknown> }).__bridge, { conformNeedsId: true, conformExampleNotFound: true }) })
+    await gotoApp(page)
+    await page.getByRole('button', { name: 'Conformance' }).click()
+    await page.locator('#conf-spec').selectOption('/workspace/specs/shop.yaml')
+    await page.getByRole('button', { name: 'Run conformance check' }).click()
+    await expect(page.getByTestId('conform-headline')).toHaveText('1 of 5 operations could not be checked')
+    const line = page.getByRole('region', { name: 'Problems' }).getByRole('button', { name: /^GET \/items/ })
+    await expect(line).toContainText('Not checked')
+    await line.click()
+    await expect(page.getByRole('article', { name: 'GET /items/{{id}} fails' })).toContainText('NOT CHECKED')
+    await expect(page.getByRole('region', { name: 'Missing values' })).toHaveCount(0)
+  })
+
   test('an operation with no value for a placeholder is not sent, and the user is told what to set', async ({ page }) => {
     await page.addInitScript(() => { (window as unknown as { __bridge: Record<string, unknown> }).__bridge['conformNeedsId'] = true })
     await gotoApp(page)

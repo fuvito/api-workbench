@@ -9,7 +9,8 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/conformance"
 )
 
-// The needs listing holds names only, never values, so there is nothing in it to redact.
+// The needs listing holds names, and values only from the spec, never from the environment, so there is
+// nothing in it to redact.
 
 // NeedsText lists, for clrsig conform --list, every operation with the values its request takes.
 func NeedsText(l *conformance.NeedsList) string {
@@ -31,6 +32,11 @@ func NeedsText(l *conformance.NeedsList) string {
 			note = "  (" + op.Blocked + ")"
 		default:
 			ready++
+		}
+		for _, name := range op.Needs {
+			if value, ok := op.FromSpec[name]; ok {
+				note += "  (" + name + " = " + value + ", from the spec)"
+			}
 		}
 		needs := "nothing"
 		if len(op.Needs) > 0 {
@@ -81,6 +87,8 @@ type JSONNeedsOp struct {
 	Needs       []string `json:"needs"`
 	Missing     []string `json:"missing"`
 	Blocked     string   `json:"blocked,omitempty"`
+	// FromSpec holds the spec's own values, used where nothing else gives one.
+	FromSpec map[string]string `json:"fromSpec,omitempty"`
 }
 
 // JSONNeededValue is one value the operations of the run use.
@@ -113,7 +121,7 @@ func NeedsJSON(l *conformance.NeedsList) ([]byte, error) {
 	for _, op := range l.Operations {
 		out.Operations = append(out.Operations, JSONNeedsOp{
 			OperationID: op.OperationID, Method: op.Method, Path: op.Path, SpecPath: op.SpecPath, Skipped: op.Skipped,
-			Needs: list(op.Needs), Missing: list(op.Missing), Blocked: op.Blocked,
+			Needs: list(op.Needs), Missing: list(op.Missing), Blocked: op.Blocked, FromSpec: op.FromSpec,
 		})
 	}
 	needs, missing := l.Names()

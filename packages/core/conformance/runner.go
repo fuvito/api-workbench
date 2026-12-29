@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -43,6 +44,9 @@ type OperationResult struct {
 	// a check that could not run never looks like one that passed.
 	Blocked string
 	Missing []string
+	// ExampleNotFound is set, with Blocked and Missing, when the request was sent with the spec's own
+	// value in the path and the server answered 404 or 410. That says nothing about the operation.
+	ExampleNotFound bool
 }
 
 // Passed reports whether the operation executed and conformed to the spec. Findings whose check
@@ -103,7 +107,7 @@ func (r *ConformResult) WarningCount() int {
 func (r *ConformResult) BlockedSummary() (operations int, missing []string) {
 	seen := map[string]bool{}
 	for _, op := range r.Operations {
-		if op.Blocked == "" {
+		if op.Blocked == "" || op.ExampleNotFound {
 			continue
 		}
 		operations++
@@ -115,6 +119,17 @@ func (r *ConformResult) BlockedSummary() (operations int, missing []string) {
 		}
 	}
 	return operations, missing
+}
+
+// ExamplesNotFound counts the operations not checked because the server does not have the spec's value.
+func (r *ConformResult) ExamplesNotFound() int {
+	n := 0
+	for _, op := range r.Operations {
+		if op.ExampleNotFound {
+			n++
+		}
+	}
+	return n
 }
 
 // MissingValuesAdvice is the one-line hint shown under a report that has blocked operations.
@@ -310,6 +325,7 @@ func (r *Runner) Run(ctx context.Context, spec *openapi.Spec, baseURL string, en
 			continue
 		}
 
+		gr, fromSpec := withPathValues(resolver, gr)
 		resolved, missing, blocked := prepare(resolver, gr)
 		if blocked != "" {
 			or.Missing = missing
@@ -339,6 +355,18 @@ func (r *Runner) Run(ctx context.Context, spec *openapi.Spec, baseURL string, en
 		resp, execErr := r.exec.Execute(ctx, resolved)
 		if execErr != nil {
 			or.Error = execErr.Error()
+			result.Operations = append(result.Operations, or)
+			handled()
+			if opts.FailFast {
+				break
+			}
+			continue
+		}
+
+		if len(fromSpec) > 0 && (resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone) {
+			or.ExampleNotFound = true
+			or.Missing = fromSpec
+			or.Blocked = exampleNotFoundReason(gr, fromSpec, resp.StatusCode)
 			result.Operations = append(result.Operations, or)
 			handled()
 			if opts.FailFast {

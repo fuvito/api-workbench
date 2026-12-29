@@ -106,6 +106,10 @@ type GeneratedRequest struct {
 	Summary     string
 	Tags        []string
 	Path        string // raw path from the spec, e.g. "/user/{username}"
+	// PathValues are the spec's own values for path parameters, by name, written as they go into the
+	// address. Only for GET and HEAD: with another method an example could name a real record. The
+	// request keeps its {{name}}, because a value from the environment comes first.
+	PathValues map[string]string
 }
 
 // FirstServerURL returns the spec's first server URL without a trailing slash, or "" when the
@@ -198,13 +202,15 @@ func generateRequests(s *Spec, baseURL string, allFields bool) ([]GeneratedReque
 				continue
 			}
 
-			req := buildRequest(s.doc, base, method, path, withPathParameters(item, op), allFields)
+			full := withPathParameters(item, op)
+			req := buildRequest(s.doc, base, method, path, full, allFields)
 			gr := GeneratedRequest{
 				Request:     req,
 				OperationID: op.OperationID,
 				Summary:     op.Summary,
 				Tags:        op.Tags,
 				Path:        path,
+				PathValues:  pathValues(method, full),
 			}
 			results = append(results, gr)
 		}

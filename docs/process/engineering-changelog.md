@@ -2953,6 +2953,7 @@ For `apps/desktop/wails/help/changelog.md` when the version is set; its first en
 - New: `clrsig version`, the same as `--version`
 - Fixed, in the app: names in the scenario and request lists use the whole width; tabs show methods as POST, PATCH and HEAD; links in the User Guide find their section
 - Changed: a response within a millisecond is recorded in Coverage as 1 ms, not as no time; percentages of one total add up to 100
+- Changed, please check CI: Conformance and `clrsig conform` use the spec's own value for a path parameter such as `{id}` when nothing else gives one, for GET and HEAD only, so more operations are checked. A 404 or 410 to it is **not checked**: give a real value
 - Changed, please check CI: `clrsig conform --base-url` without `http://` or `https://` is refused before anything is sent
 - Fixed, please check CI: `clrsig impact` now exits 2, not 0, when a scenario path, a scenario file or a referenced request cannot be read
 - Fixed, in the app: a long Agent Readiness or Spec Report result can be scrolled to its end, and **View in spec** there shows the spec's lines
@@ -2998,3 +2999,7 @@ After the check, same day: a scenario step not sent for want of a value no longe
 ## 2026-12-28: one layout for results
 
 Agreed with the owner after a look at the interface. `Verdict` is the shared headline of Run Results, Conformance, Coverage, Spec Report and Agent Readiness; failures follow it, and what passed is folded when something failed. Conformance keeps its page title after a run and drops the project-file note, whose settings the summary line shows. A low coverage share is no longer red or amber. `StepDetailPane` opens Result when a run ends, also when it was started from Setup, where a failed step used to open on its definition. Scenario header: YAML, CLI and coverage moved to a menu, statistics open from the verdict. `MainSpecSection` gets the main spec from the Workspace page, so a spec that is both main and named by scenarios is listed once. No change to files, reports or `clrsig`. Guarded by the tests of these components, scenarios.spec and workspace.spec.
+
+## 2026-12-28: the spec's example for a path parameter in Conformance (B-247)
+
+`GeneratedRequest.PathValues` holds the spec's values for GET and HEAD; the request keeps its `{{name}}`, so `withPathValues` can let a defined value win. 404 and 410 give `OperationResult.ExampleNotFound` with `Blocked` set (CS-RUN-057): it fails the run like a missing value, is not covered, and a baseline treats it as not checked. JSON: `counts.notChecked`, and `fromSpec` in `--list`, both only when present. Behaviour change: an operation that was not sent can now pass or show a real violation. Risk: a server that answers 400 or 403 to the example, where the spec does not declare it, is a failure. Not done: negative probes, methods other than GET and HEAD. Guarded by path_example_test, ConformanceTab.test and conformance.spec.

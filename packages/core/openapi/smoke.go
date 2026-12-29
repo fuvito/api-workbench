@@ -95,6 +95,34 @@ func smokeRequest(doc *openapi3.T, so *SmokeOperation, op *openapi3.Operation) s
 	return ""
 }
 
+// pathValues are the spec's values for the path parameters of a GET or HEAD. One that breaks its own
+// schema, reads as a variable or cannot go into a path is left out: the operation then asks for a value.
+func pathValues(method string, op *openapi3.Operation) map[string]string {
+	if method != http.MethodGet && method != http.MethodHead {
+		return nil
+	}
+	var out map[string]string
+	for _, ref := range op.Parameters {
+		if ref == nil || ref.Value == nil || ref.Value.In != openapi3.ParameterInPath {
+			continue
+		}
+		p := ref.Value
+		v := parameterExample(p)
+		if v == nil || p.Schema != nil && p.Schema.Value != nil && p.Schema.Value.VisitJSON(v) != nil {
+			continue
+		}
+		text, ok := pathText(p, v)
+		if !ok || strings.Contains(text, "{{") || strings.Contains(text, "%7B%7B") {
+			continue
+		}
+		if out == nil {
+			out = map[string]string{}
+		}
+		out[p.Name] = text
+	}
+	return out
+}
+
 // pathText writes a path parameter's value in its style (simple, label or matrix), already escaped.
 // It refuses a value that would change the path, and one holding a character the style uses to separate
 // values, because the server would read it as two.

@@ -306,7 +306,7 @@ Unlike the rest of this file, **this table is in priority order** (proposed 2026
 | ☐ | B-244 | **Later · 4. Watch a tester use it.** One or two people who have not seen the app: open a workspace, run a check, fix a finding. Note where they stop to think. | S | An owner-chosen person | Nobody outside the project uses the app yet, so the points above are guesses. |
 | ☐ | B-245 | **Later · 5. Before-and-after spec examples in How to fix,** written by hand for each check. | M | Decision | 2026-12-28. Worth it only if B-244 shows the text is not enough. |
 | ☐ | B-246 | **Later · 6. Smarter Start from a spec:** ask for missing values, try calls before keeping them, fill a detail call from a list. A working endpoint must never fail. Step 1 (asking for values) is built; steps 2 and 3 are not agreed. | M to L | [Proposal](../enhancements/2026-12-28-smarter-start-from-spec.md) | Owner, 2026-12-28. |
-| ☐ | B-247 | **Conformance uses the spec's example for a path parameter,** for GET and HEAD. An example the server does not know is "not checked", never a failure. | S-M | Decision | [Proposal](../enhancements/2026-12-28-path-examples-in-conformance.md). Found 2026-12-28 while making the README sample. |
+| ☑ | B-247 | **Conformance uses the spec's example for a path parameter,** for GET and HEAD. An example the server does not know is "not checked", never a failure. | S-M | Decision | [Proposal](../enhancements/2026-12-28-path-examples-in-conformance.md). Found 2026-12-28 while making the README sample. Completed 2026-12-28. |
 
 B-239 (third-party links in the About dialog) is also due in 0.33.0, after B-242.
 

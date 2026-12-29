@@ -450,6 +450,16 @@ describe('operations that could not be sent', () => {
     bridge.inspectConformSpec.mockResolvedValue(info)
   })
 
+  it('says not checked for an example id the server does not have', async () => {
+    const op = { ...blockedOp('a', 'GET', '/a/{{id}}', ['id']), notFound: true }
+    bridge.runConformance.mockResolvedValue({ ...blockedOutput, blockedOperations: 0, missingValues: [], operations: [op] })
+    await chooseSpec()
+    fireEvent.click(screen.getByRole('button', { name: /Run conformance check/ }))
+    expect(await screen.findByRole('region', { name: 'Problems' })).toHaveTextContent('Not checked')
+    openProblem('GET /a/{{id}}')
+    expect(screen.getByRole('article', { name: 'GET /a/{{id}} fails' })).toHaveTextContent('NOT CHECKED')
+  })
+
   it('shows them as not sent, never as passing, and says what to set once', async () => {
     bridge.runConformance.mockResolvedValue(blockedOutput)
     await chooseSpec()

@@ -39,6 +39,7 @@ const KIND_LABEL: Record<string, string> = {
   'wrong-type': 'wrong type',
   'missing-field': 'missing field',
   'missing-value': 'missing value',
+  'example-not-found': 'example not found',
   'undeclared-status': 'undeclared status',
   'wrong-content-type': 'wrong content type',
   'missing-header': 'missing header',
@@ -75,7 +76,7 @@ function ProblemCard({ op, specPath }: { op: ConformOperation; specPath: string 
     <article aria-label={`${op.method} ${shownPath(op)} fails`} className="rounded bg-red-500/10 p-4 flex flex-col gap-3">
       <header className="flex flex-wrap items-baseline gap-x-2 text-xs">
         <span className={badgeCls('bad')}>
-          {op.status === 'error' ? 'NO ANSWER' : op.status === 'blocked' ? 'NOT SENT' : 'FAILED'}
+          {op.status === 'error' ? 'NO ANSWER' : op.status === 'blocked' ? (op.notFound ? 'NOT CHECKED' : 'NOT SENT') : 'FAILED'}
         </span>
         <span className="font-mono font-semibold">{op.method}</span>
         <span className="font-mono">{shownPath(op)}</span>
@@ -828,7 +829,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                                 onClick={() => setSelectedKey(k => (k === key ? null : key))}
                                 className={cn('w-full flex items-baseline gap-2 rounded px-3 py-2 text-left text-xs hover:bg-[var(--color-muted)]', selectedKey === key ? 'bg-[var(--color-muted)]' : 'bg-red-500/10')}
                               >
-                                <span className={cn(sectionCaptionTypeCls, 'w-20 shrink-0 text-red-400')}>{op.status === 'error' ? 'No answer' : op.status === 'blocked' ? 'Not sent' : 'Failed'}</span>
+                                <span className={cn(sectionCaptionTypeCls, 'w-20 shrink-0 text-red-400')}>{op.status === 'error' ? 'No answer' : op.status === 'blocked' ? (op.notFound ? 'Not checked' : 'Not sent') : 'Failed'}</span>
                                 <span className="font-mono font-semibold shrink-0">{op.method}</span>
                                 <span className="font-mono shrink-0 max-w-[40%] truncate">{shownPath(op)}</span>
                                 <span className="min-w-0 flex-1 truncate text-[var(--color-muted-foreground)]">{oneLineReason(op)}</span>

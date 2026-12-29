@@ -64,6 +64,7 @@ var all = []Check{
 	{"CS-RUN-001", "Not sent: no value for a placeholder", Failure, AreaRun},
 	{"CS-RUN-002", "Not sent: a dynamic value failed", Failure, AreaRun},
 	{"CS-RUN-003", "No response", Failure, AreaRun},
+	{"CS-RUN-057", "Not checked: the server does not have the spec's example", Failure, AreaRun},
 
 	{"CS-PROBE-001", "Missing required field accepted", Failure, AreaProbe},
 	{"CS-PROBE-002", "Wrong field type accepted", Failure, AreaProbe},

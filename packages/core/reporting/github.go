@@ -93,12 +93,15 @@ func ConformGitHub(result *conformance.ConformResult, neg *conformance.NegativeR
 		annotate("warning", "", 0, "CS-SPEC-011", line)
 	}
 
-	passed, failed, notSent, skipped := conformCounts(result)
+	passed, failed, notSent, notChecked, skipped := conformCounts(result)
 	unsent := ""
 	if notSent > 0 {
 		unsent = fmt.Sprintf(", %d not sent", notSent)
 	}
-	summary := fmt.Sprintf("%d operations: %d passed, %d failed%s, %d skipped.", passed+failed+notSent+skipped, passed, failed, unsent, skipped)
+	if notChecked > 0 {
+		unsent += fmt.Sprintf(", %d not checked", notChecked)
+	}
+	summary := fmt.Sprintf("%d operations: %d passed, %d failed%s, %d skipped.", passed+failed+notSent+notChecked+skipped, passed, failed, unsent, skipped)
 	if line := result.Scope.Line(); line != "" {
 		summary += " " + line
 	}

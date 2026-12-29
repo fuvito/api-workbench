@@ -21,6 +21,7 @@ const (
 	FindingMissingValue     = "missing-value"        // the request was not sent: a value it needs is missing
 	FindingRequest          = "request"              // the request built from the spec was itself invalid
 	FindingNoResponse       = "no-response"          // the server never answered
+	FindingExampleNotFound  = "example-not-found"    // the server does not have the spec's value for a path parameter
 	FindingDynamicValue     = "dynamic-value-failed" // the request was not sent: a {{$function}} failed
 	FindingNoBranch         = "no-branch-matched"    // the body fits none (or several) of the oneOf / anyOf shapes
 	FindingInvalidBody      = "invalid-body"         // the response body is not valid JSON
@@ -169,6 +170,8 @@ func checkIDFor(f Finding) string {
 		return "CS-RESP-014"
 	case FindingMissingValue:
 		return "CS-RUN-001"
+	case FindingExampleNotFound:
+		return "CS-RUN-057"
 	case FindingDynamicValue:
 		return "CS-RUN-002"
 	case FindingNoResponse:
@@ -629,6 +632,18 @@ func blockedFinding(op OperationResult) Finding {
 	for i, n := range op.Missing {
 		refs[i] = "{{" + n + "}}"
 		overrides[i] = n + "=…"
+	}
+	if op.ExampleNotFound {
+		return Finding{
+			Kind:    FindingExampleNotFound,
+			Part:    "request",
+			Where:   strings.Join(op.Missing, ", "),
+			Summary: "The spec's example for " + strings.Join(op.Missing, ", ") + " was not found on this server",
+			Got:     op.Blocked,
+			Why:     "Nothing else gave a value, so the request used the spec's own. The server does not have it, or does not have this route; the answer cannot tell which, so the operation was not checked.",
+			Fix:     "Give a value this server has: add " + strings.Join(op.Missing, ", ") + " to the environment, or give it as an override (" + strings.Join(overrides, ", ") + "). If it still answers 404, the route is missing.",
+			Detail:  op.Blocked,
+		}
 	}
 	if strings.Contains(op.Blocked, " is not set, and the request uses ") {
 		return Finding{

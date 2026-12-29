@@ -1,6 +1,6 @@
 # Use the spec's example for a path parameter in Conformance
 
-Status: **Proposed** (B-247, 2026-12-28)
+Status: **Built** (B-247, 2026-12-28)
 
 ## Summary
 
@@ -29,6 +29,8 @@ For `GET /pets/{id}` with `example: 7` in the spec, Conformance says "not sent: 
 4. Any other answer is checked as usual. A 500, or a 200 that does not fit the spec, is a real finding.
 5. `--list` shows where the value comes from: "id = 7 (from the spec)".
 6. Import OpenAPI and `clrsig generate` keep `{{id}}`: a saved request is for the user to fill in.
+
+As built: a value that does not fit its own schema, reads as a variable or cannot go into a path is not used. "Not checked" fails the run with exit 1, as "not sent" always has, so a run that failed for a missing id cannot turn green by itself, and one that passed cannot turn red. Negative probes do not use the spec's value.
 
 ## Security
 
@@ -61,3 +63,4 @@ User guide, the `conform` guide, `what-we-check.md` (a new ID), engineering chan
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-28 | Proposal written | Claude, asked by the owner |
+| 2026-12-28 | Recommendations 1 to 3 accepted; to be built before 0.33.0, not after. Built | Owner |

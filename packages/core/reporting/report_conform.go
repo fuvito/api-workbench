@@ -183,7 +183,10 @@ type JSONConformCounts struct {
 	Passed  int `json:"passed"`
 	Failed  int `json:"failed"`
 	NotSent int `json:"notSent"`
-	Skipped int `json:"skipped"`
+	// NotChecked operations were sent with the spec's own path value, which the server does not have.
+	// They count as failures too.
+	NotChecked int `json:"notChecked,omitempty"`
+	Skipped    int `json:"skipped"`
 }
 
 // JSONConformReport is the machine-readable structure for a conformance run.
@@ -250,7 +253,8 @@ type JSONConformOp struct {
 	Warnings int    `json:"warnings,omitempty"`
 	Skipped  bool   `json:"skipped,omitempty"`
 	Error    string `json:"error,omitempty"`
-	// Blocked says why the request was not sent (a missing value); Missing names the placeholders.
+	// Blocked says why the operation could not be judged (a missing value, or an example the server does
+	// not have); Missing names the placeholders.
 	Blocked           string   `json:"blocked,omitempty"`
 	Missing           []string `json:"missing,omitempty"`
 	RequestViolations []string `json:"requestViolations,omitempty"`
@@ -310,14 +314,14 @@ func ConformJSON(result *conformance.ConformResult, coverage *conformance.Covera
 	}
 	x := newRedactor(result.Secrets, result.Names, false)
 	outcome := result.Outcome(neg)
-	passedOps, failedOps, notSentOps, skippedOps := conformCounts(result)
+	passedOps, failedOps, notSentOps, notCheckedOps, skippedOps := conformCounts(result)
 	report := JSONConformReport{
 		ReportVersion: ConformReportVersion,
 		ClrsigVersion: result.ToolVersion,
 		Outcome:       outcome,
 		Counts: JSONConformCounts{
-			Total:  passedOps + failedOps + notSentOps + skippedOps,
-			Passed: passedOps, Failed: failedOps, NotSent: notSentOps, Skipped: skippedOps,
+			Total:  passedOps + failedOps + notSentOps + notCheckedOps + skippedOps,
+			Passed: passedOps, Failed: failedOps, NotSent: notSentOps, NotChecked: notCheckedOps, Skipped: skippedOps,
 		},
 		SpecTitle:   result.SpecTitle,
 		SpecVersion: result.SpecVersion,
@@ -396,24 +400,29 @@ func ConformJSON(result *conformance.ConformResult, coverage *conformance.Covera
 }
 
 // conformCounts splits what Counts calls failed into operations that were sent and failed and
-// operations that were never sent for lack of a value. Both still fail the run.
-func conformCounts(result *conformance.ConformResult) (passed, failed, notSent, skipped int) {
+// operations that could not be judged: never sent for lack of a value, or sent with an example the
+// server does not have. All of them still fail the run.
+func conformCounts(result *conformance.ConformResult) (passed, failed, notSent, notChecked, skipped int) {
 	passed, failed, skipped = result.Counts()
 	notSent, _ = result.BlockedSummary()
-	return passed, failed - notSent, notSent, skipped
+	notChecked = result.ExamplesNotFound()
+	return passed, failed - notSent - notChecked, notSent, notChecked, skipped
 }
 
 // conformTally is the counts line of the text, HTML and Markdown reports. "not sent" appears only
 // when an operation was not sent, so the line of any other run reads as it always has.
 func conformTally(result *conformance.ConformResult) string {
-	passed, failed, notSent, skipped := conformCounts(result)
+	passed, failed, notSent, notChecked, skipped := conformCounts(result)
 	parts := []string{
-		fmt.Sprintf("%d operations", passed+failed+notSent+skipped),
+		fmt.Sprintf("%d operations", passed+failed+notSent+notChecked+skipped),
 		fmt.Sprintf("%d passed", passed),
 		fmt.Sprintf("%d failed", failed),
 	}
 	if notSent > 0 {
 		parts = append(parts, fmt.Sprintf("%d not sent", notSent))
+	}
+	if notChecked > 0 {
+		parts = append(parts, fmt.Sprintf("%d not checked", notChecked))
 	}
 	return strings.Join(append(parts, fmt.Sprintf("%d skipped", skipped)), "  ·  ")
 }

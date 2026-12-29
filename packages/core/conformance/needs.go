@@ -1,6 +1,7 @@
 package conformance
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 
@@ -26,6 +27,8 @@ type OperationNeeds struct {
 	// Missing and Blocked are what a run would report: it would not send this operation.
 	Missing []string
 	Blocked string
+	// FromSpec holds the values the spec gives for path parameters that nothing else provides.
+	FromSpec map[string]string
 }
 
 // NeedsList is what a run would need, worked out without sending anything.
@@ -62,6 +65,13 @@ func ListNeeds(spec *openapi.Spec, baseURL string, env *domain.Environment, opts
 			Needs: UnresolvedPlaceholders(gr.Request), Credentials: credentialNames(gr.Request),
 		}
 		if send {
+			gr, fromSpec := withPathValues(resolver, gr)
+			for _, name := range fromSpec {
+				if n.FromSpec == nil {
+					n.FromSpec = map[string]string{}
+				}
+				n.FromSpec[name] = gr.PathValues[name]
+			}
 			if _, missing, blocked := prepare(resolver, gr); blocked != "" {
 				n.Missing, n.Blocked = missing, blocked
 			}
@@ -110,6 +120,31 @@ func operationFor(gr openapi.GeneratedRequest, baseURL string) OperationResult {
 func (o Options) selects(or OperationResult, gr openapi.GeneratedRequest) (selected, send bool) {
 	selected = matchesTags(gr.Tags, o.Tags) && matchesPathPrefix(or.SpecPath, or.Path, o.Paths) && matchesOnly(o.OnlyOperations, or.Method, gr.Path)
 	return selected, selected && (!o.ReadOnly || IsReadOnlyMethod(or.Method))
+}
+
+// withPathValues puts the spec's own value into the path for each parameter nothing else provides, and
+// names those. A value that is defined wins, also an empty one, which prepare reports.
+func withPathValues(resolver *variables.Resolver, gr openapi.GeneratedRequest) (openapi.GeneratedRequest, []string) {
+	var names []string
+	request := *gr.Request
+	for _, name := range UnresolvedPlaceholders(&domain.Request{URL: request.URL}) {
+		value, ok := gr.PathValues[name]
+		if _, defined := resolver.Get(name); !ok || defined {
+			continue
+		}
+		request.URL = strings.ReplaceAll(request.URL, "{{"+name+"}}", value)
+		names = append(names, name)
+	}
+	gr.Request = &request
+	return gr, names
+}
+
+func exampleNotFoundReason(gr openapi.GeneratedRequest, names []string, status int) string {
+	parts := make([]string, len(names))
+	for i, name := range names {
+		parts[i] = name + " = " + gr.PathValues[name]
+	}
+	return fmt.Sprintf("not checked: the server answered %d to the spec's example (%s)", status, strings.Join(parts, ", "))
 }
 
 // prepare puts the values into a generated request. A non-empty blocked says why it must not be

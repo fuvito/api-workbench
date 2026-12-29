@@ -172,7 +172,7 @@ export interface ConformProbe {
 }
 
 export interface ConformFinding {
-  kind: 'missing-field' | 'wrong-type' | 'undeclared-status' | 'wrong-content-type' | 'missing-header' | 'bad-header' | 'missing-value' | 'dynamic-value-failed' | 'no-branch-matched' | 'invalid-body' | 'empty-body' | 'body-too-large' | 'constraint' | 'unexpected-property' | 'write-only-property' | 'number-out-of-range' | 'request' | 'no-response' | 'other'
+  kind: 'missing-field' | 'wrong-type' | 'undeclared-status' | 'wrong-content-type' | 'missing-header' | 'bad-header' | 'missing-value' | 'example-not-found' | 'dynamic-value-failed' | 'no-branch-matched' | 'invalid-body' | 'empty-body' | 'body-too-large' | 'constraint' | 'unexpected-property' | 'write-only-property' | 'number-out-of-range' | 'request' | 'no-response' | 'other'
   // the check's ID in the catalog (Help, What We Check), for example CS-RESP-005
   checkId?: string
   severity?: string
@@ -200,6 +200,8 @@ export interface ConformOperation {
   specPath?: string
   // blocked: not sent because a {{placeholder}} had no value
   status: 'passed' | 'failed' | 'error' | 'blocked' | 'skipped'
+  // blocked, but sent: the server does not have the spec's own value for the path
+  notFound?: boolean
   statusCode: number
   durationMs: number
   violations: string[]

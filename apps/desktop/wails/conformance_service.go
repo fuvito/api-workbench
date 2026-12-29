@@ -454,8 +454,10 @@ type ConformOperationIO struct {
 	Path        string `json:"path"`
 	// SpecPath is the path as the spec writes it, which the page shows; Path is the generated
 	// request's, as in the JSON report.
-	SpecPath   string   `json:"specPath"`
-	Status     string   `json:"status"` // passed, failed, error, blocked (not sent: a value is missing), skipped
+	SpecPath string `json:"specPath"`
+	Status   string `json:"status"` // passed, failed, error, blocked (not sent: a value is missing), skipped
+	// NotFound: a blocked operation that was sent with the spec's own path value, which the server does not have
+	NotFound   bool     `json:"notFound,omitempty"`
 	StatusCode int      `json:"statusCode"`
 	DurationMs int64    `json:"durationMs"`
 	Violations []string `json:"violations"`
@@ -798,7 +800,7 @@ func conformOutputIO(out application.ConformOutput, baseURL string, writes bool)
 		case op.Skipped:
 			item.Status = "skipped"
 		case op.Blocked != "":
-			item.Status = "blocked"
+			item.Status, item.NotFound = "blocked", op.ExampleNotFound
 		case op.Error != "":
 			item.Status = "error"
 		case r.OpPassed(op):
