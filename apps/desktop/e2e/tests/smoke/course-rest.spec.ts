@@ -94,9 +94,9 @@ test('ch16 export menu', async ({ page }) => {
 
 async function openScenario(page: any, file: string, env: string) {
   await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Scenarios' }).click()
-  await page.locator('footer select[aria-label="Environment"]').selectOption({ label: env })
   await page.getByRole('button', { name: new RegExp(file) }).first().click()
   await page.waitForTimeout(800)
+  await page.getByRole('main').getByRole('combobox', { name: 'Environment' }).selectOption({ label: env })
 }
 
 test('ch05 scenario', async ({ page }) => {
@@ -125,12 +125,12 @@ test('ch03 requests', async ({ page }) => {
   await openWs(page, WS)
   const rb = page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Requests' })
   await rb.click(); await page.waitForTimeout(400); await rb.click()
-  await page.locator('footer select[aria-label="Environment"]').selectOption({ label: 'ok' })
   const main = page.getByRole('main')
+  await page.getByRole('main').getByRole('combobox', { name: 'Environment' }).selectOption({ label: 'ok' })
   await main.getByRole('combobox').first().selectOption('POST')
   await main.getByRole('textbox', { name: 'https://api.example.com/endpoint' }).fill('{{baseUrl}}/products')
   await main.getByRole('button', { name: 'Body', exact: true }).click()
-  const bodyType = main.getByRole('combobox').nth(1)
+  const bodyType = main.locator('select').filter({ has: page.locator('option', { hasText: 'JSON' }) })
   console.log(await bodyType.locator('option').allTextContents())
   await bodyType.selectOption({ label: 'JSON' })
   await page.waitForTimeout(400)
@@ -153,10 +153,9 @@ test('ch03 requests', async ({ page }) => {
 
 test('ch04 environment editor', async ({ page }) => {
   await openWs(page, WS)
-  await page.locator('footer select[aria-label="Environment"]').selectOption({ label: 'my-env' })
+  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Requests' }).click()
+  await page.getByRole('main').getByRole('combobox', { name: 'Environment' }).selectOption({ label: 'my-env' })
   await page.getByRole('button', { name: 'Edit environment: my-env' }).click()
-  test.use({ actionTimeout: 15_000 })
-test.setTimeout(45_000)
   const dlg = page
   await dlg.locator('input[value="baseUrl"]').first().waitFor()
   for (const n of ['token', 'apiKey', 'basicPass']) {
@@ -183,17 +182,17 @@ test('ch02 start from spec + spec file', async ({ page }) => {
   await page.getByPlaceholder('https://api.example.com/openapi.yaml').fill('http://localhost:8080/ok/openapi.yaml')
   await page.getByRole('button', { name: 'Read spec' }).click()
   await page.waitForTimeout(2500)
-  await page.locator('#start-folder').fill('C:/temp/from-spec-demo')
+  await page.getByRole('textbox', { name: 'Name' }).fill('from-spec-demo')
+  await page.getByRole('textbox', { name: 'Location' }).fill('C:/temp')
   await page.getByRole('button', { name: 'Preview', exact: true }).click()
   await page.waitForTimeout(3000)
+  await page.getByRole('dialog').evaluate((d: Element) => { for (const e of [d, ...Array.from(d.querySelectorAll('*'))]) if (e.scrollHeight > e.clientHeight + 20) e.scrollTop = e.scrollHeight })
+  await page.waitForTimeout(400)
   await shot(page, 'ch02-start-from-spec-preview')
   console.log((await page.getByRole('dialog').allTextContents()).join('').slice(0, 1500))
   await page.getByRole('button', { name: 'Cancel' }).click()
   await openWs(page, WS)
   await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Conformance' }).click()
-  await page.getByRole('complementary').getByRole('button', { name: 'specs/ok.yaml' }).click()
-  await page.waitForTimeout(1500)
-  await page.screenshot({ path: 'C:/temp/s2.png' })
 })
 
 test('ch08 run a scenario first', async ({ page }) => {
@@ -220,13 +219,16 @@ test('ch15 contracts', async ({ page }) => {
     await page.getByRole('button', { name: /^(Reset|Confirm|Yes|Delete)/ }).last().click().catch(() => {})
   }
   await nav.getByRole('button', { name: 'Scenarios' }).click()
-  await page.locator('footer select[aria-label="Environment"]').selectOption({ label: 'conform-fail' })
   await page.getByRole('button', { name: /coverage-gaps/ }).first().click()
   await page.waitForTimeout(800)
+  await page.getByRole('main').getByRole('combobox', { name: 'Environment' }).selectOption({ label: 'conform-fail' })
   await page.getByRole('button', { name: 'Run', exact: true }).click()
   await page.waitForTimeout(4000)
   await nav.getByRole('button', { name: 'Coverage' }).click()
   await page.waitForTimeout(1500)
+  await page.getByRole('complementary').first().getByRole('button', { name: /coverage\.yaml|coverage/i }).last().click()
+  await page.waitForTimeout(1000)
+  console.log((await page.getByRole('complementary').first().ariaSnapshot()).slice(0, 900))
   await shot(page, 'ch15-contracts-spec-card')
   await top(page.getByText('QUALITY SIGNALS', { exact: false }).first())
   await page.waitForTimeout(400)

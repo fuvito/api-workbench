@@ -48,15 +48,15 @@ test('ch06 contract validation server walkthrough', async ({ page }) => {
   }
 
   // Temporary workspace opens; status bar gets an Environment select with before/after
-  const envSel = page.locator('footer select[aria-label="Environment"]')
-  await envSel.waitFor({ timeout: 60_000 })
+  await page.getByRole('heading', { name: /Contract Validation Server/ }).waitFor({ timeout: 60_000 })
+  const envSel = page.getByRole('main').getByRole('combobox', { name: 'Environment' })
   await expect(envSel.locator('option', { hasText: 'before' })).toHaveCount(1)
   await expect(envSel.locator('option', { hasText: 'after' })).toHaveCount(1)
   const wsDir = await page.evaluate(async () => (window as any).go.main.WorkspaceService.GetWorkspacePath())
   console.log('[ws]', wsDir)
 
   // Scenarios sidebar: the shipped scenario tree
-  await page.locator('button[aria-label="Scenarios"]').click()
+  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Scenarios' }).click()
   await page.getByRole('button', { name: /1-what-we-rely-on/ }).waitFor({ timeout: 15_000 })
   await page.waitForTimeout(500)
   await shot(page, 'ch06-temp-workspace')
@@ -98,7 +98,7 @@ test('ch06 contract validation server walkthrough', async ({ page }) => {
     fs.writeFileSync(scenPath, out)
     console.log('[edit] currency assertion added to', scenPath)
   }
-  await page.getByRole('button', { name: /More|actions/i }).first().click()
+  await page.getByRole('complementary').first().getByRole('button', { name: 'More actions' }).click()
   await page.getByRole('menuitem', { name: 'Refresh scenarios' }).click()
   await page.getByRole('button', { name: /1-harmless-and-unnoticed/ }).click()
   await page.getByRole('option', { name: /List products/ }).waitFor({ timeout: 15_000 })
