@@ -1,17 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { getConformContext, pickSpecFile, viewSpec } from '@/lib/bridge'
-import type { CliFile } from '@/lib/bridge'
+import type { CliFile, MainSpec } from '@/lib/bridge'
 import { ViewSpecButton } from '@/components/SpecButtons'
-import { changeMainSpec, useMainSpec } from '@/lib/mainSpec'
-import { inputCls, sectionCaptionCls } from '@/lib/styles'
+import { changeMainSpec } from '@/lib/mainSpec'
+import { inputCls } from '@/lib/styles'
 import { cn } from '@/lib/utils'
 
 const ADDRESS = 'address:'
 const button = 'rounded border border-[var(--color-button-border)] px-2 py-1 text-xs hover:bg-[var(--color-muted)] disabled:opacity-50'
 
-/** The Workspace page's card for the main spec: the one the other pages start with. */
-export function MainSpecSection({ workspacePath, onChanged }: { workspacePath: string; onChanged: () => void }) {
-  const main = useMainSpec(workspacePath)
+/** The main spec in the Workspace page's Specs card: the one the other pages start with. */
+export function MainSpecSection({ workspacePath, main, onChanged, children }: {
+  workspacePath: string
+  main: MainSpec | null
+  onChanged: () => void
+  /** How scenarios use it */
+  children?: ReactNode
+}) {
   const [editing, setEditing] = useState(false)
   const [specs, setSpecs] = useState<CliFile[]>([])
   const [choice, setChoice] = useState('')
@@ -58,11 +63,12 @@ export function MainSpecSection({ workspacePath, onChanged }: { workspacePath: s
   }
 
   return (
-    <section aria-label="Main spec" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs flex flex-col gap-2">
-      <h2 className={sectionCaptionCls}>Main spec</h2>
+    <section aria-label="Main spec" className="px-4 pb-4 text-xs flex flex-col gap-2">
+      <h3 className="font-semibold">Main spec</h3>
       {main?.written
         ? <p className="font-mono break-all">{main.written}{main.missing && <span className="ml-2 font-sans text-amber-400">the file is not there</span>}</p>
         : <p className="text-[var(--color-muted-foreground)]">Optional. The spec the other pages start with.</p>}
+      {children}
       {(error || main?.error) && <p role="alert" className="text-red-400 break-words">{error || main?.error}</p>}
       {editing ? (
         <div className="flex flex-col gap-2">

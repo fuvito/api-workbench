@@ -196,12 +196,12 @@ describe('CoverageTab — detail', () => {
     })
   })
 
-  it('lists covered and missed operations sorted by path then method, with results', async () => {
+  it('lists covered and missed operations sorted by path then method, failing first', async () => {
     render(<CoverageTab workspacePath="/ws" specFile="api.yaml" />)
     await screen.findByRole('button', { name: /^Covered/ })
     expect(screen.getByRole('button', { name: /Not covered/ })).toBeInTheDocument()
     const methods = screen.getAllByText(/^(GET|POST|DELETE)$/).map(e => e.textContent)
-    expect(methods).toEqual(['GET', 'POST', 'DELETE'])
+    expect(methods).toEqual(['POST', 'GET', 'DELETE'])
     expect(screen.getByText('✓ Pass')).toBeInTheDocument()
     expect(screen.getByText('✗ Fail')).toBeInTheDocument()
     expect(screen.getByText('just now')).toBeInTheDocument()

@@ -69,8 +69,9 @@ export function CoverageSidebarPanel({ workspacePath, selectedSpecFile, onSelect
           </div>
         ) : entries.map(entry => {
           const pct = Math.round(entry.percent)
-          const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-500' : 'bg-red-500'
-          const pctColor = pct >= 80 ? 'text-emerald-400' : pct >= 40 ? 'text-amber-400' : 'text-red-400'
+          // a low share means not tested yet: red is for what failed
+          const barColor = pct >= 80 ? 'bg-emerald-500' : 'bg-[var(--color-accent)]'
+          const pctColor = pct >= 80 ? 'text-emerald-400' : 'text-[var(--color-foreground)]'
           const isSelected = entry.specFile === selectedSpecFile
 
           return (

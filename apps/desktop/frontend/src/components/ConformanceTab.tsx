@@ -16,7 +16,8 @@ import {
 import { isLocalUrl, parseVars, parsePathLimits, splitList, cliValues } from '@/lib/conformHelpers'
 import { FindingView } from '@/components/FindingView'
 import type { ConformProgress, ConformContext, ConformSpecInfo, ConformRunOutput, ConformOperation, ConformReportFormat, RecordedBaseline, ConformBaseline, SpecIssue } from '@/lib/bridge'
-import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls, pageTitleTextCls } from '@/lib/styles'
+import { primaryButtonCls, badgeCls, inputCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { Verdict } from '@/components/Verdict'
 
 const inputClass = cn(inputCls, 'w-full px-2 py-1')
 
@@ -458,9 +459,8 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
     <div className="@container flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className="shrink-0 px-8 pt-6 pb-2 flex items-start gap-3">
         <div className="flex-1 min-w-0">
-          {/* after a run the result is the headline of the page */}
-          {!(output && !output.error) && <PageHeader purpose={HEADING.conformance} title="Check an API against its spec" />}
-          {defaultsNote && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
+          <PageHeader purpose={HEADING.conformance} title="Check an API against its spec" />
+          {defaultsNote && !(output && !output.error) && <p data-testid="project-defaults-note" className="mt-1 text-caption text-sky-400">{defaultsNote}</p>}
         </div>
         {onOpenCliBuilder && (
           <button
@@ -773,9 +773,9 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
               return (
                 <>
                   <div>
-                    <h2 data-testid="conform-headline" className={cn(pageTitleTextCls, accepted || nothingChecked ? 'text-amber-400' : problems.length > 0 || output.failed ? 'text-red-400' : 'text-emerald-400')}>
+                    <Verdict testId="conform-headline" tone={accepted || nothingChecked ? 'warn' : problems.length > 0 || output.failed ? 'bad' : 'good'}>
                       {headline}{accepted ? ' (all known to the baseline)' : ''}
-                    </h2>
+                    </Verdict>
                     {notRun.length > 0 && (
                       <p data-testid="conform-skipped" className="mt-1 text-caption text-[var(--color-muted-foreground)]">
                         {notRun.length} skipped (not sent: read-only mode or a filter left them out)
@@ -845,7 +845,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
                   })()}
 
                   {passed.length > 0 && (
-                    <details open role="region" aria-label="Passing operations" className="rounded bg-[var(--color-section)] px-4 py-3">
+                    <details open={problems.length === 0} role="region" aria-label="Passing operations" className="rounded bg-[var(--color-section)] px-4 py-3">
                       <summary className="cursor-pointer text-xs font-semibold text-emerald-400">Passing ({passed.length})</summary>
                       <ul className="mt-2 text-xs">
                         {passed.map(op => (

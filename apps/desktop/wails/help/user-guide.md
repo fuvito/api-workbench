@@ -76,9 +76,9 @@ Below it, the page shows, at a glance:
 
 - **A reminder line** at the top: which environment is active and where that choice came from (*remembered for this workspace*, *chosen this session*, *temporary workspace, not remembered* or *none chosen*), and how many things need attention. Dismiss it with the cross.
 - **Needs attention:** things that would make a run fail or mislead. Each says what is wrong, where, why it matters and how to fix it, with a button that goes there. The items are: no environment selected although scenarios use placeholders only an environment can supply; a placeholder that a scenario uses but the selected environment does not define (and nothing in the scenario defines either); an environment value that refers to a process variable (`${NAME}`) that is not set; a scenario that cannot be parsed or fails validation; a `requestRef` whose request file is missing; a `specFile` that does not exist (or lies outside the workspace, shown as information); and a spec whose last recorded run had failing operations. The page informs; it never blocks a run.
-- **Specs** that scenarios name, whether each file is found, missing, outside the workspace or a URL (URLs are never fetched here), and the Coverage totals recorded for it.
+- **Specs:** the workspace's [main spec](#the-main-spec-of-a-workspace) first, then the other specs that scenarios name, whether each file is found, missing, outside the workspace or a URL (URLs are never fetched here), and the Coverage totals recorded for it.
 - **Last results:** the latest scenario run, then one line for each environment with how many scenarios it has and how many failed there (see [which run counts](#which-run-counts)). This comes from the run log kept on disk, so it survives a restart.
-- **Contents and Environment:** counts of requests, scenarios, environments and specs, and the environment's variables as *set* or *unset*. A secret value is never shown.
+- **Environment:** the active one, how many of its values are set, and the names of those that are not. The pencil opens all of them. A secret value is never shown.
 
 Only what is sent counts as a use of a placeholder (URL, headers, query, body, auth and assertions, including the request files a step points at); notes, labels and descriptions do not. The page reads the workspace when it opens, whenever you come back to its tab, after a scenario run, when you change the environment, and when you press **Refresh**. It only reads; it never changes a file.
 
@@ -568,7 +568,7 @@ Keep the client secret out of the file: in the environment, give `clientSecret` 
 
 ### Running a scenario
 
-Open a scenario tab and click **Run** in the scenario header bar. While the scenario is running the button changes to **Stop** (amber square icon) — click it at any time to cancel the in-flight run. Steps that have already completed are preserved in the results view; the remaining steps are marked cancelled.
+Open a scenario tab and click **Run** in the scenario header bar. While the scenario is running the button changes to **Stop** (amber square icon) — click it at any time to cancel the in-flight run. Steps that have already completed are preserved in the results view; the remaining steps are marked cancelled. When the run ends, the selected step shows its **Result**; after a failure the first failed step is selected. The verdict beside the title opens the run statistics, and the **…** menu after **Run** has **Edit YAML**, **Get CLI command** and **Spec coverage**.
 
 ![A scenario that passed, 2 of 2 steps: the steps on the left and, for the selected step, its request, assertions and extractions](../../../../docs/images/07-scenario-result.png)
 
@@ -600,7 +600,7 @@ The same scenario often runs against several environments, so the app keeps a cu
 Click **Run All** in the Scenarios sidebar or in the scenario header bar. All scenarios in the workspace execute in sequence. A dedicated **Runner** tab opens (or becomes active) and shows:
 
 - A progress bar across the top while running.
-- A table with one row per scenario — pass/fail icon, scenario name, and total duration.
+- One row per scenario: pass/fail icon, scenario name, the reason of a failure, and total duration. When the run ends, the failed scenarios come first and the others are folded under **Passed**.
 - A live counter in the header ("Running 2 / 5…").
 - When finished: a summary line ("All passed" or "N failed") with totals.
 - **Stop** button (amber) while running — cancels the current and remaining scenarios.
@@ -759,7 +759,7 @@ You do not have to assemble a command by hand. The **CLI Command Builder** is a 
 
 ![The CLI Command Builder: the clrsig run command it built from the form, and an explanation of every part](../../../../docs/images/13-cli-builder-command.png)
 
-**Open it** from **More → CLI Command Builder** at the bottom of the Activity Rail, or from the terminal button in a scenario's header bar, which opens it with that scenario already chosen.
+**Open it** from **More → CLI Command Builder** at the bottom of the Activity Rail, or from **Get CLI command** in a scenario's **…** menu, which opens it with that scenario already chosen.
 
 1. **Pick what you want to do.** The page shows the chosen command on one line; **Change command** opens the list (the sidebar lists the same commands and chooses one in one click). The list is under headings: **Run and check** (run scenarios, check an API against its OpenAPI spec, check scenario files for mistakes without sending anything), **Changes** (detect breaking changes between two specs, find which of your scenarios a spec change breaks) **Coverage** (list coverage per spec, show what your tests have not proven about one, forget what was recorded for one) and **Files and setup** (check, run, import and export a bundle; make one request file per operation of a spec; send one saved request; set up a project with `init`; get a GitHub Actions workflow; see what a command takes from the project file with `config show`; bring in a Postman or Insomnia export with `import`). At the bottom, **Also exists** lists `mcp` (lets an AI assistant use clrsig) and `telemetry` (opt in or out of usage telemetry) with what they are for and a command to copy; they have no form because there is nothing to build or check. The heading of the command you chose is open; click another heading to see its commands. The sidebar lists the same commands under the same headings.
 2. **Fill in the fields.** Each one says in plain words what it is and what is expected. Choose files from the **Workspace…** list (it shows the scenarios, environments and OpenAPI documents found in your workspace), browse for any other file, or type a path or web address. Less common options are under **More options**. Each field shows the first sentence of its explanation; **More** under it shows the rest.

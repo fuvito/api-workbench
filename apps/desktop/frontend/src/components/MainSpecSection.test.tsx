@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MainSpecSection } from './MainSpecSection'
+import { useMainSpec } from '@/lib/mainSpec'
 import { ScenarioMetaSection } from './ScenarioMetaSection'
 
 const bridge = vi.hoisted(() => ({
@@ -18,6 +19,10 @@ beforeEach(() => {
   bridge.getConformContext.mockResolvedValue({ specs: [{ path: '/ws/specs/api.yaml', label: 'specs/api.yaml' }] })
 })
 
+function Section({ onChanged }: { onChanged: () => void }) {
+  return <MainSpecSection workspacePath="/ws" main={useMainSpec('/ws')} onChanged={onChanged} />
+}
+
 describe('main spec', () => {
   it('is set and removed on the Workspace page', async () => {
     bridge.setMainSpec.mockImplementation((spec: string) => {
@@ -25,7 +30,7 @@ describe('main spec', () => {
       return Promise.resolve(spec ? set : none)
     })
     const changed = vi.fn()
-    render(<MainSpecSection workspacePath="/ws" onChanged={changed} />)
+    render(<Section onChanged={changed} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Set' }))
     await screen.findByRole('option', { name: 'specs/api.yaml' })
     fireEvent.change(screen.getByLabelText('Choose the main spec'), { target: { value: '/ws/specs/api.yaml' } })
@@ -41,7 +46,7 @@ describe('main spec', () => {
   it('takes a file the list does not have', async () => {
     bridge.pickSpecFile.mockResolvedValue({ path: '/ws/deep/down/api.yaml' })
     bridge.setMainSpec.mockResolvedValue({ ...none, error: 'no' })
-    render(<MainSpecSection workspacePath="/ws" onChanged={vi.fn()} />)
+    render(<Section onChanged={vi.fn()} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Set' }))
     fireEvent.click(screen.getByRole('button', { name: 'Choose file…' }))
     await screen.findByRole('option', { name: '/ws/deep/down/api.yaml' })

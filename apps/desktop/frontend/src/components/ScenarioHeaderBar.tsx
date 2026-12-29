@@ -1,5 +1,6 @@
 import { EnvPicker } from '@/components/EnvPicker'
-import { Play, Loader2, CheckCircle2, Save, X, Clock, FileCode, Square, Terminal } from 'lucide-react'
+import { PanelMenu } from '@/components/PanelMenu'
+import { BarChart2, Play, Loader2, CheckCircle2, Save, X, FileCode, Square, Terminal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { ScenarioResult } from '@/lib/bridge'
 import { primaryButtonCls } from '@/lib/styles'
@@ -48,57 +49,22 @@ export function ScenarioHeaderBar({
         className="flex-1 min-w-[8rem] bg-transparent border-b border-[var(--color-border)] hover:border-[var(--color-muted-foreground)] focus:border-[var(--color-accent)] outline-none text-lg font-semibold text-[var(--color-foreground)] py-0.5 transition-colors"
       />
 
-      <button
-        type="button"
-        onClick={onShowYaml}
-        title="View / edit YAML"
-        className="shrink-0 flex items-center gap-1 text-xs p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
-      >
-        <FileCode size={14} aria-hidden /> YAML
-      </button>
-
-      {onGetCliCommand && (
+      {result && !running && (
         <button
           type="button"
-          onClick={onGetCliCommand}
-          title="Get the CLI command for this scenario"
-          aria-label="Get CLI command"
-          className="shrink-0 flex items-center gap-1 text-xs p-1.5 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
+          onClick={onShowStats}
+          title="View run statistics"
+          className="shrink-0 flex items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-[var(--color-muted)] transition-colors"
         >
-          <Terminal size={14} aria-hidden /> CLI
-        </button>
-      )}
-
-      {result && !running && (
-        <div className="shrink-0 flex items-center gap-2">
           <span className={cn(
-            'text-xs font-semibold px-2 py-0.5 rounded',
+            'font-semibold px-2 py-0.5 rounded',
             result.nothingChecked ? 'bg-amber-500/15 text-amber-400' : result.passed ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400',
           )}>
             {result.nothingChecked ? 'NOTHING CHECKED' : result.passed ? 'PASSED' : 'FAILED'}
           </span>
-          <span className="text-xs text-[var(--color-muted-foreground)]">
+          <span className="text-[var(--color-muted-foreground)]">
             {passed}/{passed + failed + skipped} · {result.durationMs} ms
           </span>
-          <button
-            type="button"
-            onClick={onShowStats}
-            title="View run statistics"
-            className="p-1 rounded text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)] transition-colors"
-          >
-            <Clock size={13} />
-          </button>
-        </div>
-      )}
-
-      {coverage && !running && (
-        <button
-          type="button"
-          onClick={onShowCoverage}
-          title="Spec coverage: open the details in Setup"
-          className="shrink-0 text-xs px-2 py-0.5 rounded border border-[var(--color-button-border)] text-[var(--color-muted-foreground)] hover:bg-[var(--color-muted)] transition-colors"
-        >
-          Coverage {coverage.covered}/{coverage.total} · {Math.round(coverage.percent)}%
         </button>
       )}
 
@@ -165,6 +131,11 @@ export function ScenarioHeaderBar({
               : <><Play size={12} /> Run</>}
           </button>
         )}
+        <PanelMenu label="Scenario actions" items={[
+          { label: 'Edit YAML', icon: FileCode, onSelect: onShowYaml },
+          ...(onGetCliCommand ? [{ label: 'Get CLI command', icon: Terminal, onSelect: onGetCliCommand }] : []),
+          ...(coverage && !running && onShowCoverage ? [{ label: 'Spec coverage', hint: `${coverage.covered}/${coverage.total} · ${Math.round(coverage.percent)}%`, icon: BarChart2, onSelect: onShowCoverage }] : []),
+        ]} />
       </div>
     </div>
   )

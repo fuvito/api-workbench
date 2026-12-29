@@ -43,6 +43,7 @@ export function ScenarioViewer({
   const [setupTab, setSetupTab] = useState<SetupTab>('definition')
   const selectedStepIndex = selection === 'setup' ? null : selection
   const setSelectedStepIndex = setSelection
+  const [ranHere, setRanHere] = useState(false)
 
   const [showYamlDialog, setShowYamlDialog] = useState(false)
 
@@ -104,6 +105,7 @@ export function ScenarioViewer({
     setVisualDetail(null)
     setVisualDirty(false)
     setSelection(null)
+    setRanHere(false)
     setSetupTab('definition')
     setAccumulatedCoverage(null)
   }
@@ -198,6 +200,8 @@ export function ScenarioViewer({
   }, [saveSignal]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function applyRunResult(r: ScenarioResult) {
+    setRanHere(true)
+    if (selection === 'setup') setSetupTab('result')
     onResultChange(r)
     if (r.accumulatedCoverage) setAccumulatedCoverage(r.accumulatedCoverage)
     saveScenarioResult(scenarioPath, r).catch(() => {})
@@ -533,6 +537,7 @@ export function ScenarioViewer({
             onRunFrom={handleRunFrom}
             resultStale={resultStale}
             envVars={envVars}
+            startOnResult={ranHere}
           />
         )}
       </div>

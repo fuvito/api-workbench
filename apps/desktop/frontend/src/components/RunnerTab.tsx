@@ -1,12 +1,13 @@
 import { EnvPicker } from '@/components/EnvPicker'
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, XCircle, Loader2, Play, Download } from 'lucide-react'
+import { CheckCircle2, ChevronDown, ChevronRight, XCircle, Loader2, Play, Download } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { exportRunReport, saveContentToFile, openInSystemViewer } from '@/lib/bridge'
 import type { RunReportFormat } from '@/lib/bridge'
 import type { RunAllState } from '@/types'
-import { primaryButtonCls, buttonCls, pageTitleTextCls } from '@/lib/styles'
+import { primaryButtonCls, buttonCls } from '@/lib/styles'
 import { PageHeader } from '@/components/PageHeader'
+import { Verdict } from '@/components/Verdict'
 import { HEADING } from '@/lib/purposes'
 
 type RunnerTabProps = {
@@ -93,6 +94,8 @@ function ExportMenu({ paths }: { paths: string[] }) {
 }
 
 export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, onRunAll, onNewScenario, onBrowseTemplates }: RunnerTabProps) {
+  // null: open when nothing failed, folded otherwise
+  const [passedOpen, setPassedOpen] = useState<boolean | null>(null)
   if (!runAllState) {
     return (
       <div className="flex-1 overflow-auto px-8 pt-6 pb-6 flex flex-col gap-5">
@@ -121,69 +124,95 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
   const allPassed = failed === 0 && nothingChecked === 0
   const totalDurationMs = results.reduce((s, r) => s + (r.durationMs ?? 0), 0)
 
+  // while running, the rows stay in the order they arrive; afterwards what needs a look comes first
+  const problems = running ? results : [...results.filter(r => !r.passed && !r.nothingChecked), ...results.filter(r => !r.passed && r.nothingChecked)]
+  const passedRows = running ? [] : results.filter(r => r.passed)
+  const showPassed = passedOpen ?? problems.length === 0
+
+  const row = (r: RunAllState['results'][number], i: number) => (
+      <tr
+        key={r.path || i}
+        onClick={() => onSelectScenario?.(r.path, r.name)}
+        className="border-b border-[var(--color-border)]/50 hover:bg-[var(--color-muted)] cursor-pointer transition-colors"
+        title={r.error ?? 'Click to open scenario'}
+      >
+        <td className="px-6 py-2.5">
+          {r.error
+            ? <XCircle size={13} className="text-red-400" />
+            : r.passed
+              ? <CheckCircle2 size={13} className="text-emerald-400" />
+              : <XCircle size={13} className={r.nothingChecked ? 'text-amber-400' : 'text-red-400'} />}
+        </td>
+        <td className="px-2 py-2.5">
+          <span className="font-medium text-[var(--color-foreground)]">
+            {r.name}
+          </span>
+          {r.nothingChecked && (
+            <span className="ml-2 text-amber-400 text-label">nothing checked: no step was run</span>
+          )}
+          {r.error && (
+            <span className="ml-2 text-red-400 text-label">{r.error}</span>
+          )}
+          {!r.error && r.reason && (
+            <p className="mt-0.5 text-red-400 text-label break-words">{r.reason}</p>
+          )}
+        </td>
+        <td className="px-6 py-2.5 text-right text-[var(--color-muted-foreground)] tabular-nums">
+          {r.durationMs != null ? `${r.durationMs}ms` : '—'}
+        </td>
+      </tr>
+  )
+
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      {/* Header */}
-      <div className="shrink-0 flex items-center justify-between px-8 py-4 bg-[var(--color-section)]">
-        <div className="flex items-center gap-4">
-          {running ? (
-            <>
-              <Loader2 size={16} className="animate-spin text-[var(--color-accent-text)]" />
-              <div>
-                <p className="text-sm font-semibold text-[var(--color-foreground)]">
-                  Running {done + 1} / {total}…
-                </p>
-                <p className="text-xs text-[var(--color-muted-foreground)]">{passed} passed so far</p>
-              </div>
-            </>
-          ) : (
-            <>
-              {allPassed
-                ? <CheckCircle2 size={18} className="text-emerald-400 shrink-0" />
-                : <XCircle size={18} className={cn('shrink-0', failed > 0 ? 'text-red-400' : 'text-amber-400')} />
-              }
-              <div>
-                <p className={cn(pageTitleTextCls, allPassed ? 'text-emerald-400' : failed > 0 ? 'text-red-400' : 'text-amber-400')}>
-                  {allPassed ? 'All passed' : [failed > 0 && `${failed} failed`, nothingChecked > 0 && `${nothingChecked} checked nothing`].filter(Boolean).join(', ')}
-                </p>
-                <p className="text-xs text-[var(--color-muted-foreground)]">
-                  {passed}/{total} scenarios · {totalDurationMs}ms total
-                </p>
-              </div>
-            </>
-          )}
+      <div className="shrink-0 px-8 pt-6 pb-4 flex flex-col gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <PageHeader purpose={HEADING.scenarios} title="Check that what worked still works" />
+          <div className="shrink-0 flex flex-wrap items-center justify-end gap-2">
+            {running && onCancel && (
+              <button
+                type="button"
+                onClick={onCancel}
+                className="px-3 py-1 text-xs font-medium text-amber-400 hover:text-amber-300 border border-amber-400/30 rounded transition-colors"
+              >
+                Stop
+              </button>
+            )}
+            <EnvPicker />
+            {!running && results.length > 0 && <ExportMenu paths={results.map(r => r.path)} />}
+            {!running && onRunAll && (
+              <button
+                type="button"
+                onClick={onRunAll}
+                className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}
+              >
+                Run Again
+              </button>
+            )}
+            {!running && onDismiss && (
+              <button
+                type="button"
+                onClick={onDismiss}
+                className="text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] px-2 py-1 rounded transition-colors"
+              >
+                Clear
+              </button>
+            )}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          {running && onCancel && (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="px-3 py-1 text-xs font-medium text-amber-400 hover:text-amber-300 border border-amber-400/30 rounded transition-colors"
-            >
-              Stop
-            </button>
-          )}
-          <EnvPicker />
-          {!running && results.length > 0 && <ExportMenu paths={results.map(r => r.path)} />}
-          {!running && onRunAll && (
-            <button
-              type="button"
-              onClick={onRunAll}
-              className={cn(primaryButtonCls, 'px-3 py-1 text-xs')}
-            >
-              Run Again
-            </button>
-          )}
-          {!running && onDismiss && (
-            <button
-              type="button"
-              onClick={onDismiss}
-              className="text-label text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] px-2 py-1 rounded transition-colors"
-            >
-              Clear
-            </button>
-          )}
-        </div>
+        {running ? (
+          <div className="flex items-center gap-3">
+            <Loader2 size={16} className="animate-spin text-[var(--color-accent-text)]" />
+            <div>
+              <p className="text-sm font-semibold text-[var(--color-foreground)]">Running {done + 1} / {total}…</p>
+              <p className="text-xs text-[var(--color-muted-foreground)]">{passed} passed so far</p>
+            </div>
+          </div>
+        ) : (
+          <Verdict tone={allPassed ? 'good' : failed > 0 ? 'bad' : 'warn'} detail={`${passed}/${total} scenarios · ${totalDurationMs}ms total`}>
+            {allPassed ? 'All passed' : [failed > 0 && `${failed} failed`, nothingChecked > 0 && `${nothingChecked} checked nothing`].filter(Boolean).join(', ')}
+          </Verdict>
+        )}
       </div>
 
       {/* Progress bar */}
@@ -197,54 +226,25 @@ export function RunnerTab({ runAllState, onSelectScenario, onCancel, onDismiss, 
       )}
 
       {/* Results list */}
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-auto pt-2">
         {results.length === 0 && running && (
           <div className="flex items-center justify-center h-32">
             <p className="text-xs text-[var(--color-muted-foreground)]">Waiting for first result…</p>
           </div>
         )}
         <table className="w-full text-xs">
-          <thead className="sticky top-0 bg-[var(--color-card)] border-b border-[var(--color-border)]">
-            <tr>
-              <th className="text-left px-6 py-2 font-medium text-[var(--color-muted-foreground)] w-8"></th>
-              <th className="text-left px-2 py-2 font-medium text-[var(--color-muted-foreground)]">Scenario</th>
-              <th className="text-right px-6 py-2 font-medium text-[var(--color-muted-foreground)] w-20">Duration</th>
-            </tr>
-          </thead>
           <tbody>
-            {results.map((r, i) => (
-              <tr
-                key={r.path || i}
-                onClick={() => onSelectScenario?.(r.path, r.name)}
-                className="border-b border-[var(--color-border)]/50 hover:bg-[var(--color-muted)] cursor-pointer transition-colors"
-                title={r.error ?? 'Click to open scenario'}
-              >
-                <td className="px-6 py-2.5">
-                  {r.error
-                    ? <XCircle size={13} className="text-red-400" />
-                    : r.passed
-                      ? <CheckCircle2 size={13} className="text-emerald-400" />
-                      : <XCircle size={13} className={r.nothingChecked ? 'text-amber-400' : 'text-red-400'} />}
-                </td>
-                <td className="px-2 py-2.5">
-                  <span className={cn('font-medium', r.passed ? 'text-[var(--color-foreground)]' : 'text-[var(--color-foreground)]')}>
-                    {r.name}
-                  </span>
-                  {r.nothingChecked && (
-                    <span className="ml-2 text-amber-400 text-label">nothing checked: no step was run</span>
-                  )}
-                  {r.error && (
-                    <span className="ml-2 text-red-400 text-label">{r.error}</span>
-                  )}
-                  {!r.error && r.reason && (
-                    <p className="mt-0.5 text-red-400 text-label break-words">{r.reason}</p>
-                  )}
-                </td>
-                <td className="px-6 py-2.5 text-right text-[var(--color-muted-foreground)] tabular-nums">
-                  {r.durationMs != null ? `${r.durationMs}ms` : '—'}
+            {problems.map(row)}
+            {passedRows.length > 0 && (
+              <tr className="border-b border-[var(--color-border)]/50">
+                <td colSpan={3} className="px-6 py-2">
+                  <button type="button" aria-expanded={showPassed} onClick={() => setPassedOpen(!showPassed)} className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
+                    {showPassed ? <ChevronDown size={12} aria-hidden /> : <ChevronRight size={12} aria-hidden />} Passed ({passedRows.length})
+                  </button>
                 </td>
               </tr>
-            ))}
+            )}
+            {showPassed && passedRows.map(row)}
           </tbody>
         </table>
       </div>

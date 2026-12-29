@@ -49,13 +49,13 @@ describe('CoverageBanner', () => {
 
   it.each([
     [100, 'text-emerald-400', 'bg-emerald-500'],
-    [50, 'text-amber-400', 'bg-amber-500'],
-    [49.4, 'text-red-400', 'bg-red-500'],
+    [50, 'text-[var(--color-foreground)]', 'bg-[var(--color-accent)]'],
+    [49.4, 'text-[var(--color-foreground)]', 'bg-[var(--color-accent)]'],
   ])('colours %s%% correctly', (percent, text, bar) => {
     const { container } = render(<CoverageBanner coverage={{ ...run, percent, missed: [] }} />)
-    expect(container.querySelector(`.${text}`)).not.toBeNull()
-    expect(container.querySelector(`.${bar}`)).not.toBeNull()
-    expect((container.querySelector(`.${bar}`) as HTMLElement).style.width).toBe(`${percent}%`)
+    expect(container.querySelector(`[class~="${text}"]`)).not.toBeNull()
+    expect(container.querySelector(`[class~="${bar}"]`)).not.toBeNull()
+    expect((container.querySelector(`[class~="${bar}"]`) as HTMLElement).style.width).toBe(`${percent}%`)
   })
 
   it('hides the missing line at full coverage', () => {

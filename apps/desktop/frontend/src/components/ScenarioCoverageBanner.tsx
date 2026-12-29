@@ -17,8 +17,8 @@ export function CoverageBanner({ coverage, accumulated, onReset }: Props) {
   const exercised = coverage?.exercised ?? []
   const missed = primary.missed ?? []
   const pct = Math.round(primary.percent)
-  const color = pct >= 100 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-red-400'
-  const barColor = pct >= 100 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-red-500'
+  const color = pct >= 100 ? 'text-emerald-400' : 'text-[var(--color-foreground)]'
+  const barColor = pct >= 100 ? 'bg-emerald-500' : 'bg-[var(--color-accent)]'
 
   return (
     <div className="shrink-0 px-3 py-2 border-b border-[var(--color-border)] bg-[var(--color-card)] flex flex-col gap-1.5">

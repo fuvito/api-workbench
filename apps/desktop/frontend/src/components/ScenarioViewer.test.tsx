@@ -114,6 +114,14 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
+async function openCoverage(share: string) {
+  await waitFor(() => {
+    if (!screen.queryByRole('menu')) fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    expect(screen.getByRole('menuitem', { name: /Spec coverage/ })).toHaveTextContent(share)
+  })
+  fireEvent.click(screen.getByRole('menuitem', { name: /Spec coverage/ }))
+}
+
 describe('ScenarioViewer — loading', () => {
   it('loads the scenario, lists steps and selects the first one', async () => {
     mount()
@@ -198,7 +206,7 @@ describe('ScenarioViewer — loading', () => {
       specFile: 'api.yaml', covered: 1, total: 2, percent: 50, totalRuns: 2, passedRuns: 2, failedRuns: 0, exercised: ['GET /a'], missed: ['GET /b'],
     })
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: /Coverage 1\/2 · 50%/ }))
+    await openCoverage('1/2 · 50%')
     expect(await screen.findByText('Accumulated Coverage')).toBeInTheDocument()
     expect(b.getAccumulatedCoverage).toHaveBeenCalledWith('api.yaml')
   })
@@ -217,7 +225,7 @@ describe('ScenarioViewer — loading', () => {
       specFile: 'api.yaml', covered: 1, total: 2, percent: 50, totalRuns: 2, passedRuns: 2, failedRuns: 0, exercised: [], missed: [],
     })
     mount()
-    fireEvent.click(await screen.findByRole('button', { name: /Coverage 1\/2/ }))
+    await openCoverage('1/2')
     fireEvent.click(await screen.findByTitle('Reset accumulated coverage'))
     await waitFor(() => expect(b.resetAccumulatedCoverage).toHaveBeenCalledWith('api.yaml'))
     await waitFor(() => expect(screen.queryByText('Accumulated Coverage')).not.toBeInTheDocument())
@@ -581,7 +589,7 @@ describe('ScenarioViewer — running', () => {
     mount()
     await loaded()
     fireEvent.click(screen.getByRole('button', { name: /^Run/ }))
-    fireEvent.click(await screen.findByRole('button', { name: /Coverage 2\/2 · 100%/ }))
+    await openCoverage('2/2 · 100%')
     expect(await screen.findByText('Accumulated Coverage')).toBeInTheDocument()
   })
 
@@ -697,14 +705,16 @@ describe('ScenarioViewer — YAML dialog', () => {
   it('opens with the serialized scenario', async () => {
     mount()
     await loaded()
-    fireEvent.click(screen.getByTitle('View / edit YAML'))
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit YAML' }))
     expect((await screen.findByLabelText('yaml') as HTMLTextAreaElement).value).toContain('title: My scenario')
   })
 
   it('saves edited YAML, reloads and closes the dialog', async () => {
     const { spies } = mount()
     await loaded()
-    fireEvent.click(screen.getByTitle('View / edit YAML'))
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit YAML' }))
     fireEvent.change(await screen.findByLabelText('yaml'), { target: { value: 'title: From YAML' } })
     fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
     await waitFor(() => expect(b.saveScenarioRaw).toHaveBeenCalledWith('/ws/scenarios/s.yaml', 'title: From YAML'))
@@ -716,7 +726,8 @@ describe('ScenarioViewer — YAML dialog', () => {
     b.saveScenarioRaw.mockResolvedValue('yaml: invalid' as never)
     mount()
     await loaded()
-    fireEvent.click(screen.getByTitle('View / edit YAML'))
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit YAML' }))
     fireEvent.change(await screen.findByLabelText('yaml'), { target: { value: 'oops' } })
     fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
     await waitFor(() => expect(b.saveScenarioRaw).toHaveBeenCalled())
@@ -726,7 +737,8 @@ describe('ScenarioViewer — YAML dialog', () => {
   it('surfaces a reload error after saving YAML', async () => {
     mount()
     await loaded()
-    fireEvent.click(screen.getByTitle('View / edit YAML'))
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit YAML' }))
     fireEvent.change(await screen.findByLabelText('yaml'), { target: { value: 'broken' } })
     b.loadScenario.mockResolvedValueOnce(detail({ error: 'parse error after save' }))
     fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))

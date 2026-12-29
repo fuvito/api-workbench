@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
+import { Verdict } from '@/components/Verdict'
 import { HEADING } from '@/lib/purposes'
 import { PageHeader } from '@/components/PageHeader'
 import { getSpecReport, exportSpecReport, saveContentToFile, viewReportSpec } from '@/lib/bridge'
@@ -88,12 +89,12 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
         )}
         {source && !report && !error && <p className="flex items-center gap-2 text-[var(--color-muted-foreground)]"><Loader2 size={13} className="animate-spin" aria-hidden /> Reading the spec…</p>}
         {report && (
-          <section data-testid="spec-report-result" aria-label="Result" className="shrink-0 flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
-            <div className={cn('flex flex-wrap items-center gap-2 px-4 py-3 border-l-4', verdictBad ? 'border-l-red-400 bg-red-400/10' : 'border-l-emerald-400 bg-emerald-400/10')}>
-              <p data-testid="spec-report-verdict" className={cn('flex-1 min-w-[12rem] font-semibold text-sm', verdictBad ? 'text-red-400' : 'text-emerald-400')}>
+          <section data-testid="spec-report-result" aria-label="Result" className="shrink-0 flex flex-col gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <Verdict testId="spec-report-verdict" tone={verdictBad ? 'bad' : 'good'} detail={<span className="font-mono break-all">{report.source}</span>}>
                 {!report.loads ? 'The spec does not load' : report.errors > 0 ? 'The spec loads, with errors' : 'The spec loads'}
                 : {plural(report.errors, 'error')}, {plural(report.warnings, 'warning')}{report.possible > 0 && `, ${plural(report.possible, 'possible problem')}`}
-              </p>
+              </Verdict>
               <div className="flex gap-2 shrink-0">
                 {DOWNLOADS.map(item => (
                   <button key={item.format} type="button" onClick={() => void download(item)} className={cn(button, 'flex items-center gap-1.5 whitespace-nowrap')}>
@@ -102,8 +103,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                 ))}
               </div>
             </div>
-            <div className="flex flex-col gap-3 px-4 py-4">
-              <p className="font-mono text-[var(--color-muted-foreground)] break-all">{report.source}</p>
+            <div className="flex flex-col gap-3">
               {!report.loads && <p className="text-[var(--color-muted-foreground)]">These were found in one pass; there may be more. Correct them and read the report again.</p>}
               {report.possible > 0 && <p className="text-sky-400">Possible problems may or may not be errors: they are often intended, and they change neither the verdict nor an exit code.</p>}
               {report.groups.map(g => (

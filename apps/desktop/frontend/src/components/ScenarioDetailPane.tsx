@@ -22,6 +22,8 @@ type Props = {
   onToggleDisabled: (index: number) => void
   onRunFrom: (index: number) => void
   resultStale?: boolean
+  /** A run has finished on this screen, so a step opened from Setup shows its result first. */
+  startOnResult?: boolean
   envVars?: EnvVars
 }
 
@@ -167,12 +169,12 @@ function LastRunLine({ result, stale, onOpen, onRunFrom, running }: {
 
 export function StepDetailPane({
   visualDetail, result, running, selectedStepIndex, editStepCount,
-  onUpdateStep, onRemoveStep, onMoveStep, onToggleDisabled, onRunFrom, resultStale = false, envVars,
+  onUpdateStep, onRemoveStep, onMoveStep, onToggleDisabled, onRunFrom, resultStale = false, envVars, startOnResult = false,
 }: Props) {
   const step = selectedStepIndex !== null ? visualDetail?.steps[selectedStepIndex] : undefined
   const stepResult = selectedStepIndex !== null ? result?.steps?.[selectedStepIndex] ?? null : null
 
-  const [view, setView] = useState<View>('definition')
+  const [view, setView] = useState<View>(startOnResult ? 'result' : 'definition')
   // Steps edited since the run; a structural edit makes every result stale (`resultStale`).
   const [stale, setStale] = useState<number[]>([])
   const [prevResult, setPrevResult] = useState(result)
@@ -184,7 +186,7 @@ export function StepDetailPane({
   if (prevRunning !== running) {
     setPrevRunning(running)
     if (running) setView('definition')
-    else if (stepResult && !stepResult.passed && !stepResult.skipped) setView('result')
+    else if (stepResult && !stepResult.skipped) setView('result')
   }
 
   const missing = selectedStepIndex !== null && visualDetail

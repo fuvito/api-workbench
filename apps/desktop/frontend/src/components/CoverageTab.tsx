@@ -10,6 +10,7 @@ import { QualityPanel } from './QualityPanel'
 import { ViewInSpecLink } from './SpecButtons'
 import { viewCoverageSpec } from '@/lib/bridge'
 import { inputCls, sectionCaptionCls, sectionCaptionTypeCls } from '@/lib/styles'
+import { Verdict } from '@/components/Verdict'
 import { HEADING } from '@/lib/purposes'
 import { parseOp, specLabel, operationOutcomes, share } from '@/lib/coverage-report'
 
@@ -152,7 +153,9 @@ function SpecDetailPanel({
       return pa.path !== pb.path ? pa.path.localeCompare(pb.path) : pa.method.localeCompare(pb.method)
     })
   }
-  const covered = sortOps(entry.exercised ?? [])
+  const failing = (op: string) => entry.operationResults?.[op]?.lastPassed === false
+  const sorted = sortOps(entry.exercised ?? [])
+  const covered = [...sorted.filter(failing), ...sorted.filter(op => !failing(op))]
   const missed  = sortOps(entry.missed   ?? [])
 
   return (
@@ -160,6 +163,11 @@ function SpecDetailPanel({
       {/* Totals: four equal tiles. Covered only says an operation was called; passing and failing say
           what happened, so a fully covered spec can still show failures. */}
       <div className="px-8 py-6">
+        <div className="mb-4">
+          <Verdict testId="coverage-verdict" tone={out.failing > 0 ? 'bad' : out.notCovered > 0 || out.noResult > 0 ? 'neutral' : 'good'}>
+            {out.covered} of {out.total} operations covered{out.failing > 0 && `, ${out.failing} failing`}
+          </Verdict>
+        </div>
         {environments.length > 1 && (
           <label className="flex flex-wrap items-center gap-2 mb-3 text-xs">
             <span className={sectionCaptionCls}>Environment</span>

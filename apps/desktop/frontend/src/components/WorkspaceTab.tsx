@@ -2,6 +2,7 @@ import { EnvPicker } from '@/components/EnvPicker'
 import { AlertTriangle, Info, RefreshCw, FolderOpen, Lock, X } from 'lucide-react'
 import { PanelMenu } from '@/components/PanelMenu'
 import { workspaceName } from '@/lib/workspaceName'
+import { useMainSpec } from '@/lib/mainSpec'
 import { MainSpecSection } from '@/components/MainSpecSection'
 import { WorkspaceDescription } from '@/components/WorkspaceDescription'
 import { cn } from '@/lib/utils'
@@ -87,7 +88,27 @@ function EnvResultLine({ item }: { item: DashEnvResult }) {
   )
 }
 
+const pathKey = (path: string) => path.replace(/\\/g, '/').toLowerCase()
+
+function SpecUse({ spec, onOpenContracts }: { spec: DashSpec; onOpenContracts: (specRef: string) => void }) {
+  return (
+    <div className="text-[var(--color-muted-foreground)]">
+      Used by {count(spec.scenarios.length, 'scenario')}
+      {spec.coverage.map(c => (
+        <span key={c.ref}>
+          {' · '}
+          <button type="button" onClick={() => onOpenContracts(c.ref)} className="underline hover:text-[var(--color-foreground)]">
+            Covered {c.covered}, Not covered {c.notCovered}, Passing {c.passing}, Failing {c.failing}
+          </button>
+        </span>
+      ))}
+      {spec.coverage.length === 0 && ' · no coverage recorded yet'}
+    </div>
+  )
+}
+
 export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenario, onOpenContracts, onCloseWorkspace, onStart }: Props) {
+  const main = useMainSpec(overview?.path)
   if (!overview) {
     return (
       <div className="flex-1 p-6 text-sm text-[var(--color-muted-foreground)]">
@@ -97,6 +118,10 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
   }
 
   const attention = overview.attention
+  const mainKey = main?.spec ? pathKey(main.spec) : ''
+  const mainUse = mainKey ? overview.specs.find(sp => pathKey(sp.path || sp.ref) === mainKey) : undefined
+  const otherSpecs = overview.specs.filter(sp => sp !== mainUse)
+  const missingVars = overview.envVars.filter(v => !v.set)
 
   return (
     <div className="flex-1 overflow-auto" data-testid="workspace-page">
@@ -144,47 +169,6 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
               </section>
             )}
 
-            <MainSpecSection workspacePath={overview.path} onChanged={onRefresh} />
-
-            {overview.specs.length === 0 ? (
-              <p aria-label="Specs" className="text-xs text-[var(--color-muted-foreground)]">
-                <span className={cn(sectionCaptionTypeCls, 'mr-3')}>Specs</span>No scenario names a spec file yet.
-              </p>
-            ) : (
-            <section aria-label="Specs" className="rounded bg-[var(--color-section)]">
-              <h2 className={cn(sectionCaptionCls, 'px-4 pt-4 pb-2')}>Specs</h2>
-              {(
-                <ul className="divide-y divide-[var(--color-border)]">
-                  {overview.specs.map(sp => (
-                    <li key={sp.path || sp.ref} className="px-4 py-3 text-xs flex flex-col gap-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono truncate flex-1" title={sp.path || sp.ref}>{specLabel(sp, overview.path)}</span>
-                        <span className={cn(badgeCls(sp.state === 'missing' ? 'bad' : sp.state === 'found' ? 'good' : 'neutral'), 'shrink-0')}>
-                          {SPEC_STATE_LABEL[sp.state]}
-                        </span>
-                      </div>
-                      <div className="text-[var(--color-muted-foreground)]">
-                        Used by {sp.scenarios.length} {sp.scenarios.length === 1 ? 'scenario' : 'scenarios'}
-                        {sp.coverage.map(c => (
-                          <span key={c.ref}>
-                            {' · '}
-                            <button type="button" onClick={() => onOpenContracts(c.ref)} className="underline hover:text-[var(--color-foreground)]">
-                              Covered {c.covered}, Not covered {c.notCovered}, Passing {c.passing}, Failing {c.failing}
-                            </button>
-                          </span>
-                        ))}
-                        {sp.coverage.length === 0 && ' · no coverage recorded yet'}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {overview.specs.some(sp => sp.coverage.length > 0) && (
-                <p className="px-3 py-2 text-caption text-[var(--color-muted-foreground)] border-t border-[var(--color-border)]">{COMBINED_ENVIRONMENTS_NOTE}</p>
-              )}
-            </section>
-            )}
-
             {!overview.lastRun ? (
               <p aria-label="Last results" className="text-xs text-[var(--color-muted-foreground)]">
                 <span className={cn(sectionCaptionTypeCls, 'mr-3')}>Last results</span>No scenario has run in this workspace yet.
@@ -210,7 +194,7 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
             )}
           </div>
 
-          <aside className="flex flex-col gap-8">
+          <aside className="flex flex-col gap-8 min-w-0">
             <section aria-label="Environment" className="rounded bg-[var(--color-section)] px-4 py-4 text-xs">
               <div className="flex items-center justify-between gap-2 mb-1">
                 <h2 className={sectionCaptionCls}>Environment</h2>
@@ -221,17 +205,47 @@ export function WorkspaceTab({ overview, error, loading, onRefresh, onOpenScenar
                 {overview.environmentSource !== 'none' && <span className="block text-[var(--color-muted-foreground)]">{ENV_SOURCE_LABEL[overview.environmentSource]}</span>}
               </p>
               {overview.envVars.length > 0 && (
-                <ul aria-label="Environment variables" className="mt-2 flex flex-col gap-1">
-                  {overview.envVars.map(v => (
+                <p data-testid="env-values" className={missingVars.length === 0 ? 'text-emerald-400' : 'text-[var(--color-muted-foreground)]'}>
+                  {missingVars.length === 0 ? `All ${count(overview.envVars.length, 'value')} set` : `${overview.envVars.length - missingVars.length} of ${overview.envVars.length} values set`}
+                </p>
+              )}
+              {missingVars.length > 0 && (
+                <ul aria-label="Values that are not set" className="mt-2 flex flex-col gap-1">
+                  {missingVars.map(v => (
                     <li key={v.name} className="flex items-center gap-1.5">
                       <span className="font-mono truncate flex-1">{v.name}</span>
                       {v.secret && <Lock size={11} aria-label="secret" className="shrink-0 text-[var(--color-muted-foreground)]" />}
-                      <span className={cn('shrink-0', v.set ? 'text-emerald-400' : 'text-amber-400')}>
-                        {v.set ? 'set' : v.unsetRef ? `unset \${${v.unsetRef}}` : 'empty'}
+                      <span className="shrink-0 text-amber-400">
+                        {v.unsetRef ? `unset \${${v.unsetRef}}` : 'empty'}
                       </span>
                     </li>
                   ))}
                 </ul>
+              )}
+            </section>
+
+            <section aria-label="Specs" className="rounded bg-[var(--color-section)]">
+              <h2 className={cn(sectionCaptionCls, 'px-4 pt-4 pb-2')}>Specs</h2>
+              <MainSpecSection workspacePath={overview.path} main={main} onChanged={onRefresh}>
+                {mainUse && <SpecUse spec={mainUse} onOpenContracts={onOpenContracts} />}
+              </MainSpecSection>
+              {otherSpecs.length > 0 && (
+                <ul aria-label="Specs named by scenarios" className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
+                  {otherSpecs.map(sp => (
+                    <li key={sp.path || sp.ref} className="px-4 py-3 text-xs flex flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono truncate flex-1" title={sp.path || sp.ref}>{specLabel(sp, overview.path)}</span>
+                        <span className={cn(badgeCls(sp.state === 'missing' ? 'bad' : sp.state === 'found' ? 'good' : 'neutral'), 'shrink-0')}>
+                          {SPEC_STATE_LABEL[sp.state]}
+                        </span>
+                      </div>
+                      <SpecUse spec={sp} onOpenContracts={onOpenContracts} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {overview.specs.some(sp => sp.coverage.length > 0) && (
+                <p className="px-4 py-2 text-caption text-[var(--color-muted-foreground)] border-t border-[var(--color-border)]">{COMBINED_ENVIRONMENTS_NOTE}</p>
               )}
             </section>
 

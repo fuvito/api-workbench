@@ -185,23 +185,21 @@ test.describe('Scenarios', () => {
     await expect(page.getByText('201', { exact: true }).first()).toBeVisible()
   })
 
-  test('assertion results shown in step result strip after expanding', async ({ page }) => {
+  test('assertion results shown by themselves when a run passes', async ({ page }) => {
     await withScenarios(page, { detail: SCENARIO_DETAIL, result: SCENARIO_RESULT })
     await gotoApp(page)
     await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
     await page.getByRole('button', { name: 'Run', exact: true }).click()
-    // Expand the result strip for step 1 (collapsed by default for passing steps)
-    await page.getByRole('region', { name: 'Step details' }).getByRole('button').first().click()
+    await expect(page.getByRole('tab', { name: 'Result' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('status = 201').first()).toBeVisible()
   })
 
-  test('extracted variables shown in step result strip after expanding', async ({ page }) => {
+  test('extracted variables shown by themselves when a run passes', async ({ page }) => {
     await withScenarios(page, { detail: SCENARIO_DETAIL, result: SCENARIO_RESULT })
     await gotoApp(page)
     await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
     await page.getByRole('button', { name: 'Run', exact: true }).click()
-    // Expand the result strip for step 1 (collapsed by default for passing steps)
-    await page.getByRole('region', { name: 'Step details' }).getByRole('button').first().click()
+    await expect(page.getByRole('tab', { name: 'Result' })).toHaveAttribute('aria-selected', 'true')
     await expect(page.getByText('→ userId:').first()).toBeVisible()
   })
 
@@ -456,7 +454,7 @@ test.describe('Scenario management — run all', () => {
     await page.locator('aside').getByTitle('Run all scenarios', { exact: true }).click()
     await expect(page.getByText('All passed')).toBeVisible()
     await expect(page.getByText(/2\/2 scenarios/)).toBeVisible()
-    await expect(page.getByRole('table').getByRole('row')).toHaveCount(3) // header + 2 scenarios
+    await expect(page.getByRole('table').getByRole('row')).toHaveCount(3) // the Passed row + 2 scenarios
   })
 
   test('clicking a result row opens the scenario tab', async ({ page }) => {
@@ -467,6 +465,25 @@ test.describe('Scenario management — run all', () => {
     await expect(page.getByText('All passed')).toBeVisible()
     await page.getByRole('table').getByText('Flow A').click()
     await expect(page.getByRole('tab').filter({ hasText: 'Flow A' })).toBeVisible()
+  })
+
+  test('Run Results lists what failed first and folds what passed', async ({ page }) => {
+    await withScenarios(page, { initialScenarios: [FLOW_A, FLOW_B] })
+    await gotoApp(page)
+    await page.evaluate(() => {
+      const app = (window as any).go.main.ScenarioService
+      let n = 0
+      const run = app.RunScenario
+      app.RunScenario = async (...args: unknown[]) => ({ ...(await run(...args)), ...(++n === 1 ? {} : { passed: false, error: 'no server', steps: [] }) })
+    })
+    await page.locator('aside').getByTitle('Run all scenarios').click()
+    await expect(page.getByRole('heading', { name: '1 failed' })).toBeVisible()
+    await expect(page.getByRole('row').first()).toContainText('no server')
+    const passed = page.getByRole('button', { name: 'Passed (1)' })
+    await expect(passed).toHaveAttribute('aria-expanded', 'false')
+    const rows = await page.getByRole('row').count()
+    await passed.click()
+    await expect(page.getByRole('row')).toHaveCount(rows + 1)
   })
 
   test('Clear empties the Run Results tab', async ({ page }) => {
@@ -542,7 +559,7 @@ test.describe('Scenario env picker', () => {
       await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
       const run = page.getByRole('button', { name: 'Run', exact: true })
       await run.click()
-      await expect(page.getByRole('button', { name: /^Coverage 16/ })).toBeVisible()
+      await expect(page.getByTitle('View run statistics')).toBeVisible()
       const picker = (await page.getByRole('combobox', { name: 'Environment', exact: true }).boundingBox())!
       const button = (await run.boundingBox())!
       expect(Math.abs(picker.y + picker.height / 2 - button.y - button.height / 2)).toBeLessThan(5)
@@ -678,7 +695,8 @@ test.describe('Scenario visual editor', () => {
     await gotoApp(page)
     await page.locator('aside').getByRole('button', { name: 'User flow' }).click()
     await expect(page.getByText('Create user').first()).toBeVisible()
-    await page.getByTitle('View / edit YAML').click()
+    await page.getByRole('button', { name: 'Scenario actions' }).click()
+    await page.getByRole('menuitem', { name: 'Edit YAML' }).click()
     // YAML dialog shows with a heading and Check/Save controls
     await expect(page.locator('.fixed.inset-0').getByText('YAML').first()).toBeVisible()
     await expect(page.locator('.fixed.inset-0').getByRole('button', { name: 'Check' })).toBeVisible()

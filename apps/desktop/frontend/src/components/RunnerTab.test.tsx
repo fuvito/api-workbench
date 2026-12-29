@@ -114,6 +114,11 @@ describe('RunnerTab', () => {
     it('lists scenarios with durations and errors, and opens on click', () => {
       const onSelectScenario = vi.fn()
       render(<RunnerTab runAllState={state()} onSelectScenario={onSelectScenario} />)
+      const names = () => screen.getAllByRole('row').map(r => r.textContent)
+      expect(names()[0]).toContain('login')
+      expect(names()[1]).toContain('broken')
+      expect(screen.queryByText('40ms')).not.toBeInTheDocument()
+      fireEvent.click(screen.getByRole('button', { name: 'Passed (1)' }))
       expect(screen.getByText('40ms')).toBeInTheDocument()
       expect(screen.getByText('spec missing')).toBeInTheDocument()
       expect(screen.getByTitle('spec missing')).toBeInTheDocument()

@@ -48,7 +48,7 @@ describe('CoverageSidebarPanel', () => {
     expect(screen.getByText('1 failed')).toBeInTheDocument()
   })
 
-  it.each([[90, 'text-emerald-400'], [50, 'text-amber-400'], [5, 'text-red-400']])('colours %i%%', async (percent, cls) => {
+  it.each([[90, 'text-emerald-400'], [50, 'color-foreground'], [5, 'color-foreground']])('colours %i%%, and a low share is never red', async (percent, cls) => {
     b.listAccumulatedCoverage.mockResolvedValue([entry({ percent })])
     render(<CoverageSidebarPanel workspacePath="/ws" selectedSpecFile="specs/users.yaml" onSelectSpec={vi.fn()} />)
     expect((await screen.findByText(`${percent}%`)).className).toContain(cls)

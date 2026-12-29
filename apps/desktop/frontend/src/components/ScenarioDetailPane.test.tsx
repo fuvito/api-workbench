@@ -141,7 +141,7 @@ describe('StepDetailPane', () => {
     expect(screen.getByRole('tab', { name: 'Definition' })).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('switches to Result once when a run ends on a failed step, and back to Definition when a run starts', () => {
+  it('shows the result once when a run ends, passed or failed, and the definition while it runs', () => {
     const failed = resultOf(res({ passed: false, statusCode: 404 }))
     const base: React.ComponentProps<typeof StepDetailPane> = {
       visualDetail: detail, result: null, running: true, selectedStepIndex: 0, editStepCount: 2,
@@ -154,8 +154,9 @@ describe('StepDetailPane', () => {
     rerender(<StepDetailPane {...base} running={false} result={{ ...failed }} />)
     expect(screen.getByRole('tab', { name: 'Definition' })).toHaveAttribute('aria-selected', 'true')
     rerender(<StepDetailPane {...base} running result={null} />)
-    rerender(<StepDetailPane {...base} running={false} result={resultOf(res())} />)
     expect(screen.getByRole('tab', { name: 'Definition' })).toHaveAttribute('aria-selected', 'true')
+    rerender(<StepDetailPane {...base} running={false} result={resultOf(res())} />)
+    expect(screen.getByRole('tab', { name: /Result/ })).toHaveAttribute('aria-selected', 'true')
   })
 
   it('marks a result stale once its step is edited', () => {

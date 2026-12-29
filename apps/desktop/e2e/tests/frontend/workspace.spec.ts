@@ -56,7 +56,7 @@ test.describe('Workspace page', () => {
     const card = page.getByRole('article', { name: /does not exist/ })
     await expect(card).toContainText('used by scenarios/users.yaml')
     await expect(card).toContainText('Responses are not checked against a spec.')
-    await expect(page.getByRole('list', { name: 'Environment variables' })).toContainText('unset ${API_TOKEN}')
+    await expect(page.getByRole('list', { name: 'Values that are not set' })).toContainText('unset ${API_TOKEN}')
   })
 
   test('opens by itself when a workspace is opened and keeps the open tabs', async ({ page }) => {

@@ -56,7 +56,8 @@ describe('ScenarioHeaderBar', () => {
 
   it('opens the YAML editor', () => {
     const p = setup()
-    fireEvent.click(screen.getByTitle('View / edit YAML'))
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Edit YAML' }))
     expect(p.onShowYaml).toHaveBeenCalledTimes(1)
   })
 
@@ -67,12 +68,14 @@ describe('ScenarioHeaderBar', () => {
       onShowStats: vi.fn(), onRun: vi.fn(), saveError: null, savedFlash: false, isDirty: false,
       onDiscard: vi.fn(), onSave: vi.fn(), onShowYaml: vi.fn(),
     } as React.ComponentProps<typeof ScenarioHeaderBar>)} />)
-    expect(screen.queryByRole('button', { name: 'Get CLI command' })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    expect(screen.queryByRole('menuitem', { name: 'Get CLI command' })).not.toBeInTheDocument()
     unmount()
 
     const onGetCliCommand = vi.fn()
     setup({ onGetCliCommand })
-    fireEvent.click(screen.getByRole('button', { name: 'Get CLI command' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Scenario actions' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Get CLI command' }))
     expect(onGetCliCommand).toHaveBeenCalledTimes(1)
   })
 

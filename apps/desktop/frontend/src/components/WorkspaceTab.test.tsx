@@ -7,6 +7,7 @@ const bridge = vi.hoisted(() => ({
   openInExplorer: vi.fn(),
   getWorkspaceDescriptions: vi.fn(() => new Promise<Record<string, string>>(() => {})),
   setWorkspaceDescription: vi.fn(),
+  getMainSpec: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
@@ -47,7 +48,7 @@ function show(o: WorkspaceOverview, extra: Partial<React.ComponentProps<typeof W
 }
 
 describe('WorkspaceTab', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+  beforeEach(() => { vi.clearAllMocks(); bridge.getMainSpec.mockResolvedValue({ written: '', spec: '', address: false }) })
 
   it('shows the environment and where its choice came from', async () => {
     show(base)
@@ -56,10 +57,11 @@ describe('WorkspaceTab', () => {
     expect(screen.getByTestId('env-source')).toHaveTextContent('remembered for this workspace')
   })
 
-  it('lists environment variables as set or unset and never shows a value', async () => {
+  it('names only the environment values that are not set, and never shows a value', async () => {
     show(base)
-    const list = await screen.findByRole('list', { name: 'Environment variables' })
-    expect(within(list).getByText('baseUrl').closest('li')).toHaveTextContent('set')
+    const list = await screen.findByRole('list', { name: 'Values that are not set' })
+    expect(screen.getByTestId('env-values')).toHaveTextContent('1 of 2 values set')
+    expect(within(list).queryByText('baseUrl')).not.toBeInTheDocument()
     expect(within(list).getByText('token').closest('li')).toHaveTextContent('unset ${API_TOKEN}')
     expect(within(list).getByLabelText('secret')).toBeInTheDocument()
   })
@@ -71,11 +73,11 @@ describe('WorkspaceTab', () => {
     expect(screen.queryByText('Nothing needs attention.')).not.toBeInTheDocument()
   })
 
-  it('shows an empty Specs and Last results as one quiet line each, not as a card', async () => {
+  it('shows no list of specs and one quiet line for the results when there are none', async () => {
     show({ ...base, specs: [], lastRun: undefined })
-    expect(await screen.findByLabelText('Specs')).toHaveTextContent('No scenario names a spec file yet.')
+    expect(await screen.findByRole('region', { name: 'Specs' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Specs named by scenarios' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Last results')).toHaveTextContent('No scenario has run in this workspace yet.')
-    expect(screen.queryByRole('region', { name: 'Specs' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Last results' })).not.toBeInTheDocument()
   })
 
@@ -129,6 +131,14 @@ describe('WorkspaceTab', () => {
     expect(specs).toHaveTextContent('no coverage recorded yet')
     fireEvent.click(within(specs).getByRole('button', { name: /Covered 6/ }))
     expect(handlers.onOpenContracts).toHaveBeenCalledWith('../specs/api.yaml')
+  })
+
+  it('names the main spec once, with how scenarios use it', async () => {
+    bridge.getMainSpec.mockResolvedValue({ written: 'specs/api.yaml', spec: '/ws/shop/specs/api.yaml', address: false })
+    show(base)
+    const main = await screen.findByRole('region', { name: 'Main spec' })
+    expect(await within(main).findByRole('button', { name: /Covered 6/ })).toBeInTheDocument()
+    expect(screen.getAllByText('specs/api.yaml')).toHaveLength(1)
   })
 
   it('shows every Coverage card of a spec that scenarios spell differently, each opening its own card', async () => {
@@ -226,7 +236,7 @@ describe('WorkspaceTab names', () => {
 })
 
 describe('WorkspaceTab project file card', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+  beforeEach(() => { vi.clearAllMocks(); bridge.getMainSpec.mockResolvedValue({ written: '', spec: '', address: false }) })
 
   it.each([['no project file', { found: false, keys: [] }], ['older data', undefined]])('has no card with %s', (_, projectFile) => {
     show({ ...base, projectFile })
@@ -254,7 +264,7 @@ describe('WorkspaceTab project file card', () => {
 })
 
 describe('WorkspaceTab weak scenarios', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+  beforeEach(() => { vi.clearAllMocks(); bridge.getMainSpec.mockResolvedValue({ written: '', spec: '', address: false }) })
 
   it('shows each weak spot of a scenario on its own line, as information, with a button to open it', () => {
     show({
@@ -275,7 +285,7 @@ describe('WorkspaceTab weak scenarios', () => {
 })
 
 describe('WorkspaceTab — what do you want to do', () => {
-  beforeEach(() => { vi.clearAllMocks() })
+  beforeEach(() => { vi.clearAllMocks(); bridge.getMainSpec.mockResolvedValue({ written: '', spec: '', address: false }) })
   const start = () => screen.getByRole('region', { name: 'What do you want to do?' })
   const empty: WorkspaceOverview = { ...base, requests: 0, scenarios: 0, specs: [], lastRun: undefined }
   const click = (name: string) => fireEvent.click(within(start()).getByRole('button', { name }))

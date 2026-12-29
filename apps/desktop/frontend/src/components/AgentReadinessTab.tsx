@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, Loader2 } from 'lucide-react'
+import { Verdict } from '@/components/Verdict'
 import { HEADING } from '@/lib/purposes'
 import { PageHeader } from '@/components/PageHeader'
 import { getAgentReadiness, exportAgentReadiness, saveContentToFile } from '@/lib/bridge'
@@ -38,8 +39,7 @@ const DIMENSIONS: { id: AgentGroup['dimension']; label: string; question: string
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 const severityColor = { failure: 'text-red-400', warning: 'text-amber-400', note: 'text-sky-400' } as const
-const verdictBand = { 'not-ready': 'border-l-red-400 bg-red-400/10', 'needs-work': 'border-l-amber-400 bg-amber-400/10', ready: 'border-l-emerald-400 bg-emerald-400/10' } as const
-const verdictColor = { 'not-ready': 'text-red-400', 'needs-work': 'text-amber-400', ready: 'text-emerald-400' } as const
+const verdictTone = { 'not-ready': 'bad', 'needs-work': 'warn', ready: 'good' } as const
 
 export function AgentReadinessTab({ workspacePath = '', request, onSelectionChange }: Props) {
   // a new object for each request, so asking again reads the spec again
@@ -97,12 +97,12 @@ export function AgentReadinessTab({ workspacePath = '', request, onSelectionChan
 function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (item: typeof DOWNLOADS[number]) => void }) {
   const name = [report.title, report.version].filter(Boolean).join(' ')
   return (
-    <section data-testid="agent-readiness-result" aria-label="Result" className="shrink-0 flex flex-col rounded-lg border border-[var(--color-border)] overflow-hidden">
-      <div className={cn('flex flex-wrap items-center gap-2 px-4 py-3 border-l-4', verdictBand[report.verdict])}>
-        <p data-testid="agent-readiness-verdict" className={cn('flex-1 min-w-[12rem] font-semibold text-sm', verdictColor[report.verdict])}>
+    <section data-testid="agent-readiness-result" aria-label="Result" className="shrink-0 flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Verdict testId="agent-readiness-verdict" tone={verdictTone[report.verdict]} detail={<span className="font-mono break-all">{name && `${name} · `}{report.source} · {plural(report.operations, 'operation')}</span>}>
           {report.verdictText.charAt(0).toUpperCase() + report.verdictText.slice(1)}
           : {plural(report.failures, 'failure')}, {plural(report.warnings, 'warning')}, {plural(report.notes, 'note')}
-        </p>
+        </Verdict>
         <div className="flex gap-2 shrink-0">
           {DOWNLOADS.map(item => (
             <button key={item.format} type="button" onClick={() => onDownload(item)} className={cn(button, 'flex items-center gap-1.5 whitespace-nowrap')}>
@@ -111,8 +111,7 @@ function Report({ report, onDownload }: { report: AgentReadiness; onDownload: (i
           ))}
         </div>
       </div>
-      <div className="flex flex-col gap-4 px-4 py-4">
-      <p className="font-mono text-[var(--color-muted-foreground)] break-all">{name && `${name} · `}{report.source} · {plural(report.operations, 'operation')}</p>
+      <div className="flex flex-col gap-4">
       <details className="text-[var(--color-muted-foreground)]">
         <summary className="cursor-pointer w-fit">How to read this</summary>
         <p className="mt-1">
