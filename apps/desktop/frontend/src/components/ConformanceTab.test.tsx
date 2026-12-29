@@ -321,6 +321,12 @@ describe('cliValues', () => {
     tags: [] as string[], paths: [] as string[], negative: false, failFast: false, timeoutText: '', allowWrites: false,
   }
 
+  it('carries Add this run to coverage, for a full run only', () => {
+    expect(cliValues({ ...base, recordCoverage: true })['workspace']).toBe('.')
+    expect(cliValues({ ...base, recordCoverage: true, tags: ['a'] })['workspace']).toBeUndefined()
+    expect(cliValues({ ...base, recordCoverage: true, paths: ['/a'] })['workspace']).toBeUndefined()
+  })
+
   it('is read-only unless writes are allowed, and leaves unset choices out', () => {
     expect(cliValues(base)).toEqual({ spec: '/ws/api.yaml', 'base-url': 'http://localhost:8120', 'read-only': 'true' })
     expect(cliValues({ ...base, allowWrites: true })).not.toHaveProperty('read-only')

@@ -468,7 +468,7 @@ export function ConformanceTab({ onOpenCliBuilder, request, onOpenSpecReport }: 
             type="button"
             onClick={() => onOpenCliBuilder(cliValues({
               specPath, baseUrl, envPath, activeEnvironment: ctx.activeEnvironment ?? '',
-              tags: splitList(tagsText), paths: splitList(pathsText), negative, failFast, failOnWarning, setupPath, timeoutText, maxResponseText, allowWrites,
+              tags: splitList(tagsText), paths: splitList(pathsText), negative, failFast, failOnWarning, setupPath, timeoutText, maxResponseText, allowWrites, recordCoverage,
             }))}
             title="Open the CLI Command Builder with the choices on this page"
             className="shrink-0 flex items-center gap-1.5 rounded border border-[var(--color-button-border)] px-2 py-1 text-xs text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)] hover:bg-[var(--color-muted)]"

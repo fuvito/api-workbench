@@ -1,6 +1,6 @@
 # `clrsig conform` adds its run to Coverage (B-008)
 
-Status: **Accepted** (2026-12-28)
+Status: **In progress**: built 2026-12-28, not released
 
 ## Summary
 

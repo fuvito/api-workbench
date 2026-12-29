@@ -60,7 +60,7 @@ export function parsePathLimits(text: string): { lines: string[]; bad: string[] 
 // conform`. Read-only is on unless writes were ticked, so the command does what the page does.
 export function cliValues(p: {
   specPath: string; baseUrl: string; envPath: string; activeEnvironment: string
-  tags: string[]; paths: string[]; negative: boolean; failFast: boolean; failOnWarning?: boolean; setupPath?: string; timeoutText: string; maxResponseText?: string; allowWrites: boolean
+  tags: string[]; paths: string[]; negative: boolean; failFast: boolean; failOnWarning?: boolean; setupPath?: string; timeoutText: string; maxResponseText?: string; allowWrites: boolean; recordCoverage?: boolean
 }): Record<string, string> {
   const v: Record<string, string> = {}
   if (p.specPath) v['spec'] = p.specPath
@@ -78,6 +78,8 @@ export function cliValues(p: {
   const slowest = Number.parseInt(p.maxResponseText ?? '', 10)
   if (slowest > 0) v['max-response-time'] = String(slowest)
   if (!p.allowWrites) v['read-only'] = 'true'
+  // the command runs from the workspace folder, as its relative paths do
+  if (p.recordCoverage && !p.tags.length && !p.paths.length) v['workspace'] = '.'
   return v
 }
 

@@ -178,6 +178,15 @@ var catalog = []Command{
 				Group: GroupEssential,
 			},
 			{
+				Name: "workspace", Short: "w",
+				Kind: KindDir, Role: RoleWorkspace,
+				Label: "Add to coverage in workspace",
+				Help: "Add this run to the Coverage of a workspace, so it appears on the desktop Coverage page and in " +
+					"clrsig coverage. Only a run of the whole spec is added.",
+				Example: ".",
+				Group:   GroupAdvanced,
+			},
+			{
 				Name: "var", Kind: KindString, Repeatable: true,
 				Label: "Variable overrides",
 				Help: "name=value, repeatable: set or override one environment variable for this run only. " +

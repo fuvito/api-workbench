@@ -666,39 +666,20 @@ func (s *ConformanceService) RunConformance(in ConformRunInput) ConformRunOutput
 	return res
 }
 
-// recordCoverage adds an unfiltered run to the Coverage store and says what it did. The
-// store knows a spec file by the file itself, so a run of a scenario that names the same file adds
-// to the same Coverage card.
+// recordCoverage adds an unfiltered run to the Coverage store and says what it did.
 func (s *ConformanceService) recordCoverage(in ConformRunInput, spec *openapi.Spec, baseURL string, out application.ConformOutput) string {
-	if len(in.Tags) > 0 || len(in.Paths) > 0 {
-		return "Not added to coverage: a run limited by tags or paths would skew the totals."
-	}
-	if out.Result.Outcome(out.Negative).NothingJudged() {
-		return "Not added to coverage: nothing was checked."
-	}
 	ws := s.ws.GetWorkspacePath()
-	if ws == "" {
-		return "Not added to coverage: no workspace is open."
+	filteredBy := ""
+	if len(in.Tags) > 0 || len(in.Paths) > 0 {
+		filteredBy = "tags or paths"
 	}
-	// an address with credentials in it is not written to the coverage store as it is
-	specName := coverage.Identify(ws, redact.Credentials(in.SpecPath))
-	var executed []openapi.ExecutedRequest
-	for _, op := range out.Result.Operations {
-		if op.Skipped || op.StatusCode == 0 {
-			continue
-		}
-		executed = append(executed, openapi.ExecutedRequest{
-			Method: op.Method, URL: baseURL + op.Path, StatusCode: op.StatusCode, Passed: out.Result.OpPassed(op), DurationMs: op.DurationMs,
-		})
+	rec := application.RecordConformCoverage(application.ConformCoverageInput{
+		Workspace: ws, SpecRef: in.SpecPath, EnvFile: in.EnvPath, BaseURL: baseURL, Spec: spec, Output: out, FilteredBy: filteredBy,
+	})
+	if rec.Reason != "" {
+		return "Not added to coverage: " + rec.Reason
 	}
-	cr := spec.ScenarioCoverage(executed)
-	if cr == nil {
-		return "Not added to coverage: the spec could not be matched."
-	}
-	if _, ok := accumulateCoverage(ws, specName, in.EnvPath, spec, cr, !out.Failed); !ok {
-		return "Not added to coverage: the coverage store could not be written."
-	}
-	return "Added to coverage as " + specName + ". Operations that were skipped or got no response were not counted." + webAddressNote(ws, specName)
+	return "Added to coverage as " + rec.SpecName + ". Operations that were skipped or got no response were not counted." + webAddressNote(ws, rec.SpecName)
 }
 
 // webAddressNote says that a card for a web address with the same file name is another card: a file

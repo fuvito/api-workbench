@@ -3007,3 +3007,10 @@ Agreed with the owner after a look at the interface. `Verdict` is the shared hea
 ## 2026-12-28: Version 0.33.0 prepared
 
 The owner asked for the release. Version, release notes (shortened from the draft of the same day, which stays as it was) and Action references moved to 0.33.0. Tagged when CI, the macOS tests and the vulnerability scan pass on the release commit. After it: the sandbox expectations (CS-RUN-057 can replace CS-RUN-001 for a read whose path has an example) and the course notes; the website waits for the owner.
+
+## 2026-12-28: `clrsig conform --workspace` adds its run to Coverage (B-008)
+
+- **What and why:** the app could add a Conformance run to Coverage and the command line could not. The rule moved from the desktop service to `packages/core/application/conform_coverage.go`, which both call, and `conform` has `--workspace`/`-w`. Get CLI command carries the tick box as `-w .`.
+- **Guarded by:** `apps/cli/conform_workspace_test.go`, the desktop coverage tests, a `cliValues` test, the surface snapshot.
+- **Behaviour:** none without the flag. It never changes the exit code. A run filtered by `--tags`, `--paths` or `--changed-against`, or one that checked nothing, is not added.
+- **Not done:** not released; the user-facing change log line is written with the release.

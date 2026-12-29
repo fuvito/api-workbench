@@ -304,6 +304,21 @@
           "group": "essential"
         },
         {
+          "name": "workspace",
+          "short": "w",
+          "positional": false,
+          "required": false,
+          "kind": "dir",
+          "role": "workspace",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Add to coverage in workspace",
+          "help": "Add this run to the Coverage of a workspace, so it appears on the desktop Coverage page and in clrsig coverage. Only a run of the whole spec is added.",
+          "example": ".",
+          "group": "advanced"
+        },
+        {
           "name": "negative",
           "short": "",
           "positional": false,

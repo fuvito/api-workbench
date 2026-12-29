@@ -40,6 +40,7 @@ The spec can be left out when a `clrsig.yaml` project file names it.
 | `--negative` | Also sends **probes**: requests that are deliberately wrong, which the server should refuse. | Do not use against production. |
 | `--explain` | Under each failure in the text output, says what was expected, what came back, why it fails and how to fix it. | JSON, JUnit, HTML and Markdown always include it. |
 | `--coverage` | Adds a list of the operations that were and were not reached. | |
+| `--workspace`, `-w` | Adds this run to the Coverage of a workspace folder, as **Add this run to Coverage** does in the app. One line on stderr says whether it was added. It never changes the exit code. | Off. A run limited by `--tags`, `--paths` or `--changed-against`, or one that checked nothing, is not added. `--list` ignores it. |
 | `--fail-fast` | Stops at the first failure. | |
 | `--fail-on` | `failure`, or `warning` to fail on warnings too. | `failure`. Today every finding of `conform` is a failure. |
 | `--request-timeout` | How long to wait for one answer, in milliseconds. | `10000` |

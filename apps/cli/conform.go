@@ -47,6 +47,7 @@ func conformCmd() *cobra.Command {
 	var vars []string
 	var reports []string
 	var showCoverage bool
+	var workspacePath string
 	var runNegative, listOnly bool
 	var baselineFile, writeBaseline string
 	var start = time.Now()
@@ -231,6 +232,10 @@ needs and the ones nothing provides, and exits 0 once the spec has been read.`,
 			rawHash := sha256.Sum256(data)
 			specHash := hex.EncodeToString(rawHash[:])
 
+			if workspacePath != "" {
+				recordConformCoverage(cmd, workspacePath, src, envFile, spec, out, filteredBy(tagsCSV, pathsCSV, changedAgainst))
+			}
+
 			// Record this run to history (silently — a broken db never blocks conformance).
 			recordConformRun(src, specHash, result)
 
@@ -336,12 +341,37 @@ needs and the ones nothing provides, and exits 0 once the spec has been read.`,
 	cmd.Flags().StringVar(&setupFile, "setup", "", "A scenario to run before the check, usually a login: what its steps extract is available to the generated requests as {{name}} (never printed; credential-like names are masked); if it fails the check does not start")
 	cmd.Flags().StringVar(&failOnFlag, "fail-on", "failure", "Fail the run on findings of this level or worse: failure (the default) or warning; warnings are reported but do not fail the run unless this is warning")
 	cmd.Flags().BoolVar(&readOnly, "read-only", false, "Send only read requests (GET, HEAD); every other operation is skipped and never sent")
+	cmd.Flags().StringVarP(&workspacePath, "workspace", "w", "", "Add this run to the Coverage of this workspace folder (only a run of the whole spec is added)")
 	cmd.Flags().BoolVar(&showCoverage, "coverage", false, "Append a coverage summary showing which operations received a response")
 	cmd.Flags().StringVar(&baselineFile, "baseline", "", "Accept the violations recorded in this baseline file; only new violations fail the run")
 	cmd.Flags().StringVar(&writeBaseline, "write-baseline", "", "Record the current violations in this file (YAML or JSON by extension) and exit 0")
 	cmd.Flags().BoolVar(&listOnly, "list", false, "List the operations and the values each needs, without sending anything to the API (text or json)")
 	cmd.Flags().BoolVar(&runNegative, "negative", false, "Also run negative probes: drop required fields, wrong types, missing auth, missing params")
 	return cmd
+}
+
+func filteredBy(tags, paths, changedAgainst string) string {
+	switch {
+	case tags != "" || paths != "":
+		return "--tags or --paths"
+	case changedAgainst != "":
+		return "--changed-against"
+	}
+	return ""
+}
+
+// recordConformCoverage says on stderr what became of --workspace; it never changes the exit code.
+func recordConformCoverage(cmd *cobra.Command, workspace, spec, envFile string, loaded *openapi.Spec, out application.ConformOutput, filtered string) {
+	cwd, _ := os.Getwd()
+	rec := application.RecordConformCoverage(application.ConformCoverageInput{
+		Workspace: workspace, SpecRef: spec, SpecBases: []string{cwd}, EnvFile: envFile,
+		BaseURL: out.Result.BaseURL, Spec: loaded, Output: out, FilteredBy: filtered,
+	})
+	if rec.Reason != "" {
+		fmt.Fprintf(cmd.ErrOrStderr(), "Not added to coverage: %s\n", rec.Reason)
+		return
+	}
+	fmt.Fprintf(cmd.ErrOrStderr(), "Added to coverage in %s as %s.\n", workspace, rec.SpecName)
 }
 
 // recordConformRun persists per-operation coverage to history.db.
