@@ -32,6 +32,9 @@ func TestSpecReportInTheApp(t *testing.T) {
 			t.Fatalf("%+v: %+v", source, r)
 		}
 		for _, g := range r.Groups {
+			if g.Callers == "" {
+				t.Errorf("%s: no sentence for callers", g.Check)
+			}
 			if len(g.Items) > maxSpecItems || g.Title == "" {
 				t.Errorf("%s: %d items, title %q", g.Check, len(g.Items), g.Title)
 			}

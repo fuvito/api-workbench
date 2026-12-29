@@ -37,6 +37,8 @@ export function FixPanel({ id, advice, onViewSpec, onClose }: { id: number; advi
     { name: 'What was found', text: [advice.what, advice.evidence].filter(Boolean).join('\n') },
     { name: 'Why it matters', text: advice.why },
     { name: 'How to fix it', text: advice.fix },
+    // left out of the message for the provider: it is about the reader's own code
+    { name: 'If you only call this API', text: advice.callers },
   ]
   return (
     <div role="complementary" aria-label="How to fix" className="flex h-full min-h-0 w-full flex-col bg-[var(--color-card)] text-[var(--color-foreground)] text-xs">

@@ -289,6 +289,8 @@ export interface SpecGroup {
   why: string
   /** Empty when each finding has its own */
   fix: string
+  /** What the finding means for someone who cannot change the spec */
+  callers?: string
   total: number
   items: SpecItem[]
 }

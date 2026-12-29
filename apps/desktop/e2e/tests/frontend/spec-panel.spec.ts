@@ -141,7 +141,7 @@ test('Ctrl+F searches a whole long spec: count, next, previous and options', asy
 async function showLocatedReport(page: Page) {
   await page.evaluate(() => {
     const svc = (window as unknown as { go: { main: { ConformanceService: Record<string, unknown> } } }).go.main.ConformanceService
-    svc['SpecReport'] = () => Promise.resolve({ source: 'shop.yaml', loads: true, errors: 0, warnings: 1, possible: 0, groups: [{ check: 'CS-SPEC-001', title: 'Operation without an operationId', severity: 'warning', why: '', fix: '', total: 1, items: [{ what: 'GET /items has no operationId.', fix: 'Add one.', line: 9, operation: 'GET /items' }] }] })
+    svc['SpecReport'] = () => Promise.resolve({ source: 'shop.yaml', loads: true, errors: 0, warnings: 1, possible: 0, groups: [{ check: 'CS-SPEC-001', title: 'Operation without an operationId', severity: 'warning', why: '', fix: '', callers: 'Keep calls in one place.', total: 1, items: [{ what: 'GET /items has no operationId.', fix: 'Add one.', line: 9, operation: 'GET /items' }] }] })
   })
   await openTool(page, 'Spec Report')
   const report = page.getByTestId('spec-report-page')
@@ -186,6 +186,7 @@ test('How to fix and the spec take turns in one panel', async ({ page }) => {
 
   const panel = page.getByTestId('spec-panel')
   await expect(panel.getByRole('region', { name: 'How to fix it' })).toContainText('Add one.')
+  await expect(panel.getByRole('region', { name: 'If you only call this API' })).toContainText('Keep calls in one place.')
   await expect(panel.getByRole('button', { name: 'Copy for the provider' })).toBeInViewport()
   await expect(panel.getByRole('region', { name: 'Spec source' })).toHaveCount(0)
   await page.screenshot({ path: 'test-results/how-to-fix.png' })

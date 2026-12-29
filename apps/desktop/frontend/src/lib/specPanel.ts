@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import type { SpecView } from '@/lib/bridge'
 
 /** What the "How to fix" view says about one finding. */
-export type Advice = { check: string; title: string; what: string; evidence?: string; why: string; fix: string; line?: number; heuristic?: boolean }
+export type Advice = { check: string; title: string; what: string; evidence?: string; why: string; fix: string; line?: number; heuristic?: boolean; callers?: string }
 
 export type SpecPanelApi = {
   /** Shows what `load` returns; `overDialog` keeps the panel above an open dialog, `about` repeats

@@ -35,13 +35,15 @@ type SpecReportIO struct {
 }
 
 type SpecGroupIO struct {
-	Check    string       `json:"check"`
-	Title    string       `json:"title"`
-	Severity string       `json:"severity"`
-	Why      string       `json:"why"`
-	Fix      string       `json:"fix"`
-	Total    int          `json:"total"`
-	Items    []SpecItemIO `json:"items"`
+	Check    string `json:"check"`
+	Title    string `json:"title"`
+	Severity string `json:"severity"`
+	Why      string `json:"why"`
+	Fix      string `json:"fix"`
+	// Callers is what the finding means for someone who cannot change the spec.
+	Callers string       `json:"callers"`
+	Total   int          `json:"total"`
+	Items   []SpecItemIO `json:"items"`
 }
 
 type SpecItemIO struct {
@@ -176,7 +178,7 @@ func (s *ConformanceService) SpecReport(source SpecSourceIO) SpecReportIO {
 	out.Errors, out.Warnings = report.Counts()
 	out.Possible = report.Possible()
 	for _, g := range report.Groups() {
-		group := SpecGroupIO{Check: g.Check, Severity: g.Severity, Why: g.Why, Fix: g.Fix, Total: len(g.Issues), Items: []SpecItemIO{}}
+		group := SpecGroupIO{Check: g.Check, Severity: g.Severity, Why: g.Why, Fix: g.Fix, Callers: openapi.CallerNote(g.Check), Total: len(g.Issues), Items: []SpecItemIO{}}
 		if c, ok := checks.ByID(g.Check); ok {
 			group.Title = c.Title
 		}

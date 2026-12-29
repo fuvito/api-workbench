@@ -116,7 +116,7 @@ export function SpecReportTab({ workspacePath = '', request, onSelectionChange }
                     {g.items.map((i, k) => {
                       const place = placeOf(i)
                       const load = place ? () => viewReportSpec(place) : undefined
-                      const advice = { check: g.check, title: g.title, what: i.what, why: g.why, fix: g.fix || i.fix, line: i.line }
+                      const advice = { check: g.check, title: g.title, what: i.what, why: g.why, fix: g.fix || i.fix, line: i.line, callers: g.callers }
                       return (
                         <li key={k} className="flex flex-wrap items-start gap-2">
                           <span className="flex-1 min-w-[12rem] break-words">

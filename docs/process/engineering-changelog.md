@@ -3021,3 +3021,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `packages/core/scenario/select_test.go`, `apps/cli/run_name_test.go`, the surface snapshot.
 - **Behaviour:** none without the flag. Matching nothing exits 2. A note on stderr says how many were selected. `--seed` gives a selected scenario the same values as in a full run.
 - **Not done:** tags (they change the file format); not released, and the user-facing change log line is written with the release.
+
+## 2026-12-28: How to fix says what a spec finding means for callers (B-243)
+
+- **What and why:** How to fix assumed the spec is the reader's. Each of the 10 spec checks now has one owner-approved sentence, shown as **If you only call this API**. The sentences are in `packages/core/openapi/callers.go`.
+- **Guarded by:** `callers_test.go` (a spec check without a sentence fails), the desktop spec report test, a panel test (shown, and not in the message for the provider).
+- **Behaviour:** Spec Report only. **Copy for the provider** and the downloaded reports are unchanged.
+- **Not done:** Agent Readiness (phase 2); not released, and the user-facing change log line is written with the release.

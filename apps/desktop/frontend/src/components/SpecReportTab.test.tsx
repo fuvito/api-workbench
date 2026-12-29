@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { SpecReportTab } from './SpecReportTab'
 import { SpecPanelArea } from './SpecPanelArea'
+import { providerMessage } from './FixPanel'
 
 const bridge = vi.hoisted(() => ({ getConformContext: vi.fn(), getSpecReport: vi.fn(), exportSpecReport: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(), findSpecBehindPage: vi.fn() }))
 vi.mock('@/lib/bridge', () => bridge)
@@ -10,13 +11,19 @@ const refused = {
   source: 'api.yaml', loads: false, errors: 1, warnings: 105, possible: 1,
   groups: [
     { check: 'CS-SPEC-006', title: 'Document that breaks the OpenAPI rules', severity: 'error', why: 'Not loaded.', fix: 'Correct it.', total: 1, items: [{ what: 'no description', fix: 'Correct it.', line: 5 }] },
-    { check: 'CS-SPEC-003', title: 'Example', severity: 'warning', why: 'Test data.', fix: '', total: 105, items: [{ what: 'schema S', fix: 'Correct the default.', line: 0 }] },
+    { check: 'CS-SPEC-003', title: 'Example', severity: 'warning', why: 'Test data.', fix: '', callers: 'Do not copy the example.', total: 105, items: [{ what: 'schema S', fix: 'Correct the default.', line: 0 }] },
     { check: 'CS-SPEC-007', title: 'Component nothing refers to', severity: 'possible', why: 'May be intended.', fix: 'Remove it.', total: 1, items: [{ what: 'schema Left', fix: 'Remove it.', line: 9 }] },
   ],
 }
 const specs = [{ path: '/ws/api.yaml', label: 'specs/api.yaml' }]
 
 describe('SpecReportTab', () => {
+  it('leaves what concerns your own code out of the message for the provider', () => {
+    const message = providerMessage({ check: 'CS-SPEC-003', title: 'Example', what: 'schema S', why: 'Test data.', fix: 'Correct it.', callers: 'Do not copy the example.' })
+    expect(message).toContain('Correct it.')
+    expect(message).not.toContain('Do not copy the example.')
+  })
+
   beforeEach(() => {
     vi.resetAllMocks()
     bridge.getConformContext.mockResolvedValue({ specs })
@@ -57,6 +64,7 @@ describe('SpecReportTab', () => {
     expect(panel).toHaveTextContent('schema S')
     expect(panel).toHaveTextContent('Test data.')
     expect(panel).toHaveTextContent('Correct the default.')
+    expect(screen.getByRole('region', { name: 'If you only call this API' })).toHaveTextContent('Do not copy the example.')
     expect(screen.queryByRole('button', { name: 'View in spec' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Close how to fix' }))
     expect(screen.queryByTestId('spec-panel')).not.toBeInTheDocument()

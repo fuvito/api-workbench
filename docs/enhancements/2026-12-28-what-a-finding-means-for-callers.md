@@ -1,6 +1,6 @@
 # Say what a finding means for code that calls the API (B-243)
 
-Status: **Accepted** (2026-12-28)
+Status: **In progress**: phase 1 built 2026-12-28, not released
 
 ## Summary
 
