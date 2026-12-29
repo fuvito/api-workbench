@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,6 +32,7 @@ type runOptions struct {
 	workspacePath string
 	failFast      bool
 	noRecursive   bool
+	names         []string
 	vars          []string
 	reports       []string
 	showExtracted bool
@@ -93,9 +95,18 @@ Exit codes:
 	cmd.Flags().BoolVar(&o.showExtracted, "show-extracted", false, "Show extracted values whose names look secret (tokens, passwords, keys); secret environment values are always hidden")
 	cmd.Flags().Int64Var(&o.seed, "seed", 0, "Seed for random and dynamic values ({{$randomInt}}, {{$guid}}, …); default: random, printed in the report (or set CLRSIG_SEED)")
 	cmd.Flags().BoolVar(&o.failFast, "fail-fast", false, "Stop after the first scenario that fails")
+	cmd.Flags().StringArrayVar(&o.names, "name", nil, "Run only the scenarios whose file name (without extension) or title matches; * and ? allowed, case ignored (repeatable)")
 	cmd.Flags().BoolVar(&o.noRecursive, "no-recursive", false, "Only look at the top level of each folder, not its sub-folders")
 
 	return cmd
+}
+
+func quoteAll(values []string) string {
+	quoted := make([]string, len(values))
+	for i, v := range values {
+		quoted[i] = strconv.Quote(v)
+	}
+	return strings.Join(quoted, ", ")
 }
 
 func isDir(path string) bool {
@@ -155,6 +166,24 @@ func runScenarios(cmd *cobra.Command, args []string, o runOptions) error {
 			len(problems), plural(len(problems)), strings.Join(problems, "\n  "))
 	}
 
+	// keys are made from every scenario, so a --seed run of a selection gets the values of a full run
+	keys := seedKeys(paths, scenarios)
+	if len(o.names) > 0 {
+		filter := scenario.NewNameFilter(o.names)
+		n := 0
+		for i, p := range paths {
+			if filter.Matches(p, scenarios[i].Title) {
+				paths[n], scenarios[n], keys[n] = p, scenarios[i], keys[i]
+				n++
+			}
+		}
+		if n == 0 {
+			return fmt.Errorf("no scenario matches --name %s: nothing was run (%d scenario%s read)", quoteAll(o.names), len(paths), plural(len(paths)))
+		}
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: %d of %d scenario%s selected by --name\n", n, len(paths), plural(len(paths)))
+		paths, scenarios, keys = paths[:n], scenarios[:n], keys[:n]
+	}
+
 	env, err := loadRunEnvironment(o.envFile)
 	if err != nil {
 		return err
@@ -181,7 +210,6 @@ func runScenarios(cmd *cobra.Command, args []string, o runOptions) error {
 	}
 
 	var runs []*scenarioRun
-	keys := seedKeys(paths, scenarios)
 	for i, p := range paths {
 		r := executeScenario(cmd, p, keys[i], scenarios[i], env, loader, o)
 		runs = append(runs, r)

@@ -600,6 +600,11 @@
         "default": "text"
       },
       {
+        "name": "name",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
         "name": "no-recursive",
         "type": "bool",
         "default": "false"

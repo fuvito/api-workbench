@@ -1,6 +1,6 @@
 # Run scenarios by name (B-022)
 
-Status: **Accepted** (2026-12-28)
+Status: **In progress**: phase 1 built 2026-12-28, not released
 
 ## Summary
 

@@ -825,6 +825,7 @@ clrsig run ./scenarios --env ./environments/ci.yaml
 | `--workspace`, `-w` | (none) | Accumulate coverage into this workspace, so it appears on the Coverage page. |
 | `--timeout` | `0` | Global step timeout in milliseconds; overrides per-step values. `0` uses the per-step value. |
 | `--fail-fast` | off | With several scenarios, stop after the first one that fails. |
+| `--name` | all | Run only the scenarios whose file name (without extension) or title matches, such as `"login*"`; `*` and `?` are wildcards, case is ignored, repeatable. Matching nothing fails the run (exit 2). |
 | `--no-recursive` | off | With a folder, only run the scenarios directly inside it, not in its sub-folders. |
 | `--var` | (none) | `name=value`, repeatable: set or override one environment variable for this run only. Put secrets in environment variables, not here (command lines are visible to other processes). |
 | `--report` | (none) | `format=file`, repeatable: also write a report in another format from the same run. See [Several reports from one run](#several-reports-from-one-run). |

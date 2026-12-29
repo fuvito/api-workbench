@@ -140,6 +140,21 @@
           "group": "advanced"
         },
         {
+          "name": "name",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Only scenarios named",
+          "help": "Run only the scenarios whose file name (without extension) or title matches, for example login*. * and ? are wildcards and case is ignored. When nothing matches, the run fails.",
+          "example": "login*",
+          "group": "advanced"
+        },
+        {
           "name": "no-recursive",
           "short": "",
           "positional": false,

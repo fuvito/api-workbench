@@ -3014,3 +3014,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `apps/cli/conform_workspace_test.go`, the desktop coverage tests, a `cliValues` test, the surface snapshot.
 - **Behaviour:** none without the flag. It never changes the exit code. A run filtered by `--tags`, `--paths` or `--changed-against`, or one that checked nothing, is not added.
 - **Not done:** not released; the user-facing change log line is written with the release.
+
+## 2026-12-28: `clrsig run --name` runs selected scenarios (B-022)
+
+- **What and why:** running "the login ones" meant naming each file. `--name` takes patterns (`*`, `?`, case ignored) matched against the file name without extension or the title. The matching is `scenario.NameFilter` in the core.
+- **Guarded by:** `packages/core/scenario/select_test.go`, `apps/cli/run_name_test.go`, the surface snapshot.
+- **Behaviour:** none without the flag. Matching nothing exits 2. A note on stderr says how many were selected. `--seed` gives a selected scenario the same values as in a full run.
+- **Not done:** tags (they change the file format); not released, and the user-facing change log line is written with the release.

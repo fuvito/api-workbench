@@ -81,7 +81,7 @@ The one living list of work that is not done yet. It is edited in place: tick an
 |---|---|---|---|---|---|
 | ☑ | B-020 | `validate --strict` (scenario quality lint). | S–M | None | [Future enhancements](../enhancements/2026-11-17-future-enhancements.md) item 12 *Done 2026-11-24: `validate --strict` (`scenario.Lint`); the Workspace page items are B-071.* |
 | ☑ | B-021 | `clrsig init` (workspace and CI scaffolding). | M | Proposal | Same file, item 13 *Done 2026-11-24: `clrsig init` and `init github-actions` (phase 2 of the init and config proposal).*  |
-| ☐ | B-022 | Select scenarios by tag or name. | M | Proposal | Same file, item 14 **Next release (owner, 2026-12-28).** [Proposal](../enhancements/2026-12-28-run-selected-scenarios.md), agreed 2026-12-28. |
+| ☑ | B-022 | Select scenarios by tag or name. | M | Proposal | Same file, item 14 **Next release (owner, 2026-12-28).** [Proposal](../enhancements/2026-12-28-run-selected-scenarios.md), agreed 2026-12-28. Built by name 2026-12-28, not released; tags not built. |
 | ☐ | B-023 | Parallel scenario execution. | M | Proposal | Same file, item 15 **Postponed (owner, 2026-12-28):** until a user asks for it. |
 | ☑ | B-024 | Project config file (`.clrsig.yaml`). | L | Decision | Same file, item 16 ("think twice") *Closed 2026-11-25: duplicate of B-089, which is done.* |
 | ☑ | B-025 | Data-driven scenarios. | L | Decision | Same file, item 17 ("think twice") *Closed 2026-11-25: duplicate of B-088, which was reviewed and not proposed.* |

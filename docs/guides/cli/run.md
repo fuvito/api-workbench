@@ -34,6 +34,7 @@ Several files and folders may be given. A folder runs every scenario in it and i
 | `--coverage` | Lists which operations of the spec the run reached. | Needs `--spec` or `specFile`. |
 | `--workspace`, `-w` | Adds this run's coverage to that workspace's stored coverage. | |
 | `--fail-fast` | Stops after the first **scenario** that fails. Inside a scenario, each step's `failPolicy` decides. | |
+| `--name` | Runs only the scenarios whose file name (without extension) or title matches, for example `"login*"`. `*` and `?` are wildcards, case is ignored. Repeatable: any match counts. Quote the pattern so your shell leaves it alone. | All scenarios. When nothing matches, the run fails with exit 2. Every file is still read first, so a broken one stops the run. |
 | `--no-recursive` | For folders: only the top level. | |
 | `--timeout` | One limit for every step, in milliseconds; replaces the steps' own. | `0`: each step's own. |
 | `--seed` | Seed for random and dynamic values (`{{$randomInt}}`, `{{$guid}}`). | Random; printed in the report. `CLRSIG_SEED` works too. |

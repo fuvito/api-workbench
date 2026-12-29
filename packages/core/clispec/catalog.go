@@ -103,6 +103,14 @@ var catalog = []Command{
 				Group: GroupAdvanced,
 			},
 			{
+				Name: "name", Kind: KindString, Repeatable: true,
+				Label: "Only scenarios named",
+				Help: "Run only the scenarios whose file name (without extension) or title matches, for example login*. " +
+					"* and ? are wildcards and case is ignored. When nothing matches, the run fails.",
+				Example: "login*",
+				Group:   GroupAdvanced,
+			},
+			{
 				Name: "no-recursive", Kind: KindBool, Default: "false",
 				Label: "Do not search sub-folders",
 				Help:  "When you give a folder, only run the scenarios directly inside it, not those in its sub-folders.",
