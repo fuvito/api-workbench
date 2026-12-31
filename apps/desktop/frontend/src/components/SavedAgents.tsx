@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Plus, X } from 'lucide-react'
 import { listSavedAgents, loadSavedAgent, saveAgent, saveAgentBaseline } from '@/lib/bridge'
-import type { AgentHeader, OverviewInput, OverviewReport, SavedAgents } from '@/lib/bridge'
+import type { AgentHeader, OverviewInput, OverviewReport, SavedAgentsOutput } from '@/lib/bridge'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 import { cn } from '@/lib/utils'
 import { sectionCaptionCls } from '@/lib/styles'
@@ -17,7 +17,7 @@ type PickerProps = {
 
 // The agents saved in the workspace: open one, or save what is in the form.
 export function SavedAgentPicker({ input, workspacePath, busy, onLoad, onNew, onError }: PickerProps) {
-  const [list, setList] = useState<SavedAgents>({ agents: [], workspace: false })
+  const [list, setList] = useState<SavedAgentsOutput>({ agents: [], workspace: false })
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
 

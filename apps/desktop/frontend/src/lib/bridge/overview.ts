@@ -84,29 +84,34 @@ export interface AgentHeader {
   env: string
 }
 
-export interface SavedAgents {
-  agents: { path: string; name: string }[]
+export interface SavedAgent {
+  path: string
+  name: string
+}
+
+export interface SavedAgentsOutput {
+  agents: SavedAgent[]
   /** A workspace is open, so agents can be saved */
   workspace: boolean
   error?: string
 }
 
-export interface SavedAgent {
+export interface SavedAgentOutput {
   path: string
   input: OverviewInput
   error?: string
 }
 
-export async function listSavedAgents(): Promise<SavedAgents> {
-  return (await WailsListSavedAgents()) as unknown as SavedAgents
+export async function listSavedAgents(): Promise<SavedAgentsOutput> {
+  return (await WailsListSavedAgents()) as unknown as SavedAgentsOutput
 }
 
-export async function loadSavedAgent(path: string): Promise<SavedAgent> {
-  return (await WailsLoadSavedAgent(path)) as unknown as SavedAgent
+export async function loadSavedAgent(path: string): Promise<SavedAgentOutput> {
+  return (await WailsLoadSavedAgent(path)) as unknown as SavedAgentOutput
 }
 
-export async function saveAgent(input: OverviewInput): Promise<SavedAgent> {
-  return (await WailsSaveAgent(input as never)) as unknown as SavedAgent
+export async function saveAgent(input: OverviewInput): Promise<SavedAgentOutput> {
+  return (await WailsSaveAgent(input as never)) as unknown as SavedAgentOutput
 }
 
 export async function saveAgentBaseline(): Promise<{ path: string; error?: string }> {
