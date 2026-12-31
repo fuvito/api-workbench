@@ -35,15 +35,19 @@ type reflected struct {
 	services []protoreflect.ServiceDescriptor
 }
 
-// reflectServer asks the server with reflection v1, and with v1alpha when it has no v1.
-func (r *run) reflectServer(cfg *tls.Config) (*reflected, error) {
+func (r *run) dialGRPC(cfg *tls.Config) (*grpc.ClientConn, error) {
 	creds := insecure.NewCredentials()
 	if !r.opts.Plaintext {
 		creds = credentials.NewTLS(cfg)
 	}
 	// no proxy, for the same reason as the probe
-	conn, err := grpc.NewClient("passthrough:///"+r.opts.Address,
+	return grpc.NewClient("passthrough:///"+r.opts.Address,
 		grpc.WithTransportCredentials(creds), grpc.WithNoProxy(), grpc.WithUserAgent("clrsig"))
+}
+
+// reflectServer asks the server with reflection v1, and with v1alpha when it has no v1.
+func (r *run) reflectServer(cfg *tls.Config) (*reflected, error) {
+	conn, err := r.dialGRPC(cfg)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +104,7 @@ func recode(from, to proto.Message) error {
 }
 
 func (r *run) readServer(version string, open func(context.Context) (ask, error)) (*reflected, error) {
-	ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
+	ctx, cancel := context.WithTimeout(r.outgoing(r.ctx), r.opts.Timeout)
 	defer cancel()
 	question, err := open(ctx)
 	if err != nil {

@@ -99,3 +99,22 @@ func TestGRPCCommandReadsAContract(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 }
+
+func TestGRPCCommandCallFlags(t *testing.T) {
+	address := grpcAddress(t)
+	// no contract and no reflection: the call is asked for and cannot be made
+	out, code := runGRPC(address, "--plaintext", "--call", "a.v1.S/Do")
+	if code != 1 || !strings.Contains(out, "CS-GRPC-015") {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	t.Setenv("CLRSIG_TEST_TOKEN", "")
+	for _, args := range [][]string{
+		{"--data", "{}"}, {"--show-reply"}, {"--call", "Do"}, {"--call", "a.S/Do", "--data", "{"},
+		{"--call", "a.S/Do", "--data", "no-such.json"}, {"--metadata", "novalue"},
+		{"--metadata", "a=1", "--metadata", "A=2"}, {"--metadata-env", "authorization=CLRSIG_TEST_TOKEN"},
+	} {
+		if out, code := runGRPC(append([]string{address, "--plaintext"}, args...)...); code != 2 {
+			t.Errorf("%v: exit %d: %s", args, code, out)
+		}
+	}
+}

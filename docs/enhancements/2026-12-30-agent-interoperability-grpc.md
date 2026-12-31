@@ -1,6 +1,6 @@
 # From Agent Readiness to Agent Interoperability
 
-**Status:** In progress: phases 0 to 2 built 2026-12-30 on a local branch, not released. To be built later in a local branch and tested locally.
+**Status:** In progress: phases 0 to 3 built 2026-12-30 on a local branch, not released. To be built later in a local branch and tested locally.
 **Source:** [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md), copied unchanged.
 
 ## 1. Summary

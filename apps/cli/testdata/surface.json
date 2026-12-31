@@ -437,6 +437,16 @@
     "path": "clrsig grpc",
     "flags": [
       {
+        "name": "call",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "default": ""
+      },
+      {
         "name": "descriptor-set",
         "type": "string",
         "default": ""
@@ -459,6 +469,16 @@
         "default": "[]"
       },
       {
+        "name": "metadata",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
+        "name": "metadata-env",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
         "name": "output",
         "shorthand": "o",
         "type": "string",
@@ -473,6 +493,11 @@
         "name": "proto",
         "type": "stringArray",
         "default": "[]"
+      },
+      {
+        "name": "show-reply",
+        "type": "bool",
+        "default": "false"
       },
       {
         "name": "timeout",

@@ -19,7 +19,9 @@ Then it looks at the contract:
 | nothing | yes | The services and methods, as the server describes them. |
 | nothing | no | Nothing is known about the contract. This is not a failure. |
 
-The comparison is between your files and the server's **description of itself**. No method is called, so it does not show that the server does what it describes.
+The comparison is between your files and the server's **description of itself**, not with what the server does.
+
+To see what one method does, call it with `--call`. Nothing of yours is called otherwise: a method's name does not say whether it changes data, so choose it yourself, and take care on a production system. Only unary methods can be called.
 
 ## Synopsis
 
@@ -34,6 +36,11 @@ clrsig grpc <host:port> [flags]
 | `--proto` | A `.proto` file of the contract; repeat for more. | none |
 | `--import-path`, `-I` | A folder that imports are read from; repeat for more. | the folders of the `--proto` files |
 | `--descriptor-set` | The contract as a file written by `protoc --descriptor_set_out --include_imports`. Not with `--proto`. | none |
+| `--call` | Call this method, written `package.Service/Method`. | nothing is called |
+| `--data` | The request: JSON, or a file holding it. | an empty message |
+| `--metadata` | Metadata to send, as `name=value`; repeat for more. Not for secrets. | none |
+| `--metadata-env` | Metadata whose value is in an environment variable, as `name=VARIABLE`; for credentials. | none |
+| `--show-reply` | Show the reply, with credentials masked. It may hold personal data. | only its size |
 | `--plaintext` | Connect without TLS. | TLS is used |
 | `--timeout` | How long to wait at each step, such as `5s`. | `10s` |
 | `--format`, `-f` | `text` or `json`. | `text` |
@@ -51,6 +58,8 @@ clrsig grpc agent.example.com:443
 clrsig grpc localhost:50052 --ca-cert ca.pem --format json --output reports/grpc.json
 clrsig grpc localhost:50051 --plaintext --proto api/echo.proto
 clrsig grpc localhost:50051 --plaintext --proto api/v1/agent.proto -I api
+clrsig grpc localhost:50051 --plaintext --call sandbox.echo.v1.EchoAgent/Echo --data request.json --show-reply
+AGENT_TOKEN="Bearer …" clrsig grpc agent.example.com:443 --metadata-env authorization=AGENT_TOKEN
 ```
 
 ## Reading the result
@@ -66,7 +75,7 @@ clrsig grpc localhost:50051 --plaintext --proto api/v1/agent.proto -I api
 |---|---|
 | 0 | No finding at or above `--fail-on`. |
 | 1 | At least one. |
-| 2 | Nothing could be tried: the command, a certificate file or the contract was wrong. |
+| 2 | Nothing could be tried: the command, a file, a variable or the contract was wrong. |
 
 The check IDs (`CS-GRPC-…`) are listed in [What We Check](../../../apps/desktop/wails/help/what-we-check.md).
 
@@ -74,8 +83,9 @@ The check IDs (`CS-GRPC-…`) are listed in [What We Check](../../../apps/deskto
 
 - Give `host:port`, not a URL.
 - A TLS failure that says the server does not speak TLS: add `--plaintext`.
-- A clean report does not say the server works: no method is called, and authentication is not checked.
-- A server that needs credentials for reflection is reported as not described; credentials cannot be given yet.
+- A clean report does not say the server works: only the method you called was tried, and only that its reply fits the contract.
+- A server that protects its reflection needs `--metadata-env`.
+- Metadata is sent unencrypted with `--plaintext`.
 - No HTTP proxy is used.
 
 ## Related commands and the desktop app

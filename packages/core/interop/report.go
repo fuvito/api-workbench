@@ -47,6 +47,8 @@ type Report struct {
 	Steps         []Step `json:"steps"`
 	// Contract is what the target offers, as far as it could be read.
 	Contract *Contract `json:"contract,omitempty"`
+	// Call is the one method that was called, when one was asked for and sent.
+	Call *Call `json:"call,omitempty"`
 	// NotCovered names what this check never looks at, so a clean report is not read as more
 	// than it is.
 	NotCovered []string `json:"notCovered"`
@@ -76,6 +78,15 @@ type Method struct {
 	ServerStreams bool   `json:"serverStreams,omitempty"`
 }
 
+// Call is what one call gave back.
+type Call struct {
+	Method string `json:"method"`
+	// Status is the gRPC status name, such as OK or NOT_FOUND.
+	Status string `json:"status"`
+	// Reply is the reply as JSON with credentials masked, only when it was asked for.
+	Reply string `json:"reply,omitempty"`
+}
+
 // Fails says whether the report fails a run with the given --fail-on level.
 func (r *Report) Fails(failOn checks.Severity) bool {
 	for _, s := range r.Steps {
@@ -92,14 +103,19 @@ const maxText = 300
 // Clean makes text that came from the target safe to print: what an agent says about itself is
 // untrusted, and a terminal obeys control characters.
 func Clean(s string) string {
-	s = strings.Map(func(r rune) rune {
+	s = CleanLong(s)
+	if r := []rune(s); len(r) > maxText {
+		return string(r[:maxText]) + "…"
+	}
+	return s
+}
+
+// CleanLong is Clean without the shortening, for text that is already limited.
+func CleanLong(s string) string {
+	return strings.Map(func(r rune) rune {
 		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
 			return ' '
 		}
 		return r
 	}, s)
-	if r := []rune(s); len(r) > maxText {
-		return string(r[:maxText]) + "…"
-	}
-	return s
 }

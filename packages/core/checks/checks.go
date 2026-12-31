@@ -123,6 +123,11 @@ var all = []Check{
 	{"CS-GRPC-012", "Method or message differs from the contract", Failure, AreaInterop},
 	{"CS-GRPC-013", "Field with another name", Warning, AreaInterop},
 	{"CS-GRPC-014", "Server offers more than the contract", Note, AreaInterop},
+	{"CS-GRPC-015", "The call could not be made", Failure, AreaInterop},
+	{"CS-GRPC-016", "Call ended with an error status", Failure, AreaInterop},
+	{"CS-GRPC-017", "No reply before the deadline", Failure, AreaInterop},
+	{"CS-GRPC-018", "Reply does not fit the contract", Failure, AreaInterop},
+	{"CS-GRPC-019", "Reply carries data the contract does not describe", Warning, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

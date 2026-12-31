@@ -19,6 +19,9 @@ import (
 func grpcCmd() *cobra.Command {
 	var format, outputFile, failOnFlag string
 	var files grpccheck.ContractFiles
+	var method, data string
+	var metadataFlags, metadataEnv []string
+	var showReply bool
 	var plaintext bool
 	var timeout time.Duration
 
@@ -33,7 +36,10 @@ It then lists what the agent offers: from --proto files or a --descriptor-set, o
 server's reflection. With files and reflection both, it says where the server differs from the
 files. Reflection is optional; without it nothing can be compared, and the report says so.
 
-None of your methods is called, so a clean report does not say that the server works.
+Nothing of yours is called unless you name it with --call: a method's name does not say whether it
+changes data. --data is the request as JSON, or the name of a file holding it. A credential is
+given with --metadata-env name=VARIABLE, so that it is not typed on the command line; it goes to
+reflection and to the call, and is never written out. The reply is shown only with --show-reply.
 
 TLS is used unless --plaintext is given. --ca-cert, --client-cert and --client-key work as for
 other commands. No HTTP proxy is used.
@@ -43,7 +49,7 @@ This command is experimental: its checks and report may change before they are p
 Exit codes:
   0  no finding at or above --fail-on
   1  at least one
-  2  nothing could be tried: the command, a certificate file or the contract was wrong`,
+  2  nothing could be tried: the command, a file, a variable or the contract was wrong`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			failOn, err := checks.ParseFailOn(failOnFlag)
@@ -62,9 +68,17 @@ Exit codes:
 			if err != nil {
 				return err
 			}
+			call, err := grpcCall(method, data, showReply)
+			if err != nil {
+				return err
+			}
+			md, err := grpcMetadata(metadataFlags, metadataEnv)
+			if err != nil {
+				return err
+			}
 			report, err := grpccheck.Run(cmd.Context(), grpccheck.Options{
-				Contract: contract,
-				Address:  args[0], Plaintext: plaintext, TLS: effectiveTLS(), Timeout: timeout,
+				Contract: contract, Call: call, Metadata: md,
+				Address: args[0], Plaintext: plaintext, TLS: effectiveTLS(), Timeout: timeout,
 			})
 			if err != nil {
 				return err
@@ -104,9 +118,82 @@ Exit codes:
 	cmd.Flags().StringArrayVar(&files.Protos, "proto", nil, "a .proto file of the contract; repeat for more")
 	cmd.Flags().StringArrayVarP(&files.ImportPaths, "import-path", "I", nil, "a folder imports are read from; repeat for more (default: the folders of the --proto files)")
 	cmd.Flags().StringVar(&files.DescriptorSet, "descriptor-set", "", "the contract as a file written by protoc --descriptor_set_out --include_imports")
+	cmd.Flags().StringVar(&method, "call", "", "call this unary method, written package.Service/Method")
+	cmd.Flags().StringVar(&data, "data", "", "the request for --call: JSON, or a file holding it (default: an empty message)")
+	cmd.Flags().StringArrayVar(&metadataFlags, "metadata", nil, "metadata to send, as name=value; repeat for more")
+	cmd.Flags().StringArrayVar(&metadataEnv, "metadata-env", nil, "metadata whose value is in an environment variable, as name=VARIABLE")
+	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the reply of --call in the report, with credentials masked")
 	cmd.Flags().BoolVar(&plaintext, "plaintext", false, "connect without TLS")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	return cmd
+}
+
+// grpcCall reads --call and --data.
+func grpcCall(method, data string, showReply bool) (*grpccheck.CallRequest, error) {
+	if method == "" {
+		if data != "" || showReply {
+			return nil, fmt.Errorf("--data and --show-reply go with --call")
+		}
+		return nil, nil
+	}
+	if _, _, err := grpccheck.ParseMethod(method); err != nil {
+		return nil, fmt.Errorf("--call: %w", err)
+	}
+	call := &grpccheck.CallRequest{Method: method, ShowReply: showReply}
+	if data == "" {
+		return call, nil
+	}
+	call.Data = []byte(data)
+	if !strings.HasPrefix(strings.TrimSpace(data), "{") {
+		content, err := os.ReadFile(data)
+		if err != nil {
+			return nil, fmt.Errorf("--data: %w", err)
+		}
+		call.Data = content
+	}
+	if !json.Valid(call.Data) {
+		return nil, fmt.Errorf("--data is not JSON")
+	}
+	return call, nil
+}
+
+// grpcMetadata puts --metadata and --metadata-env together. Its messages never quote a value.
+func grpcMetadata(plain, fromEnv []string) (map[string]string, error) {
+	out := map[string]string{}
+	add := func(flag, pair string, value func(string) (string, error)) error {
+		name, rest, ok := strings.Cut(pair, "=")
+		if !ok || name == "" {
+			return fmt.Errorf("%s is written name=…", flag)
+		}
+		v, err := value(rest)
+		if err != nil {
+			return err
+		}
+		name = strings.ToLower(name)
+		if _, twice := out[name]; twice {
+			return fmt.Errorf("metadata %s is given twice", name)
+		}
+		out[name] = v
+		return nil
+	}
+	for _, pair := range plain {
+		if err := add("--metadata", pair, func(v string) (string, error) { return v, nil }); err != nil {
+			return nil, err
+		}
+	}
+	for _, pair := range fromEnv {
+		err := add("--metadata-env", pair, func(variable string) (string, error) {
+			v := os.Getenv(variable)
+			if v == "" {
+				return "", fmt.Errorf("--metadata-env: the variable %s is not set", variable)
+			}
+			return v, nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
 }
 
 func streamWord(streams bool) string {
@@ -155,6 +242,9 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 				fmt.Fprintf(&b, "    %s(%s%s) returns %s%s\n", m.Name, streamWord(m.ClientStreams), m.Request, streamWord(m.ServerStreams), m.Response)
 			}
 		}
+	}
+	if r.Call != nil && r.Call.Reply != "" {
+		fmt.Fprintf(&b, "\nReply of %s:\n  %s\n", interop.Clean(r.Call.Method), r.Call.Reply)
 	}
 	fmt.Fprintf(&b, "\nNot covered: %s.\n", strings.Join(r.NotCovered, "; "))
 	_, err := io.WriteString(w, b.String())

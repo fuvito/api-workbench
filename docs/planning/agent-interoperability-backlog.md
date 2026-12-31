@@ -2,7 +2,7 @@
 
 The work to grow Agent Readiness into Agent Interoperability. Design: [the proposal](../enhancements/2026-12-30-agent-interoperability-grpc.md). Source: [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md).
 
-**Phases 0 to 2 built 2026-12-30** on the local branch. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
+**Phases 0 to 3 built 2026-12-30** on the local branch. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
 
 All work is on the branch `feature/agent-interoperability`, tested locally, not pushed until the owner asks. Contract Validation and Spec Conformance are not touched.
 
@@ -38,9 +38,9 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 
 | Done | ID | Item | Size |
 |---|---|---|---|
-| ☐ | IOP-030 | Call one chosen unary method with a JSON request and metadata; deadline; redaction. | M |
-| ☐ | IOP-031 | Report success, error status and timeout as different results. | S |
-| ☐ | IOP-032 | Sandbox agents: error statuses, needs credentials, wrong response. | S |
+| ☑ | IOP-030 | Call one chosen unary method with a JSON request and metadata; deadline; redaction. | M |
+| ☑ | IOP-031 | Report success, error status and timeout as different results. | S |
+| ☑ | IOP-032 | Sandbox agents: error statuses, needs credentials, wrong response. | S |
 
 ## Phase 4: desktop
 

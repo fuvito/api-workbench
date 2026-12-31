@@ -255,7 +255,7 @@ Not in this first version: checks of responses, authentication and safety classe
 
 ## Agent Interoperability (`clrsig grpc`)
 
-Experimental. The first part is Protocol Contract Validation for gRPC: can the address be reached, does it answer as gRPC, what does it offer, and is that what your `.proto` files say. The comparison uses the server's own description (reflection). **Not caught yet:** whether the server does what it describes, the result of calling a method, and authentication. Without reflection the server cannot be compared with your files.
+Experimental. The first part is Protocol Contract Validation for gRPC: can the address be reached, does it answer as gRPC, what does it offer, is that what your `.proto` files say, and does one method you choose answer. The comparison uses the server's own description (reflection). **Not caught:** whether a reply is right (only that it fits the contract), the methods you did not call, streaming calls, and whether authentication is required. Without reflection the server cannot be compared with your files.
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
@@ -273,6 +273,11 @@ Experimental. The first part is Protocol Contract Validation for gRPC: can the a
 | CS-GRPC-012 | Method or message differs from the contract | Another request or response type, another streaming shape, or a field or enum value that is missing or of another type. | `string text = 1` in the contract, `int32` on the server | caught | failure | `TestServerDiffersFromContract` |
 | CS-GRPC-013 | Field with another name | Same number and type, another name. The binary form still fits; JSON and generated code do not. | `text` renamed to `message` | caught | warning | `TestRenamedFieldWarns` |
 | CS-GRPC-014 | Server offers more than the contract | A service, method or field the contract does not name. Often harmless. | A new method | caught | note | `TestServerWithMoreIsNotAFailure` |
+| CS-GRPC-015 | The call could not be made | The method asked for is not in the contract, is a streaming one, the request does not fit its message, or the contract is not known. | `--call a.v1.S/Nothing` | caught | failure | `TestCallThatCannotBeMade` |
+| CS-GRPC-016 | Call ended with an error status | The server answered the call with a gRPC status other than OK. | `NOT_FOUND`; `UNAUTHENTICATED` without a token | caught | failure | `TestCallErrorStatus` |
+| CS-GRPC-017 | No reply before the deadline | The call was still running after `--timeout`. | A method that takes a minute | caught | failure | `TestCallDeadline` |
+| CS-GRPC-018 | Reply does not fit the contract | The status is OK but the bytes cannot be read as the reply message. | Text that is not UTF-8 in a `string` field | caught | failure | `TestCallReplyThatDoesNotFit` |
+| CS-GRPC-019 | Reply carries data the contract does not describe | A field number the contract lacks, or one sent as another wire type. | A server newer than the contract | caught | warning | `TestCallReplyWithUnknownFields` |
 
 ## 3. Known gaps: what we do not catch
 

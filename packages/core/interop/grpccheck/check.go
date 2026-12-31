@@ -16,12 +16,14 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
@@ -45,6 +47,7 @@ const (
 	StepContract   = "Contract"
 	// StepCompare compares the two; there is one step for each difference.
 	StepCompare = "Server vs contract"
+	StepCall    = "Call"
 )
 
 const (
@@ -67,6 +70,10 @@ type Options struct {
 	Timeout time.Duration
 	// Contract is what the user supplied, from LoadContract; nil when nothing was.
 	Contract *Contract
+	// Call is the method to call; nil calls nothing.
+	Call *CallRequest
+	// Metadata is sent with the reflection questions and the call. It is never written anywhere.
+	Metadata map[string]string
 }
 
 type run struct {
@@ -86,6 +93,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	if opts.Timeout <= 0 {
 		opts.Timeout = defaultTimeout
 	}
+	if err := CheckMetadata(opts.Metadata); err != nil {
+		return nil, err
+	}
 	cfg := &tls.Config{MinVersion: tls.VersionTLS12, ServerName: host, NextProtos: []string{"h2"}}
 	if err := opts.TLS.Apply(cfg); err != nil {
 		return nil, err
@@ -103,7 +113,13 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	if ok {
 		r.probe(cfg.Clone())
 	}
-	r.contract(cfg.Clone())
+	known := r.contract(cfg.Clone())
+	if opts.Call != nil && r.report.Verdict == Answers {
+		r.call(cfg.Clone(), known)
+	}
+	if r.report.Call != nil {
+		r.report.NotCovered[slices.Index(r.report.NotCovered, "calling a method")] = "whether the reply is right (only that it fits the contract), and the other methods"
+	}
 	r.skipTheRest()
 	return r.report, ctx.Err()
 }
@@ -347,14 +363,17 @@ const maxDifferences = 50
 
 // contract asks a server that answers as gRPC what it offers, and compares that with what the
 // user supplied.
-func (r *run) contract(cfg *tls.Config) {
+func (r *run) contract(cfg *tls.Config) (known []protoreflect.ServiceDescriptor) {
 	supplied := r.opts.Contract
 	var server *reflected
 	started := time.Now()
 	if r.report.Verdict == Answers {
 		var err error
 		if server, err = r.reflectServer(cfg); err != nil {
-			detail := "not available: " + status.Convert(err).Message()
+			detail := "not available: " + r.hide(status.Convert(err).Message())
+			if status.Code(err) == codes.Unauthenticated || status.Code(err) == codes.PermissionDenied {
+				detail += " (credentials can be given with --metadata-env)"
+			}
 			if status.Code(err) == codes.Unimplemented {
 				detail = "the server does not offer it, which is allowed"
 			}
@@ -366,9 +385,11 @@ func (r *run) contract(cfg *tls.Config) {
 
 	switch {
 	case supplied != nil:
+		known = supplied.services
 		r.report.Contract = &interop.Contract{Source: supplied.source, Services: listed(supplied.services)}
 		r.add(interop.Step{Name: StepContract, Status: interop.Passed, Detail: fmt.Sprintf("read from %s: %d service(s)", supplied.source, len(supplied.services))}, time.Now())
 	case server != nil && len(server.services) > 0:
+		known = server.services
 		r.report.Contract = &interop.Contract{Source: "reflection", Services: listed(server.services)}
 		r.add(interop.Step{Name: StepContract, Status: interop.Passed, Detail: fmt.Sprintf("taken from the server's reflection: %d service(s)", len(server.services))}, time.Now())
 		r.report.NotCovered = append([]string{"whether the server does what its own description says"}, r.report.NotCovered...)
@@ -380,14 +401,15 @@ func (r *run) contract(cfg *tls.Config) {
 		r.report.NotCovered = append([]string{"the contract (services, methods and messages)"}, r.report.NotCovered...)
 	}
 	if supplied == nil {
-		return
+		return known
 	}
 	if server == nil {
 		r.report.NotCovered = append([]string{"whether the server has what the contract says"}, r.report.NotCovered...)
-		return
+		return known
 	}
 	r.report.Contract.Compared = true
 	r.differences(compare(supplied.services, server.services))
+	return known
 }
 
 func (r *run) differences(found []difference) {
@@ -435,6 +457,9 @@ func (r *run) skipTheRest() {
 	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection}
 	if r.opts.Contract != nil {
 		names = append(names, StepCompare)
+	}
+	if r.opts.Call != nil {
+		names = append(names, StepCall)
 	}
 	for _, name := range names {
 		reason := "the check stopped at a failure"

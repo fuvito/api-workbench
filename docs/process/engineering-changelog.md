@@ -3043,3 +3043,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Dependencies:** `google.golang.org/grpc`, `google.golang.org/protobuf` and `github.com/bufbuild/protocompile` are now linked: `clrsig` for Windows grew from about 34 MB to 43 MB.
 - **Behaviour / limits:** the comparison is with what the server says about itself, not with what it does. No credentials can be sent, so a server that protects reflection is reported as not described.
 - **Not done:** calling methods (phase 3), the desktop page (phase 4); not released.
+
+## 2026-12-30: `clrsig grpc --call` (IOP-030 to IOP-032)
+
+- **What and why:** reading a contract does not show that anything works. `--call package.Service/Method` sends one unary request written as JSON (`--data`); success, an error status, a missed deadline, a reply that cannot be read and a reply with undeclared data are different results (`CS-GRPC-015` to `019`). `--metadata-env` sends credentials to reflection and to the call.
+- **Guarded by:** `interop/grpccheck/call_test.go` against real local servers, `apps/cli/grpc_test.go`, the surface snapshot (additive).
+- **Safety and redaction:** nothing is called without `--call`. Metadata values are never written, and are masked when a server repeats them. The reply is in the report only with `--show-reply`, through the existing masking rules (`redact.Excerpt`).
+- **Behaviour / limits:** streaming methods cannot be called. An error status fails the run even when it is what a negative test wants: there is no expected-status option. Masking is by shape and name, so a secret in an ordinary field can still show with `--show-reply`.
+- **Not done:** the desktop page (phase 4); not released.
