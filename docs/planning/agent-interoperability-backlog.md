@@ -77,6 +77,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-118 | OAuth sign-in, so a protected agent is checked without pasting a token (owner, 2026-12-31). |
 | ☑ | IOP-119 | Discovery and Capability: are an agent's claims true and enough to act on. [Proposal](../enhancements/2026-12-31-agent-interoperability-discovery.md) built 2026-12-31 on the branch. |
 | ☐ | IOP-120 | Schema and Data: can data be exchanged with this agent. [Proposal](../enhancements/2026-12-31-agent-interoperability-schema.md) written 2026-12-31, not yet agreed. |
+| ☐ | IOP-121 | Later (owner, 2026-12-31): documentation that explains the protocols for agents, what each is and how they differ, with the common ones we do not check yet: OpenAI-compatible chat API, GraphQL, Server-Sent Events, webhooks, JSON-RPC, Kafka, AMQP, MQTT, SOAP, and ACP (folded into A2A). Suggested order for new checks: OpenAI-compatible chat API, GraphQL, Server-Sent Events. |
 
 ## Decisions
 
