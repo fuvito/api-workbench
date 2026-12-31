@@ -8,6 +8,8 @@ While it waits, a line on the screen says which step it is on and for how long. 
 
 `--arg name=value` is typed the same in every shell. The JSON of `--data` is not: the examples quote it for bash and PowerShell 7; Command Prompt and Windows PowerShell 5.1 need the inner quotes escaped, or give the name of a file.
 
+When a gRPC server lists the standard health service (`grpc.health.v1.Health`), the check asks it whether the server is serving. It is the one method called without being named.
+
 ## Purpose
 
 Part of Agent Interoperability, under Protocols: can this address be reached, and does it answer as gRPC? It checks one layer after the other, so you see where it stops: host name, TCP connection, TLS and certificate, HTTP/2, gRPC.

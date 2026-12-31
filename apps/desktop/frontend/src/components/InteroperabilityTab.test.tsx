@@ -212,4 +212,19 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkMcp).not.toHaveBeenCalled()
     expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
+
+  it('Overview: the help fills in one public server and drops what was typed', () => {
+    render(<InteroperabilityTab part="overview" />)
+    const all = within(screen.getByTestId('overview-check'))
+    fireEvent.change(all.getByLabelText('Token (optional)'), { target: { value: 'mine' } })
+    fireEvent.click(all.getByRole('button', { name: 'Try it on a public server' }))
+    expect(all.getByText('clrsig interop https://app.mockmcp.com/servers/fpFnWsRviXla/mcp --expect-protocol mcp')).toBeInTheDocument()
+    fireEvent.change(all.getByLabelText('Server'), { target: { value: '2' } })
+    fireEvent.click(all.getByRole('button', { name: 'Fill in this agent' }))
+    expect(all.getByLabelText('Address')).toHaveValue('grpcb.in:443')
+    expect(all.getByLabelText('Token (optional)')).toHaveValue('')
+    expect(all.getByRole('checkbox', { name: 'gRPC' })).toBeChecked()
+    expect(bridge.checkOverview).not.toHaveBeenCalled()
+  })
 })
+

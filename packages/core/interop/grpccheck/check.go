@@ -124,6 +124,10 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	r.doing("reading what it offers")
 	known := r.contract(cfg.Clone())
+	if r.report.Verdict == Answers {
+		r.doing("asking for its health")
+		r.health(cfg.Clone(), known)
+	}
 	if opts.Call != nil && r.report.Verdict == Answers {
 		r.doing("waiting for the method " + interop.Clean(opts.Call.Method))
 		r.call(cfg.Clone(), known)
@@ -398,7 +402,7 @@ func (r *run) skipTheRest() {
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection}
+	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection, StepHealth}
 	if r.opts.Contract != nil {
 		names = append(names, StepCompare)
 	}

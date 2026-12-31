@@ -7,8 +7,8 @@ export type DemoServer = {
   about: string
   /** Fills the form; the command does the same from a terminal */
   examples: { label: string; expect: string; command: string; fill: () => void }[]
-  /** The command that only checks */
-  check: string
+  /** The command that only checks, when the examples do more than that */
+  check?: string
 }
 
 type Props = {
@@ -47,8 +47,12 @@ export function TryServers({ id, title, servers, busy, children }: Props) {
           </li>
         ))}
       </ul>
-      <p>To only check, from a terminal:</p>
-      <Command key={server.check} line={server.check} />
+      {server.check && (
+        <>
+          <p>To only check, from a terminal:</p>
+          <Command key={server.check} line={server.check} />
+        </>
+      )}
       <p className={mutedCls}>The commands need <span className="font-mono">clrsig</span> of the same version as this app; check with <span className="font-mono">clrsig --version</span>.</p>
     </section>
   )

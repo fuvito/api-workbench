@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Loader2 } from 'lucide-react'
+import { Download, HelpCircle, Loader2 } from 'lucide-react'
 import { Verdict } from '@/components/Verdict'
 import { Chosen, InteropResult } from './InteropParts'
 import { cancelOverview, checkOverview, exportOverviewReport, pickOverviewFiles, pickSpecFile, saveContentToFile } from '@/lib/bridge'
 import type { OverviewCheck as Check, OverviewInput, OverviewReport } from '@/lib/bridge'
 import type { InteropPart } from './InteroperabilitySidebarPanel'
 import { OverviewMatrix } from './OverviewMatrix'
+import { TryServers } from './TryServers'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
@@ -14,6 +15,26 @@ const EMPTY: OverviewInput = {
   address: '', token: '', expectMcp: false, expectGrpc: false, spec: '',
   caFile: '', clientCertFile: '', clientKeyFile: '', protos: [], expectFile: '', timeoutSeconds: 10,
 }
+
+// Public demo servers. Others run them, so filling one in empties the form first: no token or file
+// of the user's goes there by accident.
+const SERVERS = [
+  {
+    name: 'mockmcp demo (MCP)', about: 'A made-up shop on mockmcp.com that speaks the newest MCP.',
+    address: 'https://app.mockmcp.com/servers/fpFnWsRviXla/mcp', expectMcp: true, expectGrpc: false,
+    expect: 'MCP answers; gRPC is Not found, which does not count',
+  },
+  {
+    name: 'Proceptio demo (older MCP)', about: 'A fictional distributor on proceptio.com that speaks the older form of MCP.',
+    address: 'https://proceptio.com/api/demo/mcp', expectMcp: true, expectGrpc: false,
+    expect: 'MCP answers with a warning or two',
+  },
+  {
+    name: 'grpcbin (gRPC)', about: 'A public server made for trying gRPC.',
+    address: 'grpcb.in:443', expectMcp: false, expectGrpc: true,
+    expect: 'gRPC answers; MCP is not tried, because it needs a web address',
+  },
+]
 
 const TONE = { problems: 'bad', 'could-not-check': 'warn', 'needs-attention': 'warn', 'no-problem-found': 'good' } as const
 
@@ -39,6 +60,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
   const [report, setReport] = useState<OverviewReport | null>(null)
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
+  const [help, setHelp] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (report) resultRef.current?.scrollIntoView?.({ block: 'start' })
@@ -108,6 +130,34 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
 
   return (
     <div data-testid="overview-check" className="flex flex-col gap-4">
+      <button type="button" aria-expanded={help} aria-controls="overview-help" className={cn(smallButtonCls, 'w-fit flex items-center gap-1.5')} onClick={() => setHelp(h => !h)}>
+        <HelpCircle size={13} aria-hidden /> Try it on a public server
+      </button>
+      {help && (
+        <TryServers
+          id="overview-help"
+          title="Try it on a public server"
+          busy={running}
+          servers={SERVERS.map(s => ({
+            name: s.name,
+            about: s.about,
+            examples: [{
+              label: 'Fill in this agent',
+              expect: s.expect,
+              command: `clrsig interop ${s.address} --expect-protocol ${s.expectMcp ? 'mcp' : 'grpc'}`,
+              fill: () => {
+                setInput({ ...EMPTY, address: s.address, expectMcp: s.expectMcp, expectGrpc: s.expectGrpc })
+                setReport(null)
+                setError('')
+              },
+            }],
+          }))}
+        >
+          <li>Press <strong>Run all checks</strong>: the verdict and the table appear below.</li>
+          <li>Press <strong>Open</strong> under a protocol to call a tool or method there.</li>
+        </TryServers>
+      )}
+
       <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (ready) void run() }}>
         <section aria-label="Agent" className={cardCls}>
           <h2 className={sectionCaptionCls}>The agent</h2>

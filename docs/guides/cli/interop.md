@@ -4,6 +4,8 @@ Runs every Agent Interoperability check that applies to one agent and gives one 
 
 **No tool and no method is called.** To call one, use [`mcp check`](mcp-check.md) or [`grpc`](grpc.md).
 
+When a gRPC server lists the standard health service (`grpc.health.v1.Health`), the check asks it whether the server is serving. It is the one method called without being named.
+
 ## What runs
 
 | Address | MCP | gRPC |

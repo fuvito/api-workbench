@@ -11,6 +11,7 @@ const ROWS = [
   { label: 'Speaks the protocol', steps: ['MCP', 'HTTP/2', 'gRPC'] },
   { label: 'Access and safety', steps: ['Access', 'Origin', 'Errors'] },
   { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Resources', 'Prompts', 'Reflection'] },
+  { label: 'Health', steps: ['Health'] },
   { label: 'Matches what you gave', steps: ['Tools vs saved list', 'Contract', 'Server vs contract'] },
 ]
 

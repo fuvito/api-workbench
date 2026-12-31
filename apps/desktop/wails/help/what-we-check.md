@@ -287,6 +287,8 @@ Experimental. This is the Protocols part, for gRPC: can the address be reached, 
 | CS-GRPC-017 | No reply before the deadline | The call was still running after `--timeout`. | A method that takes a minute | caught | failure | `TestCallDeadline` |
 | CS-GRPC-018 | Reply does not fit the contract | The status is OK but the bytes cannot be read as the reply message. | Text that is not UTF-8 in a `string` field | caught | failure | `TestCallReplyThatDoesNotFit` |
 | CS-GRPC-019 | Reply carries data the contract does not describe | A field number the contract lacks, or one sent as another wire type. | A server newer than the contract | caught | warning | `TestCallReplyWithUnknownFields` |
+| CS-GRPC-020 | Server says it is not serving | The standard health service (`grpc.health.v1.Health`) answered something other than `SERVING` for the server as a whole. | A service that lost its database | caught | warning | `TestHealthService` |
+| CS-GRPC-021 | Health service listed and not answering | The server lists the health service, and `Check` failed. | A health service that was never implemented | caught | warning | `TestHealthService` |
 
 ## Agent Interoperability (`clrsig mcp check`)
 

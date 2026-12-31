@@ -3143,3 +3143,15 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `overview_service_test.go`, `InteroperabilityTab.test.tsx`, `interoperability.spec.ts` (mocked bridge).
 - **Safety:** nothing is called, and **Open** runs nothing. The token is not saved and not in a report.
 - **Limits:** not tried by hand in the built desktop app. Not released.
+
+## 2026-12-31: the gRPC check asks the standard health service (IOP-110)
+
+- **What and why:** it was only listed. When the server lists `grpc.health.v1.Health`, `Check` is asked for the server as a whole; not serving and not answering are warnings (`CS-GRPC-020`, `021`). A **Health** row is in the Overview matrix.
+- **Guarded by:** `TestHealthService`.
+- **Behaviour change:** the check now calls one method without being told to. The guides say so. Metadata given for the check goes with it.
+- **Limits:** only the server as a whole, not each service; `Watch` is not used. No sandbox agent offers it. Not released.
+
+## 2026-12-31: help on the Overview screen
+
+- **What and why:** it was the only screen of the area without one. **Try it on a public server** fills in one of three demo agents, one at a time, and shows the `clrsig interop` command.
+- **Guarded by:** `InteroperabilityTab.test.tsx`, `interoperability.spec.ts`. Not released.
