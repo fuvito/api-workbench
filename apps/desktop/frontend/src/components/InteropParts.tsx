@@ -37,7 +37,7 @@ export function Command({ line }: { line: string }) {
     setTimeout(() => setState('ready'), 2000)
   }
   return (
-    <button type="button" title="Copy the command" onClick={() => void copy()} className="flex w-full items-start gap-2 rounded border border-[var(--color-border)] px-2 py-1 text-left hover:bg-[var(--color-accent)]">
+    <button type="button" title="Copy the command" onClick={() => void copy()} className="flex w-full cursor-pointer items-start gap-2 rounded border border-[var(--color-border)] px-2 py-1 text-left hover:bg-[var(--color-muted)]">
       <code className="flex-1 font-mono break-all">{line}</code>
       <span role="status" className={cn('flex shrink-0 items-center gap-1', state === 'failed' ? 'text-red-400' : mutedCls)}>
         {state === 'copied' ? <><Check size={12} aria-hidden /> Copied</> : state === 'failed' ? 'Could not copy' : <><Copy size={12} aria-hidden /> Copy</>}
