@@ -65,6 +65,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-106 | gRPC streaming and comparing contract versions. |
 | ☐ | IOP-107 | Comparing agents (not decided). |
 | ☐ | IOP-108 | Decide: stay in this project or become its own application (after gRPC and one of MCP or A2A). |
+| ☐ | IOP-109 | A main page for Agent Interoperability: the owner gives the agent's information once, every check runs together, and the result is a collection of reports that opens with a summary and a verdict from evaluating the results (owner, 2026-12-30: later). |
 
 ## Decisions
 
