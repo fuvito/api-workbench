@@ -3,7 +3,7 @@ import { test, expect, gotoApp, openTool } from '../../fixtures/test.js'
 test('Agent Interoperability checks a gRPC agent and calls a method only when asked', async ({ page }) => {
   await gotoApp(page)
   await openTool(page, 'Agent Interoperability')
-  const area = page.getByTestId('interoperability-page')
+  const area = page.getByTestId('grpc-check')
   const side = page.getByTestId('sidebar-interop')
   await expect(side.getByRole('button', { name: /gRPC/ })).toHaveAttribute('aria-pressed', 'true')
 
@@ -20,7 +20,7 @@ test('Agent Interoperability checks a gRPC agent and calls a method only when as
   await expect(area.getByTestId('grpc-result')).toContainText('EchoReply of 7 bytes')
 
   await side.getByRole('button', { name: /Agent readiness/ }).click()
-  await expect(area.getByTestId('agent-readiness-page')).toBeVisible()
+  await expect(page.getByTestId('agent-readiness-page')).toBeVisible()
   await side.getByRole('button', { name: /gRPC/ }).click()
   await expect(area.getByLabel('Address')).toHaveValue('localhost:50051')
 })
@@ -28,9 +28,26 @@ test('Agent Interoperability checks a gRPC agent and calls a method only when as
 test('the help on the gRPC page fills in a public test server', async ({ page }) => {
   await gotoApp(page)
   await openTool(page, 'Agent Interoperability')
-  const area = page.getByTestId('interoperability-page')
+  const area = page.getByTestId('grpc-check')
   await area.getByRole('button', { name: 'Try it on a public test server' }).click()
   await area.getByRole('button', { name: 'Fill in a call that works' }).click()
   await expect(area.getByLabel('Address')).toHaveValue('grpcb.in:443')
   await expect(area.getByRole('button', { name: 'Call method' })).toBeEnabled()
+})
+
+test('the MCP screen lists tools and calls one only when asked', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  await page.getByTestId('sidebar-interop').getByRole('button', { name: /MCP/ }).click()
+  const area = page.getByTestId('mcp-check')
+
+  await area.getByRole('button', { name: 'Try it on a public demo server' }).click()
+  await area.getByRole('button', { name: 'Fill in a call that works' }).click()
+  await area.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(area.getByTestId('mcp-verdict')).toBeInViewport()
+  await expect(area.getByTestId('mcp-result')).not.toContainText('part(s) of content')
+
+  await area.getByRole('button', { name: 'Use findOrder' }).click()
+  await area.getByRole('button', { name: 'Call tool' }).click()
+  await expect(area.getByTestId('mcp-result')).toContainText('part(s) of content')
 })

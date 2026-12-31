@@ -5,9 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -25,16 +23,11 @@ type GrpcService struct {
 	// the file dialog and the folder dialog; replaced in tests
 	pick func(kind string) ([]string, error)
 
-	mu     sync.Mutex
-	cancel context.CancelFunc
-	// picked are the files and folders chosen in a dialog, which may be read although they are
-	// outside the workspace.
-	picked map[string]bool
-	last   *interop.Report
+	runs interopRuns
 }
 
 func NewGrpcService(ws *WorkspaceService) *GrpcService {
-	s := &GrpcService{ctx: context.Background(), ws: ws, picked: map[string]bool{}}
+	s := &GrpcService{ctx: context.Background(), ws: ws}
 	s.pick = s.openDialog
 	return s
 }
@@ -76,22 +69,7 @@ func (s *GrpcService) setContext(ctx context.Context) { s.ctx = ctx }
 
 // PickGrpcFiles lets the user choose files or a folder. kind is proto, folder, descriptor or pem.
 // No paths and no error means the user cancelled.
-func (s *GrpcService) PickGrpcFiles(kind string) GrpcPickOutput {
-	paths, err := s.pick(kind)
-	if err != nil {
-		return GrpcPickOutput{Paths: []string{}, Error: err.Error()}
-	}
-	out := []string{}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	for _, p := range paths {
-		if p != "" {
-			s.picked[p] = true
-			out = append(out, p)
-		}
-	}
-	return GrpcPickOutput{Paths: out}
-}
+func (s *GrpcService) PickGrpcFiles(kind string) GrpcPickOutput { return s.runs.choose(s.pick(kind)) }
 
 func (s *GrpcService) openDialog(kind string) ([]string, error) {
 	switch kind {
@@ -112,31 +90,11 @@ func (s *GrpcService) openDialog(kind string) ([]string, error) {
 	return []string{p}, err
 }
 
-// allowed refuses a path that was not chosen in a dialog and is not inside the workspace.
-func (s *GrpcService) allowed(path string) error {
-	if path == "" {
-		return nil
-	}
-	s.mu.Lock()
-	picked := s.picked[path]
-	s.mu.Unlock()
-	if picked {
-		return nil
-	}
-	if root := s.ws.workspacePath; root != "" {
-		rel, err := filepath.Rel(root, path)
-		if err == nil && filepath.IsAbs(path) && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			return nil
-		}
-	}
-	return fmt.Errorf("choose %s with the Browse button, or keep it in the workspace", path)
-}
-
 func (s *GrpcService) options(ctx context.Context, in GrpcInput) (grpccheck.Options, error) {
 	var opts grpccheck.Options
 	paths := append([]string{in.CAFile, in.ClientCertFile, in.ClientKeyFile, in.DescriptorSet}, in.Protos...)
 	for _, p := range append(paths, in.ImportPaths...) {
-		if err := s.allowed(p); err != nil {
+		if err := s.runs.allowed(s.ws.workspacePath, p); err != nil {
 			return opts, err
 		}
 	}
@@ -176,20 +134,11 @@ func (s *GrpcService) options(ctx context.Context, in GrpcInput) (grpccheck.Opti
 
 // CheckGrpc runs the check, and calls the method when one is given.
 func (s *GrpcService) CheckGrpc(in GrpcInput) GrpcOutput {
-	ctx, cancel := context.WithCancel(s.ctx)
-	defer cancel()
-	s.mu.Lock()
-	if s.cancel != nil {
-		s.mu.Unlock()
-		return GrpcOutput{Error: "a check is already running"}
+	ctx, done, err := s.runs.start(s.ctx)
+	if err != nil {
+		return GrpcOutput{Error: err.Error()}
 	}
-	s.cancel, s.last = cancel, nil
-	s.mu.Unlock()
-	defer func() {
-		s.mu.Lock()
-		s.cancel = nil
-		s.mu.Unlock()
-	}()
+	defer done()
 
 	opts, err := s.options(ctx, in)
 	if err != nil {
@@ -202,38 +151,12 @@ func (s *GrpcService) CheckGrpc(in GrpcInput) GrpcOutput {
 	if err != nil {
 		return GrpcOutput{Error: err.Error()}
 	}
-	s.mu.Lock()
-	s.last = report
-	s.mu.Unlock()
+	s.runs.keep(report)
 	return GrpcOutput{Report: report}
 }
 
 // CancelGrpc stops the check that is running, if one is.
-func (s *GrpcService) CancelGrpc() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.cancel != nil {
-		s.cancel()
-	}
-}
+func (s *GrpcService) CancelGrpc() { s.runs.stop() }
 
 // ExportGrpcReport renders the report on screen, the same as clrsig grpc --format.
-func (s *GrpcService) ExportGrpcReport(format string) RunReportIO {
-	s.mu.Lock()
-	report := s.last
-	s.mu.Unlock()
-	if report == nil {
-		return RunReportIO{Error: "run a check first"}
-	}
-	switch format {
-	case "markdown":
-		return RunReportIO{Content: report.Markdown()}
-	case "json":
-		data, err := json.MarshalIndent(report, "", "  ")
-		if err != nil {
-			return RunReportIO{Error: err.Error()}
-		}
-		return RunReportIO{Content: string(data) + "\n"}
-	}
-	return RunReportIO{Error: "unknown report format " + format}
-}
+func (s *GrpcService) ExportGrpcReport(format string) RunReportIO { return s.runs.export(format) }

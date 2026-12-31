@@ -1,0 +1,83 @@
+import { Download, X } from 'lucide-react'
+import { Verdict } from '@/components/Verdict'
+import type { InteropReport, InteropStatus } from '@/lib/bridge'
+import { cn } from '@/lib/utils'
+import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+
+const STATUS: Record<InteropStatus, { word: string; color: string }> = {
+  passed: { word: 'Passed', color: 'text-emerald-400' },
+  failed: { word: 'Failed', color: 'text-red-400' },
+  warning: { word: 'Warning', color: 'text-amber-400' },
+  'not-checked': { word: 'Not checked', color: mutedCls },
+  'not-applicable': { word: 'Does not apply', color: mutedCls },
+}
+
+const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path
+
+export function Chosen({ path, onRemove }: { path: string; onRemove: () => void }) {
+  return (
+    <span className="flex items-center gap-1 rounded border border-[var(--color-border)] px-2 py-1 font-mono" title={path}>
+      {fileName(path)}
+      <button type="button" aria-label={`Remove ${fileName(path)}`} onClick={onRemove}><X size={11} aria-hidden /></button>
+    </span>
+  )
+}
+
+// A command to select and copy, for POSIX shells and PowerShell 7.
+export function Command({ line }: { line: string }) {
+  return <code className="block select-all rounded border border-[var(--color-border)] px-2 py-1 font-mono break-all">{line}</code>
+}
+
+type ResultProps = {
+  testId: string
+  report: InteropReport
+  onDownload: (format: 'markdown' | 'json') => void
+  /** More buttons beside the downloads */
+  actions?: React.ReactNode
+  /** What the target offers, in the protocol's terms */
+  children?: React.ReactNode
+}
+
+export function InteropResult({ testId, report, onDownload, actions, children }: ResultProps) {
+  const failed = report.steps.some(s => s.status === 'failed')
+  const warned = report.steps.some(s => s.status === 'warning')
+  const words = report.verdictText.charAt(0).toUpperCase() + report.verdictText.slice(1)
+  return (
+    <section data-testid={`${testId}-result`} aria-label="Result" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Verdict testId={`${testId}-verdict`} tone={failed ? 'bad' : warned ? 'warn' : 'good'} detail={<span className="font-mono break-all">{report.target}</span>}>{words}</Verdict>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {([['markdown', 'Download Markdown'], ['json', 'Download JSON']] as const).map(([format, label]) => (
+            <button key={format} type="button" onClick={() => onDownload(format)} className={cn(smallButtonCls, 'flex items-center gap-1.5 whitespace-nowrap')}><Download size={12} aria-hidden /> {label}</button>
+          ))}
+          {actions}
+        </div>
+      </div>
+
+      <ul aria-label="Steps" className={cardCls}>
+        {report.steps.map((s, i) => (
+          <li key={i} className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className={cn('w-28 shrink-0 font-medium', STATUS[s.status].color)}>{STATUS[s.status].word}</span>
+              <span className="w-32 shrink-0">{s.name}</span>
+              <span className="flex-1 min-w-[12rem] break-words">{s.detail}</span>
+              {s.checkId && <span className={cn('font-mono', mutedCls)}>{s.checkId}</span>}
+            </div>
+            {s.why && <p className={cn('pl-[7.5rem]', mutedCls)}>Why: {s.why} Fix: {s.fix}</p>}
+          </li>
+        ))}
+      </ul>
+
+      {report.call?.reply && (
+        <section aria-label="Reply" className={cardCls}>
+          <h2 className="font-medium">Reply of <span className="font-mono">{report.call.method}</span></h2>
+          <pre className="font-mono whitespace-pre-wrap break-all">{report.call.reply}</pre>
+        </section>
+      )}
+
+      {children}
+
+      <p className={mutedCls}>Not covered: {report.notCovered.join('; ')}.</p>
+    </section>
+  )
+}

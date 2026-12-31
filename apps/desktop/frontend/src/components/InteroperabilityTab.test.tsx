@@ -6,6 +6,7 @@ import { InteroperabilitySidebarPanel } from './InteroperabilitySidebarPanel'
 const bridge = vi.hoisted(() => ({
   getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(),
   checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
+  checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), exportMcpToolList: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
@@ -20,7 +21,8 @@ const report = {
   notCovered: ['calling a method', 'authentication'],
 }
 
-const type = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+const shown = () => within(screen.getByTestId('grpc-check'))
+const type = (label: string | RegExp, value: string) => fireEvent.change(shown().getByLabelText(label), { target: { value } })
 
 describe('InteroperabilityTab', () => {
   beforeEach(() => {
@@ -33,12 +35,12 @@ describe('InteroperabilityTab', () => {
 
   it('shows the screen the sidebar picked, keeps what was typed, and sends nothing until asked', () => {
     const { rerender } = render(<InteroperabilityTab part="grpc" />)
-    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled()
+    expect(shown().getByRole('button', { name: 'Check' })).toBeDisabled()
     type('Address', 'h:1')
     rerender(<InteroperabilityTab part="readiness" />)
     expect(screen.getByTestId('agent-readiness-page')).toBeVisible()
     rerender(<InteroperabilityTab part="grpc" />)
-    expect(screen.getByLabelText('Address')).toHaveValue('h:1')
+    expect(shown().getByLabelText('Address')).toHaveValue('h:1')
     expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
 
@@ -55,10 +57,10 @@ describe('InteroperabilityTab', () => {
     type('Address', 'localhost:50051')
     type('Method', 'a.S/Do')
     type('Request (JSON)', '{"text":"x"}')
-    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    fireEvent.click(shown().getByRole('button', { name: 'Check' }))
     await screen.findByTestId('grpc-result')
     expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ address: 'localhost:50051', method: '', data: '' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Call method' }))
+    fireEvent.click(shown().getByRole('button', { name: 'Call method' }))
     await screen.findByTestId('grpc-result')
     expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'a.S/Do', data: '{"text":"x"}' }))
   })
@@ -66,7 +68,7 @@ describe('InteroperabilityTab', () => {
   it('shows the verdict, the steps with how to fix, and the methods to choose', async () => {
     render(<InteroperabilityTab part="grpc" />)
     type('Address', 'localhost:50051')
-    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    fireEvent.click(shown().getByRole('button', { name: 'Check' }))
     expect(await screen.findByTestId('grpc-verdict')).toHaveTextContent('Answers as gRPC (compared with the contract from files)')
     const result = screen.getByTestId('grpc-result')
     expect(result).toHaveTextContent('CS-GRPC-011')
@@ -75,7 +77,7 @@ describe('InteroperabilityTab', () => {
     expect(result).toHaveTextContent('Not covered: calling a method; authentication.')
     expect(within(result).queryByRole('button', { name: 'Use a.S/Watch' })).toBeNull()
     fireEvent.click(within(result).getByRole('button', { name: 'Use a.S/Do' }))
-    expect(screen.getByLabelText('Method')).toHaveValue('a.S/Do')
+    expect(shown().getByLabelText('Method')).toHaveValue('a.S/Do')
     fireEvent.click(within(result).getByRole('button', { name: 'Download Markdown' }))
     await vi.waitFor(() => expect(bridge.saveContentToFile).toHaveBeenCalledWith('# report', 'grpc-check.md'))
   })
@@ -83,29 +85,29 @@ describe('InteroperabilityTab', () => {
   it('takes the contract from chosen files and hides the metadata value', async () => {
     render(<InteroperabilityTab part="grpc" />)
     type('Address', 'h:1')
-    fireEvent.click(screen.getByRole('button', { name: 'Browse for .proto files' }))
-    expect(await screen.findByText('a.proto')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Add metadata/ }))
+    fireEvent.click(shown().getByRole('button', { name: 'Browse for .proto files' }))
+    expect(await shown().findByText('a.proto')).toBeInTheDocument()
+    fireEvent.click(shown().getByRole('button', { name: /Add metadata/ }))
     type('Metadata name 1', 'authorization')
     type('Metadata value 1', 'Bearer x')
-    expect(screen.getByLabelText('Metadata value 1')).toHaveAttribute('type', 'password')
-    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(shown().getByLabelText('Metadata value 1')).toHaveAttribute('type', 'password')
+    fireEvent.click(shown().getByRole('button', { name: 'Check' }))
     await screen.findByTestId('grpc-result')
     expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ protos: ['/x/a.proto'], metadata: [{ name: 'authorization', value: 'Bearer x' }] }))
   })
 
   it('fills in the public test server, sends nothing and drops what was typed', () => {
     render(<InteroperabilityTab part="grpc" />)
-    fireEvent.click(screen.getByRole('button', { name: /Add metadata/ }))
+    fireEvent.click(shown().getByRole('button', { name: /Add metadata/ }))
     type('Metadata name 1', 'authorization')
     type('Metadata value 1', 'Bearer mine')
-    fireEvent.click(screen.getByRole('button', { name: 'Try it on a public test server' }))
-    expect(screen.getByText('clrsig grpc grpcb.in:443')).toBeInTheDocument()
-    expect(screen.getByText(`clrsig grpc grpcb.in:443 --call grpcbin.GRPCBin/DummyUnary --data '{"f_string": "hello"}' --show-reply`)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Fill in a call that works' }))
-    expect(screen.getByLabelText('Address')).toHaveValue('grpcb.in:443')
-    expect(screen.getByLabelText('Method')).toHaveValue('grpcbin.GRPCBin/DummyUnary')
-    expect(screen.queryByLabelText('Metadata value 1')).toBeNull()
+    fireEvent.click(shown().getByRole('button', { name: 'Try it on a public test server' }))
+    expect(shown().getByText('clrsig grpc grpcb.in:443')).toBeInTheDocument()
+    expect(shown().getByText(`clrsig grpc grpcb.in:443 --call grpcbin.GRPCBin/DummyUnary --data '{"f_string": "hello"}' --show-reply`)).toBeInTheDocument()
+    fireEvent.click(shown().getByRole('button', { name: 'Fill in a call that works' }))
+    expect(shown().getByLabelText('Address')).toHaveValue('grpcb.in:443')
+    expect(shown().getByLabelText('Method')).toHaveValue('grpcbin.GRPCBin/DummyUnary')
+    expect(shown().queryByLabelText('Metadata value 1')).toBeNull()
     expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
 
@@ -113,7 +115,44 @@ describe('InteroperabilityTab', () => {
     bridge.checkGrpc.mockResolvedValue({ error: 'give host:port' })
     render(<InteroperabilityTab part="grpc" />)
     type('Address', 'nonsense')
-    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    fireEvent.click(shown().getByRole('button', { name: 'Check' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('give host:port')
+  })
+
+  it('MCP: Check calls nothing, Call tool does, and the tool list can be saved', async () => {
+    bridge.checkMcp.mockResolvedValue({ toolListRead: true, report: {
+      ...report, protocol: 'mcp', verdict: 'answers-mcp', verdictText: 'answers as MCP', contract: undefined,
+      offer: { tools: [{ name: 'findOrder', arguments: ['order_id*'], claimsReadOnly: true, description: 'Find an order.' }], resources: [], prompts: ['chase'] },
+    } })
+    bridge.exportMcpToolList.mockResolvedValue({ content: '{}' })
+    render(<InteroperabilityTab part="mcp" />)
+    const mcp = within(screen.getByTestId('mcp-check'))
+    fireEvent.change(mcp.getByLabelText('Address'), { target: { value: 'https://x.test/mcp' } })
+    fireEvent.change(mcp.getByLabelText('Tool'), { target: { value: 'findOrder' } })
+    fireEvent.click(mcp.getByRole('button', { name: 'Check' }))
+    const result = within(await screen.findByTestId('mcp-result'))
+    expect(bridge.checkMcp).toHaveBeenLastCalledWith(expect.objectContaining({ url: 'https://x.test/mcp', tool: '' }))
+    expect(result.getByText('findOrder(order_id*)')).toBeInTheDocument()
+    expect(result.getByText('Says it only reads.')).toBeInTheDocument()
+    fireEvent.click(result.getByRole('button', { name: 'Save tool list' }))
+    await vi.waitFor(() => expect(bridge.saveContentToFile).toHaveBeenCalledWith('{}', 'tools.json'))
+    fireEvent.click(result.getByRole('button', { name: 'Use findOrder' }))
+    fireEvent.click(mcp.getByRole('button', { name: 'Call tool' }))
+    await screen.findByTestId('mcp-result')
+    expect(bridge.checkMcp).toHaveBeenLastCalledWith(expect.objectContaining({ tool: 'findOrder' }))
+  })
+
+  it('MCP: the help fills in a public demo server, shows the commands and drops what was typed', () => {
+    render(<InteroperabilityTab part="mcp" />)
+    const mcp = within(screen.getByTestId('mcp-check'))
+    fireEvent.click(mcp.getByRole('button', { name: /Add header/ }))
+    fireEvent.change(mcp.getByLabelText('Header value 1'), { target: { value: 'Bearer mine' } })
+    fireEvent.click(mcp.getByRole('button', { name: 'Try it on a public demo server' }))
+    expect(mcp.getByText('clrsig mcp check https://proceptio.com/api/demo/mcp')).toBeInTheDocument()
+    fireEvent.click(mcp.getByRole('button', { name: 'Fill in a call that works' }))
+    expect(mcp.getByLabelText('Address')).toHaveValue('https://app.mockmcp.com/servers/fpFnWsRviXla/mcp')
+    expect(mcp.getByLabelText('Tool')).toHaveValue('findOrder')
+    expect(mcp.queryByLabelText('Header value 1')).toBeNull()
+    expect(bridge.checkMcp).not.toHaveBeenCalled()
   })
 })

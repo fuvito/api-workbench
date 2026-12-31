@@ -317,6 +317,24 @@ export function setupMockBridge() {
         PickGrpcFiles: () => Promise.resolve({ paths: [] }),
         ExportGrpcReport: () => Promise.resolve({ content: '# grpc check' }),
       },
+      McpService: {
+        CheckMcp: (input: { url: string; tool: string }) => Promise.resolve({
+          toolListRead: true,
+          report: {
+            schemaVersion: 1, target: input.url, protocol: 'mcp', encrypted: true, verdict: 'answers-mcp', verdictText: 'answers as MCP',
+            steps: [
+              { name: 'MCP', status: 'passed', detail: 'without a handshake; versions 2026-07-28', durationMs: 1 },
+              ...(input.tool ? [{ name: 'Call', status: 'passed', detail: 'the tool answered with 1 part(s) of content', durationMs: 2 }] : []),
+            ],
+            offer: { tools: [{ name: 'findOrder', arguments: ['order_id*'], description: 'Find an order by its number.' }], resources: [], prompts: [] },
+            notCovered: ['signing in with OAuth'],
+          },
+        }),
+        CancelMcp: noop,
+        PickMcpFiles: () => Promise.resolve({ paths: [] }),
+        ExportMcpReport: () => Promise.resolve({ content: '# mcp check' }),
+        ExportMcpToolList: () => Promise.resolve({ content: '{}' }),
+      },
       DashboardService: {
         GetWorkspaceOverview: () => Promise.resolve(bridge['workspaceOverview']),
       },

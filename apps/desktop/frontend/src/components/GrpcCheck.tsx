@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Verdict } from '@/components/Verdict'
+import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
+import { Chosen, Command, InteropResult } from './InteropParts'
+import { cardCls as card, fieldCls as text, mutedCls as muted, smallButtonCls as button } from '@/lib/interopStyles'
 import { cancelGrpc, checkGrpc, exportGrpcReport, pickGrpcFiles, saveContentToFile } from '@/lib/bridge'
-import type { GrpcFileKind, GrpcInput, GrpcMetadataIO, InteropReport, InteropStatus } from '@/lib/bridge'
+import type { GrpcFileKind, GrpcInput, GrpcMetadataIO, InteropReport } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
-import { buttonCls, inputCls, primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
+import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 
 const EMPTY: GrpcInput = {
   address: '', plaintext: false, caFile: '', clientCertFile: '', clientKeyFile: '', timeoutSeconds: 10,
@@ -18,21 +19,6 @@ const EXAMPLES = [
   { label: 'Fill in a call that works', method: 'grpcbin.GRPCBin/DummyUnary', data: '{"f_string": "hello"}', expect: 'the reply holds "hello"' },
   { label: 'Fill in a call that fails', method: 'grpcbin.GRPCBin/SpecificError', data: '{"code": 16, "reason": "test"}', expect: 'it fails with UNAUTHENTICATED: test' },
 ]
-
-const text = cn(inputCls, 'px-2.5 py-1.5')
-const button = cn(buttonCls, 'px-2.5 py-1.5')
-const card = 'rounded bg-[var(--color-section)] px-4 py-3 flex flex-col gap-3'
-const muted = 'text-[var(--color-muted-foreground)]'
-
-const STATUS: Record<InteropStatus, { word: string; color: string }> = {
-  passed: { word: 'Passed', color: 'text-emerald-400' },
-  failed: { word: 'Failed', color: 'text-red-400' },
-  warning: { word: 'Warning', color: 'text-amber-400' },
-  'not-checked': { word: 'Not checked', color: muted },
-  'not-applicable': { word: 'Does not apply', color: muted },
-}
-
-const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path
 
 export function GrpcCheck() {
   const [input, setInput] = useState<GrpcInput>(EMPTY)
@@ -211,88 +197,34 @@ export function GrpcCheck() {
       {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
       {report && (
         <div ref={resultRef}>
-          <Result report={report} onDownload={f => void download(f)} onUse={method => { set({ method }); methodRef.current?.focus() }} />
+          <InteropResult testId="grpc" report={report} onDownload={f => void download(f)}>
+            {report.contract && <Services contract={report.contract} onUse={method => { set({ method }); methodRef.current?.focus() }} />}
+          </InteropResult>
         </div>
       )}
     </div>
   )
 }
 
-// A command to select and copy, for POSIX shells and PowerShell 7.
-function Command({ line }: { line: string }) {
-  return <code className="block select-all rounded border border-[var(--color-border)] px-2 py-1 font-mono break-all">{line}</code>
-}
-
-function Chosen({ path, onRemove }: { path: string; onRemove: () => void }) {
+function Services({ contract, onUse }: { contract: NonNullable<InteropReport['contract']>; onUse: (method: string) => void }) {
   return (
-    <span className="flex items-center gap-1 rounded border border-[var(--color-border)] px-2 py-1 font-mono" title={path}>
-      {fileName(path)}
-      <button type="button" aria-label={`Remove ${fileName(path)}`} onClick={onRemove}><X size={11} aria-hidden /></button>
-    </span>
-  )
-}
-
-function Result({ report, onDownload, onUse }: { report: InteropReport; onDownload: (f: 'markdown' | 'json') => void; onUse: (method: string) => void }) {
-  const failed = report.steps.some(s => s.status === 'failed')
-  const warned = report.steps.some(s => s.status === 'warning')
-  const words = report.verdictText.charAt(0).toUpperCase() + report.verdictText.slice(1)
-  return (
-    <section data-testid="grpc-result" aria-label="Result" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <Verdict testId="grpc-verdict" tone={failed ? 'bad' : warned ? 'warn' : 'good'} detail={<span className="font-mono break-all">{report.target}</span>}>{words}</Verdict>
-        <div className="flex gap-2 shrink-0">
-          {([['markdown', 'Download Markdown'], ['json', 'Download JSON']] as const).map(([format, label]) => (
-            <button key={format} type="button" onClick={() => onDownload(format)} className={cn(button, 'flex items-center gap-1.5 whitespace-nowrap')}><Download size={12} aria-hidden /> {label}</button>
-          ))}
+    <section aria-label="Services" className={card}>
+      <h2 className="font-medium">Services, from {contract.source}</h2>
+      {contract.services.map(s => (
+        <div key={s.name} className="flex flex-col gap-1">
+          <span className="font-mono break-all">{s.name}</span>
+          <ul className="pl-4 flex flex-col gap-1">
+            {s.methods.map(m => (
+              <li key={m.name} className="flex flex-wrap items-center gap-2">
+                <span className="font-mono break-all">{m.name}({m.clientStreams && 'stream '}{m.request}) returns {m.serverStreams && 'stream '}{m.response}</span>
+                {m.clientStreams || m.serverStreams
+                  ? <span className={muted}>streaming: cannot be called yet</span>
+                  : <button type="button" className={button} aria-label={`Use ${s.name}/${m.name}`} onClick={() => onUse(`${s.name}/${m.name}`)}>Use</button>}
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-
-      <ul aria-label="Steps" className={card}>
-        {report.steps.map((s, i) => (
-          <li key={i} className="flex flex-col gap-1">
-            <div className="flex flex-wrap items-baseline gap-2">
-              <span className={cn('w-28 shrink-0 font-medium', STATUS[s.status].color)}>{STATUS[s.status].word}</span>
-              <span className="w-32 shrink-0">{s.name}</span>
-              <span className="flex-1 min-w-[12rem] break-words">{s.detail}</span>
-              {s.checkId && <span className={cn('font-mono', muted)}>{s.checkId}</span>}
-            </div>
-            {s.why && <p className={cn('pl-[7.5rem]', muted)}>Why: {s.why} Fix: {s.fix}</p>}
-          </li>
-        ))}
-      </ul>
-
-      {report.call?.reply && (
-        <section aria-label="Reply" className={card}>
-          <h2 className="font-medium">Reply of <span className="font-mono">{report.call.method}</span></h2>
-          <pre className="font-mono whitespace-pre-wrap break-all">{report.call.reply}</pre>
-        </section>
-      )}
-
-      {report.contract && (
-        <section aria-label="Services" className={card}>
-          <h2 className="font-medium">Services, from {report.contract.source}</h2>
-          {report.contract.services.map(s => (
-            <div key={s.name} className="flex flex-col gap-1">
-              <span className="font-mono break-all">{s.name}</span>
-              <ul className="pl-4 flex flex-col gap-1">
-                {s.methods.map(m => {
-                  const streams = m.clientStreams || m.serverStreams
-                  return (
-                    <li key={m.name} className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono break-all">{m.name}({m.clientStreams && 'stream '}{m.request}) returns {m.serverStreams && 'stream '}{m.response}</span>
-                      {streams
-                        ? <span className={muted}>streaming: cannot be called yet</span>
-                        : <button type="button" className={button} aria-label={`Use ${s.name}/${m.name}`} onClick={() => onUse(`${s.name}/${m.name}`)}>Use</button>}
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          ))}
-        </section>
-      )}
-
-      <p className={muted}>Not covered: {report.notCovered.join('; ')}.</p>
+      ))}
     </section>
   )
 }

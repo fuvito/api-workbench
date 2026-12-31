@@ -420,6 +420,74 @@ var catalog = []Command{
 		},
 	},
 	{
+		Name:    "mcp check",
+		Section: SectionRun,
+		Sends:   true,
+		Goal:    "Agent Interoperability: check how an agent speaks MCP",
+		Summary: "Checks that a server can be reached and speaks MCP, lists its tools, resources and prompts, and compares the tools with a saved list. Experimental.",
+		When:    "To find out whether another agent can use this server, and whether its tools changed.",
+		Warning: "With --call, the tool you name is run for real. What a server says about a tool is not proof of what it does.",
+		Inputs: []Input{
+			{
+				Name: "url", Positional: true, Required: true, Kind: KindURL,
+				Label: "Address", Help: "The full address of the MCP endpoint.",
+				Example: "https://proceptio.com/api/demo/mcp", Group: GroupEssential,
+			},
+			{
+				Name: "header-env", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Header from a variable", Help: "name=VARIABLE, repeatable: the whole value is read from that environment variable.", Example: "Authorization=MCP_TOKEN", Group: GroupAdvanced,
+			},
+			{
+				Name: "header", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Header", Help: "name=value, repeatable. Do not put secrets here; use --header-env.", Example: "X-MCP-Readonly=true", Group: GroupAdvanced,
+			},
+			{
+				Name: "expect", Kind: KindFile, Accepts: []string{".json"},
+				Label: "Compare with a saved list", Help: "A tool list saved earlier: tools that are gone or changed are reported.", Example: "tools.json", Group: GroupEssential,
+			},
+			{
+				Name: "save-list", Kind: KindOutputFile,
+				Label: "Save the tool list to", Help: "Keep the tool list, to compare with later.", Example: "tools.json", Group: GroupEssential,
+			},
+			{
+				Name: "call", Kind: KindString,
+				Label: "Tool to call", Help: "The name of one tool. Nothing is called without it.", Example: "findOrder", Group: GroupAdvanced,
+			},
+			{
+				Name: "data", Kind: KindString,
+				Label: "Arguments (JSON)", Help: "A JSON object, or the name of a file holding it. Do not put secrets here.",
+				Example: "arguments.json", Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
+			},
+			{
+				Name: "show-reply", Kind: KindBool, Default: "false",
+				Label: "Show the reply", Help: "Put the reply in the report, with likely credentials masked. It may hold personal data.",
+				Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
+			},
+			{
+				Name: "timeout", Kind: KindString, Default: "10s",
+				Label: "Wait at each step", Help: "How long to wait at each step, such as 10s or 1m.", Example: "30s", Group: GroupAdvanced,
+			},
+			{
+				Name: "format", Short: "f", Kind: KindEnum, Enum: []string{"text", "json", "markdown"}, Default: "text",
+				Label: "Report format", Help: "text for people, json for scripts, markdown to pass on.", Group: GroupEssential,
+			},
+			{
+				Name: "output", Short: "o", Kind: KindOutputFile,
+				Label: "Save report to", Help: outputHelp, Example: "reports/mcp.md", Group: GroupEssential,
+			},
+			{
+				Name: "fail-on", Kind: KindEnum, Enum: []string{"failure", "warning"}, Default: "failure",
+				Label: "Fail on", Help: "The least serious finding that fails the command.", Group: GroupAdvanced,
+			},
+		},
+		Outputs: []string{"Each step with its result, the tools, resources and prompts found, and what was not checked."},
+		ExitCodes: []ExitCode{
+			{0, "No finding at or above --fail-on.", "The pipeline step succeeds."},
+			{1, "At least one finding.", "The pipeline step fails: the server does not behave as expected."},
+			{2, "Nothing could be tried: the command, a file or a variable was wrong.", "The pipeline step fails: fix the command or the files."},
+		},
+	},
+	{
 		Name:          "validate",
 		Section:       SectionRun,
 		FindsProblems: true,

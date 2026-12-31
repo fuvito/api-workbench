@@ -54,7 +54,7 @@ func (r *run) offer(s *server) {
 			r.report.Offer.Tools = append(r.report.Offer.Tools, r.shown(t))
 		}
 		if r.opts.Listed != nil {
-			r.opts.Listed(tools)
+			r.opts.Listed(r.masked(tools))
 		}
 		if r.opts.Expect != nil {
 			r.compare(tools)
@@ -84,6 +84,16 @@ func (r *run) offer(s *server) {
 			*kind.into = append(*kind.into, interop.Clean(r.hide(line)))
 		}
 	}
+}
+
+// masked is the list without the credentials a server may repeat in it, as it is safe to keep.
+func (r *run) masked(tools []ToolDef) []ToolDef {
+	data, err := json.Marshal(tools)
+	out := []ToolDef{}
+	if err != nil || json.Unmarshal([]byte(r.hide(string(data))), &out) != nil {
+		return []ToolDef{}
+	}
+	return out
 }
 
 // list reads every page of one of the three lists. key is the capability, the method's first part

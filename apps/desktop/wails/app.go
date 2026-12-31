@@ -25,6 +25,7 @@ type App struct {
 	dashboard         *DashboardService
 	sandbox           *SandboxService
 	grpc              *GrpcService
+	mcp               *McpService
 	hasDirtyTabs      bool
 }
 
@@ -56,6 +57,7 @@ func NewApp() *App {
 		conformance:       NewConformanceService(ws, ss),
 		sandbox:           NewSandboxService(),
 		grpc:              NewGrpcService(ws),
+		mcp:               NewMcpService(ws),
 	}
 }
 
@@ -75,6 +77,7 @@ func (a *App) startup(ctx context.Context) {
 	a.conformance.setContext(ctx)
 	a.sandbox.setContext(ctx)
 	a.grpc.setContext(ctx)
+	a.mcp.setContext(ctx)
 	// Set title now that Wails context is live (workspace may already be set from config).
 	a.workspaceService.syncTitle()
 }

@@ -83,7 +83,7 @@ Exit codes:
 			if saveList != "" {
 				if !complete {
 					fmt.Fprintln(cmd.ErrOrStderr(), "--save-list: nothing was saved, because no complete tool list was read")
-				} else if err := saveToolList(saveList, listed, headers); err != nil {
+				} else if err := saveToolList(saveList, listed); err != nil {
 					return fmt.Errorf("--save-list: %w", err)
 				}
 			}
@@ -124,24 +124,17 @@ func mcpCall(tool, data string, showReply bool) (*mcpcheck.CallRequest, error) {
 	return call, nil
 }
 
-// saveToolList writes the list whole or not at all. A server may repeat a header's value in what it
-// says about a tool, so the values are masked here as in the report.
-func saveToolList(path string, tools []mcpcheck.ToolDef, headers map[string]string) error {
+// saveToolList writes the list whole or not at all.
+func saveToolList(path string, tools []mcpcheck.ToolDef) error {
 	data, err := mcpcheck.MarshalList(tools)
 	if err != nil {
 		return err
-	}
-	text := string(data)
-	for _, value := range headers {
-		if token := value[strings.LastIndex(value, " ")+1:]; len(token) >= 6 {
-			text = strings.ReplaceAll(text, token, "***")
-		}
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
 	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, []byte(text), 0o600); err != nil {
+	if err := os.WriteFile(tmp, data, 0o600); err != nil {
 		return err
 	}
 	return os.Rename(tmp, path)

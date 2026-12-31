@@ -752,6 +752,194 @@
       ]
     },
     {
+      "name": "mcp check",
+      "section": "Run and check",
+      "goal": "Agent Interoperability: check how an agent speaks MCP",
+      "summary": "Checks that a server can be reached and speaks MCP, lists its tools, resources and prompts, and compares the tools with a saved list. Experimental.",
+      "when": "To find out whether another agent can use this server, and whether its tools changed.",
+      "inputs": [
+        {
+          "name": "url",
+          "short": "",
+          "positional": true,
+          "required": true,
+          "kind": "url",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Address",
+          "help": "The full address of the MCP endpoint.",
+          "example": "https://proceptio.com/api/demo/mcp",
+          "group": "essential"
+        },
+        {
+          "name": "expect",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "file",
+          "role": "",
+          "accepts": [
+            ".json"
+          ],
+          "enum": [],
+          "default": "",
+          "label": "Compare with a saved list",
+          "help": "A tool list saved earlier: tools that are gone or changed are reported.",
+          "example": "tools.json",
+          "group": "essential"
+        },
+        {
+          "name": "save-list",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "outputFile",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Save the tool list to",
+          "help": "Keep the tool list, to compare with later.",
+          "example": "tools.json",
+          "group": "essential"
+        },
+        {
+          "name": "call",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Tool to call",
+          "help": "The name of one tool. Nothing is called without it.",
+          "example": "findOrder",
+          "group": "advanced"
+        },
+        {
+          "name": "data",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Arguments (JSON)",
+          "help": "A JSON object, or the name of a file holding it. Do not put secrets here.",
+          "example": "arguments.json",
+          "group": "advanced"
+        },
+        {
+          "name": "show-reply",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "bool",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "false",
+          "label": "Show the reply",
+          "help": "Put the reply in the report, with likely credentials masked. It may hold personal data.",
+          "example": "",
+          "group": "advanced"
+        },
+        {
+          "name": "timeout",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "10s",
+          "label": "Wait at each step",
+          "help": "How long to wait at each step, such as 10s or 1m.",
+          "example": "30s",
+          "group": "advanced"
+        },
+        {
+          "name": "format",
+          "short": "f",
+          "positional": false,
+          "required": false,
+          "kind": "enum",
+          "role": "",
+          "accepts": [],
+          "enum": [
+            "text",
+            "json",
+            "markdown"
+          ],
+          "default": "text",
+          "label": "Report format",
+          "help": "text for people, json for scripts, markdown to pass on.",
+          "example": "",
+          "group": "essential"
+        },
+        {
+          "name": "output",
+          "short": "o",
+          "positional": false,
+          "required": false,
+          "kind": "outputFile",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Save report to",
+          "help": "Write the report to this file instead of the screen. Missing folders are created. Nothing is written to disk unless you set this.",
+          "example": "reports/mcp.md",
+          "group": "essential"
+        },
+        {
+          "name": "fail-on",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "enum",
+          "role": "",
+          "accepts": [],
+          "enum": [
+            "failure",
+            "warning"
+          ],
+          "default": "failure",
+          "label": "Fail on",
+          "help": "The least serious finding that fails the command.",
+          "example": "",
+          "group": "advanced"
+        }
+      ],
+      "outputs": [
+        "Each step with its result, the tools, resources and prompts found, and what was not checked."
+      ],
+      "exitCodes": [
+        {
+          "code": 0,
+          "meaning": "No finding at or above --fail-on.",
+          "forCI": "The pipeline step succeeds."
+        },
+        {
+          "code": 1,
+          "meaning": "At least one finding.",
+          "forCI": "The pipeline step fails: the server does not behave as expected."
+        },
+        {
+          "code": 2,
+          "meaning": "Nothing could be tried: the command, a file or a variable was wrong.",
+          "forCI": "The pipeline step fails: fix the command or the files."
+        }
+      ]
+    },
+    {
       "name": "validate",
       "section": "Run and check",
       "goal": "Check scenario files for mistakes, without sending anything",

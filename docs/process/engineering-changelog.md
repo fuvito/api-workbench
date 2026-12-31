@@ -3089,3 +3089,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `TestCallingATool`, `TestMCPCheckCallFlags`; tried on the two demo servers.
 - **Safety and redaction:** nothing is called without `--call`, and a name the server does not list is not sent. The reply is in the report only with `--show-reply`, masked; a schema finding names the field and types, not the value.
 - **Limits:** the schema is checked with the existing kin-openapi (JSON Schema 2020-12); one with references is reported as not checked. A question from the server is not answered. Not released.
+
+## 2026-12-30: MCP screen under Agent Interoperability (IOP-114)
+
+- **What and why:** **Protocols → MCP** in the desktop app: the checks of `clrsig mcp check`, calling a tool with its own button, saving and comparing a tool list, and help with two public demo servers and the commands. `mcp check` is in the CLI Command Builder. What the gRPC and MCP screens and services share is now in one place (`InteropParts.tsx`, `lib/interopStyles.ts`, `interop_common.go`).
+- **Guarded by:** `mcp_service_test.go`, `InteroperabilityTab.test.tsx`, `interoperability.spec.ts` (mocked bridge).
+- **Safety and redaction:** nothing is called without **Call tool**; filling an example empties the form first; files are read only when chosen or in the workspace; a saved tool list is masked in the core for both callers.
+- **Limits:** the screen was not tried by hand in the built desktop app. No OAuth. Not released.

@@ -53,10 +53,15 @@ export interface InteropReport {
   target: string
   protocol: string
   encrypted: boolean
-  verdict: 'answers-grpc' | 'failed'
+  verdict: 'answers-grpc' | 'answers-mcp' | 'failed'
   verdictText: string
   steps: InteropStep[]
   contract?: { source: string; compared: boolean; services: { name: string; methods: InteropMethod[] }[] }
+  offer?: {
+    tools: { name: string; description?: string; arguments?: string[]; claimsReadOnly?: boolean }[]
+    resources: string[]
+    prompts: string[]
+  }
   call?: { method: string; status: string; reply?: string }
   notCovered: string[]
 }
