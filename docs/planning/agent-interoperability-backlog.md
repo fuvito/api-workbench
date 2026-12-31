@@ -12,8 +12,8 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 |---|---|---|---|
 | ☑ | IOP-001 | Create the branch; commit the three documents. | S |
 | ☑ | IOP-002 | `CLAUDE.md`: allow gRPC, name Agent Interoperability as its own area, add the three dependencies to the stack. | S |
-| ☐ | IOP-003 | Sandbox: `agents/` folder and its rules in the sandbox `CLAUDE.md`; each agent its own process, on localhost only. | S |
-| ☐ | IOP-004 | Sandbox: first gRPC agent (unary methods, plaintext, reflection on) with its `.proto`. | S |
+| ☑ | IOP-003 | Sandbox: `agents/` folder and its rules in the sandbox `CLAUDE.md`; each agent its own process, on localhost only. | S |
+| ☑ | IOP-004 | Sandbox: first gRPC agent (unary methods, plaintext, reflection on) with its `.proto`. | S |
 
 ## Phase 1: can we reach it and is it gRPC (CLI)
 
@@ -23,7 +23,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☑ | IOP-011 | gRPC connection checks: address, DNS, TCP, TLS and certificate, HTTP/2, answers as gRPC. | M |
 | ☑ | IOP-012 | New check IDs in `packages/core/checks` and What We Check, each with an evidence test. | S |
 | ☑ | IOP-013 | Experimental `clrsig grpc` command: text and JSON, exit codes, surface snapshot and guide page. | M |
-| ☐ | IOP-014 | Sandbox agents: TLS, bad certificate, plain web server, slow. | S |
+| ☑ | IOP-014 | Sandbox agents: TLS, certificate about to expire, plain web server, silent. | S |
 
 ## Phase 2: its contract
 
