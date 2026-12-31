@@ -24,6 +24,8 @@ Both purposes are equal. Documentation, UI text, the website, courses and propos
 
 The workbench features (request editor, collections, scenario runner) exist to support and complement these primary purposes.
 
+**Agent Interoperability** (owner, 2026-12-30) is a separate area beside the two purposes, not a third name for either. It takes one agent, discovers how it communicates, tests that and reports what it found; Agent Readiness grows into it. Its first part is **Protocol Contract Validation** (always written in full), starting with gRPC. It does not change Contract Validation or Spec Conformance. It may later become its own application, so its code stays in its own packages (`packages/core/interop`) and the rest of the product does not depend on them. See `docs/enhancements/2026-12-30-agent-interoperability-grpc.md`.
+
 ---
 
 ## 2. Tech Stack (locked)
@@ -38,6 +40,7 @@ The workbench features (request editor, collections, scenario runner) exist to s
 | Core HTTP | net/http |
 | Configuration | YAML + JSON |
 | OpenAPI | 3.0 and 3.1 |
+| gRPC (Agent Interoperability only) | `google.golang.org/grpc`, `google.golang.org/protobuf`, `github.com/bufbuild/protocompile` |
 | Project storage | Local filesystem |
 | Local history | SQLite |
 | Unit testing | Go testing |
@@ -196,7 +199,7 @@ Every persisted project definition must:
 
 ## 9. What is Explicitly Out of Scope (MVP)
 
-Cloud accounts, team sync, hosted collaboration, GraphQL, WebSockets, gRPC, load testing, mock servers, plugin marketplace, AI-generated tests, cross-platform OS credential store (Keychain / Windows Credential Manager / libsecret).
+Cloud accounts, team sync, hosted collaboration, GraphQL, WebSockets, gRPC (except in Agent Interoperability), load testing, mock servers, plugin marketplace, AI-generated tests, cross-platform OS credential store (Keychain / Windows Credential Manager / libsecret).
 
 Do not implement or stub any of these without explicit user direction.
 

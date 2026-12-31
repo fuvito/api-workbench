@@ -1,0 +1,71 @@
+# Agent Interoperability backlog
+
+The work to grow Agent Readiness into Agent Interoperability. Design: [the proposal](../enhancements/2026-12-30-agent-interoperability-grpc.md). Source: [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md).
+
+**Not started.** `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
+
+All work is on the branch `feature/agent-interoperability`, tested locally, not pushed until the owner asks. Contract Validation and Spec Conformance are not touched.
+
+## Phase 0: ground
+
+| Done | ID | Item | Size |
+|---|---|---|---|
+| ☐ | IOP-001 | Create the branch; commit the three documents. | S |
+| ☐ | IOP-002 | `CLAUDE.md`: allow gRPC, name Agent Interoperability as its own area, add the three dependencies to the stack. | S |
+| ☐ | IOP-003 | Sandbox: `agents/` folder and its rules in the sandbox `CLAUDE.md`; each agent its own process, on localhost only. | S |
+| ☐ | IOP-004 | Sandbox: first gRPC agent (unary methods, plaintext, reflection on) with its `.proto`. | S |
+
+## Phase 1: can we reach it and is it gRPC (CLI)
+
+| Done | ID | Item | Size |
+|---|---|---|---|
+| ☐ | IOP-010 | `packages/core/interop`: target, result and report types. | S |
+| ☐ | IOP-011 | gRPC connection checks: address, DNS, TCP, TLS and certificate, HTTP/2, answers as gRPC. | M |
+| ☐ | IOP-012 | New check IDs in `packages/core/checks` and What We Check, each with an evidence test. | S |
+| ☐ | IOP-013 | Experimental `clrsig grpc` command: text and JSON, exit codes; CLI Command Builder entry, surface snapshot and reference. | M |
+| ☐ | IOP-014 | Sandbox agents: TLS, bad certificate, plain web server, slow. | S |
+
+## Phase 2: its contract
+
+| Done | ID | Item | Size |
+|---|---|---|---|
+| ☐ | IOP-020 | Read `.proto` files and descriptor sets; list services and methods; clear message for a missing import. | M |
+| ☐ | IOP-021 | Server reflection (`v1` and `v1alpha`); off is information, not a failure. | M |
+| ☐ | IOP-022 | Report where the server differs from the supplied contract. | S-M |
+| ☐ | IOP-023 | Sandbox agents: reflection off, older reflection, server differs from its contract. | S |
+
+## Phase 3: call it
+
+| Done | ID | Item | Size |
+|---|---|---|---|
+| ☐ | IOP-030 | Call one chosen unary method with a JSON request and metadata; deadline; redaction. | M |
+| ☐ | IOP-031 | Report success, error status and timeout as different results. | S |
+| ☐ | IOP-032 | Sandbox agents: error statuses, needs credentials, wrong response. | S |
+
+## Phase 4: desktop
+
+| Done | ID | Item | Size |
+|---|---|---|---|
+| ☐ | IOP-040 | Rename the Agent Readiness entry to Agent Interoperability; the schema check stays inside it. | S |
+| ☐ | IOP-041 | gRPC check on the page: address, contract, call; same findings as the CLI. | L |
+| ☐ | IOP-042 | Report download in the existing formats that fit. | M |
+| ☐ | IOP-043 | Vitest and Playwright tests, user guide, engineering changelog. | M |
+
+## Later, each with its own proposal
+
+| Done | ID | Item |
+|---|---|---|
+| ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. |
+| ☐ | IOP-101 | From one URL, work out which protocols the agent speaks. |
+| ☐ | IOP-102 | MCP checks (GitHub is a candidate real agent). |
+| ☐ | IOP-103 | A2A checks. |
+| ☐ | IOP-104 | REST checks for an agent. |
+| ☐ | IOP-105 | JSON-RPC, GraphQL, WebSocket and other protocols. |
+| ☐ | IOP-106 | gRPC streaming and comparing contract versions. |
+| ☐ | IOP-107 | Comparing agents (not decided). |
+| ☐ | IOP-108 | Decide: stay in this project or become its own application (after gRPC and one of MCP or A2A). |
+
+## Decisions
+
+- 2026-12-30: gRPC is allowed, three dependencies approved, stays in this project for now.
+- 2026-12-30: our test agents live in an `agents/` folder in the sandbox project.
