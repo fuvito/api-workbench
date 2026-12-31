@@ -42,9 +42,10 @@ type ToolDef struct {
 func (r *run) offer(s *server) {
 	r.report.Offer = &interop.Offer{Tools: []interop.Tool{}, Resources: []string{}, Prompts: []string{}}
 
+	var tools []ToolDef
 	raw, ok := r.list(s, StepTools, "tools")
 	if ok {
-		tools := make([]ToolDef, len(raw))
+		tools = make([]ToolDef, len(raw))
 		for i, item := range raw {
 			_ = json.Unmarshal(item, &tools[i])
 		}
@@ -58,6 +59,9 @@ func (r *run) offer(s *server) {
 		if r.opts.Expect != nil {
 			r.compare(tools)
 		}
+	}
+	if r.opts.Call != nil {
+		r.call(s, tools, ok)
 	}
 	for _, kind := range []struct {
 		step, key string

@@ -68,6 +68,8 @@ type Options struct {
 	Expect []ToolDef
 	// Listed receives the tools when the whole list was read, for saving.
 	Listed func([]ToolDef)
+	// Call is the tool to call; nil calls nothing.
+	Call *CallRequest
 }
 
 type httpHeader = http.Header
@@ -124,6 +126,14 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	if err := CheckHeaders(opts.Headers); err != nil {
 		return nil, err
+	}
+	if opts.Call != nil {
+		if opts.Call.Tool == "" {
+			return nil, fmt.Errorf("name the tool to call")
+		}
+		if _, err := Arguments(opts.Call.Arguments); err != nil {
+			return nil, err
+		}
 	}
 	if opts.Timeout <= 0 {
 		opts.Timeout = defaultTimeout
@@ -189,6 +199,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	if reached {
 		r.speak()
+	}
+	if r.report.Call != nil {
+		r.report.NotCovered[0] = "the other tools, whether the reply is right, reading a resource and getting a prompt"
 	}
 	r.skipTheRest()
 	r.report.Words = r.words()
@@ -560,6 +573,9 @@ func (r *run) skipTheRest() {
 	names := []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepMCP, StepErrors, StepAccess, StepOrigin, StepTools, StepResources, StepPrompts, StepDefinitions}
 	if r.opts.Expect != nil {
 		names = append(names, StepCompare)
+	}
+	if r.opts.Call != nil {
+		names = append(names, StepCall)
 	}
 	for _, name := range names {
 		reason := "the check stopped at a failure"

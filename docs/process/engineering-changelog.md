@@ -3082,3 +3082,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Safety:** still nothing is called, read or fetched beyond the lists. Header values are masked in the report and in a saved list.
 - **Behaviour change:** the report has `offer`; a server with a tool that has no input schema now fails.
 - **Limits:** the comparison reads types, properties, required names, array items and enum values; any other schema change is reported as "changed", not as breaking. GitHub refused without a token, as expected; its tools are not yet listed. Not released.
+
+## 2026-12-30: `clrsig mcp check --call` (IOP-113)
+
+- **What and why:** listing tools does not show that one works. `--call <tool> --data <JSON>` calls it; a JSON-RPC error, a tool error, no reply in time, a result that does not fit the `outputSchema` and a question back are different findings (`CS-MCP-026` to `031`).
+- **Guarded by:** `TestCallingATool`, `TestMCPCheckCallFlags`; tried on the two demo servers.
+- **Safety and redaction:** nothing is called without `--call`, and a name the server does not list is not sent. The reply is in the report only with `--show-reply`, masked; a schema finding names the field and types, not the value.
+- **Limits:** the schema is checked with the existing kin-openapi (JSON Schema 2020-12); one with references is reported as not checked. A question from the server is not answered. Not released.

@@ -281,7 +281,7 @@ Experimental. This is the Protocols part, for gRPC: can the address be reached, 
 
 ## Agent Interoperability (`clrsig mcp check`)
 
-Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the address be reached, does it speak MCP and which generation, how does it refuse what it lacks, does it protect access, does it refuse a foreign web page. It then lists the tools, resources and prompts, looks at how the tools are described, and compares them with a saved list. **Not caught yet:** calls (so whether a tool does what it says), the OAuth sign-in itself, and servers started as a program (stdio).
+Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the address be reached, does it speak MCP and which generation, how does it refuse what it lacks, does it protect access, does it refuse a foreign web page. It then lists the tools, resources and prompts, looks at how the tools are described, and compares them with a saved list. With `--call` it calls the one tool you name. **Not caught:** whether a reply is right, the tools you did not call, the OAuth sign-in itself, and servers started as a program (stdio).
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
@@ -310,6 +310,12 @@ Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the 
 | CS-MCP-023 | Tool changed so that a caller can break | `--expect`: an input is now required, gone, of another type or takes fewer values; or an output is gone or of another type. | A new required argument | caught | failure | `TestCompareWithASavedList` |
 | CS-MCP-024 | Tool changed | `--expect`: the description, a schema or the annotations changed in another way. | A rewritten description | caught | warning | `TestCompareWithASavedList` |
 | CS-MCP-025 | New tool | `--expect`: a tool the saved list does not have. | A new tool | caught | note | `TestCompareWithASavedList` |
+| CS-MCP-026 | The tool call could not be made | `--call`: the server lists no such tool (nothing is sent), or no result came back. | A misspelled name | caught | failure | `TestCallingATool` |
+| CS-MCP-027 | Tool call refused with an error | The call was answered with a JSON-RPC error. | Error `-32602` | caught | failure | `TestCallingATool` |
+| CS-MCP-028 | Tool answered with an error | The tool ran and said it failed (`isError`). | An unknown order number | caught | failure | `TestCallingATool` |
+| CS-MCP-029 | No tool reply before the deadline | No reply within `--timeout`. Whether the tool ran is not known. | A tool that sleeps | caught | failure | `TestCallingATool` |
+| CS-MCP-030 | Result does not fit the output schema | The tool declares an `outputSchema`, and the result has no `structuredContent` or does not fit it. A schema with references is reported as not checked. | A number sent as text | caught | failure | `TestCallingATool` |
+| CS-MCP-031 | Tool asks for more input | The server answered `input_required`; this check does not answer it. | A tool that asks to confirm | caught | warning | `TestCallingATool` |
 
 ## 3. Known gaps: what we do not catch
 

@@ -84,3 +84,14 @@ func TestMCPCheckSavesAndComparesTheToolList(t *testing.T) {
 		t.Errorf("exit %d: %s", code, out)
 	}
 }
+
+func TestMCPCheckCallFlags(t *testing.T) {
+	for _, args := range [][]string{
+		{"http://127.0.0.1:1", "--data", "{}"}, {"http://127.0.0.1:1", "--show-reply"},
+		{"http://127.0.0.1:1", "--call", "a", "--data", "[1]"}, {"http://127.0.0.1:1", "--call", "a", "--data", "no-such-file.json"},
+	} {
+		if out, code := runMCPCheck(args...); code != 2 {
+			t.Errorf("%v: exit %d: %s", args, code, out)
+		}
+	}
+}

@@ -16,7 +16,7 @@ It checks, one layer after the other:
 6. **Tools, resources, prompts:** everything the server lists, page by page;
 7. **Tool definitions:** names that cannot be told apart, missing or wrong input schemas, missing descriptions and safety hints.
 
-**No tool is called.** Only Streamable HTTP is spoken: not servers started as a program (stdio).
+**No tool is called unless you name it** with `--call`. Only Streamable HTTP is spoken: not servers started as a program (stdio).
 
 ## Synopsis
 
@@ -30,6 +30,9 @@ clrsig mcp check <url> [flags]
 |---|---|---|
 | `--header name=value` | A header to send with every request. Repeat for more. | Do not type a secret here. |
 | `--header-env name=VARIABLE` | A header whose whole value is in an environment variable, such as `Authorization=MCP_TOKEN` with `MCP_TOKEN` holding `Bearer …`. Repeat for more. | The value is never written out. |
+| `--call <tool>` | Call this one tool, for real. | Nothing is called. |
+| `--data <JSON or file>` | The arguments for `--call`, a JSON object. Do not put secrets here. | No arguments. |
+| `--show-reply` | Put the reply in the report, likely credentials masked. It may hold personal data. | Off. |
 | `--save-list <file>` | Save the tool list (JSON, with `schemaVersion`), to compare with later. Nothing is saved unless the whole list was read. | Not saved. |
 | `--expect <file>` | Compare the tools with a saved list: gone, changed so that a caller can break, changed, new. The result of `tools/list` with a `tools` array is read too. | Nothing compared. |
 | `--timeout <time>` | How long to wait at each step. | `10s` |
@@ -40,6 +43,14 @@ clrsig mcp check <url> [flags]
 The [options every command has](conform.md#options) apply too: certificates for a private CA or mutual TLS.
 
 The credential goes only to the address you give: a redirect is reported, not followed. No HTTP proxy is used.
+
+## Calling a tool
+
+```bash
+clrsig mcp check https://app.mockmcp.com/servers/fpFnWsRviXla/mcp --call findOrder --data '{"order_id":"1001"}' --show-reply
+```
+
+That is a public demo server. A tool's name and its "only reads" hint are the server's own claims: call only what you are sure of. An error from the server, an error from the tool, no reply in time and a result that does not fit the tool's `outputSchema` are different findings.
 
 ## Has the server changed?
 

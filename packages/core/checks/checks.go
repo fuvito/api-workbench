@@ -153,6 +153,12 @@ var all = []Check{
 	{"CS-MCP-023", "Tool changed so that a caller can break", Failure, AreaInterop},
 	{"CS-MCP-024", "Tool changed", Warning, AreaInterop},
 	{"CS-MCP-025", "New tool", Note, AreaInterop},
+	{"CS-MCP-026", "The tool call could not be made", Failure, AreaInterop},
+	{"CS-MCP-027", "Tool call refused with an error", Failure, AreaInterop},
+	{"CS-MCP-028", "Tool answered with an error", Failure, AreaInterop},
+	{"CS-MCP-029", "No tool reply before the deadline", Failure, AreaInterop},
+	{"CS-MCP-030", "Result does not fit the output schema", Failure, AreaInterop},
+	{"CS-MCP-031", "Tool asks for more input", Warning, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

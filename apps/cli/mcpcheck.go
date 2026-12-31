@@ -15,7 +15,8 @@ import (
 func mcpCheckCmd() *cobra.Command {
 	var out interopOutput
 	var headerFlags, headerEnv []string
-	var expect, saveList string
+	var expect, saveList, tool, data string
+	var showReply bool
 	var timeout time.Duration
 
 	cmd := &cobra.Command{
@@ -26,7 +27,11 @@ asks an MCP server over Streamable HTTP. It checks, one layer after the other: t
 connection, TLS and the certificate, and whether the address speaks MCP, in the form of 2026-07-28
 (no handshake) or with initialize. Then how it refuses a method it does not have, whether it asks for
 a credential, and whether it refuses a request from a foreign web page. Then it lists the tools,
-resources and prompts, and looks at how the tools are described. No tool is called.
+resources and prompts, and looks at how the tools are described.
+
+Nothing is called unless you name it with --call: what a server says about a tool is not proof of
+what it does. --data is the arguments as a JSON object, or the name of a file holding it. The reply
+is shown only with --show-reply.
 
 --save-list keeps the tool list in a file; --expect compares the server with such a file and says
 which tools are gone or changed.
@@ -56,6 +61,9 @@ Exit codes:
 				return err
 			}
 			opts := mcpcheck.Options{URL: args[0], Headers: headers, TLS: effectiveTLS(), Timeout: timeout}
+			if opts.Call, err = mcpCall(tool, data, showReply); err != nil {
+				return err
+			}
 			if expect != "" {
 				data, err := os.ReadFile(expect)
 				if err != nil {
@@ -87,8 +95,33 @@ Exit codes:
 	cmd.Flags().StringArrayVar(&headerEnv, "header-env", nil, "a header whose value is in an environment variable, as name=VARIABLE")
 	cmd.Flags().StringVar(&expect, "expect", "", "compare the tools with this saved list")
 	cmd.Flags().StringVar(&saveList, "save-list", "", "save the tool list to this file, to compare with later")
+	cmd.Flags().StringVar(&tool, "call", "", "call this one tool")
+	cmd.Flags().StringVar(&data, "data", "", "the arguments for --call: a JSON object, or a file holding it (default: none)")
+	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the reply of --call in the report, with credentials masked")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	return cmd
+}
+
+// mcpCall reads --call, --data and --show-reply.
+func mcpCall(tool, data string, showReply bool) (*mcpcheck.CallRequest, error) {
+	if tool == "" {
+		if data != "" || showReply {
+			return nil, fmt.Errorf("--data and --show-reply go with --call")
+		}
+		return nil, nil
+	}
+	call := &mcpcheck.CallRequest{Tool: tool, Arguments: []byte(data), ShowReply: showReply}
+	if data != "" && !strings.HasPrefix(strings.TrimSpace(data), "{") {
+		content, err := os.ReadFile(data)
+		if err != nil {
+			return nil, fmt.Errorf("--data: %w", err)
+		}
+		call.Arguments = content
+	}
+	if _, err := mcpcheck.Arguments(call.Arguments); err != nil {
+		return nil, fmt.Errorf("--data: %w", err)
+	}
+	return call, nil
 }
 
 // saveToolList writes the list whole or not at all. A server may repeat a header's value in what it

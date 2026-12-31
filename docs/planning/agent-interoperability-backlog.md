@@ -69,7 +69,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-110 | When a server offers the standard gRPC health service (`grpc.health.v1.Health`), ask it with `Check` and report the answer; today it is only listed. Found on grpcb.in, 2026-12-30. |
 | ☑ | IOP-111 | MCP phase 1: reach, speaks MCP (both generations), access; `clrsig mcp check`; sandbox agents. |
 | ☐ | IOP-112 | MCP phase 2: tools, resources and prompts, tool definitions, compare with a saved list. Built 2026-12-30; still to do: list GitHub's tools with the owner's read-only token. |
-| ☐ | IOP-113 | MCP phase 3: call one named tool. |
+| ☑ | IOP-113 | MCP phase 3: call one named tool. |
 | ☐ | IOP-114 | MCP phase 4: the desktop page and CLI Command Builder. Its help offers two demo servers to try, `https://app.mockmcp.com/servers/fpFnWsRviXla/mcp` and `https://proceptio.com/api/demo/mcp`, with the `clrsig mcp check` commands beside them (owner, 2026-12-30). |
 | ☑ | IOP-115 | `clrsig mcp` (our own server) serves MCP `2026-07-28` and keeps the older handshake (owner, 2026-12-30). |
 

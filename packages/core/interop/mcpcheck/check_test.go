@@ -453,3 +453,99 @@ func TestCompareWithASavedList(t *testing.T) {
 		}
 	}
 }
+
+func TestCallingATool(t *testing.T) {
+	var calls atomic.Int32
+	url := serve(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Origin") != "" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		var req struct {
+			ID     json.RawMessage `json:"id"`
+			Method string          `json:"method"`
+			Params struct {
+				Name      string            `json:"name"`
+				Arguments map[string]string `json:"arguments"`
+			} `json:"params"`
+		}
+		body, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(body, &req)
+		key, value := "result", ""
+		switch req.Method {
+		case "server/discover":
+			value = `{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{}}}`
+		case "tools/list":
+			value = `{"tools":[
+				{"name":"ok","inputSchema":{"type":"object"},"outputSchema":{"type":"object","properties":{"n":{"type":"integer"},"s":{"type":["string","null"]}},"required":["n"]}},
+				{"name":"wrong","inputSchema":{"type":"object"},"outputSchema":{"type":"object","properties":{"n":{"type":"integer"}}}},
+				{"name":"refs","inputSchema":{"type":"object"},"outputSchema":{"$ref":"#/$defs/a"}},
+				{"name":"fails","inputSchema":{"type":"object"}},{"name":"refused","inputSchema":{"type":"object"}},
+				{"name":"asks","inputSchema":{"type":"object"}},{"name":"slow","inputSchema":{"type":"object"}}]}`
+		case "tools/call":
+			calls.Add(1)
+			if r.Header.Get("Mcp-Name") != req.Params.Name {
+				w.WriteHeader(http.StatusBadRequest)
+				return
+			}
+			switch req.Params.Name {
+			case "ok":
+				value = `{"content":[{"type":"text","text":"hello secret-token-value"}],"structuredContent":{"n":1,"s":null}}`
+			case "wrong":
+				value = `{"content":[],"structuredContent":{"n":"private words"}}`
+			case "refs":
+				value = `{"content":[],"structuredContent":{}}`
+			case "fails":
+				value = `{"content":[{"type":"text","text":"no such order"}],"isError":true}`
+			case "asks":
+				value = `{"resultType":"input_required"}`
+			case "slow":
+				<-r.Context().Done()
+				return
+			default:
+				key, value = "error", `{"code":-32602,"message":"bad arguments"}`
+			}
+		default:
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,"error":{"code":-32601,"message":"no"}}`, req.ID)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,%q:%s}`, req.ID, key, value)
+	}))
+
+	call := func(tool string, show bool) *interop.Report {
+		return check(t, mcpcheck.Options{URL: url, Timeout: time.Second, Headers: map[string]string{"Authorization": "Bearer secret-token-value"},
+			Call: &mcpcheck.CallRequest{Tool: tool, Arguments: []byte(`{"a":"b"}`), ShowReply: show}})
+	}
+	if check(t, mcpcheck.Options{URL: url}); calls.Load() != 0 {
+		t.Fatal("a tool was called without being named")
+	}
+	for tool, want := range map[string][2]string{
+		"ok": {"", "ok"}, "wrong": {"CS-MCP-030", "ok"}, "refs": {"CS-MCP-011", "ok"}, "fails": {"CS-MCP-028", "tool error"},
+		"refused": {"CS-MCP-027", "error -32602"}, "asks": {"CS-MCP-031", "input required"}, "slow": {"CS-MCP-029", "timeout"},
+	} {
+		r := call(tool, false)
+		last := ids(r, "Call")
+		got := strings.Join(last, " ")
+		if got != want[0] || r.Call == nil || r.Call.Status != want[1] || r.Call.Reply != "" {
+			t.Errorf("%s: %q %+v %+v", tool, got, r.Call, r.Steps)
+		}
+		data, _ := json.Marshal(r)
+		if strings.Contains(string(data), "private words") {
+			t.Errorf("%s: the reply is in a report that did not ask for it: %s", tool, data)
+		}
+	}
+	shown := call("ok", true)
+	if !strings.Contains(shown.Call.Reply, "hello") || strings.Contains(shown.Call.Reply, "secret-token-value") {
+		t.Errorf("%q", shown.Call.Reply)
+	}
+	before := calls.Load()
+	if r := call("nothing", false); step(t, r, "Call").CheckID != "CS-MCP-026" || calls.Load() != before {
+		t.Errorf("%+v", r.Steps)
+	}
+	if _, err := mcpcheck.Run(context.Background(), mcpcheck.Options{URL: url, Call: &mcpcheck.CallRequest{Tool: "ok", Arguments: []byte(`[1]`)}}); err == nil {
+		t.Error("arguments that are not an object were accepted")
+	}
+}

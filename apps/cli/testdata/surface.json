@@ -629,6 +629,16 @@
     "path": "clrsig mcp check",
     "flags": [
       {
+        "name": "call",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "data",
+        "type": "string",
+        "default": ""
+      },
+      {
         "name": "expect",
         "type": "string",
         "default": ""
@@ -664,6 +674,11 @@
         "name": "save-list",
         "type": "string",
         "default": ""
+      },
+      {
+        "name": "show-reply",
+        "type": "bool",
+        "default": "false"
       },
       {
         "name": "timeout",

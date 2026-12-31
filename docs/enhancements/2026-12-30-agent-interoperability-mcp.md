@@ -1,6 +1,6 @@
 # Agent Interoperability: MCP (IOP-102)
 
-**Status:** Agreed 2026-12-30 with the four suggestions in section 10; phases 1 and 2 built on a local branch (GitHub's tools not yet listed: needs a token), not released.
+**Status:** Agreed 2026-12-30 with the four suggestions in section 10; phases 1 to 3 built on a local branch (GitHub's tools not yet listed: needs a token), not released.
 
 ## 1. Summary
 
