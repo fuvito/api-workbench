@@ -3129,3 +3129,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 
 - **What and why:** with more live MCP and gRPC servers to come, one list of all their examples would be hard to read. A **Server** list picks one; both screens use `TryServers.tsx`, so a server is added as data.
 - **Guarded by:** `InteroperabilityTab.test.tsx`, `interoperability.spec.ts`. Not released.
+
+## 2026-12-31: `clrsig interop` runs every agent check at once (IOP-109 phase 1, IOP-101)
+
+- **What and why:** each check asked for the agent again. One address now runs MCP, gRPC and, with `--spec`, Agent readiness, under one verdict (`interop/overview`). The readiness JSON moved from the CLI to `reporting.AgentJSON`, unchanged.
+- **Guarded by:** `interop/overview/overview_test.go`; new checks `CS-INTEROP-001`, `002`.
+- **Safety:** nothing is called. Headers go to gRPC only when it is expected or the address is `host:port`.
+- **Limits:** no certificate, contract or saved tool list options beyond the global TLS flags; no desktop page yet. Not released.

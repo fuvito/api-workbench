@@ -1,0 +1,164 @@
+package overview_test
+
+import (
+	"context"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/reflection"
+
+	"github.com/fuvito/api-workbench/packages/core/checks"
+	"github.com/fuvito/api-workbench/packages/core/interop/overview"
+)
+
+func mcpServer(t *testing.T, token string) string {
+	t.Helper()
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if token != "" && r.Header.Get("Authorization") != token {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		if r.Header.Get("Origin") != "" {
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		if strings.Contains(string(body), `"server/discover"`) {
+			_, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28"],"capabilities":{}}}`)
+			if r.Header.Get("Authorization") != token {
+				t.Error("unexpected header")
+			}
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"no"}}`)
+	}))
+	t.Cleanup(s.Close)
+	return s.URL
+}
+
+// grpcServer is a plaintext server with reflection; seen receives the authorization it was sent.
+func grpcServer(t *testing.T, seen *string) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := grpc.NewServer(grpc.UnknownServiceHandler(func(_ any, stream grpc.ServerStream) error {
+		md, _ := metadata.FromIncomingContext(stream.Context())
+		*seen += strings.Join(md.Get("authorization"), "")
+		return nil
+	}))
+	reflection.Register(s)
+	go func() { _ = s.Serve(listener) }()
+	t.Cleanup(s.Stop)
+	return listener.Addr().String()
+}
+
+func run(t *testing.T, o overview.Options) *overview.Report {
+	t.Helper()
+	o.Timeout = 2 * time.Second
+	r, err := overview.Run(context.Background(), o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+func results(r *overview.Report) string {
+	var out []string
+	for _, c := range r.Checks {
+		out = append(out, c.Name+" "+c.Result)
+	}
+	return strings.Join(out, ", ")
+}
+
+func ids(r *overview.Report) string {
+	var out []string
+	for _, f := range r.Findings {
+		out = append(out, f.CheckID)
+	}
+	return strings.Join(out, " ")
+}
+
+func TestASilentProtocolIsNotAFaultUnlessExpected(t *testing.T) {
+	url := mcpServer(t, "")
+	r := run(t, overview.Options{Address: url})
+	if results(r) != "MCP answers, gRPC not-found" || r.Verdict == overview.Problems || strings.Contains(ids(r), "GRPC") {
+		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
+	}
+	r = run(t, overview.Options{Address: url, Expect: []string{"grpc"}})
+	if results(r) != "MCP answers, gRPC missing" || r.Verdict != overview.Problems || !strings.Contains(ids(r), "CS-INTEROP-001") {
+		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
+	}
+}
+
+func TestOnlyHostAndPortTriesGRPCWithTheHeaders(t *testing.T) {
+	var seen string
+	address := grpcServer(t, &seen)
+	r := run(t, overview.Options{Address: "http://" + address, Headers: map[string]string{"Authorization": "Bearer secret-value"}})
+	if results(r) != "MCP not-found, gRPC answers" || seen != "" {
+		t.Errorf("a second protocol was sent the token: %s %q", results(r), seen)
+	}
+	r = run(t, overview.Options{Address: "http://" + address, Expect: []string{"grpc"}, Headers: map[string]string{"Authorization": "Bearer secret-value"}})
+	if results(r) != "MCP not-found, gRPC answers" || r.Verdict == overview.Problems {
+		t.Errorf("%s %s %s", results(r), r.Verdict, ids(r))
+	}
+}
+
+func TestRefusedUnreachableAndSilent(t *testing.T) {
+	r := run(t, overview.Options{Address: mcpServer(t, "Bearer right-token")})
+	if r.Verdict != overview.CouldNotCheck || !r.Fails(checks.Failure) || len(r.Findings) != 0 {
+		t.Errorf("%s %s %s", results(r), r.Verdict, ids(r))
+	}
+
+	closed := httptest.NewServer(http.NotFoundHandler())
+	url := closed.URL
+	closed.Close()
+	r = run(t, overview.Options{Address: url})
+	if results(r) != "MCP unreachable" || r.Verdict != overview.Problems || ids(r) != "CS-MCP-002" {
+		t.Errorf("%s %s %s", results(r), r.Verdict, ids(r))
+	}
+
+	silent := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(silent.Close)
+	r = run(t, overview.Options{Address: silent.URL})
+	if r.Verdict != overview.Problems || ids(r) != "CS-INTEROP-002" {
+		t.Errorf("%s %s %s", results(r), r.Verdict, ids(r))
+	}
+}
+
+func TestReadinessRunsWhenASpecIsGiven(t *testing.T) {
+	spec := []byte("openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths:\n  /a:\n    delete:\n      responses: {'200': {description: ok}}\n")
+	r := run(t, overview.Options{Address: mcpServer(t, ""), Spec: spec, SpecFormat: "yaml", SpecName: "api.yaml"})
+	last := r.Checks[len(r.Checks)-1]
+	if last.Name != "Agent readiness" || len(last.Readiness) == 0 || last.Failures+last.Warnings == 0 {
+		t.Fatalf("%+v", last)
+	}
+	md := r.Markdown()
+	for _, want := range []string{"# Agent Interoperability: ", "| Agent readiness | spec read |", "\n## mcp check: ", "calling a tool or a method"} {
+		if !strings.Contains(md, want) {
+			t.Errorf("no %q in\n%s", want, md)
+		}
+	}
+}
+
+func TestWhatCannotBeTried(t *testing.T) {
+	for _, o := range []overview.Options{
+		{Address: "ftp://x"}, {Address: "https://u:p@x.test"}, {Address: "nonsense"},
+		{Address: "x.test:1", Expect: []string{"mcp"}}, {Address: "x.test:1", Expect: []string{"a2a"}},
+		{Address: "x.test:1", Spec: []byte("not a spec"), SpecFormat: "yaml"},
+	} {
+		if _, err := overview.Run(context.Background(), o); err == nil {
+			t.Errorf("%+v was accepted", o)
+		}
+	}
+}

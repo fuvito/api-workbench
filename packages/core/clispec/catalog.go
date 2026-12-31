@@ -338,6 +338,59 @@ var catalog = []Command{
 		},
 	},
 	{
+		Name:    "interop",
+		Section: SectionRun,
+		Sends:   true,
+		Goal:    "Agent Interoperability: run every check on one agent",
+		Summary: "Checks MCP and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
+		When:    "To get one report about an agent without saying which protocol it speaks.",
+		Inputs: []Input{
+			{
+				Name: "address", Positional: true, Required: true, Kind: KindString,
+				Label: "Address", Help: "https://host/path, or host:port for gRPC only.",
+				Example: "https://proceptio.com/api/demo/mcp", Group: GroupEssential,
+			},
+			{
+				Name: "header-env", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Header from a variable", Help: "name=VARIABLE, repeatable: the whole value is read from that environment variable.", Example: "Authorization=AGENT_TOKEN", Group: GroupAdvanced,
+			},
+			{
+				Name: "header", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Header", Help: "name=value, repeatable. Do not put secrets here; use --header-env.", Example: "X-MCP-Readonly=true", Group: GroupAdvanced,
+			},
+			{
+				Name: "expect-protocol", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Expected protocol", Help: "mcp or grpc, repeatable: it fails when that one does not answer.", Example: "mcp", Group: GroupEssential,
+			},
+			{
+				Name: "spec", Kind: KindFileOrURL, Accepts: []string{".yaml", ".yml", ".json"},
+				Label: "OpenAPI spec", Help: "Also run Agent readiness on this spec.", Example: "openapi.yaml", Group: GroupEssential,
+			},
+			{
+				Name: "timeout", Kind: KindString, Default: "10s",
+				Label: "Wait at each step", Help: "How long to wait at each step, such as 10s or 1m.", Example: "30s", Group: GroupAdvanced,
+			},
+			{
+				Name: "format", Short: "f", Kind: KindEnum, Enum: []string{"text", "json", "markdown"}, Default: "text",
+				Label: "Report format", Help: "text for people, json for scripts, markdown to pass on.", Group: GroupEssential,
+			},
+			{
+				Name: "output", Short: "o", Kind: KindOutputFile,
+				Label: "Save report to", Help: outputHelp, Example: "reports/agent.md", Group: GroupEssential,
+			},
+			{
+				Name: "fail-on", Kind: KindEnum, Enum: []string{"failure", "warning"}, Default: "failure",
+				Label: "Fail on", Help: "The least serious finding that fails the command.", Group: GroupAdvanced,
+			},
+		},
+		Outputs: []string{"A verdict and summary, then each check's own report."},
+		ExitCodes: []ExitCode{
+			{0, "No finding at or above --fail-on.", "The pipeline step succeeds."},
+			{1, "A finding, or access was refused.", "The pipeline step fails: read the summary."},
+			{2, "Nothing could be tried: the command, a file or a variable was wrong.", "The pipeline step fails: fix the command or the files."},
+		},
+	},
+	{
 		Name:    "grpc",
 		Section: SectionRun,
 		Sends:   true,

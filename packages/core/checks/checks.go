@@ -109,6 +109,8 @@ var all = []Check{
 	{"CS-AGENT-021", "POST without idempotency information", Note, AreaAgent},
 	{"CS-AGENT-022", "Accepted (202) without a way to see the outcome", Note, AreaAgent},
 
+	{"CS-INTEROP-001", "An expected protocol did not answer", Failure, AreaInterop},
+	{"CS-INTEROP-002", "No protocol answered", Failure, AreaInterop},
 	{"CS-GRPC-001", "Host name not resolved", Failure, AreaInterop},
 	{"CS-GRPC-002", "No TCP connection", Failure, AreaInterop},
 	{"CS-GRPC-003", "TLS handshake failed", Failure, AreaInterop},

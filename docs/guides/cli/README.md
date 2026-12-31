@@ -38,6 +38,7 @@ For every `clrsig` command: what it is for, every option, examples with what you
 | [`clrsig import`](import.md) | Turn a Postman or Insomnia export into request files |
 | [`clrsig mcp`](mcp.md) | Let an AI agent use Clear Signal. Read what it can change first |
 | [`clrsig mcp check`](mcp-check.md) | Experimental: check that a server can be reached and speaks MCP |
+| [`clrsig interop`](interop.md) | Every Agent Interoperability check on one agent, with a summary |
 | [`clrsig telemetry`](telemetry.md) (`status`, `enable`, `disable`) | The opt-in usage record, and what it holds |
 
 ## Following the examples

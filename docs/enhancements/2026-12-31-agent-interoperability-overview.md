@@ -1,6 +1,6 @@
 # Agent Interoperability: one page that runs every check (IOP-109)
 
-**Status:** Proposed 2026-12-31. Nothing is built.
+**Status:** Agreed 2026-12-31 with the four recommendations of section 9; phase 1 (core and CLI) built on a local branch, not released.
 
 ## 1. Summary
 
@@ -93,7 +93,7 @@ User guide, a CLI guide page, `what-we-check.md` for new check IDs, the engineer
 
 ## 8. Risks
 
-- **A second protocol is probed on the same host, with the token.** It is the host you gave, but a different service may answer there. Mitigation: the gRPC probe sends no token unless gRPC is ticked as expected.
+- **A second protocol is probed on the same host, with the token.** It is the host you gave, but a different service may answer there. Mitigation: the gRPC probe sends no token unless gRPC is expected or is the only protocol that can be tried (`host:port`).
 - Waiting time adds up when nothing answers. The waiting line names the check that is running.
 - A summary invites reading "No problem found" as approval. Hence the list of what was not checked.
 
@@ -109,3 +109,4 @@ User guide, a CLI guide page, `what-we-check.md` for new check IDs, the engineer
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-30 | A main page that runs all checks, with a summary and verdict: later (backlog) | Owner |
+| 2026-12-31 | Detect protocols with an optional expected tick; call nothing; Agent readiness only with a spec; names **Overview** and `clrsig interop` ("next") | Owner |

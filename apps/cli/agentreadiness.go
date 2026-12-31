@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"sort"
@@ -124,7 +123,7 @@ Exit codes:
 func renderAgentReadiness(format, src string, data []byte, report *agentready.Report) ([]byte, error) {
 	switch format {
 	case "json":
-		return agentReadinessJSON(report)
+		return reporting.AgentJSON(report, version)
 	case "markdown":
 		return reporting.AgentMarkdown(src, report), nil
 	case "html":
@@ -243,73 +242,4 @@ func writeSafetyClasses(w io.Writer, r *agentready.Report) {
 	if len(review) > 0 {
 		fmt.Fprintf(w, "A person should confirm before an agent may call: %s\n", strings.Join(review, ", "))
 	}
-}
-
-type agentReadinessJSONFinding struct {
-	ID          string `json:"id"`
-	Title       string `json:"title"`
-	Dimension   string `json:"dimension"`
-	Severity    string `json:"severity"`
-	Operation   string `json:"operation"`
-	OperationID string `json:"operationId,omitempty"`
-	Where       string `json:"where"`
-	Line        int    `json:"line,omitempty"`
-	Evidence    string `json:"evidence"`
-	Why         string `json:"why"`
-	Fix         string `json:"fix"`
-	Detection   string `json:"detection"`
-}
-
-func agentReadinessJSON(r *agentready.Report) ([]byte, error) {
-	type op struct {
-		Operation   string `json:"operation"`
-		OperationID string `json:"operationId,omitempty"`
-		Line        int    `json:"line,omitempty"`
-		Findings    int    `json:"findings"`
-		Safety      string `json:"safetyClass"`
-		NeedsReview bool   `json:"needsReview"`
-	}
-	type counts struct {
-		Failures int `json:"failures"`
-		Warnings int `json:"warnings"`
-		Notes    int `json:"notes"`
-	}
-	doc := struct {
-		ReportVersion int                         `json:"reportVersion"`
-		Baselined     bool                        `json:"baselined"`
-		Accepted      int                         `json:"acceptedByBaseline"`
-		ClrsigVersion string                      `json:"clrsigVersion"`
-		SpecTitle     string                      `json:"specTitle"`
-		SpecVersion   string                      `json:"specVersion"`
-		Verdict       string                      `json:"verdict"`
-		Counts        counts                      `json:"counts"`
-		Operations    []op                        `json:"operations"`
-		Findings      []agentReadinessJSONFinding `json:"findings"`
-	}{
-		ReportVersion: r.SchemaVersion,
-		Baselined:     r.Baselined,
-		Accepted:      r.Accepted,
-		ClrsigVersion: version,
-		SpecTitle:     r.Title,
-		SpecVersion:   r.Version,
-		Verdict:       string(r.Verdict),
-		Operations:    []op{},
-		Findings:      []agentReadinessJSONFinding{},
-	}
-	doc.Counts.Failures, doc.Counts.Warnings, doc.Counts.Notes = r.Counts()
-	for _, o := range r.Operations {
-		doc.Operations = append(doc.Operations, op{o.Operation, o.OperationID, o.Line, o.Findings, string(o.Safety), o.NeedsReview})
-	}
-	for _, f := range r.Findings {
-		doc.Findings = append(doc.Findings, agentReadinessJSONFinding{
-			ID: f.ID, Title: f.Title, Dimension: string(f.Dimension), Severity: string(f.Severity),
-			Operation: f.Operation, OperationID: f.OperationID, Where: f.Where, Line: f.Line,
-			Evidence: redact.Credentials(f.Evidence), Why: f.Why, Fix: f.Fix, Detection: string(f.Detection),
-		})
-	}
-	out, err := json.MarshalIndent(doc, "", "  ")
-	if err != nil {
-		return nil, err
-	}
-	return append(out, '\n'), nil
 }

@@ -253,6 +253,15 @@ Each operation also gets a **safety class** from its method and the words of its
 
 Not in this first version: checks of responses, authentication and safety classes, and anything that needs a running server. The next versions add them.
 
+## Agent Interoperability (`clrsig interop`)
+
+Experimental. Every check that applies to one address, under one verdict. These are the findings of the whole; the findings of each protocol are in the sections below. Nothing is called.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-INTEROP-001 | An expected protocol did not answer | `clrsig interop --expect-protocol`: the protocol was named and the address did not answer as it. | A gRPC service that was not started | caught | failure | `TestASilentProtocolIsNotAFaultUnlessExpected` |
+| CS-INTEROP-002 | No protocol answered | The host was reached, and neither MCP nor gRPC answered. | A wrong path | caught | failure | `TestRefusedUnreachableAndSilent` |
+
 ## Agent Interoperability (`clrsig grpc`)
 
 Experimental. This is the Protocols part, for gRPC: can the address be reached, does it answer as gRPC, what does it offer, is that what your `.proto` files say, and does one method you choose answer. The comparison uses the server's own description (reflection). **Not caught:** whether a reply is right (only that it fits the contract), the methods you did not call, streaming calls, and whether authentication is required. Without reflection the server cannot be compared with your files.

@@ -1,0 +1,356 @@
+// Package overview runs every check of Agent Interoperability that applies to one address and puts
+// the reports together under one verdict. It calls no tool and no method.
+package overview
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/fuvito/api-workbench/packages/core/agentready"
+	"github.com/fuvito/api-workbench/packages/core/checks"
+	"github.com/fuvito/api-workbench/packages/core/executor"
+	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
+	"github.com/fuvito/api-workbench/packages/core/openapi"
+	"github.com/fuvito/api-workbench/packages/core/redact"
+	"github.com/fuvito/api-workbench/packages/core/reporting"
+)
+
+// SchemaVersion of Report.
+const SchemaVersion = 1
+
+// The protocols that can be expected.
+const (
+	MCP  = "mcp"
+	GRPC = "grpc"
+)
+
+// Verdicts.
+const (
+	Problems      = "problems"
+	CouldNotCheck = "could-not-check"
+	Attention     = "needs-attention"
+	NoProblem     = "no-problem-found"
+)
+
+var verdictWords = map[string]string{
+	Problems: "Problems found", CouldNotCheck: "Could not check", Attention: "Needs attention", NoProblem: "No problem found",
+}
+
+// What became of one check.
+const (
+	Answers     = "answers"
+	NotFound    = "not-found"
+	Missing     = "missing"
+	Refused     = "could-not-check"
+	Unreachable = "unreachable"
+	Read        = "read"
+)
+
+var resultWords = map[string]string{
+	Answers: "answers", NotFound: "not found (not expected, so not counted)", Missing: "expected, and did not answer",
+	Refused: "could not check: access was refused", Unreachable: "could not be reached", Read: "spec read",
+}
+
+// Options says what to check.
+type Options struct {
+	// Address is the URL of an endpoint, or host:port.
+	Address string
+	// Headers go to MCP, and to gRPC when gRPC is expected or is the only protocol that can be
+	// tried: another service may answer the second probe of a host. Their values are never written.
+	Headers map[string]string
+	// Expect names the protocols that must answer.
+	Expect  []string
+	TLS     executor.TLSFiles
+	Timeout time.Duration
+	// Spec is an OpenAPI document for Agent readiness; nil does not run it.
+	Spec       []byte
+	SpecFormat string
+	SpecName   string
+	// ClrsigVersion is written into the Agent readiness report.
+	ClrsigVersion string
+	// Doing is told what is being waited for.
+	Doing func(string)
+}
+
+// Check is one line of the summary and, when something ran, its full report.
+type Check struct {
+	Name     string `json:"name"`
+	Result   string `json:"result"`
+	Failures int    `json:"failures"`
+	Warnings int    `json:"warnings"`
+	// Report is the report of a protocol's check, as its own command gives it.
+	Report *interop.Report `json:"report,omitempty"`
+	// Readiness is the report of Agent readiness, as its own command gives it in JSON.
+	Readiness json.RawMessage `json:"readiness,omitempty"`
+	// Analysis is Readiness for the writers of text and Markdown.
+	Analysis *agentready.Report `json:"-"`
+	// SpecName is where the spec came from.
+	SpecName string `json:"spec,omitempty"`
+}
+
+// Finding is one failure or warning that counts.
+type Finding struct {
+	Check   string `json:"check"`
+	CheckID string `json:"checkId"`
+	Status  string `json:"status"`
+	Detail  string `json:"detail"`
+	Fix     string `json:"fix,omitempty"`
+}
+
+// Report puts the checks of one address together.
+type Report struct {
+	SchemaVersion int       `json:"schemaVersion"`
+	Target        string    `json:"target"`
+	Time          string    `json:"time"`
+	Verdict       string    `json:"verdict"`
+	Words         string    `json:"verdictText"`
+	Checks        []Check   `json:"checks"`
+	Findings      []Finding `json:"findings"`
+	NotCovered    []string  `json:"notCovered"`
+}
+
+// Fails says whether the report has a finding at or above failOn. An address that could not be
+// checked fails: a pipeline must not pass on it.
+func (r *Report) Fails(failOn checks.Severity) bool {
+	return r.Verdict == Problems || r.Verdict == CouldNotCheck || (r.Verdict == Attention && failOn == checks.Warning)
+}
+
+type target struct {
+	mcpURL    string // empty when the address is no URL
+	grpc      string
+	plaintext bool
+}
+
+func parse(address string) (target, error) {
+	if !strings.Contains(address, "://") {
+		return target{grpc: address}, nil
+	}
+	u, err := url.Parse(address)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil {
+		return target{}, fmt.Errorf("give https://host/path or host:port, with no credential in the address")
+	}
+	port := u.Port()
+	if port == "" {
+		port = map[string]string{"http": "80", "https": "443"}[u.Scheme]
+	}
+	return target{mcpURL: address, grpc: net.JoinHostPort(u.Hostname(), port), plaintext: u.Scheme == "http"}, nil
+}
+
+// Run checks the address. An error means nothing could be tried.
+func Run(ctx context.Context, opts Options) (*Report, error) {
+	t, err := parse(opts.Address)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range opts.Expect {
+		if p != MCP && p != GRPC {
+			return nil, fmt.Errorf("%q is not a protocol: use mcp or grpc", interop.Clean(p))
+		}
+		if p == MCP && t.mcpURL == "" {
+			return nil, fmt.Errorf("MCP cannot be expected of host:port: it needs a URL, such as https://host/mcp")
+		}
+	}
+	var analysis *Check
+	if opts.Spec != nil {
+		if analysis, err = readiness(opts); err != nil {
+			return nil, err
+		}
+	}
+
+	report := &Report{SchemaVersion: SchemaVersion, Target: opts.Address, Time: time.Now().UTC().Format(time.RFC3339),
+		Findings: []Finding{}, NotCovered: []string{"calling a tool or a method", "protocols other than MCP and gRPC"}}
+	doing := func(check string) func(string) {
+		return func(what string) {
+			if opts.Doing != nil {
+				opts.Doing(check + ": " + what)
+			}
+		}
+	}
+
+	unreachable := false
+	if t.mcpURL != "" {
+		sub, err := mcpcheck.Run(ctx, mcpcheck.Options{URL: t.mcpURL, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Doing: doing("MCP")})
+		if err != nil {
+			return nil, err
+		}
+		report.Target = sub.Target
+		check := judge("MCP", sub, sub.Verdict == mcpcheck.Answers || has(sub, "CS-MCP-005"), slices.Contains(opts.Expect, MCP), has(sub, "CS-MCP-014"))
+		unreachable = check.Result == Unreachable
+		report.Checks = append(report.Checks, check)
+	}
+	// a host that cannot be reached is said once
+	if !unreachable {
+		var metadata map[string]string
+		if t.mcpURL == "" || slices.Contains(opts.Expect, GRPC) {
+			metadata = map[string]string{}
+			for name, value := range opts.Headers {
+				metadata[strings.ToLower(name)] = value
+			}
+		}
+		sub, err := grpccheck.Run(ctx, grpccheck.Options{Address: t.grpc, Plaintext: t.plaintext, TLS: opts.TLS, Timeout: opts.Timeout, Metadata: metadata, Doing: doing("gRPC")})
+		if err != nil {
+			return nil, err
+		}
+		report.Checks = append(report.Checks, judge("gRPC", sub, sub.Verdict == grpccheck.Answers, slices.Contains(opts.Expect, GRPC), false))
+	}
+	if analysis != nil {
+		report.Checks = append(report.Checks, *analysis)
+	} else {
+		report.NotCovered = append(report.NotCovered, "Agent readiness (no OpenAPI spec was given)")
+	}
+	conclude(report)
+	return report, ctx.Err()
+}
+
+func has(r *interop.Report, id string) bool {
+	return slices.ContainsFunc(r.Steps, func(s interop.Step) bool { return s.CheckID == id })
+}
+
+// reach are the steps before a protocol is spoken; their failure is the host's, not the protocol's.
+func unreached(r *interop.Report) bool {
+	return slices.ContainsFunc(r.Steps, func(s interop.Step) bool {
+		return s.Status == interop.Failed && (strings.HasSuffix(s.CheckID, "-001") || strings.HasSuffix(s.CheckID, "-002") || strings.HasSuffix(s.CheckID, "-003"))
+	})
+}
+
+func judge(name string, sub *interop.Report, answers, expected, refused bool) Check {
+	c := Check{Name: name, Report: sub}
+	switch {
+	case unreached(sub):
+		c.Result = Unreachable
+	case refused:
+		c.Result = Refused
+	case answers:
+		c.Result = Answers
+	case expected:
+		c.Result = Missing
+	default:
+		c.Result = NotFound
+	}
+	if c.Result == NotFound || c.Result == Refused {
+		return c
+	}
+	for _, s := range sub.Steps {
+		switch s.Status {
+		case interop.Failed:
+			c.Failures++
+		case interop.Warned:
+			c.Warnings++
+		}
+	}
+	return c
+}
+
+func readiness(opts Options) (*Check, error) {
+	spec, err := openapi.ParseBytes(opts.Spec, opts.SpecFormat)
+	if err != nil {
+		return nil, fmt.Errorf("parsing spec: %w", err)
+	}
+	analysis := agentready.Analyze(spec, opts.Spec)
+	data, err := reporting.AgentJSON(analysis, opts.ClrsigVersion)
+	if err != nil {
+		return nil, err
+	}
+	failures, warnings, _ := analysis.Counts()
+	return &Check{SpecName: opts.SpecName, Name: "Agent readiness", Result: Read, Failures: failures, Warnings: warnings, Readiness: data, Analysis: analysis}, nil
+}
+
+// conclude gathers the findings that count and the verdict.
+func conclude(r *Report) {
+	add := func(check, id string, status interop.Status, detail, fix string) {
+		r.Findings = append(r.Findings, Finding{Check: check, CheckID: id, Status: string(status), Detail: detail, Fix: fix})
+	}
+	answered, refused, unreachable := false, false, false
+	for _, c := range r.Checks {
+		switch c.Result {
+		case Answers:
+			answered = true
+		case Refused:
+			refused = true
+		case Unreachable:
+			unreachable = true
+		case Missing:
+			add(c.Name, "CS-INTEROP-001", interop.Failed, c.Name+" was expected and did not answer", "Check the address and that the server offers "+c.Name+"; its report below says what was seen.")
+		}
+		if c.Result == NotFound || c.Result == Refused {
+			continue
+		}
+		if c.Report != nil {
+			for _, s := range c.Report.Steps {
+				if s.Status == interop.Failed || s.Status == interop.Warned {
+					add(c.Name, s.CheckID, s.Status, s.Detail, s.Fix)
+				}
+			}
+		}
+		if c.Analysis != nil {
+			// one line for each check, however many operations it is about
+			seen := map[string]bool{}
+			for _, f := range c.Analysis.Findings {
+				if f.Severity == checks.Note || seen[f.ID] {
+					continue
+				}
+				seen[f.ID] = true
+				status := interop.Failed
+				if f.Severity == checks.Warning {
+					status = interop.Warned
+				}
+				add(c.Name, f.ID, status, redact.Credentials(f.Title+", such as "+f.Operation), f.Fix)
+			}
+		}
+	}
+	if !answered && !refused && !unreachable && !slices.ContainsFunc(r.Checks, func(c Check) bool { return c.Result == Missing }) {
+		add("Address", "CS-INTEROP-002", interop.Failed, "neither MCP nor gRPC answered", "Check the address: an MCP endpoint is often /mcp, and gRPC is host:port.")
+	}
+
+	switch {
+	case slices.ContainsFunc(r.Findings, func(f Finding) bool { return f.Status == string(interop.Failed) }):
+		r.Verdict = Problems
+	case refused:
+		r.Verdict = CouldNotCheck
+	case len(r.Findings) > 0:
+		r.Verdict = Attention
+	default:
+		r.Verdict = NoProblem
+	}
+	r.Words = verdictWords[r.Verdict]
+}
+
+// ResultWords says what became of a check.
+func (c Check) ResultWords() string { return resultWords[c.Result] }
+
+// Markdown is the report for people to read and pass on.
+func (r *Report) Markdown() string {
+	var b strings.Builder
+	cell := func(s string) string { return strings.ReplaceAll(interop.Clean(s), "|", "\\|") }
+	fmt.Fprintf(&b, "# Agent Interoperability: %s\n\n**%s** (%s)\n\n| Check | Result | Failures | Warnings |\n|---|---|---|---|\n", cell(r.Target), r.Words, r.Time)
+	for _, c := range r.Checks {
+		fmt.Fprintf(&b, "| %s | %s | %d | %d |\n", c.Name, c.ResultWords(), c.Failures, c.Warnings)
+	}
+	if len(r.Findings) > 0 {
+		b.WriteString("\n## Findings\n\n")
+		for _, f := range r.Findings {
+			fmt.Fprintf(&b, "- **%s** %s (%s): %s Fix: %s\n", f.Status, f.CheckID, f.Check, cell(f.Detail), f.Fix)
+		}
+	}
+	fmt.Fprintf(&b, "\n## Not covered\n\n%s.\n", strings.Join(r.NotCovered, "; "))
+	for _, c := range r.Checks {
+		var sub string
+		switch {
+		case c.Report != nil:
+			sub = c.Report.Markdown()
+		case c.Analysis != nil:
+			sub = string(reporting.AgentMarkdown(c.SpecName, c.Analysis))
+		}
+		// each report sits one level below this one
+		b.WriteString("\n---\n\n" + strings.ReplaceAll("\n"+sub, "\n#", "\n##")[1:])
+	}
+	return b.String()
+}

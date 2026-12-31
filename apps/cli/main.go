@@ -41,6 +41,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(impactCmd())
 	root.AddCommand(agentReadinessCmd())
 	root.AddCommand(grpcCmd())
+	root.AddCommand(interopCmd())
 	root.AddCommand(mcpCmd())
 	root.AddCommand(telemetryCmd())
 	root.AddCommand(bundleCmd())

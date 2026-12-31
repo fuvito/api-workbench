@@ -28,6 +28,7 @@ var guidePages = map[string]string{
 	"diff":                "diff.md",
 	"generate":            "generate.md",
 	"grpc":                "grpc.md",
+	"interop":             "interop.md",
 	"impact":              "impact.md",
 	"import":              "import.md",
 	"init":                "init.md",
