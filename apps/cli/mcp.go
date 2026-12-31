@@ -70,6 +70,7 @@ initialize handshake of 2025-11-25, 2025-06-18 and 2024-11-05 for older clients.
 			return srv.serve()
 		},
 	}
+	cmd.AddCommand(mcpCheckCmd())
 	cmd.Flags().BoolVar(&allowWrites, "allow-writes", false, "Let conform and run_scenario send POST, PUT, PATCH, DELETE and other writes when a call asks for it")
 	cmd.Flags().StringVar(&rootFlag, "root", "", "The one folder the tools may read files from (default: the folder the server starts in; refused if that is a home folder or the top of a drive)")
 	cmd.Flags().StringArrayVar(&allowHosts, "allow-host", nil, "A host or host:port the tools may connect to besides this machine (repeatable; no wildcards)")

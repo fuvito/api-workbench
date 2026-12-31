@@ -1,0 +1,56 @@
+# `clrsig mcp check`
+
+[← Guide index](README.md)
+
+## Purpose
+
+Experimental, part of Agent Interoperability (Protocols). It asks an **MCP server** whether it can be reached and speaks the Model Context Protocol. It is the other direction of [`clrsig mcp`](mcp.md), which makes `clrsig` a server.
+
+It checks, one layer after the other:
+
+1. the host name, the TCP connection, and TLS with its certificate;
+2. **MCP:** whether the server answers without a handshake (`2026-07-28`) or with `initialize` (older), and which version;
+3. **Errors:** whether a method it does not have is refused as such;
+4. **Access:** whether it asks for a credential, and whether it says where to sign in;
+5. **Origin:** whether it refuses a request from a foreign web page.
+
+**No tool is called.** The tools, resources and prompts are not listed yet. Only Streamable HTTP is spoken: not servers started as a program (stdio).
+
+## Synopsis
+
+```text
+clrsig mcp check <url> [flags]
+```
+
+## Options
+
+| Option | What it does | Default and limits |
+|---|---|---|
+| `--header name=value` | A header to send with every request. Repeat for more. | Do not type a secret here. |
+| `--header-env name=VARIABLE` | A header whose whole value is in an environment variable, such as `Authorization=MCP_TOKEN` with `MCP_TOKEN` holding `Bearer …`. Repeat for more. | The value is never written out. |
+| `--timeout <time>` | How long to wait at each step. | `10s` |
+| `--format`, `-f` | `text`, `json` or `markdown`. | `text` |
+| `--output`, `-o` | Write the report to this file. | The screen. |
+| `--fail-on` | `failure` or `warning`. | `failure` |
+
+The [options every command has](conform.md#options) apply too: certificates for a private CA or mutual TLS.
+
+The credential goes only to the address you give: a redirect is reported, not followed. No HTTP proxy is used.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | No finding at or above `--fail-on`. |
+| `1` | At least one. |
+| `2` | Nothing could be tried: the command, a file or a variable was wrong. |
+
+## Reading the result
+
+Each step is `OK`, `FAIL`, `WARN` or `--` (not checked), with why and how to fix a finding. Every check is in [What We Check](../../../apps/desktop/wails/help/what-we-check.md). A clean report says the server can be talked to, not that its tools are right.
+
+Some requests are sent more than once (without your headers, and with a foreign `Origin`). On an older server each may open a session, which is closed again.
+
+## Related commands
+
+[`mcp`](mcp.md), [`grpc`](grpc.md).

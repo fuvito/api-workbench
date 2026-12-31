@@ -148,4 +148,4 @@ The tools return text, the same kind of report the command line prints, which th
 
 ## Related commands
 
-[`conform`](conform.md), [`run`](run.md), [`diff`](diff.md), [`coverage`](coverage.md).
+[`mcp check`](mcp-check.md) (checks another MCP server), [`conform`](conform.md), [`run`](run.md), [`diff`](diff.md), [`coverage`](coverage.md).

@@ -1,6 +1,6 @@
 # Agent Interoperability: MCP (IOP-102)
 
-**Status:** Agreed 2026-12-30 with the four suggestions in section 10; phase 1 being built.
+**Status:** Agreed 2026-12-30 with the four suggestions in section 10; phase 1 built on a local branch, not released.
 
 ## 1. Summary
 

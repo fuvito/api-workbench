@@ -33,6 +33,7 @@ var guidePages = map[string]string{
 	"init":                "init.md",
 	"init github-actions": "init.md",
 	"mcp":                 "mcp.md",
+	"mcp check":           "mcp-check.md",
 	"request":             "request.md",
 	"run":                 "run.md",
 	"telemetry disable":   "telemetry.md",

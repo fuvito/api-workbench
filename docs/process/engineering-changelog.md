@@ -3066,3 +3066,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `apps/cli/mcp_versions_test.go`.
 - **Behaviour change:** `initialize` answers with the version asked for (`2025-11-25`, `2025-06-18`, `2024-11-05`) or `2025-11-25`, not always `2024-11-05`. Tools, their limits and their replies are unchanged.
 - **Not done:** not tried against MCP Inspector or an agent app; not released.
+
+## 2026-12-30: `clrsig mcp check` (IOP-111)
+
+- **What and why:** the second protocol of Agent Interoperability. It reaches an MCP server over Streamable HTTP, speaks `2026-07-28` or falls back to `initialize`, and reports how a missing method, a missing credential and a foreign `Origin` are answered (`CS-MCP-001` to `015`). Name, TCP and TLS steps moved to `interop/reach`, shared with gRPC.
+- **Guarded by:** `interop/mcpcheck/check_test.go`, `apps/cli/mcpcheck_test.go`, sandbox agents `mcp`, `mcpold`, `mcpauth`, `mcpcareless`; the surface snapshot (additive).
+- **Safety:** no tool is called. A redirect is not followed. Header values, the session ID and query values are masked in the report.
+- **Found on a real server:** an error whose `data` is a plain string made the first version discard the whole answer and report a correct server as wrong. Fixed, with a test.
+- **Not done:** tools, resources and prompts (phase 2), calling a tool (phase 3), the desktop page (phase 4), stdio, OAuth; GitHub not tried yet; not released.

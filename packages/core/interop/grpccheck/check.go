@@ -9,7 +9,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
-	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
@@ -27,6 +26,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 )
 
 // Verdicts of a report.
@@ -37,9 +37,9 @@ const (
 
 // The names of the steps, in the order they run.
 const (
-	StepDNS   = "Host name"
-	StepTCP   = "TCP connection"
-	StepTLS   = "TLS"
+	StepDNS   = reach.StepDNS
+	StepTCP   = reach.StepTCP
+	StepTLS   = reach.StepTLS
 	StepHTTP2 = "HTTP/2"
 	StepGRPC  = "gRPC"
 	// StepReflection asks the server what it offers.
@@ -52,7 +52,6 @@ const (
 
 const (
 	defaultTimeout = 10 * time.Second
-	expiresSoon    = 30 * 24 * time.Hour
 	// probePath is a method no server has, so the question cannot run anything.
 	probePath = "/clearsignal.probe.v1.Probe/DoesNotExist"
 	maxBody   = 64 << 10
@@ -109,7 +108,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		NotCovered:    []string{"calling a method", "authentication"},
 	}}
 
-	ok := r.resolve() && r.connect() && r.handshake(cfg.Clone())
+	ok := r.reach().Resolve() && r.reach().Connect() && r.handshake(cfg.Clone())
 	if ok {
 		r.probe(cfg.Clone())
 	}
@@ -145,74 +144,24 @@ func (r *run) add(s interop.Step, started time.Time) {
 	r.report.Steps = append(r.report.Steps, s)
 }
 
-func (r *run) resolve() bool {
-	started := time.Now()
-	if net.ParseIP(r.host) != nil {
-		r.add(interop.Step{Name: StepDNS, Status: interop.NotApplicable, Detail: "the address is an IP address"}, started)
-		return true
+func (r *run) reach() reach.Target {
+	return reach.Target{
+		Ctx: r.ctx, Address: r.opts.Address, Host: r.host, Timeout: r.opts.Timeout, Prefix: "CS-GRPC",
+		PlaintextDetail: "not encrypted (--plaintext): anyone on the way can read and change the traffic",
+		PlaintextFix:    "use --plaintext",
+		Add:             r.add,
 	}
-	ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
-	defer cancel()
-	ips, err := net.DefaultResolver.LookupHost(ctx, r.host)
-	if err != nil {
-		r.add(interop.Step{
-			Name: StepDNS, Status: interop.Failed, CheckID: "CS-GRPC-001", Detail: err.Error(),
-			Why: "Without an IP address for the name nothing can be sent.",
-			Fix: "Check the spelling of the host name, and that this computer can resolve it (VPN, DNS).",
-		}, started)
-		return false
-	}
-	r.add(interop.Step{Name: StepDNS, Status: interop.Passed, Detail: r.host + " is " + strings.Join(ips, ", ")}, started)
-	return true
-}
-
-func (r *run) dial(ctx context.Context) (net.Conn, error) {
-	return (&net.Dialer{}).DialContext(ctx, "tcp", r.opts.Address)
-}
-
-func (r *run) connect() bool {
-	started := time.Now()
-	ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
-	defer cancel()
-	conn, err := r.dial(ctx)
-	if err != nil {
-		r.add(interop.Step{
-			Name: StepTCP, Status: interop.Failed, CheckID: "CS-GRPC-002", Detail: err.Error(),
-			Why: "Nothing accepted the connection, so the protocol could not be tried.",
-			Fix: "Check the port, that the server is running, and that no firewall is in the way.",
-		}, started)
-		return false
-	}
-	remote := conn.RemoteAddr().String()
-	_ = conn.Close()
-	r.add(interop.Step{Name: StepTCP, Status: interop.Passed, Detail: "connected to " + remote}, started)
-	return true
 }
 
 // handshake also settles HTTP/2 for TLS, where it is agreed during the handshake.
 func (r *run) handshake(cfg *tls.Config) bool {
-	started := time.Now()
 	if r.opts.Plaintext {
-		r.add(interop.Step{
-			Name: StepTLS, Status: interop.NotApplicable, CheckID: "CS-GRPC-007",
-			Detail: "not encrypted (--plaintext): anyone on the way can read and change the traffic",
-		}, started)
-		return true
+		cfg = nil
 	}
-	ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
-	defer cancel()
-	conn, err := r.dial(ctx)
-	if err != nil {
-		return r.tlsFailed(err, started)
+	state, ok := r.reach().Handshake(cfg)
+	if !ok || cfg == nil {
+		return ok
 	}
-	defer func() { _ = conn.Close() }()
-	secured := tls.Client(conn, cfg)
-	if err := secured.HandshakeContext(ctx); err != nil {
-		return r.tlsFailed(err, started)
-	}
-	state := secured.ConnectionState()
-	r.certificate(state, started)
-
 	if state.NegotiatedProtocol != "h2" {
 		offered := state.NegotiatedProtocol
 		if offered == "" {
@@ -228,40 +177,6 @@ func (r *run) handshake(cfg *tls.Config) bool {
 	}
 	r.add(interop.Step{Name: StepHTTP2, Status: interop.Passed, Detail: "agreed in the TLS handshake (h2)"}, time.Now())
 	return true
-}
-
-func (r *run) certificate(state tls.ConnectionState, started time.Time) {
-	step := interop.Step{Name: StepTLS, Status: interop.Passed, Detail: tls.VersionName(state.Version) + ", certificate verified"}
-	if len(state.PeerCertificates) > 0 {
-		cert := state.PeerCertificates[0]
-		step.Detail += fmt.Sprintf(": %s, issued by %s, valid until %s", cert.Subject, cert.Issuer, cert.NotAfter.UTC().Format("2006-01-02"))
-		if time.Until(cert.NotAfter) < expiresSoon {
-			step.Status, step.CheckID = interop.Warned, "CS-GRPC-006"
-			step.Why = "When it expires every client that verifies it stops connecting."
-			step.Fix = "Renew the certificate."
-		}
-	}
-	r.add(step, started)
-}
-
-func (r *run) tlsFailed(err error, started time.Time) bool {
-	fix := "Check the certificate: its name, dates and issuer."
-	var notTLS tls.RecordHeaderError
-	var unknown x509.UnknownAuthorityError
-	var name x509.HostnameError
-	switch {
-	case errors.As(err, &notTLS):
-		fix = "The server does not speak TLS on this port. If that is intended, use --plaintext."
-	case errors.As(err, &unknown):
-		fix = "The issuer is not trusted here. For your own CA, give its certificate with --ca-cert."
-	case errors.As(err, &name):
-		fix = "Connect by a name the certificate has, or get a certificate with this name."
-	}
-	r.add(interop.Step{
-		Name: StepTLS, Status: interop.Failed, CheckID: "CS-GRPC-003", Detail: err.Error(),
-		Why: "A client that verifies certificates cannot talk to this server.", Fix: fix,
-	}, started)
-	return false
 }
 
 // probe calls a method no server has. A gRPC server answers that with a gRPC status.

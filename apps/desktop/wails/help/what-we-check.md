@@ -279,6 +279,28 @@ Experimental. This is the Protocols part, for gRPC: can the address be reached, 
 | CS-GRPC-018 | Reply does not fit the contract | The status is OK but the bytes cannot be read as the reply message. | Text that is not UTF-8 in a `string` field | caught | failure | `TestCallReplyThatDoesNotFit` |
 | CS-GRPC-019 | Reply carries data the contract does not describe | A field number the contract lacks, or one sent as another wire type. | A server newer than the contract | caught | warning | `TestCallReplyWithUnknownFields` |
 
+## Agent Interoperability (`clrsig mcp check`)
+
+Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the address be reached, does it speak MCP and which generation, how does it refuse what it lacks, does it protect access, does it refuse a foreign web page. **Not caught yet:** anything about the tools, resources and prompts, calls, the OAuth sign-in itself, and servers started as a program (stdio).
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-MCP-001 | Host name not resolved | The name in the address has no IP address. | `http://no-such-host.invalid/mcp` | caught | failure | `TestReachFailures` |
+| CS-MCP-002 | No TCP connection | Nothing accepted the connection. | A closed port | caught | failure | `TestReachFailures` |
+| CS-MCP-003 | TLS handshake failed | The certificate is not trusted, has another name or has expired, or the port does not speak TLS. | A self-signed certificate without `--ca-cert` | caught | failure | `TestReachFailures` |
+| CS-MCP-004 | Does not answer as MCP | Neither `server/discover` nor `initialize` was answered as MCP, or nothing came back in time. A redirect is reported and not followed. | A web server answering `404` | caught | failure | `TestNotMCP` |
+| CS-MCP-005 | Old HTTP+SSE transport | The server uses the deprecated HTTP+SSE transport of `2024-11-05`, which is not spoken here. | A `GET` that answers with an `endpoint` event | caught | failure | `TestNotMCP` |
+| CS-MCP-006 | Certificate that expires within 30 days | The server's certificate is verified but close to its end. The same rule as for gRPC. | Valid for two more days | caught | warning | `TestCertificateThatExpiresSoonWarns` |
+| CS-MCP-007 | Connection not encrypted | An `http://` address: the traffic can be read and changed on the way. | `http://localhost:3000/mcp` | caught | note | `TestBothGenerationsAnswer` |
+| CS-MCP-008 | The newest version is refused | The server speaks the new form but refuses a `2026-07-28` request and names no older version. | Error `-32022` without a usable list | caught | failure | `TestNewestVersionRefused` |
+| CS-MCP-009 | Unknown protocol version | `initialize` was answered with a version that was never published. | `1999-01-01` | caught | warning | `TestFaultsAreFound` |
+| CS-MCP-010 | Missing method not refused as such | A method that does not exist was not refused with `-32601` (and `404` on a new server). | An empty result for any method | caught | warning | `TestFaultsAreFound` |
+| CS-MCP-011 | Not checked: an earlier step gave nothing to go on | The step did not run or could not be told. It has not passed. | Steps after a closed port | caught | note | `TestNotMCP` |
+| CS-MCP-012 | Answers without a credential | No credential is asked for. | An open server | caught | note | `TestBothGenerationsAnswer` |
+| CS-MCP-013 | Does not say where to sign in | A request without a credential is refused without `WWW-Authenticate` naming the resource metadata (RFC 9728). | A bare `401` | caught | warning | `TestFaultsAreFound` |
+| CS-MCP-014 | Access refused | The server answered `401` or `403`, so nothing else could be checked. | No token, or a wrong one | caught | failure | `TestFaultsAreFound` |
+| CS-MCP-015 | Foreign web origin accepted | A request carrying the `Origin` of a foreign web page was not answered `403`. | Any `Origin` accepted | caught | warning | `TestFaultsAreFound` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

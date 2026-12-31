@@ -37,6 +37,7 @@ For every `clrsig` command: what it is for, every option, examples with what you
 | [`clrsig bundle`](bundle.md) (`validate`, `run`, `import`, `export`) | One file with environments, requests and scenarios |
 | [`clrsig import`](import.md) | Turn a Postman or Insomnia export into request files |
 | [`clrsig mcp`](mcp.md) | Let an AI agent use Clear Signal. Read what it can change first |
+| [`clrsig mcp check`](mcp-check.md) | Experimental: check that a server can be reached and speaks MCP |
 | [`clrsig telemetry`](telemetry.md) (`status`, `enable`, `disable`) | The opt-in usage record, and what it holds |
 
 ## Following the examples

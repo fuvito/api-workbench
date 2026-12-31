@@ -626,6 +626,43 @@
     ]
   },
   {
+    "path": "clrsig mcp check",
+    "flags": [
+      {
+        "name": "fail-on",
+        "type": "string",
+        "default": "failure"
+      },
+      {
+        "name": "format",
+        "shorthand": "f",
+        "type": "string",
+        "default": "text"
+      },
+      {
+        "name": "header",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
+        "name": "header-env",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
+        "name": "output",
+        "shorthand": "o",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "timeout",
+        "type": "duration",
+        "default": "10s"
+      }
+    ]
+  },
+  {
     "path": "clrsig request",
     "flags": [
       {

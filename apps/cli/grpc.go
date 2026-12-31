@@ -5,19 +5,17 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
-	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
 )
 
 func grpcCmd() *cobra.Command {
-	var format, outputFile, failOnFlag string
+	var output interopOutput
 	var files grpccheck.ContractFiles
 	var method, data string
 	var metadataFlags, metadataEnv []string
@@ -52,13 +50,9 @@ Exit codes:
   2  nothing could be tried: the command, a file, a variable or the contract was wrong`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			failOn, err := checks.ParseFailOn(failOnFlag)
+			failOn, err := output.check("grpc")
 			if err != nil {
-				return fmt.Errorf("--fail-on %q is not valid for grpc: use failure (the default) or warning", failOnFlag)
-			}
-			f := strings.ToLower(format)
-			if f != "text" && f != "json" && f != "markdown" {
-				return fmt.Errorf("--format %q is not valid for grpc: use text, json or markdown", format)
+				return err
 			}
 			if timeout <= 0 {
 				return fmt.Errorf("--timeout must be more than 0")
@@ -72,7 +66,7 @@ Exit codes:
 			if err != nil {
 				return err
 			}
-			md, err := grpcMetadata(metadataFlags, metadataEnv)
+			md, err := namedValues("metadata", "--metadata", "--metadata-env", metadataFlags, metadataEnv)
 			if err != nil {
 				return err
 			}
@@ -84,39 +78,10 @@ Exit codes:
 				return err
 			}
 
-			out := cmd.OutOrStdout()
-			if outputFile != "" {
-				if err := os.MkdirAll(filepath.Dir(outputFile), 0o755); err != nil {
-					return err
-				}
-				file, err := os.Create(outputFile)
-				if err != nil {
-					return err
-				}
-				defer func() { _ = file.Close() }()
-				out = file
-			}
-			if f == "markdown" {
-				_, err = io.WriteString(out, report.Markdown())
-			} else if f == "json" {
-				enc := json.NewEncoder(out)
-				enc.SetIndent("", "  ")
-				err = enc.Encode(report)
-			} else {
-				err = writeInteropText(out, report)
-			}
-			if err != nil {
-				return err
-			}
-			if report.Fails(failOn) {
-				return &exitError{1}
-			}
-			return nil
+			return output.write(cmd, report, failOn)
 		},
 	}
-	cmd.Flags().StringVarP(&format, "format", "f", "text", "report format: text, json or markdown")
-	cmd.Flags().StringVarP(&outputFile, "output", "o", "", "write the report to this file instead of the screen")
-	cmd.Flags().StringVar(&failOnFlag, "fail-on", "failure", "the least serious finding that fails the command: failure or warning")
+	output.flags(cmd)
 	cmd.Flags().StringArrayVar(&files.Protos, "proto", nil, "a .proto file of the contract; repeat for more")
 	cmd.Flags().StringArrayVarP(&files.ImportPaths, "import-path", "I", nil, "a folder imports are read from; repeat for more (default: the folders of the --proto files)")
 	cmd.Flags().StringVar(&files.DescriptorSet, "descriptor-set", "", "the contract as a file written by protoc --descriptor_set_out --include_imports")
@@ -159,53 +124,21 @@ func grpcCall(method, data string, showReply bool) (*grpccheck.CallRequest, erro
 	return call, nil
 }
 
-// grpcMetadata puts --metadata and --metadata-env together. Its messages never quote a value.
-func grpcMetadata(plain, fromEnv []string) (map[string]string, error) {
-	out := map[string]string{}
-	add := func(flag, pair string, value func(string) (string, error)) error {
-		name, rest, ok := strings.Cut(pair, "=")
-		if !ok || name == "" {
-			return fmt.Errorf("%s is written name=…", flag)
-		}
-		v, err := value(rest)
-		if err != nil {
-			return err
-		}
-		name = strings.ToLower(name)
-		if _, twice := out[name]; twice {
-			return fmt.Errorf("metadata %s is given twice", name)
-		}
-		out[name] = v
-		return nil
-	}
-	for _, pair := range plain {
-		if err := add("--metadata", pair, func(v string) (string, error) { return v, nil }); err != nil {
-			return nil, err
-		}
-	}
-	for _, pair := range fromEnv {
-		err := add("--metadata-env", pair, func(variable string) (string, error) {
-			v := os.Getenv(variable)
-			if v == "" {
-				return "", fmt.Errorf("--metadata-env: the variable %s is not set", variable)
-			}
-			return v, nil
-		})
-		if err != nil {
-			return nil, err
-		}
-	}
-	return out, nil
-}
-
 var interopMarks = map[interop.Status]string{
 	interop.Passed: "[ OK ]", interop.Failed: "[FAIL]", interop.Warned: "[WARN]",
 	interop.NotChecked: "[ -- ]", interop.NotApplicable: "[ -- ]",
 }
 
+func protocolName(p string) string {
+	if p == "grpc" {
+		return "gRPC"
+	}
+	return strings.ToUpper(p)
+}
+
 func writeInteropText(w io.Writer, r *interop.Report) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, "gRPC check: %s\nVerdict: %s\n\n", r.Target, r.Summary())
+	fmt.Fprintf(&b, "%s check: %s\nVerdict: %s\n\n", protocolName(r.Protocol), r.Target, r.Summary())
 	for _, s := range r.Steps {
 		fmt.Fprintf(&b, "  %s %-18s %s", interopMarks[s.Status], s.Name, s.Detail)
 		if s.CheckID != "" {
