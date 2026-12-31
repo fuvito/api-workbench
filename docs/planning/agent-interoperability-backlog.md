@@ -73,7 +73,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☑ | IOP-114 | MCP phase 4: the desktop page and CLI Command Builder. Its help offers two demo servers to try, `https://app.mockmcp.com/servers/fpFnWsRviXla/mcp` and `https://proceptio.com/api/demo/mcp`, with the `clrsig mcp check` commands beside them (owner, 2026-12-30). |
 | ☑ | IOP-115 | `clrsig mcp` (our own server) serves MCP `2026-07-28` and keeps the older handshake (owner, 2026-12-30). |
 | ☐ | IOP-116 | Check other real MCP servers, starting with GitHub's (`https://api.githubcopilot.com/mcp/`, the owner's own read-only token), and perhaps offer them in the app's **Server** list with what each needs (owner, 2026-12-31). |
-| ☐ | IOP-117 | Save an agent: its address and settings (no secrets), to run again later and see what changed. Needs a file format with `schemaVersion`, so a proposal first (owner, 2026-12-31). |
+| ☐ | IOP-117 | Save an agent: its address and settings (no secrets), to run again later and see what changed. Needs a file format with `schemaVersion`, so a proposal first (owner, 2026-12-31). [Proposal](../enhancements/2026-12-31-agent-interoperability-saved-agents.md) written 2026-12-31, not yet agreed. |
 | ☐ | IOP-118 | OAuth sign-in, so a protected agent is checked without pasting a token (owner, 2026-12-31). |
 
 ## Decisions
