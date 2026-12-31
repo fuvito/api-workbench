@@ -5,6 +5,7 @@ import type { OpenWith } from './OverviewCheck'
 import { bearer } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
+import type { Again } from './DiscoveryPage'
 import { cardCls, fieldCls, mutedCls, smallButtonCls, argFlags } from '@/lib/interopStyles'
 import { cancelMcp, checkMcp, exportMcpReport, exportMcpToolList, pickMcpFiles, saveContentToFile } from '@/lib/bridge'
 import type { InteropReport, McpHeaderIO, McpInput, RunReport } from '@/lib/bridge'
@@ -47,7 +48,7 @@ const SANDBOX = [
   { name: 'Test agent (false claims, your computer)', url: 'http://127.0.0.1:50074', about: 'Claims resources it does not have, and has prompts it does not declare.', expect: 'the Claims table shows both' },
 ]
 
-export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport) => void }) {
+export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport, again: Again) => void }) {
   const [input, setInput] = useState<McpInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [listRead, setListRead] = useState(false)
@@ -88,7 +89,8 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
       else if (out.report) {
         setListRead(out.toolListRead)
         setReport(out.report)
-        onReport?.(out.report)
+        const quiet = { ...input, tool: '', arguments: '', showReply: false }
+        onReport?.(out.report, { run: () => checkMcp(quiet), cancel: cancelMcp })
       }
     } catch (e) {
       setError(String(e))

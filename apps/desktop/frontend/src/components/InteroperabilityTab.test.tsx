@@ -279,5 +279,12 @@ describe('InteroperabilityTab', () => {
     expect(table.getByRole('row', { name: /Prompts MCP No Yes, though not declared/ })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'MCP missing' })).toHaveTextContent('CS-DISC-003')
     expect(bridge.checkOverview).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run again' }))
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Run again' })).toBeEnabled())
+    expect(bridge.checkOverview).toHaveBeenCalledTimes(2)
+    expect(bridge.checkOverview.mock.calls[1]).toEqual(bridge.checkOverview.mock.calls[0])
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(screen.getByRole('button', { name: 'Go to Overview' })).toBeInTheDocument()
   })
 })

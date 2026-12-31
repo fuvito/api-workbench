@@ -9,6 +9,7 @@ import { OverviewMatrix } from './OverviewMatrix'
 import { SavedAgentPicker, HeaderVariables, Changes } from './SavedAgents'
 import { TryServers } from './TryServers'
 import { SANDBOX_NOTE } from '@/lib/sandbox'
+import type { Again } from './DiscoveryPage'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
@@ -71,7 +72,7 @@ function openWith(input: OverviewInput): OpenWith {
   }
 }
 
-type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string; onReport?: (report: OverviewReport) => void }
+type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string; onReport?: (report: OverviewReport, again: Again) => void }
 
 export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
   const [input, setInput] = useState<OverviewInput>(EMPTY)
@@ -103,7 +104,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
       else if (out.report) {
         setSent(asked)
         setReport(out.report)
-        onReport?.(out.report)
+        onReport?.(out.report, { run: () => checkOverview(asked), cancel: cancelOverview })
         setSaved(!!out.saved)
       }
     } catch (e) {

@@ -4,6 +4,7 @@ import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { TryServers } from './TryServers'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
+import type { Again } from './DiscoveryPage'
 import { bearer, cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 import { cancelA2a, checkA2a, exportA2aReport, pickA2aFiles, saveContentToFile } from '@/lib/bridge'
 import type { A2aInput, InteropReport, McpHeaderIO } from '@/lib/bridge'
@@ -25,7 +26,7 @@ const AGENTS: { name: string; url: string; about: string; expect: string; token?
   { name: 'Test agent (false claims)', url: 'http://127.0.0.1:50086', about: 'An agent whose card claims streaming and an extended card it does not have.', expect: 'a failure for the false claims' },
 ]
 
-export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport) => void }) {
+export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport, again: Again) => void }) {
   const [input, setInput] = useState<A2aInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [error, setError] = useState('')
@@ -57,7 +58,8 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
       if (out.error) setError(out.error)
       else if (out.report) {
         setReport(out.report)
-        onReport?.(out.report)
+        const quiet = { ...input, message: '', showReply: false, allowHost: false }
+        onReport?.(out.report, { run: () => checkA2a(quiet), cancel: cancelA2a })
       }
     } catch (e) {
       setError(String(e))

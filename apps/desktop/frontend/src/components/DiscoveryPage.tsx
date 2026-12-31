@@ -2,6 +2,9 @@ import type { InteropClaim, InteropReport } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
+/** The check that found something, to run it once more; it never calls a tool or sends a message */
+export type Again = { run: () => Promise<{ report?: unknown; error?: string }>; cancel: () => Promise<void> }
+
 /** The last report of each protocol that says what an agent offers */
 export type Found = { MCP?: InteropReport; A2A?: InteropReport }
 
@@ -20,7 +23,17 @@ function answer(c: InteropClaim): { word: string; color: string } {
 }
 
 // What an agent claims and whether it holds. It only shows what the last checks found.
-export function DiscoveryPage({ found, onOverview }: { found: Found; onOverview: () => void }) {
+type Props = {
+  found: Found
+  running: boolean
+  error: string
+  onOverview: () => void
+  onAgain: () => void
+  onCancel: () => void
+  onClear: () => void
+}
+
+export function DiscoveryPage({ found, running, error, onOverview, onAgain, onCancel, onClear }: Props) {
   const reports = (['MCP', 'A2A'] as const).flatMap(protocol => (found[protocol] ? [{ protocol, report: found[protocol] as InteropReport }] : []))
   if (reports.length === 0) {
     return (
@@ -34,6 +47,13 @@ export function DiscoveryPage({ found, onOverview }: { found: Found; onOverview:
   return (
     <div className="flex flex-col gap-4">
       <p className={mutedCls}>From your last checks. No tool was run and no message was sent to find this out.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={smallButtonCls} disabled={running} onClick={onAgain}>{running ? 'Running…' : 'Run again'}</button>
+        {running
+          ? <button type="button" className={smallButtonCls} onClick={onCancel}>Cancel</button>
+          : <button type="button" className={smallButtonCls} onClick={onClear}>Clear</button>}
+      </div>
+      {error && <p role="alert" className="text-red-400">{error}</p>}
       <ul aria-label="Checked agents">
         {reports.map(r => <li key={r.protocol}><span className="font-semibold">{r.protocol}</span> <span className="font-mono break-all">{r.report.target}</span></li>)}
       </ul>

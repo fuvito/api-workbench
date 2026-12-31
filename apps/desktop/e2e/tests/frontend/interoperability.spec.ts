@@ -113,4 +113,21 @@ test('Discovery & Capability shows what the last run found, and sends you to Ove
   await expect(area.getByTestId('overview-verdict')).toBeVisible()
   await side.getByRole('button', { name: /Discovery & Capability/ }).click()
   await expect(page.getByRole('table', { name: 'Capabilities' }).getByRole('row', { name: /Prompts MCP No Yes, though not declared/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Run again' }).click()
+  await expect(page.getByRole('button', { name: 'Run again' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(page.getByRole('button', { name: 'Go to Overview' })).toBeVisible()
+})
+
+// jumping to the result must scroll the result's box only: the tab around it has no scroll bar to get back with
+test('after a run in a short window, only the result scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 600 })
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://x.test/mcp')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  await expect(area.getByTestId('overview-verdict')).toBeInViewport()
+  const shifted = await page.getByTestId('interoperability-page').evaluate(e => [e.scrollTop, e.parentElement!.scrollTop])
+  expect(shifted).toEqual([0, 0])
 })

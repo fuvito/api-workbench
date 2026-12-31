@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { A2aCheck } from './A2aCheck'
 import { DiscoveryPage } from './DiscoveryPage'
-import type { Found } from './DiscoveryPage'
+import type { Again, Found } from './DiscoveryPage'
 import { AgentReadinessTab } from './AgentReadinessTab'
 import type { AgentReadinessRequest } from './AgentReadinessTab'
 import { GrpcCheck } from './GrpcCheck'
@@ -23,13 +23,50 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
   // what Overview handed to a screen; a new object each time, so that asking again fills it again
   const [start, setStart] = useState<{ grpc?: OpenWith; mcp?: OpenWith; a2a?: OpenWith; readiness?: AgentReadinessRequest }>({})
   const [found, setFound] = useState<Found>({})
+  // how to run again what found it; Overview's one check stands for both protocols
+  const [agains, setAgains] = useState<{ overview?: Again; MCP?: Again; A2A?: Again }>({})
+  const [running, setRunning] = useState<Again[]>([])
+  const [againError, setAgainError] = useState('')
   // Overview checks everything, so its answer replaces all that was known
-  function overviewFound(report: OverviewReport) {
+  function overviewFound(report: OverviewReport, again: Again) {
     const of = (name: string) => report.checks.find(c => c.name === name && c.result === 'answers')?.report
     setFound({ MCP: of('MCP'), A2A: of('A2A') })
+    setAgains({ overview: again })
+    setAgainError('')
   }
-  function protocolFound(id: 'grpc' | 'mcp' | 'a2a', report: InteropReport) {
-    if (id !== 'grpc') setFound(prev => ({ ...prev, [id === 'mcp' ? 'MCP' : 'A2A']: report }))
+  function protocolFound(id: 'grpc' | 'mcp' | 'a2a', report: InteropReport, again?: Again) {
+    if (id === 'grpc') return
+    const name = id === 'mcp' ? 'MCP' : 'A2A'
+    setFound(prev => ({ ...prev, [name]: report }))
+    setAgains(prev => ({ ...prev, [name]: again }))
+    setAgainError('')
+  }
+  async function runAgain() {
+    // a protocol checked on its own since Overview ran has its own way; Overview covers the others
+    const own = (['MCP', 'A2A'] as const).flatMap(name => (found[name] && agains[name] ? [{ name, again: agains[name] as Again }] : []))
+    const overview = agains.overview && (['MCP', 'A2A'] as const).some(name => found[name] && !agains[name]) ? agains.overview : undefined
+    setRunning([...(overview ? [overview] : []), ...own.map(o => o.again)])
+    setAgainError('')
+    try {
+      if (overview) {
+        const out = await overview.run()
+        if (out.error) setAgainError(out.error)
+        else if (out.report) {
+          const report = out.report as OverviewReport
+          const of = (name: string) => report.checks.find(c => c.name === name && c.result === 'answers')?.report
+          setFound(prev => ({ MCP: agains.MCP ? prev.MCP : of('MCP'), A2A: agains.A2A ? prev.A2A : of('A2A') }))
+        }
+      }
+      for (const { name, again } of own) {
+        const out = await again.run()
+        if (out.error) setAgainError(out.error)
+        else if (out.report) setFound(prev => ({ ...prev, [name]: out.report as InteropReport }))
+      }
+    } catch (e) {
+      setAgainError(String(e))
+    } finally {
+      setRunning([])
+    }
   }
   function open(to: InteropPart, with_: OpenWith) {
     if (to === 'readiness') {
@@ -46,7 +83,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
         <div className="shrink-0 px-8 pt-6 pb-2">
           <PageHeader purpose="Agent Interoperability" title={<>Run every check on one agent <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><OverviewCheck onReport={overviewFound} onOpen={open} workspacePath={workspacePath} /></div>
+        <div className="relative flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><OverviewCheck onReport={overviewFound} onOpen={open} workspacePath={workspacePath} /></div>
       </div>
 
       {([['grpc', 'gRPC', GrpcCheck], ['mcp', 'MCP', McpCheck], ['a2a', 'A2A', A2aCheck]] as const).map(([id, name, Screen]) => (
@@ -54,7 +91,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
           <div className="shrink-0 px-8 pt-6 pb-2">
             <PageHeader purpose="Protocols" title={<>Check how an agent speaks {name} <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><Screen start={start[id]} onReport={(r: InteropReport) => protocolFound(id, r)} /></div>
+          <div className="relative flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><Screen start={start[id]} onReport={(r: InteropReport, again?: Again) => protocolFound(id, r, again)} /></div>
         </div>
       ))}
 
@@ -62,7 +99,12 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
         <div className="shrink-0 px-8 pt-6 pb-2">
           <PageHeader purpose="Agent Interoperability" title={<>What an agent claims, and whether it holds <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><DiscoveryPage found={found} onOverview={() => onPart?.('overview')} /></div>
+        <div className="relative flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><DiscoveryPage
+            found={found} running={running.length > 0} error={againError}
+            onOverview={() => onPart?.('overview')} onAgain={() => void runAgain()}
+            onCancel={() => running.forEach(again => void again.cancel())}
+            onClear={() => { setFound({}); setAgains({}); setAgainError('') }}
+          /></div>
       </div>
 
       <div className={cn('flex-1 min-h-0 flex-col', part === 'readiness' ? 'flex' : 'hidden')}>
