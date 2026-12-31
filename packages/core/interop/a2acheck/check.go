@@ -184,6 +184,7 @@ func (r *run) agent() {
 	if c == nil {
 		return
 	}
+	r.versions(c)
 	r.contents(c)
 	r.skills(c)
 	r.signature(c)

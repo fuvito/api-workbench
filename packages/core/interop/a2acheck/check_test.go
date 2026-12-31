@@ -376,3 +376,18 @@ func TestWrongInputIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestVersionsAreReported(t *testing.T) {
+	for name, c := range map[string]struct {
+		a            *agent
+		spoken, note string
+	}{
+		"1.0": {&agent{}, "[1.0]", "0.3"},
+		"0.3": {&agent{old: true}, "[0.3.0]", "only 1.0"},
+	} {
+		v := check(t, a2acheck.Options{Address: serve(t, c.a)}).Versions
+		if v == nil || fmt.Sprint(v.Spoken) != c.spoken || !v.Declared || !strings.Contains(v.Note, c.note) {
+			t.Errorf("%s: %+v", name, v)
+		}
+	}
+}

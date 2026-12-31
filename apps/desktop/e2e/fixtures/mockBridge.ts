@@ -333,6 +333,21 @@ export function setupMockBridge() {
         PickOverviewFiles: () => Promise.resolve({ paths: [] }),
         ExportOverviewReport: () => Promise.resolve({ content: '# overview' }),
       },
+      A2aService: {
+        CheckA2a: (input: { address: string; message: string }) => Promise.resolve({
+          report: {
+            schemaVersion: 1, target: input.address, protocol: 'a2a', encrypted: false, verdict: 'answers-a2a', verdictText: 'answers as A2A',
+            versions: { spoken: ['1.0'], declared: true, note: 'Clients of 0.3 and earlier cannot use it.' },
+            steps: [{ name: 'A2A', status: 'passed', detail: 'a task that does not exist is answered with “task not found”', durationMs: 1 }],
+            offer: { tools: [], resources: [], prompts: [], skills: ['Find order — Finds one order.'] },
+            ...(input.message ? { call: { method: 'SendMessage', status: 'message', reply: `You said: ${input.message}` } } : {}),
+            notCovered: ['sending a message'],
+          },
+        }),
+        CancelA2a: noop,
+        PickA2aFiles: () => Promise.resolve({ paths: [] }),
+        ExportA2aReport: () => Promise.resolve({ content: '# a2a check' }),
+      },
       McpService: {
         CheckMcp: (input: { url: string; tool: string }) => Promise.resolve({
           toolListRead: true,

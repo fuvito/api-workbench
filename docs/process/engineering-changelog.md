@@ -3168,3 +3168,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guards:** `a2acheck` tests against a local agent (credential only to the given host, nothing sent unasked); CS-A2A-001 to 026 in `checks` and What We Check; CLI, surface snapshot and guide tests.
 - **Changed with it:** check ID areas may now contain a digit (`A2A`).
 - **Not done:** the screen, the Overview column and `clrsig interop` (phase 4); no real agent has been tried (the sandbox has six A2A agents, all answering as expected), so only our reading of the specification is proven.
+
+## 2026-12-31: protocol versions in reports, and the A2A screen (IOP-103 phase 4)
+
+- **What and why:** versions of MCP, and of A2A, are not compatible with each other (owner). Reports have `versions` (additive, `schemaVersion` still 1): spoken, refused and which clients cannot connect. MCP tries each published version; A2A reports what the card declares. New screen **Protocols, A2A**; Overview and `clrsig interop` have an A2A column.
+- **Behaviour change:** `clrsig mcp check` sends up to three more `initialize` requests, each closing its session. `interop` also reads the agent card of the address's host, with your headers.
+- **Guards:** version tests for both protocols, overview tests with an A2A agent, desktop service and browser tests.
+- **Not done:** gRPC has no version to report; no real A2A agent tried.

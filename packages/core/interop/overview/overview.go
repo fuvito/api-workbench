@@ -16,6 +16,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/a2acheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
@@ -29,6 +30,7 @@ const SchemaVersion = 1
 // The protocols that can be expected.
 const (
 	MCP  = "mcp"
+	A2A  = "a2a"
 	GRPC = "grpc"
 )
 
@@ -63,7 +65,7 @@ var resultWords = map[string]string{
 type Options struct {
 	// Address is the URL of an endpoint, or host:port.
 	Address string
-	// Headers go to MCP, and to gRPC when gRPC is expected or is the only protocol that can be
+	// Headers go to MCP and A2A, and to gRPC when gRPC is expected or is the only protocol that can be
 	// tried: another service may answer the second probe of a host. Their values are never written.
 	Headers map[string]string
 	// Expect names the protocols that must answer.
@@ -156,11 +158,11 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, err
 	}
 	for _, p := range opts.Expect {
-		if p != MCP && p != GRPC {
-			return nil, fmt.Errorf("%q is not a protocol: use mcp or grpc", interop.Clean(p))
+		if p != MCP && p != A2A && p != GRPC {
+			return nil, fmt.Errorf("%q is not a protocol: use mcp, a2a or grpc", interop.Clean(p))
 		}
-		if p == MCP && t.mcpURL == "" {
-			return nil, fmt.Errorf("MCP cannot be expected of host:port: it needs a URL, such as https://host/mcp")
+		if p != GRPC && t.mcpURL == "" {
+			return nil, fmt.Errorf("%s cannot be expected of host:port: it needs a URL, such as https://host/path", strings.ToUpper(p))
 		}
 	}
 	var analysis *Check
@@ -171,7 +173,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 
 	report := &Report{SchemaVersion: SchemaVersion, Target: opts.Address, Time: time.Now().UTC().Format(time.RFC3339),
-		Findings: []Finding{}, NotCovered: []string{"calling a tool or a method", "protocols other than MCP and gRPC"}}
+		Findings: []Finding{}, NotCovered: []string{"calling a tool or a method", "protocols other than MCP, A2A and gRPC"}}
 	doing := func(check string) func(string) {
 		return func(what string) {
 			if opts.Doing != nil {
@@ -190,6 +192,18 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		check := judge("MCP", sub, sub.Verdict == mcpcheck.Answers || has(sub, "CS-MCP-005"), slices.Contains(opts.Expect, MCP), has(sub, "CS-MCP-014"))
 		unreachable = check.Result == Unreachable
 		report.Checks = append(report.Checks, check)
+	}
+	if t.mcpURL != "" && !unreachable {
+		sub, err := a2acheck.Run(ctx, a2acheck.Options{Address: t.mcpURL, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Doing: doing("A2A")})
+		if err != nil {
+			return nil, err
+		}
+		expected := slices.Contains(opts.Expect, A2A)
+		card := slices.ContainsFunc(sub.Steps, func(s interop.Step) bool {
+			return s.Name == a2acheck.StepCard && (s.Status == interop.Passed || s.Status == interop.Warned)
+		})
+		// a host that refuses a path no one announced is not thereby an A2A agent
+		report.Checks = append(report.Checks, judge("A2A", sub, sub.Verdict == a2acheck.Answers || card, expected, has(sub, "CS-A2A-016") && (card || expected)))
 	}
 	// a host that cannot be reached is said once
 	if !unreachable {
@@ -313,7 +327,7 @@ func conclude(r *Report) {
 		}
 	}
 	if !answered && !refused && !unreachable && !slices.ContainsFunc(r.Checks, func(c Check) bool { return c.Result == Missing }) {
-		add("Address", "CS-INTEROP-002", interop.Failed, "neither MCP nor gRPC answered", "Check the address: an MCP endpoint is often /mcp, and gRPC is host:port.")
+		add("Address", "CS-INTEROP-002", interop.Failed, "neither MCP, A2A nor gRPC answered", "Check the address: an MCP endpoint is often /mcp, and gRPC is host:port.")
 	}
 
 	switch {

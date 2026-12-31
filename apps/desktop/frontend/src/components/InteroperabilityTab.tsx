@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { A2aCheck } from './A2aCheck'
 import { AgentReadinessTab } from './AgentReadinessTab'
 import type { AgentReadinessRequest } from './AgentReadinessTab'
 import { GrpcCheck } from './GrpcCheck'
@@ -17,7 +18,7 @@ type Props = { part: InteropPart; onPart?: (part: InteropPart) => void; workspac
 // switching keeps what was typed.
 export function InteroperabilityTab({ part, onPart, workspacePath, request }: Props) {
   // what Overview handed to a screen; a new object each time, so that asking again fills it again
-  const [start, setStart] = useState<{ grpc?: OpenWith; mcp?: OpenWith; readiness?: AgentReadinessRequest }>({})
+  const [start, setStart] = useState<{ grpc?: OpenWith; mcp?: OpenWith; a2a?: OpenWith; readiness?: AgentReadinessRequest }>({})
   function open(to: InteropPart, with_: OpenWith) {
     if (to === 'readiness') {
       // only chosen, not read: the screen reads when its button is pressed
@@ -36,7 +37,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
         <div className="flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><OverviewCheck onOpen={open} /></div>
       </div>
 
-      {([['grpc', 'gRPC', GrpcCheck], ['mcp', 'MCP', McpCheck]] as const).map(([id, name, Screen]) => (
+      {([['grpc', 'gRPC', GrpcCheck], ['mcp', 'MCP', McpCheck], ['a2a', 'A2A', A2aCheck]] as const).map(([id, name, Screen]) => (
         <div key={id} className={cn('flex-1 min-h-0 flex-col', part === id ? 'flex' : 'hidden')}>
           <div className="shrink-0 px-8 pt-6 pb-2">
             <PageHeader purpose="Protocols" title={<>Check how an agent speaks {name} <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />

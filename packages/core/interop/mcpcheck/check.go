@@ -361,6 +361,7 @@ func (r *run) speak() {
 	r.access(found)
 	r.doing("asking as a foreign web page")
 	r.origin(found)
+	r.versions(found)
 	r.offer(found)
 	r.end(found)
 }

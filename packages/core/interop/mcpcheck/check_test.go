@@ -144,7 +144,8 @@ func TestBothGenerationsAnswer(t *testing.T) {
 		if f.legacy {
 			want = "with the initialize handshake, version 2025-11-25; not 2026-07-28; it calls itself old"
 			// the check opened one session and closed it; the foreign Origin was refused before one opened
-			if f.deleted.Load() != 1 {
+			// and one for each version it tried after that
+			if f.deleted.Load() != 3 {
 				t.Errorf("%s: %d sessions closed", name, f.deleted.Load())
 			}
 		}
@@ -547,5 +548,22 @@ func TestCallingATool(t *testing.T) {
 	}
 	if _, err := mcpcheck.Run(context.Background(), mcpcheck.Options{URL: url, Call: &mcpcheck.CallRequest{Tool: "ok", Arguments: []byte(`[1]`)}}); err == nil {
 		t.Error("arguments that are not an object were accepted")
+	}
+}
+
+func TestVersionsAreReported(t *testing.T) {
+	for name, c := range map[string]struct {
+		f               *fake
+		spoken, refused string
+		note            string
+	}{
+		"newest only": {&fake{}, "[2026-07-28]", "[2025-11-25 2025-06-18 2025-03-26]", "initialize"},
+		"older only":  {&fake{legacy: true}, "[2025-11-25]", "[2026-07-28 2025-06-18 2025-03-26]", "only 2026-07-28"},
+		"an old one":  {&fake{legacy: true, version: "2025-06-18"}, "[2025-06-18]", "[2026-07-28 2025-11-25 2025-03-26]", "only 2026-07-28"},
+	} {
+		v := check(t, mcpcheck.Options{URL: serve(t, c.f)}).Versions
+		if v == nil || fmt.Sprint(v.Spoken) != c.spoken || fmt.Sprint(v.Refused) != c.refused || !strings.Contains(v.Note, c.note) {
+			t.Errorf("%s: %+v", name, v)
+		}
 	}
 }

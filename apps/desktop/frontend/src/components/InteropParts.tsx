@@ -73,6 +73,17 @@ export function InteropResult({ testId, report, onDownload, actions, children }:
         </div>
       </div>
 
+      {report.versions && (
+        <section aria-label="Protocol versions" className={cardCls}>
+          <p>
+            <span className="font-semibold">Versions it speaks:</span> <span className="font-mono">{report.versions.spoken?.join(', ') || 'none found'}</span>
+            {report.versions.declared && <span className={mutedCls}> (as the target declares)</span>}
+          </p>
+          {report.versions.refused && <p className={mutedCls}>Refused: <span className="font-mono">{report.versions.refused.join(', ')}</span></p>}
+          {report.versions.note && <p className="text-amber-400">{report.versions.note}</p>}
+        </section>
+      )}
+
       <ul aria-label="Steps" className={cardCls}>
         {report.steps.map((s, i) => (
           <li key={i} className="flex flex-col gap-1">

@@ -92,11 +92,11 @@ func ids(r *overview.Report) string {
 func TestASilentProtocolIsNotAFaultUnlessExpected(t *testing.T) {
 	url := mcpServer(t, "")
 	r := run(t, overview.Options{Address: url})
-	if results(r) != "MCP answers, gRPC not-found" || r.Verdict == overview.Problems || strings.Contains(ids(r), "GRPC") {
+	if results(r) != "MCP answers, A2A not-found, gRPC not-found" || r.Verdict == overview.Problems || strings.Contains(ids(r), "GRPC") {
 		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
 	}
 	r = run(t, overview.Options{Address: url, Expect: []string{"grpc"}})
-	if results(r) != "MCP answers, gRPC missing" || r.Verdict != overview.Problems || !strings.Contains(ids(r), "CS-INTEROP-001") {
+	if results(r) != "MCP answers, A2A not-found, gRPC missing" || r.Verdict != overview.Problems || !strings.Contains(ids(r), "CS-INTEROP-001") {
 		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
 	}
 }
@@ -105,11 +105,11 @@ func TestOnlyHostAndPortTriesGRPCWithTheHeaders(t *testing.T) {
 	var seen string
 	address := grpcServer(t, &seen)
 	r := run(t, overview.Options{Address: "http://" + address, Headers: map[string]string{"Authorization": "Bearer secret-value"}})
-	if results(r) != "MCP not-found, gRPC answers" || seen != "" {
+	if results(r) != "MCP not-found, A2A not-found, gRPC answers" || seen != "" {
 		t.Errorf("a second protocol was sent the token: %s %q", results(r), seen)
 	}
 	r = run(t, overview.Options{Address: "http://" + address, Expect: []string{"grpc"}, Headers: map[string]string{"Authorization": "Bearer secret-value"}})
-	if results(r) != "MCP not-found, gRPC answers" || r.Verdict == overview.Problems {
+	if results(r) != "MCP not-found, A2A not-found, gRPC answers" || r.Verdict == overview.Problems {
 		t.Errorf("%s %s %s", results(r), r.Verdict, ids(r))
 	}
 }
@@ -160,5 +160,31 @@ func TestWhatCannotBeTried(t *testing.T) {
 		if _, err := overview.Run(context.Background(), o); err == nil {
 			t.Errorf("%+v was accepted", o)
 		}
+	}
+}
+
+func TestAnA2AAgentAndAHostThatRefusesEverythingElse(t *testing.T) {
+	agent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/.well-known/agent-card.json" {
+			_, _ = io.WriteString(w, `{"name":"a","supportedInterfaces":[{"url":"http://`+r.Host+`/a2a","protocolBinding":"JSONRPC"}]}`)
+			return
+		}
+		if r.URL.Path == "/a2a" {
+			_, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":1,"error":{"code":-32001,"message":"no"}}`)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	t.Cleanup(agent.Close)
+	r := run(t, overview.Options{Address: agent.URL, Expect: []string{"a2a"}})
+	if !strings.Contains(results(r), "A2A answers") || !strings.Contains(results(r), "MCP not-found") || !strings.Contains(ids(r), "CS-A2A-008") {
+		t.Errorf("%s: %s", results(r), ids(r))
+	}
+
+	// an MCP server with a token in front of every path is not an A2A agent that refused
+	mcp := mcpServer(t, "Bearer right-token")
+	r = run(t, overview.Options{Address: mcp, Headers: map[string]string{"Authorization": "Bearer right-token"}})
+	if !strings.Contains(results(r), "MCP answers, A2A not-found") || r.Verdict == overview.CouldNotCheck {
+		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
 	}
 }

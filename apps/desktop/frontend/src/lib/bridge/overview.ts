@@ -12,6 +12,7 @@ export interface OverviewInput {
   token: string
   expectMcp: boolean
   expectGrpc: boolean
+  expectA2a: boolean
   /** An OpenAPI address or file, for Agent readiness */
   spec: string
   caFile: string

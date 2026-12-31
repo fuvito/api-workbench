@@ -48,6 +48,8 @@ type Report struct {
 	// Words is the verdict as a sentence.
 	Words string `json:"verdictText"`
 	Steps []Step `json:"steps"`
+	// Versions are the protocol versions found, for protocols that have them.
+	Versions *Versions `json:"versions,omitempty"`
 	// Contract is what the target offers, as far as it could be read.
 	Contract *Contract `json:"contract,omitempty"`
 	// Offer is what the target says it can do, for protocols with tools.

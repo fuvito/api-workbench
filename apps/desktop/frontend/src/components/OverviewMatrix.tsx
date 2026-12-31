@@ -2,15 +2,16 @@ import type { InteropStatus, OverviewCheck } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
-const PROTOCOLS = ['MCP', 'gRPC']
+const PROTOCOLS = ['MCP', 'A2A', 'gRPC']
 
-// Each row gathers the steps of both protocols that answer one question.
+// Each row gathers the steps of every protocol that answer one question.
 const ROWS = [
   { label: 'Reach the host', steps: ['Host name', 'TCP connection'] },
   { label: 'Encryption', steps: ['TLS'] },
-  { label: 'Speaks the protocol', steps: ['MCP', 'HTTP/2', 'gRPC'] },
-  { label: 'Access and safety', steps: ['Access', 'Origin', 'Errors'] },
-  { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Resources', 'Prompts', 'Reflection'] },
+  { label: 'Speaks the protocol', steps: ['MCP', 'A2A', 'HTTP/2', 'gRPC'] },
+  { label: 'Versions', steps: [] },
+  { label: 'Access and safety', steps: ['Access', 'Origin', 'Errors', 'Interface', 'Signature'] },
+  { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills'] },
   { label: 'Health', steps: ['Health'] },
   { label: 'Matches what you gave', steps: ['Tools vs saved list', 'Contract', 'Server vs contract'] },
 ]
@@ -29,6 +30,10 @@ const ORDER: InteropStatus[] = ['failed', 'warning', 'passed', 'not-checked', 'n
 const NONE: Cell = { word: '—', color: mutedCls }
 
 function cell(check: OverviewCheck | undefined, row: typeof ROWS[number]): Cell {
+  if (row.label === 'Versions') {
+    const spoken = check?.report?.versions?.spoken
+    return spoken?.length ? { word: spoken.join(', '), color: 'font-mono' } : NONE
+  }
   if (!check?.report) return row.label === 'Speaks the protocol' ? { word: 'Not tried', color: mutedCls } : NONE
   const reaching = row.label === 'Reach the host' || row.label === 'Encryption'
   // a protocol that was not expected and is not there is not a failure of anything

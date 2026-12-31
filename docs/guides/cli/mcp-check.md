@@ -18,7 +18,8 @@ It checks, one layer after the other:
 4. **Access:** whether it asks for a credential, and whether it says where to sign in;
 5. **Origin:** whether it refuses a request from a foreign web page;
 6. **Tools, resources, prompts:** everything the server lists, page by page;
-7. **Tool definitions:** names that cannot be told apart, missing or wrong input schemas, missing descriptions and safety hints.
+7. **Versions:** each published version is tried (`2026-07-28` without a handshake; `2025-11-25`, `2025-06-18` and `2025-03-26` with `initialize`), and the report says which work, which are refused and which clients cannot connect;
+8. **Tool definitions:** names that cannot be told apart, missing or wrong input schemas, missing descriptions and safety hints.
 
 **No tool is called unless you name it** with `--call`. Only Streamable HTTP is spoken: not servers started as a program (stdio).
 

@@ -48,6 +48,13 @@ export interface InteropMethod {
   serverStreams?: boolean
 }
 
+export interface InteropVersions {
+  spoken: string[] | null
+  refused?: string[]
+  declared?: boolean
+  note?: string
+}
+
 export interface InteropReport {
   schemaVersion: number
   target: string
@@ -56,11 +63,13 @@ export interface InteropReport {
   verdict: 'answers-grpc' | 'answers-mcp' | 'failed'
   verdictText: string
   steps: InteropStep[]
+  versions?: InteropVersions
   contract?: { source: string; compared: boolean; services: { name: string; methods: InteropMethod[] }[] }
   offer?: {
     tools: { name: string; description?: string; arguments?: string[]; claimsReadOnly?: boolean }[]
     resources: string[]
     prompts: string[]
+  skills?: string[]
   }
   call?: { method: string; status: string; reply?: string }
   notCovered: string[]

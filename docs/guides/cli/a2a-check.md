@@ -17,6 +17,8 @@ It checks, one layer after the other:
 5. **A2A:** whether it answers as the protocol says. It is asked for a task that does not exist, which reads and runs nothing;
 6. **Access:** what happens without a credential, compared with what the card says.
 
+The report names the **versions** the card declares: clients of 1.0 and of 0.3 cannot talk to each other.
+
 **No message is sent unless you give one** with `--send`. A message can make an agent act.
 
 `clrsig a2a` alone only prints help; `check` is its one command.

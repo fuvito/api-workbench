@@ -183,6 +183,7 @@ describe('InteroperabilityTab', () => {
       schemaVersion: 1, target: 'https://x.test/mcp', time: '', verdict: 'needs-attention', verdictText: 'Needs attention',
       checks: [
         { name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: { steps: [{ name: 'MCP', status: 'passed' }, { name: 'Access', status: 'passed' }, { name: 'Origin', status: 'warning' }], notCovered: [], verdictText: 'answers as MCP', target: 'x' } },
+        { name: 'A2A', result: 'answers', resultText: 'answers', failures: 0, warnings: 0, report: { steps: [{ name: 'A2A', status: 'passed' }], versions: { spoken: ['0.3.0'] }, notCovered: [], verdictText: 'answers as A2A', target: 'x' } },
         { name: 'gRPC', result: 'not-found', resultText: 'not found', failures: 0, warnings: 0, report: { steps: [{ name: 'gRPC', status: 'failed' }, { name: 'Reflection', status: 'not-checked' }], notCovered: [], verdictText: 'did not answer', target: 'x' } },
       ],
       findings: [{ check: 'MCP', checkId: 'CS-MCP-015', status: 'warning', detail: 'a foreign web page was not refused', fix: 'Check the Origin header.' }],
@@ -199,8 +200,9 @@ describe('InteroperabilityTab', () => {
     expect(result.getByText('CS-MCP-015')).toBeInTheDocument()
     // worst step per cell; a protocol nobody expected is "Not found", never "Failed"
     const row = (name: string) => within(result.getByRole('row', { name: new RegExp(`^${name}`) })).getAllByRole('cell').map(c => c.textContent)
-    expect(row('Speaks the protocol')).toEqual(['Passed', 'Not found'])
-    expect(row('Access and safety')).toEqual(['Warning', '—'])
+    expect(row('Speaks the protocol')).toEqual(['Passed', 'Passed', 'Not found'])
+    expect(row('Versions')).toEqual(['—', '0.3.0', '—'])
+    expect(row('Access and safety')).toEqual(['Warning', '—', '—'])
 
     fireEvent.click(result.getByRole('button', { name: 'Open gRPC' }))
     expect(onPart).toHaveBeenLastCalledWith('grpc')

@@ -15,6 +15,9 @@ func (r *Report) Markdown() string {
 	var b strings.Builder
 	cell := func(s string) string { return strings.ReplaceAll(Clean(s), "|", "\\|") }
 	fmt.Fprintf(&b, "# %s check: %s\n\n%s\n\n", cell(r.Protocol), cell(r.Target), cell(r.Summary()))
+	if r.Versions != nil {
+		fmt.Fprintf(&b, "**Versions:** %s\n\n", cell(r.Versions.Line()))
+	}
 	b.WriteString("| Step | Result | What was seen | Check |\n|---|---|---|---|\n")
 	for _, s := range r.Steps {
 		fmt.Fprintf(&b, "| %s | %s | %s | %s |\n", cell(s.Name), statusWords[s.Status], cell(s.Detail), s.CheckID)

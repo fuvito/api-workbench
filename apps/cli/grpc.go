@@ -151,7 +151,11 @@ func protocolName(p string) string {
 
 func writeInteropText(w io.Writer, r *interop.Report) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%s check: %s\nVerdict: %s\n\n", protocolName(r.Protocol), r.Target, r.Summary())
+	fmt.Fprintf(&b, "%s check: %s\nVerdict: %s\n", protocolName(r.Protocol), r.Target, r.Summary())
+	if r.Versions != nil {
+		fmt.Fprintf(&b, "Versions: %s\n", r.Versions.Line())
+	}
+	b.WriteByte('\n')
 	for _, s := range r.Steps {
 		fmt.Fprintf(&b, "  %s %-18s %s", interopMarks[s.Status], s.Name, s.Detail)
 		if s.CheckID != "" {

@@ -43,6 +43,7 @@ type OverviewInput struct {
 	Token      string `json:"token"`
 	ExpectMcp  bool   `json:"expectMcp"`
 	ExpectGrpc bool   `json:"expectGrpc"`
+	ExpectA2a  bool   `json:"expectA2a"`
 	// Spec is an OpenAPI address or file, for Agent readiness.
 	Spec           string   `json:"spec"`
 	CAFile         string   `json:"caFile"`
@@ -96,6 +97,9 @@ func (s *OverviewService) options(ctx context.Context, in OverviewInput) (overvi
 	}
 	if in.ExpectMcp {
 		opts.Expect = append(opts.Expect, overview.MCP)
+	}
+	if in.ExpectA2a {
+		opts.Expect = append(opts.Expect, overview.A2A)
 	}
 	if in.ExpectGrpc {
 		opts.Expect = append(opts.Expect, overview.GRPC)

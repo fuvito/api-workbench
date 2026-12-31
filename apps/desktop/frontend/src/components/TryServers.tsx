@@ -16,12 +16,14 @@ type Props = {
   title: string
   servers: DemoServer[]
   busy: boolean
+  /** Said after what the server is, in place of the warning about a public one */
+  note?: string
   /** What to do after filling in, as list items */
   children: React.ReactNode
 }
 
 // The public servers others run for trying a protocol, one at a time.
-export function TryServers({ id, title, servers, busy, children }: Props) {
+export function TryServers({ id, title, servers, busy, note, children }: Props) {
   const [chosen, setChosen] = useState(0)
   const server = servers[chosen]
   return (
@@ -31,7 +33,7 @@ export function TryServers({ id, title, servers, busy, children }: Props) {
           {servers.map((s, i) => <option key={s.name} value={i}>{s.name}</option>)}
         </select>
       </label>
-      <p>{server.about} It is not ours and may be unavailable. Do not send it real tokens or data.</p>
+      <p>{server.about} {note ?? 'It is not ours and may be unavailable. Do not send it real tokens or data.'}</p>
       <ol className="list-decimal pl-5 flex flex-col gap-1">
         <li>Press one of the buttons below. It replaces what is in the form and sends nothing.</li>
         {children}

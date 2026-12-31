@@ -75,3 +75,19 @@ test('the overview runs every check and opens a protocol with the address filled
   await expect(page.getByTestId('mcp-check').getByLabel('Address')).toHaveValue('https://x.test/mcp')
 })
 
+
+test('the A2A screen sends a message only when asked and says the versions', async ({ page }) => {
+  await gotoApp(page)
+  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Agent Interoperability' }).click()
+  await page.getByTestId('sidebar-interop').getByRole('button', { name: /A2A/ }).click()
+  const area = page.getByTestId('a2a-check')
+  await area.getByRole('button', { name: 'Try it on a test agent' }).click()
+  await area.getByRole('button', { name: 'Fill in this agent' }).click()
+  await expect(area.getByLabel('Address')).toHaveValue('http://127.0.0.1:50080')
+  await area.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(area.getByTestId('a2a-result')).toContainText('Versions it speaks: 1.0')
+  await expect(area.getByTestId('a2a-result')).toContainText('Find order')
+  await expect(area.getByTestId('a2a-result')).not.toContainText('You said')
+  await area.getByRole('button', { name: 'Send message' }).click()
+  await expect(area.getByTestId('a2a-result')).toContainText('You said: hello')
+})

@@ -12,7 +12,7 @@ import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
 const EMPTY: OverviewInput = {
-  address: '', token: '', expectMcp: false, expectGrpc: false, spec: '',
+  address: '', token: '', expectMcp: false, expectGrpc: false, expectA2a: false, spec: '',
   caFile: '', clientCertFile: '', clientKeyFile: '', protos: [], expectFile: '', timeoutSeconds: 10,
 }
 
@@ -38,7 +38,7 @@ const SERVERS = [
 
 const TONE = { problems: 'bad', 'could-not-check': 'warn', 'needs-attention': 'warn', 'no-problem-found': 'good' } as const
 
-const PART: Record<string, InteropPart> = { MCP: 'mcp', gRPC: 'grpc', 'Agent readiness': 'readiness' }
+const PART: Record<string, InteropPart> = { MCP: 'mcp', A2A: 'a2a', gRPC: 'grpc', 'Agent readiness': 'readiness' }
 
 /** What another screen is given to start with: what was typed here, and the address as that screen writes it */
 export type OpenWith = OverviewInput & { grpcAddress: string; plaintext: boolean }
@@ -73,7 +73,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
     setError('')
     setReport(null)
     setRunning(true)
-    const asked = { ...input, expectMcp: isUrl && input.expectMcp }
+    const asked = { ...input, expectMcp: isUrl && input.expectMcp, expectA2a: isUrl && input.expectA2a }
     try {
       const out = await checkOverview(asked)
       if (out.error) setError(out.error)
@@ -172,6 +172,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
             <legend className="sr-only">Expected protocols</legend>
             <span className="w-40">Must answer (optional)</span>
             <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectMcp} onChange={e => set({ expectMcp: e.target.checked })} /> MCP</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectA2a} onChange={e => set({ expectA2a: e.target.checked })} /> A2A</label>
             <label className="flex items-center gap-1.5"><input type="checkbox" checked={input.expectGrpc} onChange={e => set({ expectGrpc: e.target.checked })} /> gRPC</label>
           </fieldset>
           <div className="flex flex-wrap items-center gap-2">
