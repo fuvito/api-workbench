@@ -15,14 +15,14 @@ import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
 const EMPTY: OverviewInput = {
-  address: '', token: '', expectMcp: false, expectGrpc: false, expectA2a: false, spec: '',
+  address: '', token: '', expectMcp: false, expectGrpc: false, expectA2a: false, expectRest: false, expectWebSocket: false, spec: '',
   caFile: '', clientCertFile: '', clientKeyFile: '', protos: [], expectFile: '', timeoutSeconds: 10,
   headerVars: [], agentPath: '', agentName: '',
 }
 
 // Public demo servers. Others run them, so filling one in empties the form first: no token or file
 // of the user's goes there by accident.
-const SERVERS: { name: string; about: string; note?: string; address: string; expectMcp?: boolean; expectA2a?: boolean; expectGrpc?: boolean; expect: string }[] = [
+const SERVERS: { name: string; about: string; note?: string; address: string; expectMcp?: boolean; expectA2a?: boolean; expectGrpc?: boolean; expectRest?: boolean; expectWebSocket?: boolean; expect: string }[] = [
   {
     name: 'mockmcp demo (MCP)', about: 'A made-up shop on mockmcp.com that speaks the newest MCP.',
     address: 'https://app.mockmcp.com/servers/fpFnWsRviXla/mcp', expectMcp: true, expectGrpc: false,
@@ -53,22 +53,34 @@ const SERVERS: { name: string; about: string; note?: string; address: string; ex
     address: 'http://127.0.0.1:50051', expectGrpc: true,
     expect: 'gRPC answers',
   },
+  {
+    name: 'Test agent (REST, your computer)', about: 'A sandbox agent with a JSON API and a spec.', note: SANDBOX_NOTE,
+    address: 'http://127.0.0.1:50090', expectRest: true,
+    expect: 'REST answers',
+  },
+  {
+    name: 'Test agent (WebSocket, your computer)', about: 'A sandbox agent that echoes over WebSocket.', note: SANDBOX_NOTE,
+    address: 'ws://127.0.0.1:50095', expectWebSocket: true,
+    expect: 'WebSocket answers',
+  },
 ]
 
 const TONE = { problems: 'bad', 'could-not-check': 'warn', 'needs-attention': 'warn', 'no-problem-found': 'good' } as const
 
-const PART: Record<string, InteropPart> = { MCP: 'mcp', A2A: 'a2a', gRPC: 'grpc', 'Agent readiness': 'readiness' }
+const PART: Record<string, InteropPart> = { REST: 'rest', WebSocket: 'ws', MCP: 'mcp', A2A: 'a2a', gRPC: 'grpc', 'Agent readiness': 'readiness' }
 
 /** What another screen is given to start with: what was typed here, and the address as that screen writes it */
 export type OpenWith = OverviewInput & { grpcAddress: string; plaintext: boolean }
 
+const plain = ['http:', 'ws:']
+
 function openWith(input: OverviewInput): OpenWith {
-  const url = /^https?:\/\//i.test(input.address.trim()) ? new URL(input.address.trim()) : null
+  const url = /^(https?|wss?):\/\//i.test(input.address.trim()) ? new URL(input.address.trim()) : null
   return {
     ...input,
     address: input.address.trim(),
-    grpcAddress: url ? `${url.hostname}:${url.port || (url.protocol === 'http:' ? '80' : '443')}` : input.address.trim(),
-    plaintext: url?.protocol === 'http:',
+    grpcAddress: url ? `${url.hostname}:${url.port || (plain.includes(url.protocol) ? '80' : '443')}` : input.address.trim(),
+    plaintext: !!url && plain.includes(url.protocol),
   }
 }
 
@@ -97,7 +109,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
     setReport(null)
     setSaved(false)
     setRunning(true)
-    const asked = { ...input, expectMcp: isUrl && input.expectMcp, expectA2a: isUrl && input.expectA2a }
+    const asked = { ...input, expectMcp: isUrl && input.expectMcp, expectA2a: isUrl && input.expectA2a, expectRest: isUrl && input.expectRest, expectWebSocket: isUrl && input.expectWebSocket }
     try {
       const out = await checkOverview(asked)
       if (out.error) setError(out.error)
@@ -171,9 +183,9 @@ export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
             examples: [{
               label: 'Fill in this agent',
               expect: s.expect,
-              command: `clrsig interop ${s.address} --expect-protocol ${s.expectMcp ? 'mcp' : s.expectA2a ? 'a2a' : 'grpc'}`,
+              command: `clrsig interop ${s.address} --expect-protocol ${s.expectRest ? 'rest' : s.expectMcp ? 'mcp' : s.expectWebSocket ? 'websocket' : s.expectA2a ? 'a2a' : 'grpc'}`,
               fill: () => {
-                setInput({ ...EMPTY, address: s.address, expectMcp: !!s.expectMcp, expectA2a: !!s.expectA2a, expectGrpc: !!s.expectGrpc })
+                setInput({ ...EMPTY, address: s.address, expectMcp: !!s.expectMcp, expectA2a: !!s.expectA2a, expectGrpc: !!s.expectGrpc, expectRest: !!s.expectRest, expectWebSocket: !!s.expectWebSocket })
                 setReport(null)
                 setError('')
               },
@@ -207,9 +219,11 @@ export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
           <fieldset className="flex flex-wrap items-center gap-3">
             <legend className="sr-only">Expected protocols</legend>
             <span className="w-40">Must answer (optional)</span>
+            <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectRest} onChange={e => set({ expectRest: e.target.checked })} /> REST</label>
             <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectMcp} onChange={e => set({ expectMcp: e.target.checked })} /> MCP</label>
-            <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectA2a} onChange={e => set({ expectA2a: e.target.checked })} /> A2A</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectWebSocket} onChange={e => set({ expectWebSocket: e.target.checked })} /> WebSocket</label>
             <label className="flex items-center gap-1.5"><input type="checkbox" checked={input.expectGrpc} onChange={e => set({ expectGrpc: e.target.checked })} /> gRPC</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectA2a} onChange={e => set({ expectA2a: e.target.checked })} /> A2A</label>
           </fieldset>
           <div className="flex flex-wrap items-center gap-2">
             <label className="flex flex-wrap items-center gap-2"><span className="w-40">OpenAPI spec (optional)</span>

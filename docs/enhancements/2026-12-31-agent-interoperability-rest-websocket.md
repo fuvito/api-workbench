@@ -1,6 +1,6 @@
 # Agent Interoperability: REST and WebSocket under Protocols (IOP-104, IOP-105)
 
-**Status:** Proposed 2026-12-31. Nothing is built. Comes before [Schema and Data](2026-12-31-agent-interoperability-schema.md).
+**Status:** Built 2026-12-31 on the feature branch. Comes before [Schema and Data](2026-12-31-agent-interoperability-schema.md).
 
 ## 1. Summary
 
@@ -79,3 +79,6 @@ Core tests with local servers, sandbox agents, unit and browser tests.
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | REST and WebSocket are not to be forgotten; one proposal for both, ahead of Schema and Data, with the WebSocket exception in `CLAUDE.md` | Owner |
+| 2026-12-31 | Agreed with both recommendations | Owner |
+| 2026-12-31 | Protocols are listed from the most to the least common: REST, MCP, WebSocket, gRPC, A2A | Owner asked for the order; the ranking is a judgement |
+| 2026-12-31 | In Overview, REST is counted with a spec found, with JSON when no other protocol answered, or when expected, so that an MCP server's HTTP errors are not reported as REST findings | Built so; the owner may change it |

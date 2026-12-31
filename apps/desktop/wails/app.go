@@ -27,6 +27,8 @@ type App struct {
 	grpc              *GrpcService
 	mcp               *McpService
 	a2a               *A2aService
+	rest              *RestService
+	wsock             *WsService
 	overview          *OverviewService
 	hasDirtyTabs      bool
 }
@@ -62,6 +64,8 @@ func NewApp() *App {
 		grpc:              NewGrpcService(ws),
 		mcp:               NewMcpService(ws),
 		a2a:               NewA2aService(ws),
+		rest:              NewRestService(ws),
+		wsock:             NewWsService(ws),
 		overview:          NewOverviewService(ws, conformance),
 	}
 }
@@ -84,6 +88,8 @@ func (a *App) startup(ctx context.Context) {
 	a.grpc.setContext(ctx)
 	a.mcp.setContext(ctx)
 	a.a2a.setContext(ctx)
+	a.rest.setContext(ctx)
+	a.wsock.setContext(ctx)
 	a.overview.setContext(ctx)
 	// Set title now that Wails context is live (workspace may already be set from config).
 	a.workspaceService.syncTitle()

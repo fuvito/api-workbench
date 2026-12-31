@@ -59,6 +59,8 @@ func main() {
 			app.grpc,
 			app.mcp,
 			app.a2a,
+			app.rest,
+			app.wsock,
 			app.overview,
 		},
 	})

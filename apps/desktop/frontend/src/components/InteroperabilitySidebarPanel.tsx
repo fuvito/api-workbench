@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import { panelTitleCls, panelHeadingCls } from '@/lib/styles'
 
-export type InteropPart = 'overview' | 'grpc' | 'mcp' | 'a2a' | 'discovery' | 'readiness'
+export type InteropPart = 'overview' | 'rest' | 'mcp' | 'ws' | 'grpc' | 'a2a' | 'discovery' | 'readiness'
 
 type Props = {
   selected: InteropPart
@@ -31,8 +31,10 @@ export function InteroperabilitySidebarPanel({ selected, onSelect }: Props) {
       {entry('overview', 'Overview', 'Run every check on one agent', 'pl-3')}
       <section aria-label="Protocols">
         <h4 className={panelHeadingCls}>Protocols</h4>
-        {entry('grpc', 'gRPC', 'Check a running server', 'pl-6')}
+        {entry('rest', 'REST', 'Check an endpoint over HTTP', 'pl-6')}
         {entry('mcp', 'MCP', 'Check a server and its tools', 'pl-6')}
+        {entry('ws', 'WebSocket', 'Check a connection', 'pl-6')}
+        {entry('grpc', 'gRPC', 'Check a running server', 'pl-6')}
         {entry('a2a', 'A2A', 'Check an agent and its card', 'pl-6')}
       </section>
       <div className="mt-3 border-t border-[var(--color-border)]">

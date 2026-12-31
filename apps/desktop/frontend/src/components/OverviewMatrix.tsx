@@ -2,18 +2,18 @@ import type { InteropStatus, OverviewCheck } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
-const PROTOCOLS = ['MCP', 'A2A', 'gRPC']
+const PROTOCOLS = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A']
 
 // Each row gathers the steps of every protocol that answer one question.
 const ROWS = [
   { label: 'Reach the host', steps: ['Host name', 'TCP connection'] },
   { label: 'Encryption', steps: ['TLS'] },
-  { label: 'Speaks the protocol', steps: ['MCP', 'A2A', 'HTTP/2', 'gRPC'] },
+  { label: 'Speaks the protocol', steps: ['HTTP', 'MCP', 'WebSocket', 'HTTP/2', 'gRPC', 'A2A'] },
   { label: 'Versions', steps: [] },
-  { label: 'Access and safety', steps: ['Access', 'Origin', 'Errors', 'Interface', 'Signature'] },
+  { label: 'Access and safety', steps: ['Access', 'Origin', 'Errors', 'Disclosure', 'Interface', 'Signature'] },
   { label: 'Claims hold', steps: [] },
-  { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Tool arguments', 'Skill details', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills'] },
-  { label: 'Health', steps: ['Health'] },
+  { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Tool arguments', 'Skill details', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills', 'OpenAPI', 'Subprotocol'] },
+  { label: 'Health', steps: ['Health', 'Ping', 'Close'] },
   { label: 'Matches what you gave', steps: ['Tools vs saved list', 'Contract', 'Server vs contract'] },
 ]
 
@@ -62,7 +62,7 @@ export function OverviewMatrix({ checks, onOpen }: Props) {
   const open = (name: string) => <button type="button" className={smallButtonCls} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>Open</button>
   return (
     <div className={cn(cardCls, 'overflow-x-auto')}>
-      <table aria-label="Checks" className="w-full max-w-2xl text-left">
+      <table aria-label="Checks" className="w-full max-w-4xl text-left">
         <thead>
           <tr>
             <th scope="col" className="py-1 pr-4 font-medium"><span className="sr-only">Question</span></th>

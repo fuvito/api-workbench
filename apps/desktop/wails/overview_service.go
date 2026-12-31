@@ -43,10 +43,12 @@ func NewOverviewService(ws *WorkspaceService, specs *ConformanceService) *Overvi
 type OverviewInput struct {
 	Address string `json:"address"`
 	// Token is sent as Authorization: Bearer. It is used for this run and never saved.
-	Token      string `json:"token"`
-	ExpectMcp  bool   `json:"expectMcp"`
-	ExpectGrpc bool   `json:"expectGrpc"`
-	ExpectA2a  bool   `json:"expectA2a"`
+	Token           string `json:"token"`
+	ExpectMcp       bool   `json:"expectMcp"`
+	ExpectGrpc      bool   `json:"expectGrpc"`
+	ExpectA2a       bool   `json:"expectA2a"`
+	ExpectRest      bool   `json:"expectRest"`
+	ExpectWebSocket bool   `json:"expectWebSocket"`
 	// Spec is an OpenAPI address or file, for Agent readiness.
 	Spec           string   `json:"spec"`
 	CAFile         string   `json:"caFile"`
@@ -104,6 +106,12 @@ func (s *OverviewService) options(ctx context.Context, in OverviewInput) (overvi
 		Timeout:       time.Duration(in.TimeoutSeconds) * time.Second,
 		ClrsigVersion: version,
 		Headers:       map[string]string{},
+	}
+	if in.ExpectRest {
+		opts.Expect = append(opts.Expect, overview.REST)
+	}
+	if in.ExpectWebSocket {
+		opts.Expect = append(opts.Expect, overview.WebSocket)
 	}
 	if in.ExpectMcp {
 		opts.Expect = append(opts.Expect, overview.MCP)

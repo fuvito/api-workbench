@@ -100,7 +100,7 @@ func (s *OverviewService) LoadSavedAgent(path string) SavedAgentOutput {
 	}
 	at := func(p string) string { return agentfile.Resolve(path, p) }
 	in := OverviewInput{
-		Address: f.Address, ExpectMcp: slices.Contains(f.Expect, overview.MCP), ExpectA2a: slices.Contains(f.Expect, overview.A2A),
+		Address: f.Address, ExpectRest: slices.Contains(f.Expect, overview.REST), ExpectWebSocket: slices.Contains(f.Expect, overview.WebSocket), ExpectMcp: slices.Contains(f.Expect, overview.MCP), ExpectA2a: slices.Contains(f.Expect, overview.A2A),
 		ExpectGrpc: slices.Contains(f.Expect, overview.GRPC), Spec: at(f.Spec), CAFile: at(f.CAFile), ClientCertFile: at(f.ClientCertFile),
 		ClientKeyFile: at(f.ClientKeyFile), ExpectFile: at(f.ToolList), Protos: []string{}, HeaderVars: []AgentHeaderIO{}, TimeoutSeconds: f.TimeoutSeconds,
 		AgentPath: path, AgentName: f.Name,
@@ -170,7 +170,7 @@ func (s *OverviewService) SaveAgent(in OverviewInput) SavedAgentOutput {
 	for _, p := range []struct {
 		on   bool
 		name string
-	}{{in.ExpectMcp, overview.MCP}, {in.ExpectA2a, overview.A2A}, {in.ExpectGrpc, overview.GRPC}} {
+	}{{in.ExpectRest, overview.REST}, {in.ExpectMcp, overview.MCP}, {in.ExpectWebSocket, overview.WebSocket}, {in.ExpectA2a, overview.A2A}, {in.ExpectGrpc, overview.GRPC}} {
 		if p.on {
 			f.Expect = append(f.Expect, p.name)
 		}

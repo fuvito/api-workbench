@@ -320,7 +320,7 @@ export function setupMockBridge() {
       OverviewService: {
         ListSavedAgents: () => Promise.resolve({ workspace: true, agents: [{ path: '/ws/agents/orders.yaml', name: 'Orders agent' }] }),
         LoadSavedAgent: (path: string) => Promise.resolve({ path, input: {
-          address: 'https://agent.example.com/mcp', token: '', expectMcp: true, expectA2a: false, expectGrpc: false, spec: '', caFile: '', clientCertFile: '', clientKeyFile: '',
+          address: 'https://agent.example.com/mcp', token: '', expectMcp: true, expectA2a: false, expectRest: false, expectWebSocket: false, expectGrpc: false, spec: '', caFile: '', clientCertFile: '', clientKeyFile: '',
           protos: [], expectFile: '', timeoutSeconds: 10, headerVars: [{ name: 'Authorization', env: 'ORDERS_TOKEN' }], agentPath: path, agentName: 'Orders agent',
         } }),
         SaveAgent: (input: { agentName: string }) => Promise.resolve({ path: '/ws/agents/new.yaml', input: { ...input, agentPath: '/ws/agents/new.yaml' } }),
@@ -339,6 +339,23 @@ export function setupMockBridge() {
         CancelOverview: noop,
         PickOverviewFiles: () => Promise.resolve({ paths: [] }),
         ExportOverviewReport: () => Promise.resolve({ content: '# overview' }),
+      },
+      RestService: {
+        CheckRest: (input: { address: string }) => Promise.resolve({
+          report: { schemaVersion: 1, target: input.address, protocol: 'rest', encrypted: false, verdict: 'answers-rest', verdictText: 'answers over HTTP, with JSON', notCovered: [], steps: [{ name: 'HTTP', status: 'passed', detail: 'GET answered 200' }] },
+        }),
+        CancelRest: noop,
+        PickRestFiles: () => Promise.resolve({ paths: [] }),
+        ExportRestReport: () => Promise.resolve({ content: '# rest check' }),
+      },
+      WsService: {
+        CheckWs: (input: { address: string; message: string }) => Promise.resolve({
+          report: { schemaVersion: 1, target: input.address, protocol: 'websocket', encrypted: false, verdict: 'answers-websocket', verdictText: 'answers as WebSocket', notCovered: [], steps: [{ name: 'WebSocket', status: 'passed', detail: 'open' }],
+            call: input.message ? { method: 'message', status: 'a reply of 5 bytes', reply: input.message } : undefined },
+        }),
+        CancelWs: noop,
+        PickWsFiles: () => Promise.resolve({ paths: [] }),
+        ExportWsReport: () => Promise.resolve({ content: '# ws check' }),
       },
       A2aService: {
         CheckA2a: (input: { address: string; message: string }) => Promise.resolve({

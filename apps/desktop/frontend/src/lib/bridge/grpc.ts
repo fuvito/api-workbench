@@ -67,7 +67,7 @@ export interface InteropReport {
   target: string
   protocol: string
   encrypted: boolean
-  verdict: 'answers-grpc' | 'answers-mcp' | 'failed'
+  verdict: 'answers-grpc' | 'answers-mcp' | 'answers-a2a' | 'answers-rest' | 'answers-http' | 'answers-websocket' | 'failed'
   verdictText: string
   steps: InteropStep[]
   versions?: InteropVersions

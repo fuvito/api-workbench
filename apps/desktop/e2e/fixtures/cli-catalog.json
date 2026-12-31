@@ -569,7 +569,7 @@
       "name": "interop",
       "section": "Run and check",
       "goal": "Agent Interoperability: run every check on one agent",
-      "summary": "Checks MCP, A2A and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
+      "summary": "Checks REST, MCP, WebSocket, gRPC and A2A at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
       "when": "To get one report about an agent without saying which protocol it speaks.",
       "inputs": [
         {
@@ -583,7 +583,7 @@
           "enum": [],
           "default": "",
           "label": "Address",
-          "help": "https://host/path, or host:port for gRPC only.",
+          "help": "https://host/path, ws://host/path for WebSocket, or host:port for gRPC only.",
           "example": "https://proceptio.com/api/demo/mcp",
           "group": "essential"
         },

@@ -8,6 +8,8 @@ const bridge = vi.hoisted(() => ({
   checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
   listSavedAgents: vi.fn(), loadSavedAgent: vi.fn(), saveAgent: vi.fn(), saveAgentBaseline: vi.fn(),
   checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
+  checkRest: vi.fn(), cancelRest: vi.fn(), pickRestFiles: vi.fn(), exportRestReport: vi.fn(),
+  checkWs: vi.fn(), cancelWs: vi.fn(), pickWsFiles: vi.fn(), exportWsReport: vi.fn(),
   checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), exportMcpToolList: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
@@ -202,9 +204,9 @@ describe('InteroperabilityTab', () => {
     expect(result.getByText('CS-MCP-015')).toBeInTheDocument()
     // worst step per cell; a protocol nobody expected is "Not found", never "Failed"
     const row = (name: string) => within(result.getByRole('row', { name: new RegExp(`^${name}`) })).getAllByRole('cell').map(c => c.textContent)
-    expect(row('Speaks the protocol')).toEqual(['Passed', 'Passed', 'Not found'])
-    expect(row('Versions')).toEqual(['—', '0.3.0', '—'])
-    expect(row('Access and safety')).toEqual(['Warning', '—', '—'])
+    expect(row('Speaks the protocol')).toEqual(['Not tried', 'Passed', 'Not tried', 'Not found', 'Passed'])
+    expect(row('Versions')).toEqual(['—', '—', '—', '—', '0.3.0'])
+    expect(row('Access and safety')).toEqual(['—', 'Warning', '—', '—', '—'])
 
     fireEvent.click(result.getByRole('button', { name: 'Open gRPC' }))
     expect(onPart).toHaveBeenLastCalledWith('grpc')
@@ -271,7 +273,7 @@ describe('InteroperabilityTab', () => {
     const all = within(screen.getByTestId('overview-check'))
     fireEvent.change(all.getByLabelText('Address'), { target: { value: 'https://x.test' } })
     fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
-    expect(await all.findByRole('row', { name: /Claims hold Passed Failed/ })).toBeInTheDocument()
+    expect(await all.findByRole('row', { name: /Claims hold — Passed — — Failed/ })).toBeInTheDocument()
 
     rerender(<InteroperabilityTab part="discovery" onPart={onPart} />)
     const table = within(screen.getByRole('table', { name: 'Capabilities' }))
@@ -286,5 +288,28 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkOverview.mock.calls[1]).toEqual(bridge.checkOverview.mock.calls[0])
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
     expect(screen.getByRole('button', { name: 'Go to Overview' })).toBeInTheDocument()
+  })
+
+  it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {
+    bridge.checkRest.mockResolvedValue({ report: { ...report, protocol: 'rest' } })
+    bridge.checkWs.mockResolvedValue({ report: { ...report, protocol: 'websocket' } })
+    const { rerender } = render(<InteroperabilityTab part="rest" />)
+    const rest = within(screen.getByTestId('rest-check'))
+    fireEvent.click(rest.getByRole('button', { name: 'Try it on a test agent' }))
+    fireEvent.click(rest.getByRole('button', { name: 'Fill in this agent' }))
+    expect(rest.getByLabelText('Address')).toHaveValue('http://127.0.0.1:50090')
+    expect(bridge.checkRest).not.toHaveBeenCalled()
+    fireEvent.click(rest.getByRole('button', { name: 'Check' }))
+    await vi.waitFor(() => expect(bridge.checkRest).toHaveBeenCalled())
+
+    rerender(<InteroperabilityTab part="ws" />)
+    const ws = within(screen.getByTestId('ws-check'))
+    fireEvent.change(ws.getByLabelText('Address'), { target: { value: 'ws://x.test' } })
+    fireEvent.change(ws.getByLabelText('Message'), { target: { value: 'hello' } })
+    fireEvent.click(ws.getByRole('button', { name: 'Check' }))
+    await vi.waitFor(() => expect(bridge.checkWs).toHaveBeenLastCalledWith(expect.objectContaining({ address: 'ws://x.test', message: '' })))
+    await vi.waitFor(() => expect(ws.getByRole('button', { name: 'Send message' })).toBeEnabled())
+    fireEvent.click(ws.getByRole('button', { name: 'Send message' }))
+    await vi.waitFor(() => expect(bridge.checkWs).toHaveBeenLastCalledWith(expect.objectContaining({ message: 'hello' })))
   })
 })

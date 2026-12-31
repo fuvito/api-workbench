@@ -14,6 +14,8 @@ export interface OverviewInput {
   expectMcp: boolean
   expectGrpc: boolean
   expectA2a: boolean
+  expectRest: boolean
+  expectWebSocket: boolean
   /** Headers read from environment variables of the app */
   headerVars: AgentHeader[]
   /** The saved agent that was opened, if one was */
