@@ -14,7 +14,7 @@ import (
 )
 
 // maxBody is the most that is read of one answer.
-const maxBody = 1 << 20
+const maxBody = 8 << 20
 
 type rpcError struct {
 	Code    int    `json:"code"`

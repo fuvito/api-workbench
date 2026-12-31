@@ -39,6 +39,24 @@ func (r *Report) Markdown() string {
 			}
 		}
 	}
+	if r.Offer != nil {
+		list := func(title string, items []string) {
+			if len(items) == 0 {
+				return
+			}
+			fmt.Fprintf(&b, "\n## %s (%d)\n\n", title, len(items))
+			for _, item := range items {
+				fmt.Fprintf(&b, "- `%s`\n", strings.ReplaceAll(Clean(item), "`", "'"))
+			}
+		}
+		tools := make([]string, len(r.Offer.Tools))
+		for i, t := range r.Offer.Tools {
+			tools[i] = t.Line()
+		}
+		list("Tools", tools)
+		list("Resources", r.Offer.Resources)
+		list("Prompts", r.Offer.Prompts)
+	}
 	if r.Call != nil && r.Call.Reply != "" {
 		fmt.Fprintf(&b, "\n## Reply of %s\n\n```json\n%s\n```\n", Clean(r.Call.Method), strings.ReplaceAll(r.Call.Reply, "```", "` ` `"))
 	}

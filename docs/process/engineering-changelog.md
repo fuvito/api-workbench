@@ -3074,3 +3074,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Safety:** no tool is called. A redirect is not followed. Header values, the session ID and query values are masked in the report.
 - **Found on a real server:** an error whose `data` is a plain string made the first version discard the whole answer and report a correct server as wrong. Fixed, with a test.
 - **Not done:** tools, resources and prompts (phase 2), calling a tool (phase 3), the desktop page (phase 4), stdio, OAuth; GitHub not tried yet; not released.
+
+## 2026-12-30: `clrsig mcp check` lists what a server offers (IOP-112)
+
+- **What and why:** tools, resources and prompts, page by page; findings on tool definitions; `--save-list` and `--expect` to see that a server changed (`CS-MCP-016` to `025`). The gRPC screen's help now shows the `clrsig` commands for its examples.
+- **Guarded by:** `interop/mcpcheck/check_test.go`, `apps/cli/mcpcheck_test.go`, `InteroperabilityTab.test.tsx`.
+- **Safety:** still nothing is called, read or fetched beyond the lists. Header values are masked in the report and in a saved list.
+- **Behaviour change:** the report has `offer`; a server with a tool that has no input schema now fails.
+- **Limits:** the comparison reads types, properties, required names, array items and enum values; any other schema change is reported as "changed", not as breaking. GitHub refused without a token, as expected; its tools are not yet listed. Not released.

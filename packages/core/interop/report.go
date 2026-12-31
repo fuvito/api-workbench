@@ -50,6 +50,8 @@ type Report struct {
 	Steps []Step `json:"steps"`
 	// Contract is what the target offers, as far as it could be read.
 	Contract *Contract `json:"contract,omitempty"`
+	// Offer is what the target says it can do, for protocols with tools.
+	Offer *Offer `json:"offer,omitempty"`
 	// Call is the one method that was called, when one was asked for and sent.
 	Call *Call `json:"call,omitempty"`
 	// NotCovered names what this check never looks at, so a clean report is not read as more

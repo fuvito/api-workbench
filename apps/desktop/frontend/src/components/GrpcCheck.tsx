@@ -128,12 +128,17 @@ export function GrpcCheck() {
           </ol>
           <ul className="flex flex-col gap-2">
             {EXAMPLES.map(x => (
-              <li key={x.method} className="flex flex-wrap items-center gap-2">
-                <button type="button" className={button} disabled={running} onClick={() => fillExample(x.method, x.data)}>{x.label}</button>
-                <span className={muted}>{x.method.split('/')[1]}: {x.expect}</span>
+              <li key={x.method} className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" className={button} disabled={running} onClick={() => fillExample(x.method, x.data)}>{x.label}</button>
+                  <span className={muted}>{x.method.split('/')[1]}: {x.expect}</span>
+                </div>
+                <Command line={`clrsig grpc ${EXAMPLE_ADDRESS} --call ${x.method} --data '${x.data}' --show-reply`} />
               </li>
             ))}
           </ul>
+          <p>The same from a terminal. To only check and list the services:</p>
+          <Command line={`clrsig grpc ${EXAMPLE_ADDRESS}`} />
         </section>
       )}
 
@@ -211,6 +216,11 @@ export function GrpcCheck() {
       )}
     </div>
   )
+}
+
+// A command to select and copy, for POSIX shells and PowerShell 7.
+function Command({ line }: { line: string }) {
+  return <code className="block select-all rounded border border-[var(--color-border)] px-2 py-1 font-mono break-all">{line}</code>
 }
 
 function Chosen({ path, onRemove }: { path: string; onRemove: () => void }) {

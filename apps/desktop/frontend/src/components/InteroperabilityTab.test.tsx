@@ -100,6 +100,8 @@ describe('InteroperabilityTab', () => {
     type('Metadata name 1', 'authorization')
     type('Metadata value 1', 'Bearer mine')
     fireEvent.click(screen.getByRole('button', { name: 'Try it on a public test server' }))
+    expect(screen.getByText('clrsig grpc grpcb.in:443')).toBeInTheDocument()
+    expect(screen.getByText(`clrsig grpc grpcb.in:443 --call grpcbin.GRPCBin/DummyUnary --data '{"f_string": "hello"}' --show-reply`)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Fill in a call that works' }))
     expect(screen.getByLabelText('Address')).toHaveValue('grpcb.in:443')
     expect(screen.getByLabelText('Method')).toHaveValue('grpcbin.GRPCBin/DummyUnary')

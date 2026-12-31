@@ -158,6 +158,22 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 			}
 		}
 	}
+	if r.Offer != nil {
+		if len(r.Offer.Tools) > 0 {
+			fmt.Fprintf(&b, "\nTools (%d):\n", len(r.Offer.Tools))
+			for _, t := range r.Offer.Tools {
+				fmt.Fprintf(&b, "  %s\n", t.Line())
+			}
+		}
+		for _, list := range []struct {
+			title string
+			items []string
+		}{{"Resources", r.Offer.Resources}, {"Prompts", r.Offer.Prompts}} {
+			if len(list.items) > 0 {
+				fmt.Fprintf(&b, "\n%s (%d):\n  %s\n", list.title, len(list.items), strings.Join(list.items, "\n  "))
+			}
+		}
+	}
 	if r.Call != nil && r.Call.Reply != "" {
 		fmt.Fprintf(&b, "\nReply of %s:\n  %s\n", interop.Clean(r.Call.Method), r.Call.Reply)
 	}

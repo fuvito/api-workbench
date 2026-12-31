@@ -2,6 +2,9 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -12,6 +15,7 @@ import (
 func mcpCheckCmd() *cobra.Command {
 	var out interopOutput
 	var headerFlags, headerEnv []string
+	var expect, saveList string
 	var timeout time.Duration
 
 	cmd := &cobra.Command{
@@ -21,7 +25,11 @@ func mcpCheckCmd() *cobra.Command {
 asks an MCP server over Streamable HTTP. It checks, one layer after the other: the host name, the TCP
 connection, TLS and the certificate, and whether the address speaks MCP, in the form of 2026-07-28
 (no handshake) or with initialize. Then how it refuses a method it does not have, whether it asks for
-a credential, and whether it refuses a request from a foreign web page. No tool is called.
+a credential, and whether it refuses a request from a foreign web page. Then it lists the tools,
+resources and prompts, and looks at how the tools are described. No tool is called.
+
+--save-list keeps the tool list in a file; --expect compares the server with such a file and says
+which tools are gone or changed.
 
 A credential is given with --header-env Authorization=VARIABLE, the variable holding the whole value
 ("Bearer …"), so that it is not typed on the command line. It goes only to the address given:
@@ -47,9 +55,29 @@ Exit codes:
 			if err != nil {
 				return err
 			}
-			report, err := mcpcheck.Run(cmd.Context(), mcpcheck.Options{URL: args[0], Headers: headers, TLS: effectiveTLS(), Timeout: timeout})
+			opts := mcpcheck.Options{URL: args[0], Headers: headers, TLS: effectiveTLS(), Timeout: timeout}
+			if expect != "" {
+				data, err := os.ReadFile(expect)
+				if err != nil {
+					return fmt.Errorf("--expect: %w", err)
+				}
+				if opts.Expect, err = mcpcheck.ParseList(data); err != nil {
+					return fmt.Errorf("--expect: %w", err)
+				}
+			}
+			var listed []mcpcheck.ToolDef
+			complete := false
+			opts.Listed = func(tools []mcpcheck.ToolDef) { listed, complete = tools, true }
+			report, err := mcpcheck.Run(cmd.Context(), opts)
 			if err != nil {
 				return err
+			}
+			if saveList != "" {
+				if !complete {
+					fmt.Fprintln(cmd.ErrOrStderr(), "--save-list: nothing was saved, because no complete tool list was read")
+				} else if err := saveToolList(saveList, listed, headers); err != nil {
+					return fmt.Errorf("--save-list: %w", err)
+				}
 			}
 			return out.write(cmd, report, failOn)
 		},
@@ -57,6 +85,31 @@ Exit codes:
 	out.flags(cmd)
 	cmd.Flags().StringArrayVar(&headerFlags, "header", nil, "a header to send, as name=value; repeat for more")
 	cmd.Flags().StringArrayVar(&headerEnv, "header-env", nil, "a header whose value is in an environment variable, as name=VARIABLE")
+	cmd.Flags().StringVar(&expect, "expect", "", "compare the tools with this saved list")
+	cmd.Flags().StringVar(&saveList, "save-list", "", "save the tool list to this file, to compare with later")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	return cmd
+}
+
+// saveToolList writes the list whole or not at all. A server may repeat a header's value in what it
+// says about a tool, so the values are masked here as in the report.
+func saveToolList(path string, tools []mcpcheck.ToolDef, headers map[string]string) error {
+	data, err := mcpcheck.MarshalList(tools)
+	if err != nil {
+		return err
+	}
+	text := string(data)
+	for _, value := range headers {
+		if token := value[strings.LastIndex(value, " ")+1:]; len(token) >= 6 {
+			text = strings.ReplaceAll(text, token, "***")
+		}
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, []byte(text), 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
 }

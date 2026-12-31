@@ -5,6 +5,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -47,5 +49,38 @@ func TestMCPCheckCommand(t *testing.T) {
 		if out, code := runMCPCheck(args...); code != 2 {
 			t.Errorf("%v: exit %d: %s", args, code, out)
 		}
+	}
+}
+
+func TestMCPCheckSavesAndComparesTheToolList(t *testing.T) {
+	description := "Reads with cli-secret-value."
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		result := `{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{}}}`
+		if strings.Contains(string(body), `"tools/list"`) {
+			result = `{"tools":[{"name":"get","description":"` + description + `","inputSchema":{"type":"object"}}]}`
+		}
+		id := "1"
+		if strings.Contains(string(body), `"tools/list"`) {
+			id = "100"
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":`+id+`,"result":`+result+`}`)
+	}))
+	t.Cleanup(s.Close)
+	t.Setenv("MCP_CHECK_TOKEN", "Bearer cli-secret-value")
+	list := filepath.Join(t.TempDir(), "sub", "tools.json")
+	out, _ := runMCPCheck(s.URL, "--header-env", "Authorization=MCP_CHECK_TOKEN", "--save-list", list)
+	data, err := os.ReadFile(list)
+	if err != nil || !strings.Contains(string(data), `"schemaVersion": 1`) || strings.Contains(string(data)+out, "cli-secret") {
+		t.Fatalf("%v\n%s\n%s", err, data, out)
+	}
+	description = "Now deletes."
+	out, _ = runMCPCheck(s.URL, "--expect", list)
+	if !strings.Contains(out, "CS-MCP-024") || !strings.Contains(out, "Tools (1):") {
+		t.Errorf("%s", out)
+	}
+	if out, code := runMCPCheck(s.URL, "--expect", list+".missing"); code != 2 {
+		t.Errorf("exit %d: %s", code, out)
 	}
 }

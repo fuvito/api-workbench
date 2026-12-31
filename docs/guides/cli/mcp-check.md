@@ -12,9 +12,11 @@ It checks, one layer after the other:
 2. **MCP:** whether the server answers without a handshake (`2026-07-28`) or with `initialize` (older), and which version;
 3. **Errors:** whether a method it does not have is refused as such;
 4. **Access:** whether it asks for a credential, and whether it says where to sign in;
-5. **Origin:** whether it refuses a request from a foreign web page.
+5. **Origin:** whether it refuses a request from a foreign web page;
+6. **Tools, resources, prompts:** everything the server lists, page by page;
+7. **Tool definitions:** names that cannot be told apart, missing or wrong input schemas, missing descriptions and safety hints.
 
-**No tool is called.** The tools, resources and prompts are not listed yet. Only Streamable HTTP is spoken: not servers started as a program (stdio).
+**No tool is called.** Only Streamable HTTP is spoken: not servers started as a program (stdio).
 
 ## Synopsis
 
@@ -28,6 +30,8 @@ clrsig mcp check <url> [flags]
 |---|---|---|
 | `--header name=value` | A header to send with every request. Repeat for more. | Do not type a secret here. |
 | `--header-env name=VARIABLE` | A header whose whole value is in an environment variable, such as `Authorization=MCP_TOKEN` with `MCP_TOKEN` holding `Bearer …`. Repeat for more. | The value is never written out. |
+| `--save-list <file>` | Save the tool list (JSON, with `schemaVersion`), to compare with later. Nothing is saved unless the whole list was read. | Not saved. |
+| `--expect <file>` | Compare the tools with a saved list: gone, changed so that a caller can break, changed, new. The result of `tools/list` with a `tools` array is read too. | Nothing compared. |
 | `--timeout <time>` | How long to wait at each step. | `10s` |
 | `--format`, `-f` | `text`, `json` or `markdown`. | `text` |
 | `--output`, `-o` | Write the report to this file. | The screen. |
@@ -36,6 +40,15 @@ clrsig mcp check <url> [flags]
 The [options every command has](conform.md#options) apply too: certificates for a private CA or mutual TLS.
 
 The credential goes only to the address you give: a redirect is reported, not followed. No HTTP proxy is used.
+
+## Has the server changed?
+
+```bash
+clrsig mcp check https://example.com/mcp --save-list tools.json
+clrsig mcp check https://example.com/mcp --expect tools.json
+```
+
+The first keeps what the server offers today; the second, run later or in CI, fails when a tool is gone or a caller could break, and warns when a tool describes itself differently. Keep the file with your project.
 
 ## Exit codes
 

@@ -281,7 +281,7 @@ Experimental. This is the Protocols part, for gRPC: can the address be reached, 
 
 ## Agent Interoperability (`clrsig mcp check`)
 
-Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the address be reached, does it speak MCP and which generation, how does it refuse what it lacks, does it protect access, does it refuse a foreign web page. **Not caught yet:** anything about the tools, resources and prompts, calls, the OAuth sign-in itself, and servers started as a program (stdio).
+Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the address be reached, does it speak MCP and which generation, how does it refuse what it lacks, does it protect access, does it refuse a foreign web page. It then lists the tools, resources and prompts, looks at how the tools are described, and compares them with a saved list. **Not caught yet:** calls (so whether a tool does what it says), the OAuth sign-in itself, and servers started as a program (stdio).
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
@@ -300,6 +300,16 @@ Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the 
 | CS-MCP-013 | Does not say where to sign in | A request without a credential is refused without `WWW-Authenticate` naming the resource metadata (RFC 9728). | A bare `401` | caught | warning | `TestFaultsAreFound` |
 | CS-MCP-014 | Access refused | The server answered `401` or `403`, so nothing else could be checked. | No token, or a wrong one | caught | failure | `TestFaultsAreFound` |
 | CS-MCP-015 | Foreign web origin accepted | A request carrying the `Origin` of a foreign web page was not answered `403`. | Any `Origin` accepted | caught | warning | `TestFaultsAreFound` |
+| CS-MCP-016 | A list cannot be read | The server says it has tools, resources or prompts, and the list is refused, is not an array, or its pages never end. | The same `nextCursor` again | caught | failure | `TestListThatCannotBeRead` |
+| CS-MCP-017 | Tools cannot be told apart by name | A tool has no name, or two have the same. | Two tools called `get` | caught | failure | `TestToolDefinitions` |
+| CS-MCP-018 | Tool without an input schema | A tool has no `inputSchema` object. | `"inputSchema": null` | caught | failure | `TestToolDefinitions` |
+| CS-MCP-019 | Tool schema not quite right | The input type is not `object`, a required name has no property, or the output schema is not an object. | `"required": ["id"]` without `id` | caught | warning | `TestToolDefinitions` |
+| CS-MCP-020 | Tool without a description | A tool says nothing about what it does. | An empty description | caught | warning | `TestToolDefinitions` |
+| CS-MCP-021 | No safety hint on a tool | A tool has neither `readOnlyHint` nor `destructiveHint`. A hint, when there is one, is the server's claim and not proof. | No annotations | caught | note | `TestToolDefinitions` |
+| CS-MCP-022 | Tool of the saved list is gone | `--expect`: a saved tool is not listed any more. | A removed tool | caught | failure | `TestCompareWithASavedList` |
+| CS-MCP-023 | Tool changed so that a caller can break | `--expect`: an input is now required, gone, of another type or takes fewer values; or an output is gone or of another type. | A new required argument | caught | failure | `TestCompareWithASavedList` |
+| CS-MCP-024 | Tool changed | `--expect`: the description, a schema or the annotations changed in another way. | A rewritten description | caught | warning | `TestCompareWithASavedList` |
+| CS-MCP-025 | New tool | `--expect`: a tool the saved list does not have. | A new tool | caught | note | `TestCompareWithASavedList` |
 
 ## 3. Known gaps: what we do not catch
 

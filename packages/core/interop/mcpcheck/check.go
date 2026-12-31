@@ -64,7 +64,13 @@ type Options struct {
 	TLS executor.TLSFiles
 	// Timeout is for each step; 10 seconds when zero.
 	Timeout time.Duration
+	// Expect is a saved tool list, from ParseList; nil compares nothing.
+	Expect []ToolDef
+	// Listed receives the tools when the whole list was read, for saving.
+	Listed func([]ToolDef)
 }
+
+type httpHeader = http.Header
 
 // reserved are the headers the protocol sets itself.
 var reserved = []string{"host", "content-type", "content-length", "accept", "origin", "connection",
@@ -94,6 +100,8 @@ type run struct {
 	client  *http.Client
 	secrets []string
 	report  *interop.Report
+	// compared says that the tools were held against a saved list.
+	compared bool
 }
 
 func parseURL(raw string) (*url.URL, error) {
@@ -132,7 +140,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		Protocol:      "mcp",
 		Encrypted:     u.Scheme == "https",
 		Verdict:       DoesNotAnswer,
-		NotCovered:    []string{"the tools, resources and prompts the server offers", "calling a tool", "signing in with OAuth"},
+		NotCovered:    []string{"calling a tool, reading a resource or getting a prompt", "whether a tool does what its description says", "signing in with OAuth"},
 	}}
 	for name, value := range opts.Headers {
 		r.headers.Set(name, value)
@@ -187,13 +195,28 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	return r.report, ctx.Err()
 }
 
-func (r *run) add(s interop.Step, started time.Time) {
+// hide masks the credentials in text from the server, which may repeat them.
+func (r *run) hide(text string) string {
 	for _, secret := range r.secrets {
 		if secret != "" {
-			s.Detail = strings.ReplaceAll(s.Detail, secret, "***")
+			text = strings.ReplaceAll(text, secret, "***")
 		}
 	}
-	s.Detail = interop.Clean(s.Detail)
+	return text
+}
+
+func (r *run) add(s interop.Step, started time.Time) {
+	s.Detail = interop.Clean(r.hide(s.Detail))
+	r.append(s, started)
+}
+
+// addLong is add for a detail that lists names and is already limited.
+func (r *run) addLong(s interop.Step, started time.Time) {
+	s.Detail = interop.CleanLong(r.hide(s.Detail))
+	r.append(s, started)
+}
+
+func (r *run) append(s interop.Step, started time.Time) {
 	s.DurationMS = time.Since(started).Milliseconds()
 	r.report.Steps = append(r.report.Steps, s)
 }
@@ -204,6 +227,8 @@ type server struct {
 	versions []string
 	name     string
 	session  string
+	// capabilities says which lists the server has.
+	capabilities map[string]json.RawMessage
 }
 
 // modernParams carries what every request of the version without a handshake must say.
@@ -251,7 +276,8 @@ func (r *run) speak() {
 	switch m := a.message; {
 	case m != nil && m.Result != nil:
 		var res struct {
-			SupportedVersions []string `json:"supportedVersions"`
+			SupportedVersions []string                   `json:"supportedVersions"`
+			Capabilities      map[string]json.RawMessage `json:"capabilities"`
 			Meta              struct {
 				Info struct {
 					Name    string `json:"name"`
@@ -260,7 +286,7 @@ func (r *run) speak() {
 			} `json:"_meta"`
 		}
 		if json.Unmarshal(m.Result, &res) == nil && len(res.SupportedVersions) > 0 {
-			found = &server{modern: true, versions: res.SupportedVersions, name: strings.TrimSpace(res.Meta.Info.Name + " " + res.Meta.Info.Version)}
+			found = &server{modern: true, versions: res.SupportedVersions, capabilities: res.Capabilities, name: strings.TrimSpace(res.Meta.Info.Name + " " + res.Meta.Info.Version)}
 		}
 	case m != nil && recognized(m.Error):
 		// it speaks the new form, so initialize is not tried unless it names an older version
@@ -309,6 +335,7 @@ func (r *run) speak() {
 	r.errors(found)
 	r.access(found)
 	r.origin(found)
+	r.offer(found)
 	r.end(found)
 }
 
@@ -319,7 +346,8 @@ func (r *run) initialize(ctx context.Context) (s *server, failed string, a answe
 		return nil, err.Error(), a
 	}
 	var res struct {
-		ProtocolVersion string `json:"protocolVersion"`
+		ProtocolVersion string                     `json:"protocolVersion"`
+		Capabilities    map[string]json.RawMessage `json:"capabilities"`
 		ServerInfo      struct {
 			Name    string `json:"name"`
 			Version string `json:"version"`
@@ -328,7 +356,7 @@ func (r *run) initialize(ctx context.Context) (s *server, failed string, a answe
 	if a.message == nil || a.message.Result == nil || json.Unmarshal(a.message.Result, &res) != nil || res.ProtocolVersion == "" {
 		return nil, a.what(), a
 	}
-	s = &server{versions: []string{res.ProtocolVersion}, session: a.header.Get("Mcp-Session-Id"),
+	s = &server{versions: []string{res.ProtocolVersion}, session: a.header.Get("Mcp-Session-Id"), capabilities: res.Capabilities,
 		name: strings.TrimSpace(res.ServerInfo.Name + " " + res.ServerInfo.Version)}
 	if s.session != "" {
 		r.secrets = append(r.secrets, s.session)
@@ -529,15 +557,26 @@ func (r *run) skipTheRest() {
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	for _, name := range []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepMCP, StepErrors, StepAccess, StepOrigin} {
+	names := []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepMCP, StepErrors, StepAccess, StepOrigin, StepTools, StepResources, StepPrompts, StepDefinitions}
+	if r.opts.Expect != nil {
+		names = append(names, StepCompare)
+	}
+	for _, name := range names {
+		reason := "the check stopped at a failure"
+		if r.report.Verdict == Answers {
+			reason = "there was no complete tool list"
+		}
 		if !ran[name] {
-			r.report.Steps = append(r.report.Steps, interop.Step{Name: name, Status: interop.NotChecked, CheckID: "CS-MCP-011", Detail: "the check stopped at a failure"})
+			r.report.Steps = append(r.report.Steps, interop.Step{Name: name, Status: interop.NotChecked, CheckID: "CS-MCP-011", Detail: reason})
 		}
 	}
 }
 
 func (r *run) words() string {
 	if r.report.Verdict == Answers {
+		if r.compared {
+			return "answers as MCP (compared with the saved list)"
+		}
 		return "answers as MCP"
 	}
 	for _, s := range r.report.Steps {
