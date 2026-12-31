@@ -76,6 +76,7 @@ func (r *run) call(s *server, tools []ToolDef, complete bool) {
 	params["name"], params["arguments"] = wanted.Tool, arguments
 
 	r.report.Call = &interop.Call{Method: interop.Clean(wanted.Tool)}
+	r.doing("waiting for the tool " + interop.Clean(wanted.Tool))
 	ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
 	defer cancel()
 	a, err := r.post(ctx, 200, "tools/call", params, headers)

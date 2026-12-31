@@ -76,7 +76,10 @@ Exit codes:
 			var listed []mcpcheck.ToolDef
 			complete := false
 			opts.Listed = func(tools []mcpcheck.ToolDef) { listed, complete = tools, true }
+			wait := startBusy("clrsig mcp check")
+			opts.Doing = func(what string) { wait.set(fmt.Sprintf("%s (each step up to %s)", what, timeout)) }
 			report, err := mcpcheck.Run(cmd.Context(), opts)
+			wait.stop()
 			if err != nil {
 				return err
 			}

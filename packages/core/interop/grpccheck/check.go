@@ -73,6 +73,14 @@ type Options struct {
 	Call *CallRequest
 	// Metadata is sent with the reflection questions and the call. It is never written anywhere.
 	Metadata map[string]string
+	// Doing is told what the check is about to wait for, so that a caller can show it.
+	Doing func(string)
+}
+
+func (r *run) doing(what string) {
+	if r.opts.Doing != nil {
+		r.opts.Doing(what)
+	}
 }
 
 type run struct {
@@ -108,12 +116,16 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		NotCovered:    []string{"calling a method", "authentication"},
 	}}
 
+	r.doing("connecting")
 	ok := r.reach().Resolve() && r.reach().Connect() && r.handshake(cfg.Clone())
 	if ok {
+		r.doing("asking whether it speaks gRPC")
 		r.probe(cfg.Clone())
 	}
+	r.doing("reading what it offers")
 	known := r.contract(cfg.Clone())
 	if opts.Call != nil && r.report.Verdict == Answers {
+		r.doing("waiting for the method " + interop.Clean(opts.Call.Method))
 		r.call(cfg.Clone(), known)
 	}
 	if r.report.Call != nil {

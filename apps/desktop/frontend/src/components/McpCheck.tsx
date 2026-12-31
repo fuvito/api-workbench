@@ -121,6 +121,7 @@ export function McpCheck() {
             ))}
           </ul>
           <p>To only check and list the tools, from a terminal:</p>
+          <p className={mutedCls}>The commands need <span className="font-mono">clrsig</span> of the same version as this app; check with <span className="font-mono">clrsig --version</span>.</p>
           <Command line={`clrsig mcp check ${MOCK}`} />
           <Command line={`clrsig mcp check ${PROCEPTIO}`} />
         </section>

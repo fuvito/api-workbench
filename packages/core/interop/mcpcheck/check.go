@@ -70,6 +70,14 @@ type Options struct {
 	Listed func([]ToolDef)
 	// Call is the tool to call; nil calls nothing.
 	Call *CallRequest
+	// Doing is told what the check is about to wait for, so that a caller can show it.
+	Doing func(string)
+}
+
+func (r *run) doing(what string) {
+	if r.opts.Doing != nil {
+		r.opts.Doing(what)
+	}
 }
 
 type httpHeader = http.Header
@@ -189,6 +197,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		PlaintextFix:    "use an http:// address",
 		Add:             r.add,
 	}
+	r.doing("connecting")
 	reached := target.Resolve() && target.Connect()
 	if reached {
 		var tlsCfg *tls.Config
@@ -276,6 +285,7 @@ func (r *run) speak() {
 	started := time.Now()
 	ctx, cancel := r.context()
 	defer cancel()
+	r.doing("asking how it speaks MCP")
 	a, err := r.post(ctx, 1, "server/discover", modernParams(modernVersion), r.modernHeaders("server/discover", modernVersion))
 	if err != nil {
 		r.noAnswer(err, started)
@@ -345,8 +355,11 @@ func (r *run) speak() {
 	}
 	r.add(step, started)
 
+	r.doing("asking for a method it does not have")
 	r.errors(found)
+	r.doing("asking without your headers")
 	r.access(found)
+	r.doing("asking as a foreign web page")
 	r.origin(found)
 	r.offer(found)
 	r.end(found)

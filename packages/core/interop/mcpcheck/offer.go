@@ -116,6 +116,11 @@ func (r *run) list(s *server, step, key string) (items []json.RawMessage, ok boo
 	seen := map[string]bool{}
 	var cursor *string
 	for page := 0; ; page++ {
+		if page == 0 {
+			r.doing("listing " + key)
+		} else {
+			r.doing(fmt.Sprintf("listing %s, page %d", key, page+1))
+		}
 		ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
 		var a answer
 		var err error

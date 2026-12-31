@@ -2,6 +2,8 @@
 
 [← Guide index](README.md)
 
+While it waits, a line on the screen says which step it is on and for how long. It is shown only at a terminal, never in a report, a file or a pipe.
+
 ## Purpose
 
 Experimental, part of Agent Interoperability (Protocols). It asks an **MCP server** whether it can be reached and speaks the Model Context Protocol. It is the other direction of [`clrsig mcp`](mcp.md), which makes `clrsig` a server.

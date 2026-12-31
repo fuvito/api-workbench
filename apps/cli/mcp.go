@@ -34,6 +34,8 @@ func mcpCmd() *cobra.Command {
 	var allowHosts, allowEnv []string
 	cmd := &cobra.Command{
 		Use:   "mcp",
+		// a mistyped subcommand must not start the server, which waits without a word
+		Args: cobra.NoArgs,
 		Short: "Start an MCP tool server over stdio",
 		Long: `Start a Model Context Protocol (MCP) server over stdio. AI agents (Claude
 Desktop, Cursor, etc.) can call clrsig tools — conform, run_scenario, diff,
@@ -63,6 +65,9 @@ uses it is not sent.
 Connect via stdio transport (newline-delimited JSON-RPC 2.0). MCP 2026-07-28 is served, and so is the
 initialize handshake of 2025-11-25, 2025-06-18 and 2024-11-05 for older clients.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			if stdinTerminal() {
+				fmt.Fprintln(cmd.ErrOrStderr(), "clrsig mcp: the server is running and waits for an MCP client on its input. It is started by an AI app, not typed by hand; press Ctrl+C to stop.\nTo check another server instead: clrsig mcp check <url>")
+			}
 			srv, err := newMCPServer(cmd, mcpOptions{allowWrites: allowWrites, root: rootFlag, hosts: allowHosts, env: allowEnv}, os.Stdin, os.Stdout)
 			if err != nil {
 				return err

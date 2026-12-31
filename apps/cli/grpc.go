@@ -70,10 +70,13 @@ Exit codes:
 			if err != nil {
 				return err
 			}
+			wait := startBusy("clrsig grpc")
 			report, err := grpccheck.Run(cmd.Context(), grpccheck.Options{
+				Doing:    func(what string) { wait.set(fmt.Sprintf("%s (each step up to %s)", what, timeout)) },
 				Contract: contract, Call: call, Metadata: md,
 				Address: args[0], Plaintext: plaintext, TLS: effectiveTLS(), Timeout: timeout,
 			})
+			wait.stop()
 			if err != nil {
 				return err
 			}

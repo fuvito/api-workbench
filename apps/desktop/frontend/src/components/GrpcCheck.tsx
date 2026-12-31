@@ -124,6 +124,7 @@ export function GrpcCheck() {
             ))}
           </ul>
           <p>The same from a terminal. To only check and list the services:</p>
+          <p className={muted}>The commands need <span className="font-mono">clrsig</span> of the same version as this app; check with <span className="font-mono">clrsig --version</span>.</p>
           <Command line={`clrsig grpc ${EXAMPLE_ADDRESS}`} />
         </section>
       )}

@@ -4,6 +4,8 @@
 
 **Experimental.** The checks and the report may change before they are promised (they are not part of the 1.x promise in the [reference](reference.md#stable-in-1x)).
 
+While it waits, a line on the screen says which step it is on and for how long. It is shown only at a terminal, never in a report, a file or a pipe.
+
 ## Purpose
 
 Part of Agent Interoperability, under Protocols: can this address be reached, and does it answer as gRPC? It checks one layer after the other, so you see where it stops: host name, TCP connection, TLS and certificate, HTTP/2, gRPC.

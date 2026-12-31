@@ -3101,3 +3101,15 @@ The owner asked for the release. Version, release notes (shortened from the draf
 
 - **What and why:** they had to be selected by hand. Both use `Command` in `InteropParts.tsx`, which says **Copied** or **Could not copy**.
 - **Guarded by:** `InteroperabilityTab.test.tsx`, `interoperability.spec.ts`. Not released.
+
+## 2026-12-30: `clrsig mcp check` and `clrsig grpc` show what they are waiting for
+
+- **What and why:** both waited with a blank screen, although other commands show a waiting line; the owner stopped a run thinking it hung. The line names the step and the limit for each step.
+- **Guarded by:** `TestAgentChecksSayWhatTheyWaitFor`.
+- **Limits:** as for other commands, the line appears after a second and only when the error output is a terminal (not in Git Bash's own window). Not released.
+
+## 2026-12-30: `clrsig mcp` no longer waits silently on a mistyped command
+
+- **What and why:** `clrsig mcp check <url>` on 0.33.0, which has no `check`, started the stdio server and waited with a blank screen. `mcp` now takes no arguments, and says it is waiting when a person typed it. The help on the gRPC and MCP screens says the commands need the same version as the app.
+- **Guarded by:** `TestMCPServerRefusesAnUnknownSubcommand`.
+- **Behaviour change:** `clrsig mcp <anything>` that was ignored is now an error. An app configured with an extra word after `mcp` would stop starting. Not released.

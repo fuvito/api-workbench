@@ -25,6 +25,12 @@ var (
 	busyActive bool
 )
 
+// stdinTerminal says that a person typed the command, not a program that speaks to it.
+var stdinTerminal = func() bool {
+	info, err := os.Stdin.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
+}
+
 const busyWidth = 79
 
 type busy struct {
