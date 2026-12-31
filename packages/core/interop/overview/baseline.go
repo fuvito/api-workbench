@@ -3,6 +3,7 @@ package overview
 import (
 	"bytes"
 	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -39,7 +40,9 @@ type State struct {
 	Tools        []Tool   `yaml:"tools,omitempty"`
 	Skills       []string `yaml:"skills,omitempty"`
 	Methods      []string `yaml:"methods,omitempty"`
-	Findings     []string `yaml:"findings,omitempty"`
+	// Inputs are the types of what each tool or operation takes; a required field ends with *.
+	Inputs   map[string]map[string]string `yaml:"inputs,omitempty"`
+	Findings []string                     `yaml:"findings,omitempty"`
 }
 
 // Tool is one tool and what it takes; a required argument ends with *.
@@ -100,6 +103,23 @@ func state(c Check) State {
 		}
 		slices.SortFunc(s.Tools, func(a, b Tool) int { return strings.Compare(a.Name, b.Name) })
 		s.Skills = slices.Sorted(slices.Values(r.Offer.Skills))
+	}
+	for _, shape := range r.Shapes {
+		if shape.Direction != interop.ShapeInput {
+			continue
+		}
+		fields := map[string]string{}
+		for _, f := range shape.Fields {
+			name := f.Name
+			if f.Required {
+				name += "*"
+			}
+			fields[name] = f.Type
+		}
+		if s.Inputs == nil {
+			s.Inputs = map[string]map[string]string{}
+		}
+		s.Inputs[shape.Name] = fields
 	}
 	if r.Contract != nil {
 		for _, svc := range r.Contract.Services {
@@ -210,6 +230,8 @@ func Compare(b *Baseline, r *Report) {
 		if c.Report.Contract != nil {
 			named(c.Name, "method", methodNames(old.Methods), methodNames(now.Methods), old.Methods, now.Methods, breaks, note)
 		}
+		// a tool that is gone or asks for more is said by the tool list; operations have no such list
+		compareInputs(c.Name, old.Inputs, now.Inputs, len(now.Tools) == 0, breaks, note)
 		more, less := differ(old.Capabilities, now.Capabilities)
 		for _, v := range less {
 			breaks(c.Name, "CS-INTEROP-005", "capability %s is gone or not true any more", v)
@@ -321,4 +343,60 @@ func named(check, kind string, oldNames, newNames, oldFull, newFull []string, br
 			note(check, "CS-INTEROP-008", "%s %s is new", kind, name)
 		}
 	}
+}
+
+// compareInputs finds the types that changed under a caller's feet. operations says that there is
+// no tool list, so what is gone or newly required is said here too.
+func compareInputs(check string, old, now map[string]map[string]string, operations bool, breaks, note say) {
+	// nothing read now says nothing about what was there
+	if len(now) == 0 {
+		return
+	}
+	field := func(fields map[string]string, name string) (string, bool, bool) {
+		if t, ok := fields[name]; ok {
+			return t, false, true
+		}
+		t, ok := fields[name+"*"]
+		return t, true, ok
+	}
+	for _, shape := range slices.Sorted(maps.Keys(old)) {
+		fields, ok := now[shape]
+		if !ok {
+			if operations {
+				breaks(check, "CS-INTEROP-005", "operation %s is gone", shape)
+			}
+			continue
+		}
+		for _, key := range slices.Sorted(maps.Keys(fields)) {
+			name := strings.TrimSuffix(key, "*")
+			was, required, existed := field(old[shape], name)
+			switch {
+			case strings.HasSuffix(key, "*") && operations && (!existed || !required):
+				breaks(check, "CS-INTEROP-006", "%s now requires %s", shape, name)
+			}
+			if !existed || was == fields[key] {
+				continue
+			}
+			before, beforeValues := split(was)
+			after, afterValues := split(fields[key])
+			_, lost := differ(beforeValues, afterValues)
+			switch {
+			case before != after:
+				breaks(check, "CS-INTEROP-006", "%s: %s is now %q (was %q)", shape, name, fields[key], was)
+			case len(lost) > 0:
+				breaks(check, "CS-INTEROP-006", "%s: %s does not take %s any more", shape, name, strings.Join(lost, ", "))
+			default:
+				note(check, "CS-INTEROP-008", "%s: %s takes more values", shape, name)
+			}
+		}
+	}
+}
+
+// split separates a type from the values of its enum.
+func split(text string) (string, []string) {
+	before, values, ok := strings.Cut(text, "enum(")
+	if !ok {
+		return text, nil
+	}
+	return strings.TrimSpace(before), strings.Split(strings.TrimSuffix(values, ")"), "|")
 }

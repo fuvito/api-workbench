@@ -134,3 +134,25 @@ func TestNothingThere(t *testing.T) {
 		}
 	}
 }
+
+func TestTheOperationsOfTheSpecAreRead(t *testing.T) {
+	url := server(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/openapi.json" {
+			_, _ = io.WriteString(w, `{"openapi":"3.0.3","info":{"title":"t","version":"1"},"paths":{"/orders":{"post":{
+				"parameters":[{"name":"createdAt","in":"query","schema":{"type":"string"}}],
+				"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/Order"}}}},
+				"responses":{"200":{"description":"ok","content":{"application/json":{"schema":{"$ref":"#/components/schemas/Order"}}}}}}}},
+				"components":{"schemas":{"Order":{"type":"object","required":["n"],"properties":{"n":{"type":"integer","default":"one"}}}}}}`)
+			return
+		}
+		good(w, r)
+	})
+	r := check(t, restcheck.Options{Address: url})
+	if len(r.Shapes) != 2 || r.Shapes[0].Name != "POST /orders" || len(r.Shapes[0].Fields) != 2 || !r.Shapes[0].Fields[1].Required {
+		t.Errorf("%+v", r.Shapes)
+	}
+	if !strings.Contains(ids(r), "CS-SCHEMA-001") || !strings.Contains(ids(r), "CS-SCHEMA-005") {
+		t.Errorf("%s", ids(r))
+	}
+}

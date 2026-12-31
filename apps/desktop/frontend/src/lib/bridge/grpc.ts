@@ -55,6 +55,19 @@ export interface InteropVersions {
   note?: string
 }
 
+export interface InteropShape {
+  name: string
+  direction: 'input' | 'output'
+  fields: InteropField[]
+}
+
+export interface InteropField {
+  name: string
+  type?: string
+  format?: string
+  required?: boolean
+}
+
 export interface InteropClaim {
   capability: string
   claimed: boolean
@@ -72,6 +85,7 @@ export interface InteropReport {
   steps: InteropStep[]
   versions?: InteropVersions
   claims?: InteropClaim[]
+  shapes?: InteropShape[]
   contract?: { source: string; compared: boolean; services: { name: string; methods: InteropMethod[] }[] }
   offer?: {
     tools: { name: string; description?: string; arguments?: string[]; claimsReadOnly?: boolean }[]

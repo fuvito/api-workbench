@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/schemacheck"
 )
 
 // StepClaims compares what the server says it has with what answers.
@@ -51,6 +52,24 @@ func (r *run) undeclared(s *server, key string) {
 	r.claim(key, false, interop.ClaimHolds, fmt.Sprintf("%d listed although not declared", len(items)))
 	r.add(interop.Step{Name: StepClaims, Status: interop.Passed, CheckID: "CS-DISC-002",
 		Detail: fmt.Sprintf("it does not declare %s, and %s answers with %d", key, method, len(items))}, time.Now())
+}
+
+// schemas checks what the tools take and give.
+func (r *run) schemas(tools []ToolDef) {
+	var c schemacheck.Checker
+	for _, t := range tools {
+		var in, out map[string]any
+		if json.Unmarshal([]byte(r.hide(string(t.InputSchema))), &in) == nil && in != nil {
+			c.Input(t.Name, in, in)
+		}
+		if json.Unmarshal([]byte(r.hide(string(t.OutputSchema))), &out) == nil && out != nil {
+			c.Output(t.Name, out, out)
+		}
+	}
+	r.report.Shapes = c.Shapes()
+	for _, step := range c.Steps() {
+		r.addLong(step, time.Now())
+	}
 }
 
 // arguments names the tool arguments that have neither a type nor a description.

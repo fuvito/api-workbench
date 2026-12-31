@@ -427,6 +427,21 @@ Part of the MCP and A2A checks: are an agent's claims true, and enough to act on
 | CS-WS-015 | No reply to the message | Only when a message was sent. | Silence | caught | warning | `TestAGoodEndpoint` |
 | CS-WS-016 | Not checked | An earlier step gave nothing to go on. | Host unreachable | caught | note | `TestWhatIsWrongWithAnEndpoint` |
 
+## Agent Interoperability: Schema and Data
+
+Part of the MCP check (tool schemas), the REST check (the operations of the OpenAPI spec it finds) and the A2A check (media types). No tool is run. **Not checked:** whether the data actually sent and received fits the schema (except a reply you ask for), gRPC (its contract is typed), and what the values mean.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-SCHEMA-001 | A schema contradicts itself | A default, example, enum value or limit that does not fit. | `"type": "integer", "default": "ten"` | caught | failure | `TestWhatStandsInTheWay` |
+| CS-SCHEMA-002 | A reference leads nowhere | A `$ref` to a definition that is not there. | `#/$defs/Missing` | caught | failure | `TestWhatStandsInTheWay` |
+| CS-SCHEMA-003 | A reference to another document | A client may not fetch it. | `https://…/order.json` | caught | warning | `TestWhatStandsInTheWay` |
+| CS-SCHEMA-004 | An input with several shapes | Many clients cannot build such an input. | `anyOf` at the top | caught | warning | `TestWhatStandsInTheWay` |
+| CS-SCHEMA-005 | A date or time that can be read two ways | No format and no time zone. Judged from the name, so it may be wrong. | `"createdAt": {"type": "string"}` | caught | warning | `TestWhatStandsInTheWay` |
+| CS-SCHEMA-006 | A whole number as identifier | Some languages round very large numbers. | `"id": {"type": "integer"}` | caught | note | `TestWhatStandsInTheWay` |
+| CS-SCHEMA-007 | Neither plain text nor JSON | An A2A skill that takes or gives only other media types. | `audio/wav` only | caught | note | `TestMediaTypesFewHandle` |
+| CS-SCHEMA-008 | Schema not read to its end | Too deep or too large. | A spec over 8 MB | caught | note | `TestWhatStandsInTheWay` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

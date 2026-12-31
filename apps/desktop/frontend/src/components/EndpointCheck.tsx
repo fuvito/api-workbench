@@ -29,6 +29,7 @@ const KINDS = {
       { name: 'Test agent (correct)', url: 'http://127.0.0.1:50090', about: 'Answers in JSON, has clear errors and publishes a spec.', expect: 'only that it is not encrypted' },
       { name: 'Test agent (careless)', url: 'http://127.0.0.1:50091', about: 'Answers every path the same way and says what it runs on.', expect: 'warnings about errors and disclosure' },
       { name: 'Test agent (asks for a token)', url: 'http://127.0.0.1:50092', about: 'Refuses a caller without its token.', expect: 'the public test token is filled in as a header', token: SANDBOX_TOKEN },
+      { name: 'Test agent (faulty schemas)', url: 'http://127.0.0.1:50093', about: 'A published spec with schemas another agent cannot rely on.', expect: 'Schema & Data lists what is wrong' },
     ] as Agent[],
   },
   ws: {

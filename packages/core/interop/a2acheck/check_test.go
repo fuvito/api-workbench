@@ -428,3 +428,17 @@ func TestClaimsAreTried(t *testing.T) {
 		}
 	}
 }
+
+func TestMediaTypesFewHandle(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `{"name":"a","defaultInputModes":["text/plain"],"defaultOutputModes":["text/plain"],"skills":[{"id":"s","name":"Listen","inputModes":["audio/wav"]},{"id":"t","name":"Read"}]}`)
+	}))
+	t.Cleanup(s.Close)
+	r := check(t, a2acheck.Options{Address: s.URL})
+	for _, st := range r.Steps {
+		if st.CheckID == "CS-SCHEMA-007" && strings.Contains(st.Detail, "(1): Listen") {
+			return
+		}
+	}
+	t.Errorf("%+v", r.Steps)
+}

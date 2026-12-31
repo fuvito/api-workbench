@@ -51,6 +51,7 @@ func (r *run) offer(s *server) {
 		}
 		r.definitions(tools)
 		r.arguments(tools)
+		r.schemas(tools)
 		for _, t := range tools {
 			r.report.Offer.Tools = append(r.report.Offer.Tools, r.shown(t))
 		}

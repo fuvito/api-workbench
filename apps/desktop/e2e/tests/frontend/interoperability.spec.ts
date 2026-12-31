@@ -151,3 +151,17 @@ test('the REST and WebSocket screens check an address, and a message goes only w
   await ws.getByRole('button', { name: 'Send message' }).click()
   await expect(ws.getByTestId('ws-result')).toContainText('a reply of 5 bytes')
 })
+
+test('Schema & Data shows what the tools take, after a run', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const side = page.getByTestId('sidebar-interop')
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://x.test/mcp')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  await expect(area.getByTestId('overview-verdict')).toBeVisible()
+  await side.getByRole('button', { name: /Schema & Data/ }).click()
+  const data = page.getByRole('region', { name: 'MCP data' })
+  await data.getByText('takes 1 field(s)').click()
+  await expect(data.getByRole('row', { name: /createdAt string/ })).toBeVisible()
+})

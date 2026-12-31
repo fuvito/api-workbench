@@ -42,6 +42,9 @@ const (
 const (
 	probePath = "clearsignal-probe-does-not-exist"
 	maxBody   = 512 << 10
+	maxSpec   = 8 << 20
+	// specAccept marks the request for the spec, which may be large
+	specAccept = "application/openapi+json"
 )
 
 // Options says what to check.
@@ -108,8 +111,12 @@ func (r *run) request(method string, u *url.URL, headers http.Header) (answer, e
 		return answer{}, err
 	}
 	defer func() { _ = res.Body.Close() }()
+	limit := int64(maxBody)
+	if strings.HasPrefix(headers.Get("Accept"), specAccept) {
+		limit = maxSpec
+	}
 	// a stream never ends; what has come by then is enough
-	body, _ := io.ReadAll(io.LimitReader(res.Body, maxBody))
+	body, _ := io.ReadAll(io.LimitReader(res.Body, limit))
 	return answer{status: res.StatusCode, header: res.Header, body: body}, nil
 }
 
@@ -259,8 +266,9 @@ var specStart = regexp.MustCompile(`(?m)^\s*\{?\s*"?(openapi|swagger)"?\s*:`)
 func (r *run) openapi(a answer) {
 	started := time.Now()
 	r.Doing("looking for an OpenAPI spec")
+	address := ""
 	if a.status == http.StatusOK && specStart.Match(a.body[:min(len(a.body), 4096)]) {
-		r.spec = r.Report.Target
+		r.spec, address = r.Report.Target, r.URL.String()
 	} else {
 		var client *http.Client
 		// the search has its own client, which guards private addresses; only own certificates need ours
@@ -272,6 +280,7 @@ func (r *run) openapi(a answer) {
 			for _, c := range found.Candidates {
 				if c.Checked && !c.Example {
 					r.spec = fmt.Sprintf("%s (%d operations)", c.Address, c.Operations)
+					address = c.Address
 					break
 				}
 			}
@@ -279,6 +288,7 @@ func (r *run) openapi(a answer) {
 	}
 	if r.spec != "" {
 		r.Add(interop.Step{Name: StepSpec, Status: interop.Passed, Detail: "found at " + r.spec}, started)
+		r.schemas(address)
 		return
 	}
 	r.Add(interop.Step{Name: StepSpec, Status: interop.Passed, CheckID: "CS-REST-015", Detail: "no OpenAPI spec found at the usual places: another agent has to be told what to call"}, started)

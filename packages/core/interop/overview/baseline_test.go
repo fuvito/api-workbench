@@ -99,3 +99,30 @@ func TestCompareWithABaseline(t *testing.T) {
 		t.Errorf("%v %v", b, err)
 	}
 }
+
+func TestAChangedTypeBreaksACaller(t *testing.T) {
+	report := func(shapes ...interop.Shape) *overview.Report {
+		return &overview.Report{Checks: []overview.Check{{Name: "REST", Result: overview.Answers, Report: &interop.Report{Shapes: shapes}}}}
+	}
+	shape := func(name string, fields ...interop.Field) interop.Shape {
+		return interop.Shape{Name: name, Direction: interop.ShapeInput, Fields: fields}
+	}
+	b, err := overview.Snapshot(report(
+		shape("GET /a", interop.Field{Name: "n", Type: "string"}, interop.Field{Name: "s", Type: "string enum(x|y)"}),
+		shape("GET /b")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := report(shape("GET /a", interop.Field{Name: "n", Type: "integer"}, interop.Field{Name: "s", Type: "string enum(x)"}, interop.Field{Name: "m", Type: "string", Required: true}))
+	overview.Compare(b, now)
+	var said []string
+	for _, c := range now.Changes {
+		said = append(said, c.Kind+" "+c.Text)
+	}
+	all := strings.Join(said, "; ")
+	for _, want := range []string{`failure GET /a: n is now "integer" (was "string")`, "failure GET /a: s does not take y any more", "failure GET /a now requires m", "failure operation GET /b is gone"} {
+		if !strings.Contains(all, want) {
+			t.Errorf("no %q in %s", want, all)
+		}
+	}
+}

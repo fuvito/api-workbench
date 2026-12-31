@@ -76,7 +76,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☑ | IOP-117 | Save an agent: its address and settings (no secrets), to run again later and see what changed. Needs a file format with `schemaVersion`, so a proposal first (owner, 2026-12-31). [Proposal](../enhancements/2026-12-31-agent-interoperability-saved-agents.md) written and agreed 2026-12-31; built on the branch. |
 | ☐ | IOP-118 | OAuth sign-in, so a protected agent is checked without pasting a token (owner, 2026-12-31). |
 | ☑ | IOP-119 | Discovery and Capability: are an agent's claims true and enough to act on. [Proposal](../enhancements/2026-12-31-agent-interoperability-discovery.md) built 2026-12-31 on the branch. |
-| ☐ | IOP-120 | Schema and Data: can data be exchanged with this agent. [Proposal](../enhancements/2026-12-31-agent-interoperability-schema.md) written 2026-12-31, not yet agreed. |
+| ☑ | IOP-120 | Schema and Data: can data be exchanged with this agent. [Proposal](../enhancements/2026-12-31-agent-interoperability-schema.md) built 2026-12-31 on the branch, REST included. |
 | ☐ | IOP-121 | Later (owner, 2026-12-31): documentation that explains the protocols for agents, what each is and how they differ, listed from most to least common (a judgement, not a measurement): REST, OpenAI-compatible chat API, MCP, Server-Sent Events, webhooks, WebSocket, GraphQL, gRPC, Kafka, JSON-RPC, MQTT, AMQP, A2A, SOAP, and ACP (folded into A2A). Of those not checked yet, suggested order for new checks: OpenAI-compatible chat API, Server-Sent Events, GraphQL. |
 
 ## Decisions

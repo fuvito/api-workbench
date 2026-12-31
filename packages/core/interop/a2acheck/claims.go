@@ -160,6 +160,7 @@ func (r *run) usable(c *agentCard) {
 			bare = append(bare, name)
 		}
 	}
+	r.mediaTypes(c)
 	if len(bare) > 0 {
 		r.add(interop.Step{Name: StepUsable, Status: interop.Passed, CheckID: "CS-DISC-004",
 			Detail: fmt.Sprintf("without examples or tags (%d): %s", len(bare), strings.Join(bare, ", "))}, time.Now())
@@ -168,5 +169,41 @@ func (r *run) usable(c *agentCard) {
 	if string(c.fields["defaultInputModes"]) != "" && !typed {
 		r.add(interop.Step{Name: StepUsable, Status: interop.Warned, CheckID: "CS-DISC-005", Detail: "the card says no input type a caller can send",
 			Why: "Another agent cannot know what to send.", Fix: "List media types in defaultInputModes, such as text/plain."}, time.Now())
+	}
+}
+
+// the types nearly every caller can send or read
+var commonTypes = []string{"text/plain", "application/json", "text", "data"}
+
+// mediaTypes names the skills that take or give only what few callers handle.
+func (r *run) mediaTypes(c *agentCard) {
+	var card struct {
+		In     []string `json:"defaultInputModes"`
+		Out    []string `json:"defaultOutputModes"`
+		Skills []struct {
+			Name string   `json:"name"`
+			In   []string `json:"inputModes"`
+			Out  []string `json:"outputModes"`
+		} `json:"skills"`
+	}
+	raw, err := json.Marshal(c.fields)
+	if err != nil || json.Unmarshal(raw, &card) != nil {
+		return
+	}
+	uncommon := func(own, fallback []string) bool {
+		if len(own) == 0 {
+			own = fallback
+		}
+		return len(own) > 0 && !slices.ContainsFunc(own, func(t string) bool { return slices.Contains(commonTypes, strings.ToLower(t)) })
+	}
+	var odd []string
+	for _, s := range card.Skills {
+		if uncommon(s.In, card.In) || uncommon(s.Out, card.Out) {
+			odd = append(odd, s.Name)
+		}
+	}
+	if len(odd) > 0 {
+		r.add(interop.Step{Name: StepUsable, Status: interop.Passed, CheckID: "CS-SCHEMA-007",
+			Detail: fmt.Sprintf("takes or gives neither plain text nor JSON (%d): %s", len(odd), strings.Join(odd, ", "))}, time.Now())
 	}
 }

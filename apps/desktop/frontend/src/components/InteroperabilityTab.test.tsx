@@ -261,12 +261,13 @@ describe('InteroperabilityTab', () => {
     const mcp = { ...report, target: 'https://x.test/mcp', protocol: 'mcp',
       steps: [{ name: 'Tool arguments', status: 'warning', detail: 'without a type or a description (1): find.id', checkId: 'CS-DISC-003', fix: 'Say what it is.', durationMs: 0 }],
       offer: { tools: [{ name: 'find', description: 'Finds.' }], resources: [], prompts: [] },
-      claims: [{ capability: 'tools', claimed: true, answers: 'yes' }, { capability: 'prompts', claimed: false, answers: 'yes' }] }
+      claims: [{ capability: 'tools', claimed: true, answers: 'yes' }, { capability: 'prompts', claimed: false, answers: 'yes' }],
+      shapes: [{ name: 'find', direction: 'input', fields: [{ name: 'createdAt', type: 'string', required: true }] }] }
     const a2a = { ...report, target: 'https://x.test', protocol: 'a2a', steps: [], claims: [{ capability: 'streaming', claimed: true, answers: 'no' }] }
     bridge.checkOverview.mockResolvedValue({ report: { schemaVersion: 1, target: 'https://x.test', time: '', verdict: 'problems', verdictText: 'Problems found', findings: [], notCovered: [],
       checks: [{ name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: mcp }, { name: 'A2A', result: 'answers', resultText: 'answers', failures: 1, warnings: 0, report: a2a }] } })
     const { rerender } = render(<InteroperabilityTab part="discovery" onPart={onPart} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Go to Overview' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Go to Overview' })[0])
     expect(onPart).toHaveBeenCalledWith('overview')
 
     rerender(<InteroperabilityTab part="overview" onPart={onPart} />)
@@ -282,12 +283,17 @@ describe('InteroperabilityTab', () => {
     expect(screen.getByRole('list', { name: 'MCP missing' })).toHaveTextContent('CS-DISC-003')
     expect(bridge.checkOverview).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Run again' }))
-    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Run again' })).toBeEnabled())
+    rerender(<InteroperabilityTab part="schema" onPart={onPart} />)
+    const data = within(screen.getByRole('region', { name: 'MCP data' }))
+    expect(data.getByRole('row', { name: /createdAt string yes/ })).toBeInTheDocument()
+    rerender(<InteroperabilityTab part="discovery" onPart={onPart} />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Run again' })[0])
+    await vi.waitFor(() => expect(screen.getAllByRole('button', { name: 'Run again' })[0]).toBeEnabled())
     expect(bridge.checkOverview).toHaveBeenCalledTimes(2)
     expect(bridge.checkOverview.mock.calls[1]).toEqual(bridge.checkOverview.mock.calls[0])
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(screen.getByRole('button', { name: 'Go to Overview' })).toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole('button', { name: 'Clear' })[0])
+    expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(2)
   })
 
   it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {

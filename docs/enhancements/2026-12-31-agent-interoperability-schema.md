@@ -1,6 +1,6 @@
 # Agent Interoperability: Schema and Data (IOP-120)
 
-**Status:** Proposed 2026-12-31. Nothing is built.
+**Status:** Built 2026-12-31 on the feature branch.
 
 ## 1. Summary
 
@@ -73,3 +73,4 @@ User guide, What We Check, `format-spec.md`, engineering changelog.
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | "Next": write the Schema and Data proposal | Owner |
+| 2026-12-31 | Go ahead, with the three recommendations; REST is covered too, from the OpenAPI spec the REST check finds | Owner |

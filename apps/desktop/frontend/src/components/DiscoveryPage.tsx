@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { InteropClaim, InteropReport } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
@@ -6,7 +7,7 @@ import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 export type Again = { run: () => Promise<{ report?: unknown; error?: string }>; cancel: () => Promise<void> }
 
 /** The last report of each protocol that says what an agent offers */
-export type Found = { MCP?: InteropReport; A2A?: InteropReport }
+export type Found = { REST?: InteropReport; MCP?: InteropReport; A2A?: InteropReport }
 
 const NAMES: Record<string, string> = {
   tools: 'Tools', resources: 'Resources', prompts: 'Prompts',
@@ -23,7 +24,7 @@ function answer(c: InteropClaim): { word: string; color: string } {
 }
 
 // What an agent claims and whether it holds. It only shows what the last checks found.
-type Props = {
+export type LastProps = {
   found: Found
   running: boolean
   error: string
@@ -33,17 +34,22 @@ type Props = {
   onClear: () => void
 }
 
-export function DiscoveryPage({ found, running, error, onOverview, onAgain, onCancel, onClear }: Props) {
-  const reports = (['MCP', 'A2A'] as const).flatMap(protocol => (found[protocol] ? [{ protocol, report: found[protocol] as InteropReport }] : []))
+// What the pages that only show results have in common: what to do when there is nothing, and the
+// way to run the checks again.
+export function LastChecks({ protocols, empty, found, running, error, onOverview, onAgain, onCancel, onClear, children }: LastProps & {
+  protocols: (keyof Found)[]
+  empty: string
+  children: (reports: { protocol: keyof Found; report: InteropReport }[]) => ReactNode
+}) {
+  const reports = protocols.flatMap(protocol => (found[protocol] ? [{ protocol, report: found[protocol] as InteropReport }] : []))
   if (reports.length === 0) {
     return (
       <div className={cn(cardCls, 'max-w-2xl')}>
-        <p>Nothing to show yet. Run a check on an agent that speaks MCP or A2A, and what it claims appears here.</p>
+        <p>{empty}</p>
         <button type="button" className={cn(smallButtonCls, 'w-fit')} onClick={onOverview}>Go to Overview</button>
       </div>
     )
   }
-  const claims = reports.flatMap(r => (r.report.claims ?? []).map(claim => ({ ...r, claim })))
   return (
     <div className="flex flex-col gap-4">
       <p className={mutedCls}>From your last checks. No tool was run and no message was sent to find this out.</p>
@@ -57,6 +63,24 @@ export function DiscoveryPage({ found, running, error, onOverview, onAgain, onCa
       <ul aria-label="Checked agents">
         {reports.map(r => <li key={r.protocol}><span className="font-semibold">{r.protocol}</span> <span className="font-mono break-all">{r.report.target}</span></li>)}
       </ul>
+      {children(reports)}
+    </div>
+  )
+}
+
+// What an agent claims and whether it holds. It only shows what the last checks found.
+export function DiscoveryPage(props: LastProps) {
+  return (
+    <LastChecks {...props} protocols={['MCP', 'A2A']} empty="Nothing to show yet. Run a check on an agent that speaks MCP or A2A, and what it claims appears here.">
+      {reports => <Claims reports={reports} />}
+    </LastChecks>
+  )
+}
+
+function Claims({ reports }: { reports: { protocol: string; report: InteropReport }[] }) {
+  const claims = reports.flatMap(r => (r.report.claims ?? []).map(claim => ({ ...r, claim })))
+  return (
+    <>
       <div className={cn(cardCls, 'overflow-x-auto')}>
         <table aria-label="Capabilities" className="w-full max-w-2xl text-left">
           <thead>
@@ -103,6 +127,6 @@ export function DiscoveryPage({ found, running, error, onOverview, onAgain, onCa
           </section>
         )
       })}
-    </div>
+    </>
   )
 }

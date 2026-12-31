@@ -238,6 +238,15 @@ var all = []Check{
 	{"CS-WS-015", "No reply to the message", Warning, AreaInterop},
 	{"CS-WS-016", "Not checked", Note, AreaInterop},
 
+	{"CS-SCHEMA-001", "A schema contradicts itself", Failure, AreaInterop},
+	{"CS-SCHEMA-002", "A reference leads nowhere", Failure, AreaInterop},
+	{"CS-SCHEMA-003", "A reference to another document", Warning, AreaInterop},
+	{"CS-SCHEMA-004", "An input with several shapes", Warning, AreaInterop},
+	{"CS-SCHEMA-005", "A date or time that can be read two ways", Warning, AreaInterop},
+	{"CS-SCHEMA-006", "A whole number as identifier", Note, AreaInterop},
+	{"CS-SCHEMA-007", "Neither plain text nor JSON", Note, AreaInterop},
+	{"CS-SCHEMA-008", "Schema not read to its end", Note, AreaInterop},
+
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},
 	{"CS-NC-003", "Binary or schema-less media type", Note, AreaNotChecked},
