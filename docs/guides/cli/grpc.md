@@ -6,6 +6,8 @@
 
 While it waits, a line on the screen says which step it is on and for how long. It is shown only at a terminal, never in a report, a file or a pipe.
 
+The examples quote JSON for PowerShell and bash. Command Prompt does not read `'…'`: write `--data "{\"id\": \"1\"}"` there, or give the name of a file.
+
 ## Purpose
 
 Part of Agent Interoperability, under Protocols: can this address be reached, and does it answer as gRPC? It checks one layer after the other, so you see where it stops: host name, TCP connection, TLS and certificate, HTTP/2, gRPC.

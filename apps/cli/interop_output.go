@@ -110,3 +110,14 @@ func namedValues(what, plainFlag, envFlag string, plain, fromEnv []string) (map[
 	}
 	return out, nil
 }
+
+// oneArgument is cobra.ExactArgs(1) that names the usual reason for more: a shell, such as Command
+// Prompt, that does not read '…' and so splits the JSON of --data at its spaces.
+func oneArgument(cmd *cobra.Command, args []string) error {
+	if len(args) > 1 {
+		if data, err := cmd.Flags().GetString("data"); err == nil && strings.HasPrefix(data, "'") {
+			return fmt.Errorf(`--data was split at its spaces: this shell does not read '…'. In Command Prompt write --data "{\"id\": \"1\"}", or give the name of a file`)
+		}
+	}
+	return cobra.ExactArgs(1)(cmd, args)
+}

@@ -47,7 +47,7 @@ Exit codes:
   0  no finding at or above --fail-on
   1  at least one
   2  nothing could be tried: the command, a file or a variable was wrong`,
-		Args: cobra.ExactArgs(1),
+		Args: oneArgument,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			failOn, err := out.check("mcp check")
 			if err != nil {

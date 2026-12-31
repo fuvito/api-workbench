@@ -95,3 +95,12 @@ func TestMCPCheckCallFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestSplitDataSaysWhy(t *testing.T) {
+	cmd := mcpCheckCmd()
+	cmd.SilenceUsage, cmd.SilenceErrors = true, true
+	cmd.SetArgs([]string{"http://127.0.0.1:1", "--call", "a", "--data", "'{\"id\":", "1}'"})
+	if err := cmd.Execute(); err == nil || !strings.Contains(err.Error(), "Command Prompt") {
+		t.Errorf("%v", err)
+	}
+}

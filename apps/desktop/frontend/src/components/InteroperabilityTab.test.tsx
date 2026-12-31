@@ -163,6 +163,7 @@ describe('InteroperabilityTab', () => {
     fireEvent.change(mcp.getByLabelText('Header value 1'), { target: { value: 'Bearer mine' } })
     fireEvent.click(mcp.getByRole('button', { name: 'Try it on a public demo server' }))
     expect(mcp.getByText('clrsig mcp check https://proceptio.com/api/demo/mcp')).toBeInTheDocument()
+    expect(mcp.getByText(`clrsig mcp check https://app.mockmcp.com/servers/fpFnWsRviXla/mcp --call findOrder --data "{\\"order_id\\": \\"9001\\"}" --show-reply`)).toBeInTheDocument()
     fireEvent.click(mcp.getByRole('button', { name: 'Fill in a call that works' }))
     expect(mcp.getByLabelText('Address')).toHaveValue('https://app.mockmcp.com/servers/fpFnWsRviXla/mcp')
     expect(mcp.getByLabelText('Tool')).toHaveValue('findOrder')

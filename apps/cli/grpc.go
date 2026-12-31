@@ -48,7 +48,7 @@ Exit codes:
   0  no finding at or above --fail-on
   1  at least one
   2  nothing could be tried: the command, a file, a variable or the contract was wrong`,
-		Args: cobra.ExactArgs(1),
+		Args: oneArgument,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			failOn, err := output.check("grpc")
 			if err != nil {

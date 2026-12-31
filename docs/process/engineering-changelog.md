@@ -3113,3 +3113,8 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **What and why:** `clrsig mcp check <url>` on 0.33.0, which has no `check`, started the stdio server and waited with a blank screen. `mcp` now takes no arguments, and says it is waiting when a person typed it. The help on the gRPC and MCP screens says the commands need the same version as the app.
 - **Guarded by:** `TestMCPServerRefusesAnUnknownSubcommand`.
 - **Behaviour change:** `clrsig mcp <anything>` that was ignored is now an error. An app configured with an extra word after `mcp` would stop starting. Not released.
+
+## 2026-12-30: the help commands with JSON work in Command Prompt too
+
+- **What and why:** the owner pasted one into Command Prompt and got `accepts 1 arg(s), received 2`. The help now gives each such command for PowerShell or bash and for Command Prompt, and the CLI names the cause.
+- **Guarded by:** `TestSplitDataSaysWhy`, `InteroperabilityTab.test.tsx`; the Command Prompt form was run against the mockmcp demo. Not released.
