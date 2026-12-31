@@ -9,3 +9,6 @@ export const mutedCls = 'text-[var(--color-muted-foreground)]'
 
 // Arguments as --arg name=value: unlike JSON, they are typed the same in every shell.
 export const argFlags = (json: string) => Object.entries(JSON.parse(json) as Record<string, unknown>).map(([name, value]) => ` --arg ${name}=${String(value)}`).join('')
+
+// A token as a header's value.
+export const bearer = (token: string) => (/^bearer /i.test(token.trim()) ? token.trim() : `Bearer ${token.trim()}`)

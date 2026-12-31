@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, HelpCircle, Loader2, Plus, X } from 'lucide-react'
 import { Chosen, InteropResult } from './InteropParts'
+import type { OpenWith } from './OverviewCheck'
+import { bearer } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
 import { cardCls, fieldCls, mutedCls, smallButtonCls, argFlags } from '@/lib/interopStyles'
 import { cancelMcp, checkMcp, exportMcpReport, exportMcpToolList, pickMcpFiles, saveContentToFile } from '@/lib/bridge'
@@ -35,7 +37,7 @@ const SERVERS = [
   },
 ]
 
-export function McpCheck() {
+export function McpCheck({ start }: { start?: OpenWith }) {
   const [input, setInput] = useState<McpInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [listRead, setListRead] = useState(false)
@@ -48,6 +50,14 @@ export function McpCheck() {
   useEffect(() => {
     if (report) resultRef.current?.scrollIntoView?.({ block: 'start' })
   }, [report])
+
+  useEffect(() => {
+    if (!start) return
+    setInput({ ...EMPTY, url: start.address.includes('://') ? start.address : '', caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
+      expectFile: start.expectFile, timeoutSeconds: start.timeoutSeconds, headers: start.token ? [{ name: 'Authorization', value: bearer(start.token) }] : [] })
+    setReport(null)
+    setError('')
+  }, [start])
 
   const set = (change: Partial<McpInput>) => setInput(prev => ({ ...prev, ...change }))
 

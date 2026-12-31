@@ -58,6 +58,7 @@ func main() {
 			app.sandbox,
 			app.grpc,
 			app.mcp,
+			app.overview,
 		},
 	})
 	if err != nil {

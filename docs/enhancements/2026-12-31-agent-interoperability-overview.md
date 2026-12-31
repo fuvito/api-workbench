@@ -1,6 +1,6 @@
 # Agent Interoperability: one page that runs every check (IOP-109)
 
-**Status:** Agreed 2026-12-31 with the four recommendations of section 9; phase 1 (core and CLI) built on a local branch, not released.
+**Status:** Agreed 2026-12-31 with the four recommendations of section 9; phases 1 (core and CLI) and 2 (desktop) built on a local branch, not released.
 
 ## 1. Summary
 
@@ -68,7 +68,7 @@ If the host cannot be reached at all, that is said once, not once for each proto
 ### The report
 
 1. Verdict, address and time.
-2. Summary: one line per check with its result and counts, then the failures and warnings with their check IDs.
+2. Summary: in the desktop app a table, one column for each protocol and one row for each question (owner, 2026-12-31: "a matrix view"); in the CLI one line per check. Then the failures and warnings with their check IDs.
 3. Not covered.
 4. The full report of each check, as its own screen shows it today.
 
@@ -110,3 +110,4 @@ User guide, a CLI guide page, `what-we-check.md` for new check IDs, the engineer
 |---|---|---|
 | 2026-12-30 | A main page that runs all checks, with a summary and verdict: later (backlog) | Owner |
 | 2026-12-31 | Detect protocols with an optional expected tick; call nothing; Agent readiness only with a spec; names **Overview** and `clrsig interop` ("next") | Owner |
+| 2026-12-31 | The desktop summary is a matrix | Owner |

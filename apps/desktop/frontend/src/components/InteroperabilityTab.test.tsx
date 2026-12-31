@@ -6,6 +6,7 @@ import { InteroperabilitySidebarPanel } from './InteroperabilitySidebarPanel'
 const bridge = vi.hoisted(() => ({
   getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(),
   checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
+  checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
   checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), exportMcpToolList: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
@@ -175,5 +176,40 @@ describe('InteroperabilityTab', () => {
     expect(mcp.getByLabelText('Tool')).toHaveValue('findOrder')
     expect(mcp.queryByLabelText('Header value 1')).toBeNull()
     expect(bridge.checkMcp).not.toHaveBeenCalled()
+  })
+
+  it('Overview runs everything, shows the summary, and Open fills the protocol screen without running it', async () => {
+    bridge.checkOverview.mockResolvedValue({ report: {
+      schemaVersion: 1, target: 'https://x.test/mcp', time: '', verdict: 'needs-attention', verdictText: 'Needs attention',
+      checks: [
+        { name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: { steps: [{ name: 'MCP', status: 'passed' }, { name: 'Access', status: 'passed' }, { name: 'Origin', status: 'warning' }], notCovered: [], verdictText: 'answers as MCP', target: 'x' } },
+        { name: 'gRPC', result: 'not-found', resultText: 'not found', failures: 0, warnings: 0, report: { steps: [{ name: 'gRPC', status: 'failed' }, { name: 'Reflection', status: 'not-checked' }], notCovered: [], verdictText: 'did not answer', target: 'x' } },
+      ],
+      findings: [{ check: 'MCP', checkId: 'CS-MCP-015', status: 'warning', detail: 'a foreign web page was not refused', fix: 'Check the Origin header.' }],
+      notCovered: ['calling a tool or a method'],
+    } })
+    const onPart = vi.fn()
+    render(<InteroperabilityTab part="overview" onPart={onPart} />)
+    const all = within(screen.getByTestId('overview-check'))
+    fireEvent.change(all.getByLabelText('Address'), { target: { value: 'https://x.test/mcp' } })
+    fireEvent.change(all.getByLabelText('Token (optional)'), { target: { value: 'abc' } })
+    fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
+    const result = within(await screen.findByTestId('overview-result'))
+    expect(result.getByText('Needs attention')).toBeInTheDocument()
+    expect(result.getByText('CS-MCP-015')).toBeInTheDocument()
+    // worst step per cell; a protocol nobody expected is "Not found", never "Failed"
+    const row = (name: string) => within(result.getByRole('row', { name: new RegExp(`^${name}`) })).getAllByRole('cell').map(c => c.textContent)
+    expect(row('Speaks the protocol')).toEqual(['Passed', 'Not found'])
+    expect(row('Access and safety')).toEqual(['Warning', '—'])
+
+    fireEvent.click(result.getByRole('button', { name: 'Open gRPC' }))
+    expect(onPart).toHaveBeenLastCalledWith('grpc')
+    expect(shown().getByLabelText('Address')).toHaveValue('x.test:443')
+    fireEvent.click(result.getByRole('button', { name: 'Open MCP' }))
+    const mcp = within(screen.getByTestId('mcp-check'))
+    expect(mcp.getByLabelText('Address')).toHaveValue('https://x.test/mcp')
+    expect(mcp.getByLabelText('Header value 1')).toHaveValue('Bearer abc')
+    expect(bridge.checkMcp).not.toHaveBeenCalled()
+    expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
 })

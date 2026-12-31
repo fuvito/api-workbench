@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import { panelTitleCls, panelHeadingCls } from '@/lib/styles'
 
-export type InteropPart = 'grpc' | 'mcp' | 'readiness'
+export type InteropPart = 'overview' | 'grpc' | 'mcp' | 'readiness'
 
 type Props = {
   selected: InteropPart
@@ -9,7 +9,7 @@ type Props = {
   onSelect: (part: InteropPart) => void
 }
 
-// The screens of Agent Interoperability: one for each protocol, and Agent readiness beside them.
+// The screens of Agent Interoperability: the overview, one for each protocol, and Agent readiness.
 export function InteroperabilitySidebarPanel({ selected, onSelect }: Props) {
   const entry = (part: InteropPart, name: string, goal: string, indent: string) => (
     <button
@@ -28,6 +28,7 @@ export function InteroperabilitySidebarPanel({ selected, onSelect }: Props) {
   return (
     <div data-testid="sidebar-interop" className="flex flex-col flex-1 overflow-auto text-xs">
       <h3 className={panelTitleCls}>Agent Interoperability</h3>
+      {entry('overview', 'Overview', 'Run every check on one agent', 'pl-3')}
       <section aria-label="Protocols">
         <h4 className={panelHeadingCls}>Protocols</h4>
         {entry('grpc', 'gRPC', 'Check a running server', 'pl-6')}

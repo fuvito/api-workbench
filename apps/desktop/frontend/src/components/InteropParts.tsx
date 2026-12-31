@@ -49,7 +49,8 @@ export function Command({ line }: { line: string }) {
 type ResultProps = {
   testId: string
   report: InteropReport
-  onDownload: (format: 'markdown' | 'json') => void
+  /** Without it the report has no downloads of its own */
+  onDownload?: (format: 'markdown' | 'json') => void
   /** More buttons beside the downloads */
   actions?: React.ReactNode
   /** What the target offers, in the protocol's terms */
@@ -65,7 +66,7 @@ export function InteropResult({ testId, report, onDownload, actions, children }:
       <div className="flex flex-wrap items-start justify-between gap-3">
         <Verdict testId={`${testId}-verdict`} tone={failed ? 'bad' : warned ? 'warn' : 'good'} detail={<span className="font-mono break-all">{report.target}</span>}>{words}</Verdict>
         <div className="flex flex-wrap gap-2 shrink-0">
-          {([['markdown', 'Download Markdown'], ['json', 'Download JSON']] as const).map(([format, label]) => (
+          {onDownload && ([['markdown', 'Download Markdown'], ['json', 'Download JSON']] as const).map(([format, label]) => (
             <button key={format} type="button" onClick={() => onDownload(format)} className={cn(smallButtonCls, 'flex items-center gap-1.5 whitespace-nowrap')}><Download size={12} aria-hidden /> {label}</button>
           ))}
           {actions}

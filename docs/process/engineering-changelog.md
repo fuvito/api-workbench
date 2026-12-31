@@ -3136,3 +3136,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `interop/overview/overview_test.go`; new checks `CS-INTEROP-001`, `002`.
 - **Safety:** nothing is called. Headers go to gRPC only when it is expected or the address is `host:port`.
 - **Limits:** no certificate, contract or saved tool list options beyond the global TLS flags; no desktop page yet. Not released.
+
+## 2026-12-31: **Overview** screen under Agent Interoperability (IOP-109 phase 2)
+
+- **What and why:** the desktop side of `clrsig interop`: the agent is given once; the summary is a matrix of protocols against questions; **Open** fills a protocol's screen. It is now the first screen of the area, in place of gRPC.
+- **Guarded by:** `overview_service_test.go`, `InteroperabilityTab.test.tsx`, `interoperability.spec.ts` (mocked bridge).
+- **Safety:** nothing is called, and **Open** runs nothing. The token is not saved and not in a report.
+- **Limits:** not tried by hand in the built desktop app. Not released.

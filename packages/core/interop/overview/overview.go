@@ -74,6 +74,9 @@ type Options struct {
 	Spec       []byte
 	SpecFormat string
 	SpecName   string
+	// Contract and Tools are what the agent is compared with: a .proto contract and a saved tool list.
+	Contract *grpccheck.Contract
+	Tools    []mcpcheck.ToolDef
 	// ClrsigVersion is written into the Agent readiness report.
 	ClrsigVersion string
 	// Doing is told what is being waited for.
@@ -82,10 +85,12 @@ type Options struct {
 
 // Check is one line of the summary and, when something ran, its full report.
 type Check struct {
-	Name     string `json:"name"`
-	Result   string `json:"result"`
-	Failures int    `json:"failures"`
-	Warnings int    `json:"warnings"`
+	Name   string `json:"name"`
+	Result string `json:"result"`
+	// ResultText is Result in words.
+	ResultText string `json:"resultText"`
+	Failures   int    `json:"failures"`
+	Warnings   int    `json:"warnings"`
 	// Report is the report of a protocol's check, as its own command gives it.
 	Report *interop.Report `json:"report,omitempty"`
 	// Readiness is the report of Agent readiness, as its own command gives it in JSON.
@@ -177,7 +182,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 
 	unreachable := false
 	if t.mcpURL != "" {
-		sub, err := mcpcheck.Run(ctx, mcpcheck.Options{URL: t.mcpURL, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Doing: doing("MCP")})
+		sub, err := mcpcheck.Run(ctx, mcpcheck.Options{URL: t.mcpURL, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Expect: opts.Tools, Doing: doing("MCP")})
 		if err != nil {
 			return nil, err
 		}
@@ -195,7 +200,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 				metadata[strings.ToLower(name)] = value
 			}
 		}
-		sub, err := grpccheck.Run(ctx, grpccheck.Options{Address: t.grpc, Plaintext: t.plaintext, TLS: opts.TLS, Timeout: opts.Timeout, Metadata: metadata, Doing: doing("gRPC")})
+		sub, err := grpccheck.Run(ctx, grpccheck.Options{Address: t.grpc, Plaintext: t.plaintext, TLS: opts.TLS, Timeout: opts.Timeout, Metadata: metadata, Contract: opts.Contract, Doing: doing("gRPC")})
 		if err != nil {
 			return nil, err
 		}
@@ -269,7 +274,8 @@ func conclude(r *Report) {
 		r.Findings = append(r.Findings, Finding{Check: check, CheckID: id, Status: string(status), Detail: detail, Fix: fix})
 	}
 	answered, refused, unreachable := false, false, false
-	for _, c := range r.Checks {
+	for i, c := range r.Checks {
+		r.Checks[i].ResultText = c.ResultWords()
 		switch c.Result {
 		case Answers:
 			answered = true

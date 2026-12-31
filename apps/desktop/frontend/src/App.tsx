@@ -414,7 +414,7 @@ export default function App() {
   // Conformance and CLI Builder: the sidebars pick inputs on the pages (a request the page applies),
   // and the pages report back what is chosen so the sidebars can mark it.
   const [cliCommand, setCliCommand] = useState('')
-  const [interopPart, setInteropPart] = useState<InteropPart>('grpc')
+  const [interopPart, setInteropPart] = useState<InteropPart>('overview')
   // Spec Report: other pages and the sidebar ask it for a spec, and it says which workspace spec it shows.
   const [specReportRequest, setSpecReportRequest] = useState<SpecReportRequest | null>(null)
   function openSpecReport(source: {specPath?: string; scenarioPath?: string; select?: boolean}) {
@@ -1028,7 +1028,7 @@ export default function App() {
                     className="absolute inset-0 overflow-hidden"
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
-                    <InteroperabilityTab part={interopPart} workspacePath={workspace.workspacePath} request={agentRequest} />
+                    <InteroperabilityTab part={interopPart} onPart={setInteropPart} workspacePath={workspace.workspacePath} request={agentRequest} />
                   </div>
                 ))}
 

@@ -317,6 +317,22 @@ export function setupMockBridge() {
         PickGrpcFiles: () => Promise.resolve({ paths: [] }),
         ExportGrpcReport: () => Promise.resolve({ content: '# grpc check' }),
       },
+      OverviewService: {
+        CheckOverview: (input: { address: string }) => Promise.resolve({
+          report: {
+            schemaVersion: 1, target: input.address, time: '2026-12-31T00:00:00Z', verdict: 'needs-attention', verdictText: 'Needs attention',
+            checks: [
+              { name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: { target: input.address, verdictText: 'answers as MCP', notCovered: [], steps: [{ name: 'TLS', status: 'passed', detail: '' }, { name: 'MCP', status: 'passed', detail: '' }, { name: 'Origin', status: 'warning', detail: '' }, { name: 'Tools', status: 'passed', detail: '' }] } },
+              { name: 'gRPC', result: 'not-found', resultText: 'not found (not expected, so not counted)', failures: 0, warnings: 0, report: { target: 'x.test:443', verdictText: 'did not answer as gRPC', notCovered: [], steps: [{ name: 'TLS', status: 'passed', detail: '' }, { name: 'gRPC', status: 'failed', detail: '' }] } },
+            ],
+            findings: [{ check: 'MCP', checkId: 'CS-MCP-015', status: 'warning', detail: 'a request from a foreign web page was not refused', fix: 'Check the Origin header.' }],
+            notCovered: ['calling a tool or a method'],
+          },
+        }),
+        CancelOverview: noop,
+        PickOverviewFiles: () => Promise.resolve({ paths: [] }),
+        ExportOverviewReport: () => Promise.resolve({ content: '# overview' }),
+      },
       McpService: {
         CheckMcp: (input: { url: string; tool: string }) => Promise.resolve({
           toolListRead: true,

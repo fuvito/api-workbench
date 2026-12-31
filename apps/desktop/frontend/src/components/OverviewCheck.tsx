@@ -1,0 +1,209 @@
+import { useEffect, useRef, useState } from 'react'
+import { Download, Loader2 } from 'lucide-react'
+import { Verdict } from '@/components/Verdict'
+import { Chosen, InteropResult } from './InteropParts'
+import { cancelOverview, checkOverview, exportOverviewReport, pickOverviewFiles, pickSpecFile, saveContentToFile } from '@/lib/bridge'
+import type { OverviewCheck as Check, OverviewInput, OverviewReport } from '@/lib/bridge'
+import type { InteropPart } from './InteroperabilitySidebarPanel'
+import { OverviewMatrix } from './OverviewMatrix'
+import { cn } from '@/lib/utils'
+import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
+import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+
+const EMPTY: OverviewInput = {
+  address: '', token: '', expectMcp: false, expectGrpc: false, spec: '',
+  caFile: '', clientCertFile: '', clientKeyFile: '', protos: [], expectFile: '', timeoutSeconds: 10,
+}
+
+const TONE = { problems: 'bad', 'could-not-check': 'warn', 'needs-attention': 'warn', 'no-problem-found': 'good' } as const
+
+const PART: Record<string, InteropPart> = { MCP: 'mcp', gRPC: 'grpc', 'Agent readiness': 'readiness' }
+
+/** What another screen is given to start with: what was typed here, and the address as that screen writes it */
+export type OpenWith = OverviewInput & { grpcAddress: string; plaintext: boolean }
+
+function openWith(input: OverviewInput): OpenWith {
+  const url = /^https?:\/\//i.test(input.address.trim()) ? new URL(input.address.trim()) : null
+  return {
+    ...input,
+    address: input.address.trim(),
+    grpcAddress: url ? `${url.hostname}:${url.port || (url.protocol === 'http:' ? '80' : '443')}` : input.address.trim(),
+    plaintext: url?.protocol === 'http:',
+  }
+}
+
+export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: OpenWith) => void }) {
+  const [input, setInput] = useState<OverviewInput>(EMPTY)
+  // what the report on screen was made from, so that Open does not take later edits
+  const [sent, setSent] = useState<OverviewInput>(EMPTY)
+  const [report, setReport] = useState<OverviewReport | null>(null)
+  const [error, setError] = useState('')
+  const [running, setRunning] = useState(false)
+  const resultRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (report) resultRef.current?.scrollIntoView?.({ block: 'start' })
+  }, [report])
+
+  const set = (change: Partial<OverviewInput>) => setInput(prev => ({ ...prev, ...change }))
+  const isUrl = input.address.includes('://')
+
+  async function run() {
+    setError('')
+    setReport(null)
+    setRunning(true)
+    const asked = { ...input, expectMcp: isUrl && input.expectMcp }
+    try {
+      const out = await checkOverview(asked)
+      if (out.error) setError(out.error)
+      else if (out.report) {
+        setSent(asked)
+        setReport(out.report)
+      }
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  async function choose(kind: 'proto' | 'toollist' | 'pem', apply: (paths: string[]) => void) {
+    try {
+      const res = await pickOverviewFiles(kind)
+      if (res.error) setError(res.error)
+      else if (res.paths.length > 0) apply(res.paths)
+    } catch (e) {
+      setError(String(e))
+    }
+  }
+
+  async function chooseSpec() {
+    try {
+      const file = await pickSpecFile()
+      if (file.error) setError(file.error)
+      else if (file.path) set({ spec: file.path })
+    } catch (e) {
+      setError(String(e))
+    }
+  }
+
+  async function download(format: 'markdown' | 'json') {
+    try {
+      const res = await exportOverviewReport(format)
+      if (res.error) setError(res.error)
+      else await saveContentToFile(res.content, format === 'json' ? 'agent-interoperability.json' : 'agent-interoperability.md')
+    } catch (e) {
+      setError(String(e))
+    }
+  }
+
+  const file = (key: 'caFile' | 'clientCertFile' | 'clientKeyFile' | 'expectFile', label: string, kind: 'toollist' | 'pem') => (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="w-40">{label}</span>
+      <button type="button" className={smallButtonCls} aria-label={`Browse for ${label}`} onClick={() => void choose(kind, paths => set({ [key]: paths[0] }))}>Browse…</button>
+      {input[key] && <Chosen path={input[key]} onRemove={() => set({ [key]: '' })} />}
+    </div>
+  )
+
+  const ready = !!input.address.trim() && !running
+
+  return (
+    <div data-testid="overview-check" className="flex flex-col gap-4">
+      <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (ready) void run() }}>
+        <section aria-label="Agent" className={cardCls}>
+          <h2 className={sectionCaptionCls}>The agent</h2>
+          <label className="flex flex-wrap items-center gap-2"><span className="w-40">Address</span>
+            <input className={cn(fieldCls, 'w-96 max-w-full font-mono')} value={input.address} onChange={e => set({ address: e.target.value })} placeholder="https://example.com/mcp or host:port" />
+          </label>
+          <label className="flex flex-wrap items-center gap-2"><span className="w-40">Token (optional)</span>
+            <input type="password" autoComplete="off" className={cn(fieldCls, 'w-96 max-w-full font-mono')} value={input.token} onChange={e => set({ token: e.target.value })} />
+          </label>
+          <p className={mutedCls}>Sent as a Bearer token to this address only. Not saved and not written into a report.</p>
+          <fieldset className="flex flex-wrap items-center gap-3">
+            <legend className="sr-only">Expected protocols</legend>
+            <span className="w-40">Must answer (optional)</span>
+            <label className="flex items-center gap-1.5"><input type="checkbox" disabled={!isUrl} checked={isUrl && input.expectMcp} onChange={e => set({ expectMcp: e.target.checked })} /> MCP</label>
+            <label className="flex items-center gap-1.5"><input type="checkbox" checked={input.expectGrpc} onChange={e => set({ expectGrpc: e.target.checked })} /> gRPC</label>
+          </fieldset>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex flex-wrap items-center gap-2"><span className="w-40">OpenAPI spec (optional)</span>
+              <input className={cn(fieldCls, 'w-96 max-w-full font-mono')} value={input.spec} onChange={e => set({ spec: e.target.value })} placeholder="address or file, for Agent readiness" />
+            </label>
+            <button type="button" className={smallButtonCls} onClick={() => void chooseSpec()}>Choose file…</button>
+          </div>
+          <details>
+            <summary className="cursor-pointer w-fit">More options</summary>
+            <div className="mt-2 flex flex-col gap-2">
+              {file('caFile', 'CA certificate', 'pem')}
+              {file('clientCertFile', 'Client certificate', 'pem')}
+              {file('clientKeyFile', 'Client key', 'pem')}
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="w-40">.proto files</span>
+                <button type="button" className={smallButtonCls} aria-label="Browse for .proto files" onClick={() => void choose('proto', paths => set({ protos: [...new Set([...input.protos, ...paths])] }))}>Browse…</button>
+                {input.protos.map(p => <Chosen key={p} path={p} onRemove={() => set({ protos: input.protos.filter(x => x !== p) })} />)}
+              </div>
+              {file('expectFile', 'Saved tool list', 'toollist')}
+              <label className="flex items-center gap-2"><span className="w-40">Wait at each step (seconds)</span>
+                <input type="number" min={1} max={600} className={cn(fieldCls, 'w-20')} value={input.timeoutSeconds} onChange={e => set({ timeoutSeconds: Number(e.target.value) })} />
+              </label>
+            </div>
+          </details>
+        </section>
+
+        <div className="flex gap-2 items-center">
+          <button type="submit" className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')} disabled={!ready}>Run all checks</button>
+          {running && <button type="button" className={smallButtonCls} onClick={() => void cancelOverview()}>Cancel</button>}
+          {running ? <p className={cn('flex items-center gap-2', mutedCls)}><Loader2 size={13} className="animate-spin" aria-hidden /> Checking…</p>
+            : <p className={mutedCls}>No tool and no method is called.</p>}
+        </div>
+      </form>
+
+      {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
+      {report && (
+        <div ref={resultRef} className="flex flex-col gap-4">
+          <section data-testid="overview-result" aria-label="Summary" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <Verdict testId="overview-verdict" tone={TONE[report.verdict]} detail={<span className="font-mono break-all">{report.target}</span>}>{report.verdictText}</Verdict>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                {([['markdown', 'Download Markdown'], ['json', 'Download JSON']] as const).map(([format, label]) => (
+                  <button key={format} type="button" onClick={() => void download(format)} className={cn(smallButtonCls, 'flex items-center gap-1.5 whitespace-nowrap')}><Download size={12} aria-hidden /> {label}</button>
+                ))}
+              </div>
+            </div>
+            <OverviewMatrix checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
+            {report.findings.length > 0 && (
+              <ul aria-label="Findings" className={cardCls}>
+                {report.findings.map((f, i) => (
+                  <li key={i} className="flex flex-col gap-0.5">
+                    <span className="break-words"><span className={cn('font-medium', f.status === 'failed' ? 'text-red-400' : 'text-amber-400')}>{f.status === 'failed' ? 'Failed' : 'Warning'}</span> {f.check}: {f.detail} <span className={cn('font-mono', mutedCls)}>{f.checkId}</span></span>
+                    {f.fix && <span className={mutedCls}>Fix: {f.fix}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className={mutedCls}>Not covered: {report.notCovered.join('; ')}.</p>
+          </section>
+          {report.checks.map(c => <FullReport key={c.name} check={c} />)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function FullReport({ check }: { check: Check }) {
+  return (
+    <details>
+      <summary className="cursor-pointer w-fit font-medium">{check.name}: full report</summary>
+      <div className="mt-3 flex flex-col gap-4">
+        {check.report && <InteropResult testId={`overview-${check.name}`} report={check.report} />}
+        {check.readiness && (
+          <ul className={cardCls}>
+            {check.readiness.findings.length === 0 && <li>No findings. A spec shows how well an API is described, not that the server is correct.</li>}
+            {check.readiness.findings.map((f, i) => (
+              <li key={i} className="break-words">{f.severity}: {f.title} <span className="font-mono">{f.operation}</span> <span className={cn('font-mono', mutedCls)}>{f.id}</span></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </details>
+  )
+}

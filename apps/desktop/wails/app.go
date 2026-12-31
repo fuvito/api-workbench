@@ -26,6 +26,7 @@ type App struct {
 	sandbox           *SandboxService
 	grpc              *GrpcService
 	mcp               *McpService
+	overview          *OverviewService
 	hasDirtyTabs      bool
 }
 
@@ -39,6 +40,7 @@ func NewApp() *App {
 	conf := NewConformanceServerService(ws)
 	conf.portFn = func() int { return ss.GetSettings().ConformanceServerPort }
 	scenarios := NewScenarioService(ws, ss)
+	conformance := NewConformanceService(ws, ss)
 	return &App{
 		workspaceService:  ws,
 		requestService:    rs,
@@ -54,10 +56,11 @@ func NewApp() *App {
 		dashboard:         NewDashboardService(ws, scenarios),
 		helpService:       NewHelpService(),
 		cliBuilder:        NewCliBuilderService(ws),
-		conformance:       NewConformanceService(ws, ss),
+		conformance:       conformance,
 		sandbox:           NewSandboxService(),
 		grpc:              NewGrpcService(ws),
 		mcp:               NewMcpService(ws),
+		overview:          NewOverviewService(ws, conformance),
 	}
 }
 
@@ -78,6 +81,7 @@ func (a *App) startup(ctx context.Context) {
 	a.sandbox.setContext(ctx)
 	a.grpc.setContext(ctx)
 	a.mcp.setContext(ctx)
+	a.overview.setContext(ctx)
 	// Set title now that Wails context is live (workspace may already be set from config).
 	a.workspaceService.syncTitle()
 }
