@@ -65,7 +65,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-106 | gRPC streaming and comparing contract versions. |
 | ☐ | IOP-107 | Comparing agents (not decided). |
 | ☐ | IOP-108 | Decide: stay in this project or become its own application (after gRPC and one of MCP or A2A). |
-| ☐ | IOP-109 | A main page for Agent Interoperability: the owner gives the agent's information once, every check runs together, and the result is a collection of reports that opens with a summary and a verdict from evaluating the results (owner, 2026-12-30: later). |
+| ☐ | IOP-109 | A main page for Agent Interoperability: the owner gives the agent's information once, every check runs together, and the result is a collection of reports that opens with a summary and a verdict from evaluating the results (owner, 2026-12-30: later). [Proposal](../enhancements/2026-12-31-agent-interoperability-overview.md) written 2026-12-31, not yet agreed. |
 | ☐ | IOP-110 | When a server offers the standard gRPC health service (`grpc.health.v1.Health`), ask it with `Check` and report the answer; today it is only listed. Found on grpcb.in, 2026-12-30. |
 | ☑ | IOP-111 | MCP phase 1: reach, speaks MCP (both generations), access; `clrsig mcp check`; sandbox agents. |
 | ☐ | IOP-112 | MCP phase 2: tools, resources and prompts, tool definitions, compare with a saved list. Built 2026-12-30; still to do: list GitHub's tools with the owner's read-only token. |
