@@ -299,6 +299,16 @@ func (r *run) probe(cfg *tls.Config) {
 
 func (r *run) noAnswer(err error, started time.Time) {
 	detail, fix := err.Error(), ""
+	// what net/http says when the bytes that came back are not HTTP/2 frames
+	if r.opts.Plaintext && (strings.Contains(detail, "frame too large") || strings.Contains(detail, "HTTP/1.1")) {
+		r.add(interop.Step{
+			Name: StepHTTP2, Status: interop.Failed, CheckID: "CS-GRPC-004",
+			Detail: "the server did not answer in HTTP/2: " + detail,
+			Why:    "gRPC runs over HTTP/2 only.",
+			Fix:    "Check the port. If a proxy or a web server is there, it must pass HTTP/2 without TLS (h2c) through.",
+		}, started)
+		return
+	}
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		detail = fmt.Sprintf("no answer within %s", r.opts.Timeout)
@@ -330,7 +340,7 @@ func (r *run) skipTheRest() {
 	for _, name := range []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC} {
 		if !ran[name] {
 			r.report.Steps = append(r.report.Steps, interop.Step{
-				Name: name, Status: interop.NotChecked, CheckID: "CS-GRPC-008", Detail: "an earlier step failed",
+				Name: name, Status: interop.NotChecked, CheckID: "CS-GRPC-008", Detail: "the check stopped at a failure",
 			})
 		}
 	}

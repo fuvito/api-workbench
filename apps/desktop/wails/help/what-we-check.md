@@ -262,11 +262,11 @@ Experimental. The first part is Protocol Contract Validation for gRPC, and it st
 | CS-GRPC-001 | Host name not resolved | The name in the address has no IP address. | `no-such-host.invalid:50051` | caught | failure | `TestUnknownHostName` |
 | CS-GRPC-002 | No TCP connection | Nothing accepted the connection. | A closed port | caught | failure | `TestClosedPort` |
 | CS-GRPC-003 | TLS handshake failed | The certificate is not trusted, has another name or has expired, or the port does not speak TLS. | A self-signed certificate without `--ca-cert` | caught | failure | `TestUntrustedCertificate`, `TestTLSAgainstAPlaintextServerSaysSo` |
-| CS-GRPC-004 | HTTP/2 not offered | Over TLS the server did not agree on `h2`. gRPC needs HTTP/2. A server that ends the handshake instead is reported as CS-GRPC-003. | A web server limited to HTTP/1.1 | caught | failure | `TestServerWithoutHTTP2` |
-| CS-GRPC-005 | Does not answer as gRPC | A call to a method that cannot exist was not answered with a gRPC content type and status. | A web server answering `404`; a port that stays silent | caught | failure | `TestHTTP2WebServerIsNotGRPC`, `TestPlainHTTP1ServerIsNotGRPC`, `TestSilentServerTimesOut` |
+| CS-GRPC-004 | HTTP/2 not offered | The server does not speak HTTP/2, which gRPC needs: over TLS it did not agree on `h2`, without TLS it answered in another protocol. A server that ends the TLS handshake instead is reported as CS-GRPC-003. | A web server limited to HTTP/1.1 | caught | failure | `TestServerWithoutHTTP2`, `TestPlainHTTP1ServerIsNotGRPC` |
+| CS-GRPC-005 | Does not answer as gRPC | A call to a method that cannot exist was not answered with a gRPC content type and status. | A web server answering `404`; a port that stays silent | caught | failure | `TestHTTP2WebServerIsNotGRPC`, `TestSilentServerTimesOut` |
 | CS-GRPC-006 | Certificate that expires within 30 days | The server's certificate is verified but close to its end. | Valid for two more days | caught | warning | `TestCertificateThatExpiresSoonWarns` |
 | CS-GRPC-007 | Connection not encrypted | `--plaintext` was used: the traffic can be read and changed on the way. | `--plaintext` | caught | note | `TestPlaintextGRPCServerAnswers` |
-| CS-GRPC-008 | Not checked: an earlier step failed | The step did not run, so nothing is known about it. It has not passed. | TCP and later steps after a name that does not resolve | caught | note | `TestUnknownHostName` |
+| CS-GRPC-008 | Not checked: the check stopped at a failure | The step did not run or could not be told, so nothing is known about it. It has not passed. | TCP and later steps after a name that does not resolve | caught | note | `TestUnknownHostName` |
 
 ## 3. Known gaps: what we do not catch
 

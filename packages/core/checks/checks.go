@@ -116,7 +116,7 @@ var all = []Check{
 	{"CS-GRPC-005", "Does not answer as gRPC", Failure, AreaInterop},
 	{"CS-GRPC-006", "Certificate that expires within 30 days", Warning, AreaInterop},
 	{"CS-GRPC-007", "Connection not encrypted", Note, AreaInterop},
-	{"CS-GRPC-008", "Not checked: an earlier step failed", Note, AreaInterop},
+	{"CS-GRPC-008", "Not checked: the check stopped at a failure", Note, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

@@ -222,8 +222,8 @@ func TestServerWithoutHTTP2(t *testing.T) {
 func TestPlainHTTP1ServerIsNotGRPC(t *testing.T) {
 	address := webServer(t, func(s *httptest.Server) { s.Start() })
 	r := check(t, grpccheck.Options{Address: address, Plaintext: true})
-	expect(t, r, grpccheck.StepGRPC, interop.Failed, "CS-GRPC-005")
-	expect(t, r, grpccheck.StepHTTP2, interop.NotChecked, "CS-GRPC-008")
+	expect(t, r, grpccheck.StepHTTP2, interop.Failed, "CS-GRPC-004")
+	expect(t, r, grpccheck.StepGRPC, interop.NotChecked, "CS-GRPC-008")
 }
 
 // A gRPC library would call this 404 UNIMPLEMENTED and let it pass.
