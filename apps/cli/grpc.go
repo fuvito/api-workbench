@@ -57,8 +57,8 @@ Exit codes:
 				return fmt.Errorf("--fail-on %q is not valid for grpc: use failure (the default) or warning", failOnFlag)
 			}
 			f := strings.ToLower(format)
-			if f != "text" && f != "json" {
-				return fmt.Errorf("--format %q is not valid for grpc: use text or json", format)
+			if f != "text" && f != "json" && f != "markdown" {
+				return fmt.Errorf("--format %q is not valid for grpc: use text, json or markdown", format)
 			}
 			if timeout <= 0 {
 				return fmt.Errorf("--timeout must be more than 0")
@@ -96,7 +96,9 @@ Exit codes:
 				defer func() { _ = file.Close() }()
 				out = file
 			}
-			if f == "json" {
+			if f == "markdown" {
+				_, err = io.WriteString(out, report.Markdown())
+			} else if f == "json" {
 				enc := json.NewEncoder(out)
 				enc.SetIndent("", "  ")
 				err = enc.Encode(report)
@@ -112,7 +114,7 @@ Exit codes:
 			return nil
 		},
 	}
-	cmd.Flags().StringVarP(&format, "format", "f", "text", "report format: text or json")
+	cmd.Flags().StringVarP(&format, "format", "f", "text", "report format: text, json or markdown")
 	cmd.Flags().StringVarP(&outputFile, "output", "o", "", "write the report to this file instead of the screen")
 	cmd.Flags().StringVar(&failOnFlag, "fail-on", "failure", "the least serious finding that fails the command: failure or warning")
 	cmd.Flags().StringArrayVar(&files.Protos, "proto", nil, "a .proto file of the contract; repeat for more")
@@ -196,13 +198,6 @@ func grpcMetadata(plain, fromEnv []string) (map[string]string, error) {
 	return out, nil
 }
 
-func streamWord(streams bool) string {
-	if streams {
-		return "stream "
-	}
-	return ""
-}
-
 var interopMarks = map[interop.Status]string{
 	interop.Passed: "[ OK ]", interop.Failed: "[FAIL]", interop.Warned: "[WARN]",
 	interop.NotChecked: "[ -- ]", interop.NotApplicable: "[ -- ]",
@@ -210,20 +205,7 @@ var interopMarks = map[interop.Status]string{
 
 func writeInteropText(w io.Writer, r *interop.Report) error {
 	var b strings.Builder
-	verdict := "did not answer as gRPC"
-	if r.Verdict == grpccheck.Answers {
-		switch {
-		case r.Contract == nil:
-			verdict = "answers as gRPC (contract not known)"
-		case r.Contract.Compared:
-			verdict = "answers as gRPC (compared with the contract from " + r.Contract.Source + ")"
-		case r.Contract.Source == "reflection":
-			verdict = "answers as gRPC (contract from its own reflection, nothing to compare with)"
-		default:
-			verdict = "answers as gRPC (contract read, not compared with the server)"
-		}
-	}
-	fmt.Fprintf(&b, "gRPC check: %s\nVerdict: %s\n\n", r.Target, verdict)
+	fmt.Fprintf(&b, "gRPC check: %s\nVerdict: %s\n\n", r.Target, r.Summary())
 	for _, s := range r.Steps {
 		fmt.Fprintf(&b, "  %s %-18s %s", interopMarks[s.Status], s.Name, s.Detail)
 		if s.CheckID != "" {
@@ -239,7 +221,7 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 		for _, s := range r.Contract.Services {
 			fmt.Fprintf(&b, "  %s\n", interop.Clean(s.Name))
 			for _, m := range s.Methods {
-				fmt.Fprintf(&b, "    %s(%s%s) returns %s%s\n", m.Name, streamWord(m.ClientStreams), m.Request, streamWord(m.ServerStreams), m.Response)
+				fmt.Fprintf(&b, "    %s\n", interop.Clean(m.Signature()))
 			}
 		}
 	}

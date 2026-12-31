@@ -71,13 +71,13 @@ describe('ActivityRail', () => {
 
   it('draws no line where a whole group is off the bar', () => {
     setup({ hidden: ['scenarios'] })
-    expect(within(screen.getByRole('navigation', { name: 'Activity' })).getAllByRole('separator')).toHaveLength(3)
+    expect(within(screen.getByRole('navigation', { name: 'Activity' })).getAllByRole('separator')).toHaveLength(4)
   })
 
   it('lists everything when nothing is hidden', () => {
     setup({ hidden: [], pinned: ['specreport', 'agentreadiness', 'cli'] })
     expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(8)
-    for (const name of ['Scenarios', 'CLI Command Builder', 'Conformance', 'Spec Report', 'Agent Readiness']) {
+    for (const name of ['Scenarios', 'CLI Command Builder', 'Conformance', 'Spec Report', 'Agent Interoperability']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }
   })
@@ -89,7 +89,7 @@ describe('ActivityRail', () => {
       unmount()
       return cls.split(/\s+/).filter(c => c.startsWith('text-')).join(' ')
     }
-    const lights = [lit('explorer', 'Requests'), lit('scenarios', 'Scenarios'), lit('conformance', 'Conformance'), lit('coverage', 'Coverage'), lit('agentreadiness', 'Agent Readiness')]
+    const lights = [lit('explorer', 'Requests'), lit('scenarios', 'Scenarios'), lit('conformance', 'Conformance'), lit('coverage', 'Coverage'), lit('agentreadiness', 'Agent Interoperability')]
     expect(new Set(lights).size).toBe(1)
     expect(lights[0]).toContain('--color-accent-text')
   })
@@ -98,14 +98,14 @@ describe('ActivityRail', () => {
     setup()
     const names = (el: Element) => Array.from(el.querySelectorAll('button'), b => b.getAttribute('aria-label') ?? b.textContent)
     const nav = screen.getByRole('navigation', { name: 'Activity' })
-    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Spec Report', 'Agent Readiness'])
+    expect(names(nav)).toEqual(['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Spec Report', 'Agent Interoperability'])
     expect(names(nav.nextElementSibling!).slice(0, 3)).toEqual(['More pages', 'Settings', 'Help'])
   })
 
   it('keeps a pinned tool on the bar, set apart by a line, and the rest under More', () => {
     setup({ pinned: ['cli'], hidden: ['specreport'] })
     const nav = screen.getByRole('navigation', { name: 'Activity' })
-    expect(within(nav).getByRole('button', { name: 'Agent Readiness' })).toBeInTheDocument()
+    expect(within(nav).getByRole('button', { name: 'Agent Interoperability' })).toBeInTheDocument()
     expect(within(nav).getAllByRole('separator').length).toBeGreaterThanOrEqual(2)
     expect(screen.getByRole('button', { name: 'CLI Command Builder' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'More pages' }))
@@ -124,7 +124,7 @@ describe('ActivityRail', () => {
     fireEvent.click(entry)
     expect(entry).toHaveAttribute('aria-expanded', 'true')
     const items = screen.getAllByRole('menuitem')
-    expect(items.map(i => i.textContent)).toEqual(['Spec Report', 'Agent Readiness', 'CLI Command Builder'])
+    expect(items.map(i => i.textContent)).toEqual(['Spec Report', 'Agent Interoperability', 'CLI Command Builder'])
     expect(items[0]).toHaveFocus()
     fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' })
     expect(items[1]).toHaveFocus()
@@ -135,7 +135,7 @@ describe('ActivityRail', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
     expect(entry).toHaveFocus()
     fireEvent.click(entry)
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Agent Readiness' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Agent Interoperability' }))
     expect(props.onTabClick).toHaveBeenCalledWith('agentreadiness')
     expect(screen.queryByRole('menu')).not.toBeInTheDocument()
   })
@@ -159,7 +159,7 @@ describe('ActivityRail', () => {
   })
 
   it('lights exactly the icon the app names, whatever kind it is', () => {
-    for (const [tab, name] of [['workspace', 'Workspace'], ['explorer', 'Requests'], ['scenarios', 'Scenarios'], ['coverage', 'Coverage'], ['conformance', 'Conformance'], ['agentreadiness', 'Agent Readiness'], ['cli', 'CLI Command Builder']] as const) {
+    for (const [tab, name] of [['workspace', 'Workspace'], ['explorer', 'Requests'], ['scenarios', 'Scenarios'], ['coverage', 'Coverage'], ['conformance', 'Conformance'], ['agentreadiness', 'Agent Interoperability'], ['cli', 'CLI Command Builder']] as const) {
       const { unmount } = setup({ activeTab: tab, pinned: ['specreport', 'agentreadiness', 'cli'] })
       expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
       expect(screen.getByRole('button', { name })).toHaveAttribute('aria-current', 'page')

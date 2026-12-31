@@ -300,6 +300,23 @@ export function setupMockBridge() {
         Preview: () => Promise.resolve(bridge['specStartResult']),
         Create: () => Promise.resolve(bridge['specStartResult']),
       },
+      GrpcService: {
+        CheckGrpc: (input: { address: string; method: string }) => Promise.resolve({
+          report: {
+            schemaVersion: 1, target: input.address, protocol: 'grpc', encrypted: false, verdict: 'answers-grpc',
+            verdictText: 'answers as gRPC (contract from its own reflection, nothing to compare with)',
+            steps: [
+              { name: 'TCP connection', status: 'passed', detail: 'connected to 127.0.0.1:50051', durationMs: 1 },
+              ...(input.method ? [{ name: 'Call', status: 'passed', detail: 'OK: a sandbox.echo.v1.EchoReply of 7 bytes', durationMs: 2 }] : []),
+            ],
+            contract: { source: 'reflection', compared: false, services: [{ name: 'sandbox.echo.v1.EchoAgent', methods: [{ name: 'Echo', request: 'sandbox.echo.v1.EchoRequest', response: 'sandbox.echo.v1.EchoReply' }] }] },
+            notCovered: ['authentication'],
+          },
+        }),
+        CancelGrpc: noop,
+        PickGrpcFiles: () => Promise.resolve({ paths: [] }),
+        ExportGrpcReport: () => Promise.resolve({ content: '# grpc check' }),
+      },
       DashboardService: {
         GetWorkspaceOverview: () => Promise.resolve(bridge['workspaceOverview']),
       },

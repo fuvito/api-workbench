@@ -56,6 +56,7 @@ func main() {
 			app.conformance,
 			app.dashboard,
 			app.sandbox,
+			app.grpc,
 		},
 	})
 	if err != nil {

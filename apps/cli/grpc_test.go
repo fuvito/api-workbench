@@ -84,6 +84,13 @@ func TestGRPCCommandRefusesAWrongCommandLine(t *testing.T) {
 	}
 }
 
+func TestGRPCCommandMarkdown(t *testing.T) {
+	out, code := runGRPC(grpcAddress(t), "--plaintext", "--format", "markdown")
+	if code != 0 || !strings.Contains(out, "| TCP connection | passed |") || !strings.Contains(out, "## Not covered") {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+}
+
 func TestGRPCCommandReadsAContract(t *testing.T) {
 	proto := filepath.Join(t.TempDir(), "a.proto")
 	source := "syntax = \"proto3\";\npackage a.v1;\nmessage M {}\nservice S { rpc Do(M) returns (stream M); }\n"

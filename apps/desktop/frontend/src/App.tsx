@@ -27,7 +27,7 @@ import {ConformanceTab} from '@/components/ConformanceTab'
 import {SpecPanelArea} from '@/components/SpecPanelArea'
 import {SpecReportTab} from '@/components/SpecReportTab'
 import type {SpecReportRequest} from '@/components/SpecReportTab'
-import {AgentReadinessTab} from '@/components/AgentReadinessTab'
+import {InteroperabilityTab} from '@/components/InteroperabilityTab'
 import type {AgentReadinessRequest} from '@/components/AgentReadinessTab'
 import {WorkspaceTab} from '@/components/WorkspaceTab'
 import type {StartAction} from '@/components/WorkspaceStart'
@@ -1018,14 +1018,14 @@ export default function App() {
                   </div>
                 ))}
 
-                {/* Agent Readiness tab (single instance) */}
+                {/* Agent Interoperability tab (single instance) */}
                 {tabList.filter(t => t.kind === 'agentreadiness').map(t => (
                   <div
                     key={t.id}
                     className="absolute inset-0 overflow-hidden"
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
-                    <AgentReadinessTab workspacePath={workspace.workspacePath} request={agentRequest} />
+                    <InteroperabilityTab workspacePath={workspace.workspacePath} request={agentRequest} />
                   </div>
                 ))}
 

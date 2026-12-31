@@ -338,6 +338,88 @@ var catalog = []Command{
 		},
 	},
 	{
+		Name:    "grpc",
+		Section: SectionRun,
+		Sends:   true,
+		Goal:    "Agent Interoperability: check how an agent speaks gRPC",
+		Summary: "Checks that an address can be reached and answers as gRPC, lists what it offers, and compares that with your .proto files. Experimental.",
+		When:    "To find out whether another agent can talk to this one over gRPC, and where it differs from its contract.",
+		Warning: "With --call, the method you name is called for real. A method's name does not say whether it changes data.",
+		Inputs: []Input{
+			{
+				Name: "host:port", Positional: true, Required: true, Kind: KindString,
+				Label: "Address", Help: "The host name and port of the gRPC server, without http://.",
+				Example: "localhost:50051", Group: GroupEssential,
+			},
+			{
+				Name: "plaintext", Kind: KindBool, Default: "false",
+				Label: "No TLS", Help: "Connect without TLS. TLS is used otherwise.", Group: GroupEssential,
+			},
+			{
+				Name: "proto", Kind: KindFile, Accepts: []string{".proto"}, Repeatable: true, Deferred: true,
+				Label: "Contract files", Help: "A .proto file of the contract; repeat for more.", Example: "echo.proto", Group: GroupAdvanced,
+			},
+			{
+				Name: "import-path", Short: "I", Kind: KindDir, Repeatable: true, Deferred: true,
+				Label: "Import folders", Help: "A folder imports are read from; repeat for more.", Example: "proto/", Group: GroupAdvanced,
+			},
+			{
+				Name: "descriptor-set", Kind: KindFile,
+				Label:   "Descriptor set",
+				Help:    "The contract as a file written by protoc --descriptor_set_out --include_imports. The server is compared with it.",
+				Example: "contract.pb", Group: GroupEssential,
+			},
+			{
+				Name: "call", Kind: KindString,
+				Label:   "Method to call",
+				Help:    "A unary method, written package.Service/Method. Nothing is called without it.",
+				Example: "sandbox.echo.v1.EchoAgent/Echo", Group: GroupAdvanced,
+			},
+			{
+				Name: "data", Kind: KindString,
+				Label: "Request (JSON)", Help: "The request for the method, as JSON or the name of a file holding it. Do not put secrets here.",
+				Example: "request.json", Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
+			},
+			{
+				Name: "show-reply", Kind: KindBool, Default: "false",
+				Label: "Show the reply", Help: "Put the reply in the report, with likely credentials masked. It may hold personal data.",
+				Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
+			},
+			{
+				Name: "metadata", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Metadata", Help: "name=value, repeatable. Do not put secrets here; use --metadata-env.", Example: "x-team=a", Group: GroupAdvanced,
+			},
+			{
+				Name: "metadata-env", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Metadata from a variable", Help: "name=VARIABLE, repeatable: the value is read from that environment variable.", Example: "authorization=AGENT_TOKEN", Group: GroupAdvanced,
+			},
+			{
+				Name: "timeout", Kind: KindString, Default: "10s",
+				Label: "Wait at each step", Help: "How long to wait at each step, such as 10s or 1m.", Example: "30s", Group: GroupAdvanced,
+			},
+			{
+				Name: "format", Short: "f", Kind: KindEnum, Enum: []string{"text", "json", "markdown"}, Default: "text",
+				Label: "Report format", Help: "text for people, json for scripts, markdown to pass on.", Group: GroupEssential,
+			},
+			{
+				Name: "output", Short: "o", Kind: KindOutputFile,
+				Label: "Save report to", Help: outputHelp, Example: "reports/grpc.md", Group: GroupEssential,
+			},
+			{
+				Name: "fail-on", Kind: KindEnum, Enum: []string{"failure", "warning"}, Default: "failure",
+				Label: "Fail on", Help: "The least serious finding that fails the command.", Group: GroupAdvanced,
+			},
+		},
+		Outputs: []string{
+			"Each step with its result, the services and methods found, and what was not checked.",
+		},
+		ExitCodes: []ExitCode{
+			{0, "No finding at or above --fail-on.", "The pipeline step succeeds."},
+			{1, "At least one finding.", "The pipeline step fails: the agent does not behave as expected."},
+			{2, "Nothing could be tried: the command, a file, a variable or the contract was wrong.", "The pipeline step fails: fix the command or the files."},
+		},
+	},
+	{
 		Name:          "validate",
 		Section:       SectionRun,
 		FindsProblems: true,

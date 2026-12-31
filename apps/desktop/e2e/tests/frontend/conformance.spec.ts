@@ -61,15 +61,16 @@ test.describe('Conformance page', () => {
     await expect(report.getByTestId('spec-report-verdict')).toHaveText('The spec loads: 0 errors, 1 warning')
   })
 
-  test('Agent Readiness is its own page, apart from the two purposes', async ({ page }) => {
+  test('Agent Interoperability is its own page, apart from the two purposes', async ({ page }) => {
     await gotoApp(page)
     const rail = page.getByRole('navigation', { name: 'Activity' })
     const names = await rail.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
-    expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Spec Report', 'Agent Readiness'])
-    await openTool(page, 'Agent Readiness')
+    expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Spec Report', 'Agent Interoperability'])
+    await openTool(page, 'Agent Interoperability')
+    await page.getByRole('tab', { name: 'Agent readiness' }).click()
     const report = page.getByTestId('agent-readiness-page')
     await expect(report.getByRole('heading', { name: /for AI agents/ })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Agent Readiness', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('button', { name: 'Agent Interoperability', exact: true })).toHaveAttribute('aria-current', 'page')
     await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
     // choosing a spec reads nothing: the button does
     await expect(report.getByTestId('agent-readiness-verdict')).toHaveCount(0)

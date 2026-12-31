@@ -1,0 +1,94 @@
+import { render, screen, fireEvent, within } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { InteroperabilityTab } from './InteroperabilityTab'
+
+const bridge = vi.hoisted(() => ({
+  getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(),
+  checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
+}))
+vi.mock('@/lib/bridge', () => bridge)
+
+const report = {
+  schemaVersion: 1, target: 'localhost:50051', protocol: 'grpc', encrypted: false, verdict: 'answers-grpc',
+  verdictText: 'answers as gRPC (compared with the contract from files)',
+  steps: [
+    { name: 'gRPC', status: 'passed', detail: 'answered', durationMs: 1 },
+    { name: 'Server vs contract', status: 'failed', detail: 'method a.S.Gone is not on the server', checkId: 'CS-GRPC-011', why: 'A client gets UNIMPLEMENTED.', fix: 'Deploy it.', durationMs: 0 },
+  ],
+  contract: { source: 'files', compared: true, services: [{ name: 'a.S', methods: [{ name: 'Do', request: 'a.M', response: 'a.M' }, { name: 'Watch', request: 'a.M', response: 'a.M', serverStreams: true }] }] },
+  notCovered: ['calling a method', 'authentication'],
+}
+
+const type = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+
+describe('InteroperabilityTab', () => {
+  beforeEach(() => {
+    vi.resetAllMocks()
+    bridge.getConformContext.mockResolvedValue({ specs: [] })
+    bridge.checkGrpc.mockResolvedValue({ report })
+    bridge.pickGrpcFiles.mockResolvedValue({ paths: ['/x/a.proto'] })
+    bridge.exportGrpcReport.mockResolvedValue({ content: '# report' })
+  })
+
+  it('holds Protocols and Agent readiness, and sends nothing until asked', () => {
+    render(<InteroperabilityTab />)
+    expect(screen.getByRole('tab', { name: 'Protocols' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('tab', { name: 'Agent readiness' }))
+    expect(screen.getByRole('tab', { name: 'Agent readiness' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByTestId('agent-readiness-page')).toBeInTheDocument()
+    expect(bridge.checkGrpc).not.toHaveBeenCalled()
+  })
+
+  it('Check never calls a method; Call method does', async () => {
+    render(<InteroperabilityTab />)
+    type('Address', 'localhost:50051')
+    type('Method', 'a.S/Do')
+    type('Request (JSON)', '{"text":"x"}')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    await screen.findByTestId('grpc-result')
+    expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ address: 'localhost:50051', method: '', data: '' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Call method' }))
+    await screen.findByTestId('grpc-result')
+    expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'a.S/Do', data: '{"text":"x"}' }))
+  })
+
+  it('shows the verdict, the steps with how to fix, and the methods to choose', async () => {
+    render(<InteroperabilityTab />)
+    type('Address', 'localhost:50051')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(await screen.findByTestId('grpc-verdict')).toHaveTextContent('Answers as gRPC (compared with the contract from files)')
+    const result = screen.getByTestId('grpc-result')
+    expect(result).toHaveTextContent('CS-GRPC-011')
+    expect(result).toHaveTextContent('Fix: Deploy it.')
+    expect(result).toHaveTextContent('Watch(a.M) returns stream a.M')
+    expect(result).toHaveTextContent('Not covered: calling a method; authentication.')
+    expect(within(result).queryByRole('button', { name: 'Use a.S/Watch' })).toBeNull()
+    fireEvent.click(within(result).getByRole('button', { name: 'Use a.S/Do' }))
+    expect(screen.getByLabelText('Method')).toHaveValue('a.S/Do')
+    fireEvent.click(within(result).getByRole('button', { name: 'Download Markdown' }))
+    await vi.waitFor(() => expect(bridge.saveContentToFile).toHaveBeenCalledWith('# report', 'grpc-check.md'))
+  })
+
+  it('takes the contract from chosen files and hides the metadata value', async () => {
+    render(<InteroperabilityTab />)
+    type('Address', 'h:1')
+    fireEvent.click(screen.getByRole('button', { name: 'Browse for .proto files' }))
+    expect(await screen.findByText('a.proto')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Add metadata/ }))
+    type('Metadata name 1', 'authorization')
+    type('Metadata value 1', 'Bearer x')
+    expect(screen.getByLabelText('Metadata value 1')).toHaveAttribute('type', 'password')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    await screen.findByTestId('grpc-result')
+    expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ protos: ['/x/a.proto'], metadata: [{ name: 'authorization', value: 'Bearer x' }] }))
+  })
+
+  it('says what went wrong', async () => {
+    bridge.checkGrpc.mockResolvedValue({ error: 'give host:port' })
+    render(<InteroperabilityTab />)
+    type('Address', 'nonsense')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('give host:port')
+  })
+})

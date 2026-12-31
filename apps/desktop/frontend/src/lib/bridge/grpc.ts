@@ -1,0 +1,90 @@
+import {
+  CheckGrpc as WailsCheckGrpc, CancelGrpc as WailsCancelGrpc,
+  PickGrpcFiles as WailsPickGrpcFiles, ExportGrpcReport as WailsExportGrpcReport,
+} from '@wailsjs/go/main/GrpcService'
+import type { RunReport } from './scenarios'
+
+// ---- Agent Interoperability: Protocols, gRPC ----
+
+export interface GrpcMetadataIO {
+  name: string
+  value: string
+}
+
+export interface GrpcInput {
+  address: string
+  plaintext: boolean
+  caFile: string
+  clientCertFile: string
+  clientKeyFile: string
+  timeoutSeconds: number
+  protos: string[]
+  importPaths: string[]
+  descriptorSet: string
+  /** Called only when given */
+  method: string
+  data: string
+  showReply: boolean
+  metadata: GrpcMetadataIO[]
+}
+
+export type InteropStatus = 'passed' | 'failed' | 'warning' | 'not-checked' | 'not-applicable'
+
+export interface InteropStep {
+  name: string
+  status: InteropStatus
+  detail: string
+  checkId?: string
+  why?: string
+  fix?: string
+  durationMs: number
+}
+
+export interface InteropMethod {
+  name: string
+  request: string
+  response: string
+  clientStreams?: boolean
+  serverStreams?: boolean
+}
+
+export interface InteropReport {
+  schemaVersion: number
+  target: string
+  protocol: string
+  encrypted: boolean
+  verdict: 'answers-grpc' | 'failed'
+  verdictText: string
+  steps: InteropStep[]
+  contract?: { source: string; compared: boolean; services: { name: string; methods: InteropMethod[] }[] }
+  call?: { method: string; status: string; reply?: string }
+  notCovered: string[]
+}
+
+export interface GrpcOutput {
+  report?: InteropReport
+  error?: string
+}
+
+export type GrpcFileKind = 'proto' | 'folder' | 'descriptor' | 'pem'
+
+export interface GrpcPickOutput {
+  paths: string[]
+  error?: string
+}
+
+export async function checkGrpc(input: GrpcInput): Promise<GrpcOutput> {
+  return (await WailsCheckGrpc(input as never)) as unknown as GrpcOutput
+}
+
+export async function cancelGrpc(): Promise<void> {
+  await WailsCancelGrpc()
+}
+
+export async function pickGrpcFiles(kind: GrpcFileKind): Promise<GrpcPickOutput> {
+  return await WailsPickGrpcFiles(kind)
+}
+
+export async function exportGrpcReport(format: 'markdown' | 'json'): Promise<RunReport> {
+  return (await WailsExportGrpcReport(format)) as unknown as RunReport
+}

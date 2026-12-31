@@ -43,7 +43,7 @@ clrsig grpc <host:port> [flags]
 | `--show-reply` | Show the reply, with credentials masked. It may hold personal data. | only its size |
 | `--plaintext` | Connect without TLS. | TLS is used |
 | `--timeout` | How long to wait at each step, such as `5s`. | `10s` |
-| `--format`, `-f` | `text` or `json`. | `text` |
+| `--format`, `-f` | `text`, `json` or `markdown`. | `text` |
 | `--output`, `-o` | Writes the report to a file instead of the screen; folders are created. | |
 | `--fail-on` | The least serious finding that fails the command: `failure` or `warning`. | `failure` |
 

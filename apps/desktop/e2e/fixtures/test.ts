@@ -18,10 +18,10 @@ export async function gotoApp(page: Page) {
 }
 
 /**
- * Open Spec Report, Agent Readiness or the CLI Command Builder from the left bar: from the bar
+ * Open Spec Report, Agent Interoperability or the CLI Command Builder from the left bar: from the bar
  * itself when it is there, otherwise from the More menu.
  */
-export async function openTool(page: Page, name: 'Spec Report' | 'Agent Readiness' | 'CLI Command Builder') {
+export async function openTool(page: Page, name: 'Spec Report' | 'Agent Interoperability' | 'CLI Command Builder') {
   const onBar = page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name })
   if (name !== 'CLI Command Builder') { await onBar.click(); return }
   await page.getByRole('button', { name: /^More pages/ }).click()

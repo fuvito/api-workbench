@@ -27,7 +27,8 @@ const NAV_ITEMS: NavItem[] = [
   { tab: 'coverage',  icon: BarChart2,  label: 'Coverage', group: 2 },
   // the reports on a spec document are not one of the two purposes
   { tab: 'specreport', icon: FileSearch, label: 'Spec Report', group: 3 },
-  { tab: 'agentreadiness', icon: Bot, label: 'Agent Readiness', group: 3 },
+  // an area of its own
+  { tab: 'agentreadiness', icon: Bot, label: 'Agent Interoperability', group: 4 },
   { tab: 'cli', icon: Terminal, label: 'CLI Command Builder', group: 3, tool: true },
 ]
 

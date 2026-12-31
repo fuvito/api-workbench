@@ -77,10 +77,10 @@ func TestCliBuilder_Catalog(t *testing.T) {
 	formats := map[string]string{
 		"run": all, "conform": all, "diff": all, "validate": "text,json", "impact": "text,json",
 		"coverage list": coverage, "coverage quality": coverage, "bundle run": "text,json,junit,html,markdown,github",
-		"generate": "text,json", "request": "text,json", "import": "text,json",
+		"generate": "text,json", "request": "text,json", "import": "text,json", "grpc": "text,json,markdown",
 	}
 	sections := map[string]string{
-		"run": "Run and check", "conform": "Run and check", "validate": "Run and check",
+		"run": "Run and check", "conform": "Run and check", "grpc": "Run and check", "validate": "Run and check",
 		"diff": "Changes", "impact": "Changes",
 		"coverage list": "Coverage", "coverage quality": "Coverage", "coverage reset": "Coverage",
 		"bundle validate": "Files and setup", "bundle run": "Files and setup", "bundle import": "Files and setup",
@@ -108,7 +108,7 @@ func TestCliBuilder_Catalog(t *testing.T) {
 			t.Errorf("%s: output input = %+v", c.Name, out)
 		}
 	}
-	want := "run,conform,validate,diff,impact,coverage list,coverage quality,coverage reset," +
+	want := "run,conform,grpc,validate,diff,impact,coverage list,coverage quality,coverage reset," +
 		"bundle validate,bundle run,bundle import,bundle export,generate,request,init,init github-actions,config show,import"
 	if strings.Join(names, ",") != want {
 		t.Errorf("commands = %v", names)

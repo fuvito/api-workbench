@@ -144,7 +144,7 @@ export function TabBar({ tabs, activeTabId, onSelect, onClose, onNew, onSave, on
                   : tab.kind === 'specreport'
                     ? (tab.name ?? 'Spec Report')
                   : tab.kind === 'agentreadiness'
-                    ? (tab.name ?? 'Agent Readiness')
+                    ? (tab.name ?? 'Agent Interoperability')
                   : tab.kind === 'workspace'
                     ? (tab.name ?? 'Workspace')
                   : tab.kind === 'settings'
@@ -250,7 +250,7 @@ const TAB_KIND_ICON = {
   cli: { icon: Terminal, color: 'text-sky-400', label: 'CLI Builder' },
   conformance: { icon: ShieldCheck, color: 'text-emerald-400', label: 'Conformance' },
   specreport: { icon: FileSearch, color: 'text-amber-400', label: 'Spec Report' },
-  agentreadiness: { icon: Bot, color: 'text-sky-400', label: 'Agent Readiness' },
+  agentreadiness: { icon: Bot, color: 'text-sky-400', label: 'Agent Interoperability' },
   workspace: { icon: LayoutDashboard, color: 'text-sky-400', label: 'Workspace' },
   settings: { icon: Settings, color: 'text-sky-400', label: 'Settings' },
 } as const

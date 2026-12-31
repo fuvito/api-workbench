@@ -1,0 +1,47 @@
+package interop
+
+import (
+	"fmt"
+	"strings"
+)
+
+var statusWords = map[Status]string{
+	Passed: "passed", Failed: "**failed**", Warned: "**warning**",
+	NotChecked: "not checked", NotApplicable: "not applicable",
+}
+
+// Markdown is the report for people to read and pass on.
+func (r *Report) Markdown() string {
+	var b strings.Builder
+	cell := func(s string) string { return strings.ReplaceAll(Clean(s), "|", "\\|") }
+	fmt.Fprintf(&b, "# %s check: %s\n\n%s\n\n", cell(r.Protocol), cell(r.Target), cell(r.Summary()))
+	b.WriteString("| Step | Result | What was seen | Check |\n|---|---|---|---|\n")
+	for _, s := range r.Steps {
+		fmt.Fprintf(&b, "| %s | %s | %s | %s |\n", cell(s.Name), statusWords[s.Status], cell(s.Detail), s.CheckID)
+	}
+	first := true
+	for _, s := range r.Steps {
+		if s.Why == "" {
+			continue
+		}
+		if first {
+			b.WriteString("\n## How to fix\n\n")
+			first = false
+		}
+		fmt.Fprintf(&b, "- **%s** (%s): %s Why: %s Fix: %s\n", s.CheckID, cell(s.Name), cell(s.Detail), s.Why, s.Fix)
+	}
+	if r.Contract != nil {
+		fmt.Fprintf(&b, "\n## Services (from %s)\n", r.Contract.Source)
+		for _, s := range r.Contract.Services {
+			fmt.Fprintf(&b, "\n- `%s`\n", Clean(s.Name))
+			for _, m := range s.Methods {
+				fmt.Fprintf(&b, "  - `%s`\n", Clean(m.Signature()))
+			}
+		}
+	}
+	if r.Call != nil && r.Call.Reply != "" {
+		fmt.Fprintf(&b, "\n## Reply of %s\n\n```json\n%s\n```\n", Clean(r.Call.Method), strings.ReplaceAll(r.Call.Reply, "```", "` ` `"))
+	}
+	fmt.Fprintf(&b, "\n## Not covered\n\n%s.\n", strings.Join(r.NotCovered, "; "))
+	return b.String()
+}

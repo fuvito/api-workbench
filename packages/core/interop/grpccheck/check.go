@@ -121,6 +121,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		r.report.NotCovered[slices.Index(r.report.NotCovered, "calling a method")] = "whether the reply is right (only that it fits the contract), and the other methods"
 	}
 	r.skipTheRest()
+	r.report.Words = words(r.report)
 	return r.report, ctx.Err()
 }
 
@@ -446,6 +447,22 @@ func (r *run) differences(found []difference) {
 	if failing == 0 && len(found) <= maxDifferences {
 		r.add(interop.Step{Name: StepCompare, Status: interop.Passed, Detail: "the server has everything the contract names, with the same types"}, time.Now())
 	}
+}
+
+// words says the verdict, and how far the contract was checked.
+func words(r *interop.Report) string {
+	if r.Verdict != Answers {
+		return "did not answer as gRPC"
+	}
+	switch {
+	case r.Contract == nil:
+		return "answers as gRPC (contract not known)"
+	case r.Contract.Compared:
+		return "answers as gRPC (compared with the contract from " + r.Contract.Source + ")"
+	case r.Contract.Source == "reflection":
+		return "answers as gRPC (contract from its own reflection, nothing to compare with)"
+	}
+	return "answers as gRPC (contract read, not compared with the server)"
 }
 
 // skipTheRest lists every step that did not run, so that it is not taken to have passed.

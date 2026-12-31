@@ -4,6 +4,7 @@
 package interop
 
 import (
+	"fmt"
 	"strings"
 	"unicode"
 
@@ -44,7 +45,9 @@ type Report struct {
 	Protocol      string `json:"protocol"`
 	Encrypted     bool   `json:"encrypted"`
 	Verdict       string `json:"verdict"`
-	Steps         []Step `json:"steps"`
+	// Words is the verdict as a sentence.
+	Words string `json:"verdictText"`
+	Steps []Step `json:"steps"`
 	// Contract is what the target offers, as far as it could be read.
 	Contract *Contract `json:"contract,omitempty"`
 	// Call is the one method that was called, when one was asked for and sent.
@@ -85,6 +88,20 @@ type Call struct {
 	Status string `json:"status"`
 	// Reply is the reply as JSON with credentials masked, only when it was asked for.
 	Reply string `json:"reply,omitempty"`
+}
+
+// Summary is the verdict as a sentence.
+func (r *Report) Summary() string { return r.Words }
+
+// Signature is the method as a line of a contract.
+func (m Method) Signature() string {
+	stream := func(on bool) string {
+		if on {
+			return "stream "
+		}
+		return ""
+	}
+	return fmt.Sprintf("%s(%s%s) returns %s%s", m.Name, stream(m.ClientStreams), m.Request, stream(m.ServerStreams), m.Response)
 }
 
 // Fails says whether the report fails a run with the given --fail-on level.

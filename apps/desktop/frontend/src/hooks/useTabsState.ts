@@ -565,7 +565,7 @@ export function useTabsState(deps: {
     const newTab: TabState = {
       id,
       kind: 'agentreadiness',
-      name: 'Agent Readiness',
+      name: 'Agent Interoperability',
       method: 'GET',
       url: '',
       queryParams: [],

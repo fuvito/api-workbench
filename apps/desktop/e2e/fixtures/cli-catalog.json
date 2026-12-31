@@ -566,6 +566,192 @@
       ]
     },
     {
+      "name": "grpc",
+      "section": "Run and check",
+      "goal": "Agent Interoperability: check how an agent speaks gRPC",
+      "summary": "Checks that an address can be reached and answers as gRPC, lists what it offers, and compares that with your .proto files. Experimental.",
+      "when": "To find out whether another agent can talk to this one over gRPC, and where it differs from its contract.",
+      "inputs": [
+        {
+          "name": "host:port",
+          "short": "",
+          "positional": true,
+          "required": true,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Address",
+          "help": "The host name and port of the gRPC server, without http://.",
+          "example": "localhost:50051",
+          "group": "essential"
+        },
+        {
+          "name": "plaintext",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "bool",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "false",
+          "label": "No TLS",
+          "help": "Connect without TLS. TLS is used otherwise.",
+          "example": "",
+          "group": "essential"
+        },
+        {
+          "name": "descriptor-set",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "file",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Descriptor set",
+          "help": "The contract as a file written by protoc --descriptor_set_out --include_imports. The server is compared with it.",
+          "example": "contract.pb",
+          "group": "essential"
+        },
+        {
+          "name": "call",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Method to call",
+          "help": "A unary method, written package.Service/Method. Nothing is called without it.",
+          "example": "sandbox.echo.v1.EchoAgent/Echo",
+          "group": "advanced"
+        },
+        {
+          "name": "data",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Request (JSON)",
+          "help": "The request for the method, as JSON or the name of a file holding it. Do not put secrets here.",
+          "example": "request.json",
+          "group": "advanced"
+        },
+        {
+          "name": "show-reply",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "bool",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "false",
+          "label": "Show the reply",
+          "help": "Put the reply in the report, with likely credentials masked. It may hold personal data.",
+          "example": "",
+          "group": "advanced"
+        },
+        {
+          "name": "timeout",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "string",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "10s",
+          "label": "Wait at each step",
+          "help": "How long to wait at each step, such as 10s or 1m.",
+          "example": "30s",
+          "group": "advanced"
+        },
+        {
+          "name": "format",
+          "short": "f",
+          "positional": false,
+          "required": false,
+          "kind": "enum",
+          "role": "",
+          "accepts": [],
+          "enum": [
+            "text",
+            "json",
+            "markdown"
+          ],
+          "default": "text",
+          "label": "Report format",
+          "help": "text for people, json for scripts, markdown to pass on.",
+          "example": "",
+          "group": "essential"
+        },
+        {
+          "name": "output",
+          "short": "o",
+          "positional": false,
+          "required": false,
+          "kind": "outputFile",
+          "role": "",
+          "accepts": [],
+          "enum": [],
+          "default": "",
+          "label": "Save report to",
+          "help": "Write the report to this file instead of the screen. Missing folders are created. Nothing is written to disk unless you set this.",
+          "example": "reports/grpc.md",
+          "group": "essential"
+        },
+        {
+          "name": "fail-on",
+          "short": "",
+          "positional": false,
+          "required": false,
+          "kind": "enum",
+          "role": "",
+          "accepts": [],
+          "enum": [
+            "failure",
+            "warning"
+          ],
+          "default": "failure",
+          "label": "Fail on",
+          "help": "The least serious finding that fails the command.",
+          "example": "",
+          "group": "advanced"
+        }
+      ],
+      "outputs": [
+        "Each step with its result, the services and methods found, and what was not checked."
+      ],
+      "exitCodes": [
+        {
+          "code": 0,
+          "meaning": "No finding at or above --fail-on.",
+          "forCI": "The pipeline step succeeds."
+        },
+        {
+          "code": 1,
+          "meaning": "At least one finding.",
+          "forCI": "The pipeline step fails: the agent does not behave as expected."
+        },
+        {
+          "code": 2,
+          "meaning": "Nothing could be tried: the command, a file, a variable or the contract was wrong.",
+          "forCI": "The pipeline step fails: fix the command or the files."
+        }
+      ]
+    },
+    {
       "name": "validate",
       "section": "Run and check",
       "goal": "Check scenario files for mistakes, without sending anything",

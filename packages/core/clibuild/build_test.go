@@ -518,3 +518,20 @@ func TestBuildNotesAProjectFileWithoutDependingOnIt(t *testing.T) {
 		t.Error("commands that do not read the file get no note")
 	}
 }
+
+func TestBuild_Grpc(t *testing.T) {
+	res := clibuild.Build(clibuild.Request{Command: "grpc", Values: map[string]string{
+		"host:port": "localhost:50051", "plaintext": "true", "call": "a.v1.S/Do", "data": `{"text":"hi"}`,
+	}}, t.TempDir())
+	for _, m := range res.Messages {
+		if m.Severity == clibuild.Error {
+			t.Fatalf("%+v", res.Messages)
+		}
+	}
+	line := res.Renderings[0].Oneline
+	for _, want := range []string{"clrsig grpc localhost:50051", "--plaintext", "--call a.v1.S/Do", "--data"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("%q is not in %q", want, line)
+		}
+	}
+}
