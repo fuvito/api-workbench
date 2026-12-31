@@ -45,9 +45,35 @@ type Report struct {
 	Encrypted     bool   `json:"encrypted"`
 	Verdict       string `json:"verdict"`
 	Steps         []Step `json:"steps"`
+	// Contract is what the target offers, as far as it could be read.
+	Contract *Contract `json:"contract,omitempty"`
 	// NotCovered names what this check never looks at, so a clean report is not read as more
 	// than it is.
 	NotCovered []string `json:"notCovered"`
+}
+
+// Contract lists the services of a target and where that list comes from.
+type Contract struct {
+	// Source is "files", "descriptor set" or "reflection".
+	Source string `json:"source"`
+	// Compared says that what the server describes was compared with what the user supplied.
+	Compared bool      `json:"compared"`
+	Services []Service `json:"services"`
+}
+
+// Service is a group of methods.
+type Service struct {
+	Name    string   `json:"name"`
+	Methods []Method `json:"methods"`
+}
+
+// Method is one operation that can be called.
+type Method struct {
+	Name          string `json:"name"`
+	Request       string `json:"request"`
+	Response      string `json:"response"`
+	ClientStreams bool   `json:"clientStreams,omitempty"`
+	ServerStreams bool   `json:"serverStreams,omitempty"`
 }
 
 // Fails says whether the report fails a run with the given --fail-on level.

@@ -92,7 +92,7 @@ func check(t *testing.T, opts grpccheck.Options) *interop.Report {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(r.Steps) != 5 {
+	if len(r.Steps) < 7 {
 		t.Fatalf("every step must be listed, got %+v", r.Steps)
 	}
 	for _, s := range r.Steps {

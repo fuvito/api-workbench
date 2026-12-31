@@ -3035,3 +3035,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `interop/grpccheck/check_test.go` against real local servers, `apps/cli/grpc_test.go`, the surface snapshot (additive).
 - **Dependency:** `google.golang.org/grpc` is required by the core, so far only by tests, so the binaries do not link it yet. The CLI module's `go.sum` moved `golang.org/x/net` and related versions up.
 - **Not done:** the contract and calls (phases 2 and 3), the desktop page and the CLI Command Builder entry (phase 4); not released.
+
+## 2026-12-30: `clrsig grpc` reads the contract (IOP-020 to IOP-023)
+
+- **What and why:** "a gRPC server is there" says nothing about what it offers. The contract comes from `--proto` files, `--descriptor-set` or server reflection (`v1`, else `v1alpha`); with files and reflection both, differences are reported (field numbers and types, streaming shape, missing services and methods). New checks `CS-GRPC-009` to `014`. Reflection off is not a failure.
+- **Guarded by:** `interop/grpccheck/contract_test.go` against real local servers, `apps/cli/grpc_test.go`, the surface snapshot (additive).
+- **Dependencies:** `google.golang.org/grpc`, `google.golang.org/protobuf` and `github.com/bufbuild/protocompile` are now linked: `clrsig` for Windows grew from about 34 MB to 43 MB.
+- **Behaviour / limits:** the comparison is with what the server says about itself, not with what it does. No credentials can be sent, so a server that protects reflection is reported as not described.
+- **Not done:** calling methods (phase 3), the desktop page (phase 4); not released.

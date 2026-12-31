@@ -255,7 +255,7 @@ Not in this first version: checks of responses, authentication and safety classe
 
 ## Agent Interoperability (`clrsig grpc`)
 
-Experimental. The first part is Protocol Contract Validation for gRPC, and it starts with whether the address can be reached and answers as gRPC. **Not caught yet:** anything about the contract (services, methods, messages), the result of calling a method, and authentication. A clean report says only that a gRPC server is there.
+Experimental. The first part is Protocol Contract Validation for gRPC: can the address be reached, does it answer as gRPC, what does it offer, and is that what your `.proto` files say. The comparison uses the server's own description (reflection). **Not caught yet:** whether the server does what it describes, the result of calling a method, and authentication. Without reflection the server cannot be compared with your files.
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
@@ -266,7 +266,13 @@ Experimental. The first part is Protocol Contract Validation for gRPC, and it st
 | CS-GRPC-005 | Does not answer as gRPC | A call to a method that cannot exist was not answered with a gRPC content type and status. | A web server answering `404`; a port that stays silent | caught | failure | `TestHTTP2WebServerIsNotGRPC`, `TestSilentServerTimesOut` |
 | CS-GRPC-006 | Certificate that expires within 30 days | The server's certificate is verified but close to its end. | Valid for two more days | caught | warning | `TestCertificateThatExpiresSoonWarns` |
 | CS-GRPC-007 | Connection not encrypted | `--plaintext` was used: the traffic can be read and changed on the way. | `--plaintext` | caught | note | `TestPlaintextGRPCServerAnswers` |
-| CS-GRPC-008 | Not checked: the check stopped at a failure | The step did not run or could not be told, so nothing is known about it. It has not passed. | TCP and later steps after a name that does not resolve | caught | note | `TestUnknownHostName` |
+| CS-GRPC-008 | Not checked: an earlier step gave nothing to go on | The step did not run or could not be told, so nothing is known about it. It has not passed. | TCP and later steps after a name that does not resolve | caught | note | `TestUnknownHostName` |
+| CS-GRPC-009 | Not checked: no server reflection | The server did not describe itself: it does not offer reflection (which is allowed), refused, or sent descriptions that do not fit together. The line says which. | A server without reflection | caught | note | `TestNoReflectionIsNotAFailure` |
+| CS-GRPC-010 | Not checked: no contract | No file was given and the server did not describe itself, so services, methods and messages are unknown. | No `--proto` against a server without reflection | caught | note | `TestNoReflectionIsNotAFailure` |
+| CS-GRPC-011 | Service or method of the contract not on the server | The server's reflection does not list something the supplied contract names. | A method added to the `.proto` but not deployed | caught | failure | `TestServerDiffersFromContract` |
+| CS-GRPC-012 | Method or message differs from the contract | Another request or response type, another streaming shape, or a field or enum value that is missing or of another type. | `string text = 1` in the contract, `int32` on the server | caught | failure | `TestServerDiffersFromContract` |
+| CS-GRPC-013 | Field with another name | Same number and type, another name. The binary form still fits; JSON and generated code do not. | `text` renamed to `message` | caught | warning | `TestRenamedFieldWarns` |
+| CS-GRPC-014 | Server offers more than the contract | A service, method or field the contract does not name. Often harmless. | A new method | caught | note | `TestServerWithMoreIsNotAFailure` |
 
 ## 3. Known gaps: what we do not catch
 

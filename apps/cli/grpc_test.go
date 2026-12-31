@@ -44,7 +44,7 @@ func runGRPC(args ...string) (string, int) {
 
 func TestGRPCCommandOnAServer(t *testing.T) {
 	out, code := runGRPC(grpcAddress(t), "--plaintext")
-	if code != 0 || !strings.Contains(out, "answers as gRPC (contract not checked)") || !strings.Contains(out, "Not covered:") {
+	if code != 0 || !strings.Contains(out, "answers as gRPC (contract not known)") || !strings.Contains(out, "Not covered:") {
 		t.Fatalf("exit %d:\n%s", code, out)
 	}
 }
@@ -68,7 +68,7 @@ func TestGRPCCommandFailsOnAClosedPortAndWritesJSON(t *testing.T) {
 		Verdict string
 		Steps   []struct{ CheckID, Status string }
 	}
-	if err := json.Unmarshal(data, &report); err != nil || report.Verdict != "failed" || len(report.Steps) != 5 {
+	if err := json.Unmarshal(data, &report); err != nil || report.Verdict != "failed" || len(report.Steps) != 7 {
 		t.Fatalf("%v: %s", err, data)
 	}
 }
@@ -81,5 +81,21 @@ func TestGRPCCommandRefusesAWrongCommandLine(t *testing.T) {
 		if out, code := runGRPC(args...); code != 2 {
 			t.Errorf("%v: exit %d: %s", args, code, out)
 		}
+	}
+}
+
+func TestGRPCCommandReadsAContract(t *testing.T) {
+	proto := filepath.Join(t.TempDir(), "a.proto")
+	source := "syntax = \"proto3\";\npackage a.v1;\nmessage M {}\nservice S { rpc Do(M) returns (stream M); }\n"
+	if err := os.WriteFile(proto, []byte(source), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// the server has no reflection, so the file is listed and nothing is compared
+	out, code := runGRPC(grpcAddress(t), "--plaintext", "--proto", proto)
+	if code != 0 || !strings.Contains(out, "contract read, not compared") || !strings.Contains(out, "Do(a.v1.M) returns stream a.v1.M") {
+		t.Fatalf("exit %d:\n%s", code, out)
+	}
+	if out, code := runGRPC("localhost:1", "--proto", "no-such.proto"); code != 2 {
+		t.Fatalf("exit %d: %s", code, out)
 	}
 }

@@ -10,6 +10,17 @@ The first step of Agent Interoperability (Protocol Contract Validation): can thi
 
 For the last step it calls a method that does not exist. A gRPC server answers that with a gRPC status, so nothing is run on the server.
 
+Then it looks at the contract:
+
+| You give | The server has reflection | What you get |
+|---|---|---|
+| `.proto` files or a descriptor set | yes | The services and methods, and where the server differs from your files. |
+| `.proto` files or a descriptor set | no | The services and methods. Nothing is compared, and the report says so. |
+| nothing | yes | The services and methods, as the server describes them. |
+| nothing | no | Nothing is known about the contract. This is not a failure. |
+
+The comparison is between your files and the server's **description of itself**. No method is called, so it does not show that the server does what it describes.
+
 ## Synopsis
 
 ```text
@@ -20,6 +31,9 @@ clrsig grpc <host:port> [flags]
 
 | Option | What it does | Default and limits |
 |---|---|---|
+| `--proto` | A `.proto` file of the contract; repeat for more. | none |
+| `--import-path`, `-I` | A folder that imports are read from; repeat for more. | the folders of the `--proto` files |
+| `--descriptor-set` | The contract as a file written by `protoc --descriptor_set_out --include_imports`. Not with `--proto`. | none |
 | `--plaintext` | Connect without TLS. | TLS is used |
 | `--timeout` | How long to wait at each step, such as `5s`. | `10s` |
 | `--format`, `-f` | `text` or `json`. | `text` |
@@ -35,6 +49,8 @@ The [options every command has](conform.md#options) apply too: `--ca-cert` for y
 clrsig grpc localhost:50051 --plaintext
 clrsig grpc agent.example.com:443
 clrsig grpc localhost:50052 --ca-cert ca.pem --format json --output reports/grpc.json
+clrsig grpc localhost:50051 --plaintext --proto api/echo.proto
+clrsig grpc localhost:50051 --plaintext --proto api/v1/agent.proto -I api
 ```
 
 ## Reading the result
@@ -50,7 +66,7 @@ clrsig grpc localhost:50052 --ca-cert ca.pem --format json --output reports/grpc
 |---|---|
 | 0 | No finding at or above `--fail-on`. |
 | 1 | At least one. |
-| 2 | Nothing could be tried: the command or a certificate file was wrong. |
+| 2 | Nothing could be tried: the command, a certificate file or the contract was wrong. |
 
 The check IDs (`CS-GRPC-…`) are listed in [What We Check](../../../apps/desktop/wails/help/what-we-check.md).
 
@@ -58,7 +74,8 @@ The check IDs (`CS-GRPC-…`) are listed in [What We Check](../../../apps/deskto
 
 - Give `host:port`, not a URL.
 - A TLS failure that says the server does not speak TLS: add `--plaintext`.
-- A clean report says a gRPC server is there, nothing more: the contract, your methods and authentication are not checked.
+- A clean report does not say the server works: no method is called, and authentication is not checked.
+- A server that needs credentials for reflection is reported as not described; credentials cannot be given yet.
 - No HTTP proxy is used.
 
 ## Related commands and the desktop app

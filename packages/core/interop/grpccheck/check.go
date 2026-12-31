@@ -20,6 +20,9 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 )
@@ -37,6 +40,11 @@ const (
 	StepTLS   = "TLS"
 	StepHTTP2 = "HTTP/2"
 	StepGRPC  = "gRPC"
+	// StepReflection asks the server what it offers.
+	StepReflection = "Reflection"
+	StepContract   = "Contract"
+	// StepCompare compares the two; there is one step for each difference.
+	StepCompare = "Server vs contract"
 )
 
 const (
@@ -57,6 +65,8 @@ type Options struct {
 	TLS executor.TLSFiles
 	// Timeout is for each step; 10 seconds when zero.
 	Timeout time.Duration
+	// Contract is what the user supplied, from LoadContract; nil when nothing was.
+	Contract *Contract
 }
 
 type run struct {
@@ -86,13 +96,14 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		Protocol:      "grpc",
 		Encrypted:     !opts.Plaintext,
 		Verdict:       DoesNotAnswer,
-		NotCovered:    []string{"the contract (services, methods and messages)", "calling a method", "authentication"},
+		NotCovered:    []string{"calling a method", "authentication"},
 	}}
 
 	ok := r.resolve() && r.connect() && r.handshake(cfg.Clone())
 	if ok {
 		r.probe(cfg.Clone())
 	}
+	r.contract(cfg.Clone())
 	r.skipTheRest()
 	return r.report, ctx.Err()
 }
@@ -331,16 +342,108 @@ func (r *run) notGRPC(detail, fix string, started time.Time) {
 	}, started)
 }
 
+// maxDifferences is how many differences are listed one by one.
+const maxDifferences = 50
+
+// contract asks a server that answers as gRPC what it offers, and compares that with what the
+// user supplied.
+func (r *run) contract(cfg *tls.Config) {
+	supplied := r.opts.Contract
+	var server *reflected
+	started := time.Now()
+	if r.report.Verdict == Answers {
+		var err error
+		if server, err = r.reflectServer(cfg); err != nil {
+			detail := "not available: " + status.Convert(err).Message()
+			if status.Code(err) == codes.Unimplemented {
+				detail = "the server does not offer it, which is allowed"
+			}
+			r.add(interop.Step{Name: StepReflection, Status: interop.NotChecked, CheckID: "CS-GRPC-009", Detail: detail}, started)
+		} else {
+			r.add(interop.Step{Name: StepReflection, Status: interop.Passed, Detail: fmt.Sprintf("answered (%s) with %d service(s)", server.version, len(server.services))}, started)
+		}
+	}
+
+	switch {
+	case supplied != nil:
+		r.report.Contract = &interop.Contract{Source: supplied.source, Services: listed(supplied.services)}
+		r.add(interop.Step{Name: StepContract, Status: interop.Passed, Detail: fmt.Sprintf("read from %s: %d service(s)", supplied.source, len(supplied.services))}, time.Now())
+	case server != nil && len(server.services) > 0:
+		r.report.Contract = &interop.Contract{Source: "reflection", Services: listed(server.services)}
+		r.add(interop.Step{Name: StepContract, Status: interop.Passed, Detail: fmt.Sprintf("taken from the server's reflection: %d service(s)", len(server.services))}, time.Now())
+		r.report.NotCovered = append([]string{"whether the server does what its own description says"}, r.report.NotCovered...)
+	default:
+		r.add(interop.Step{
+			Name: StepContract, Status: interop.NotChecked, CheckID: "CS-GRPC-010",
+			Detail: "none: give --proto or --descriptor-set to see the services and methods",
+		}, time.Now())
+		r.report.NotCovered = append([]string{"the contract (services, methods and messages)"}, r.report.NotCovered...)
+	}
+	if supplied == nil {
+		return
+	}
+	if server == nil {
+		r.report.NotCovered = append([]string{"whether the server has what the contract says"}, r.report.NotCovered...)
+		return
+	}
+	r.report.Contract.Compared = true
+	r.differences(compare(supplied.services, server.services))
+}
+
+func (r *run) differences(found []difference) {
+	explain := map[string]interop.Step{
+		"CS-GRPC-011": {Status: interop.Failed, Why: "A client built from the contract gets UNIMPLEMENTED for it.", Fix: "Deploy the version of the server that has it, or correct the contract."},
+		"CS-GRPC-012": {Status: interop.Failed, Why: "Client and server read the same bytes differently, or one cannot send what the other expects.", Fix: "Use one contract on both sides. A field keeps its number and type for good."},
+		"CS-GRPC-013": {Status: interop.Warned, Why: "The bytes still fit, but the JSON form and generated code use the name.", Fix: "Use the same name on both sides."},
+		"CS-GRPC-014": {Status: interop.Passed},
+	}
+	failing := 0
+	for i, d := range found {
+		if i == maxDifferences {
+			break
+		}
+		step := explain[d.id]
+		step.Name, step.CheckID, step.Detail = StepCompare, d.id, d.detail
+		r.add(step, time.Now())
+		if d.id != "CS-GRPC-014" {
+			failing++
+		}
+	}
+	if rest := found[min(len(found), maxDifferences):]; len(rest) > 0 {
+		// the worst of what is left decides, so a long list cannot hide a failure
+		worst := explain["CS-GRPC-014"]
+		worst.CheckID = "CS-GRPC-014"
+		for _, d := range rest {
+			if s := explain[d.id]; s.Status == interop.Failed || (s.Status == interop.Warned && worst.Status != interop.Failed) {
+				worst, worst.CheckID = s, d.id
+			}
+		}
+		worst.Name, worst.Detail = StepCompare, fmt.Sprintf("and %d more difference(s), not listed", len(rest))
+		r.add(worst, time.Now())
+	}
+	if failing == 0 && len(found) <= maxDifferences {
+		r.add(interop.Step{Name: StepCompare, Status: interop.Passed, Detail: "the server has everything the contract names, with the same types"}, time.Now())
+	}
+}
+
 // skipTheRest lists every step that did not run, so that it is not taken to have passed.
 func (r *run) skipTheRest() {
 	ran := map[string]bool{}
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	for _, name := range []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC} {
+	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection}
+	if r.opts.Contract != nil {
+		names = append(names, StepCompare)
+	}
+	for _, name := range names {
+		reason := "the check stopped at a failure"
+		if name == StepCompare && r.report.Verdict == Answers {
+			reason = "the server gave no description to compare with"
+		}
 		if !ran[name] {
 			r.report.Steps = append(r.report.Steps, interop.Step{
-				Name: name, Status: interop.NotChecked, CheckID: "CS-GRPC-008", Detail: "the check stopped at a failure",
+				Name: name, Status: interop.NotChecked, CheckID: "CS-GRPC-008", Detail: reason,
 			})
 		}
 	}

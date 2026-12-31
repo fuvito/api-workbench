@@ -437,6 +437,11 @@
     "path": "clrsig grpc",
     "flags": [
       {
+        "name": "descriptor-set",
+        "type": "string",
+        "default": ""
+      },
+      {
         "name": "fail-on",
         "type": "string",
         "default": "failure"
@@ -448,6 +453,12 @@
         "default": "text"
       },
       {
+        "name": "import-path",
+        "shorthand": "I",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
         "name": "output",
         "shorthand": "o",
         "type": "string",
@@ -457,6 +468,11 @@
         "name": "plaintext",
         "type": "bool",
         "default": "false"
+      },
+      {
+        "name": "proto",
+        "type": "stringArray",
+        "default": "[]"
       },
       {
         "name": "timeout",

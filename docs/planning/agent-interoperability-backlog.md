@@ -2,7 +2,7 @@
 
 The work to grow Agent Readiness into Agent Interoperability. Design: [the proposal](../enhancements/2026-12-30-agent-interoperability-grpc.md). Source: [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md).
 
-**Phases 0 and 1 built 2026-12-30** on the local branch. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
+**Phases 0 to 2 built 2026-12-30** on the local branch. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
 
 All work is on the branch `feature/agent-interoperability`, tested locally, not pushed until the owner asks. Contract Validation and Spec Conformance are not touched.
 
@@ -29,10 +29,10 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 
 | Done | ID | Item | Size |
 |---|---|---|---|
-| ☐ | IOP-020 | Read `.proto` files and descriptor sets; list services and methods; clear message for a missing import. | M |
-| ☐ | IOP-021 | Server reflection (`v1` and `v1alpha`); off is information, not a failure. | M |
-| ☐ | IOP-022 | Report where the server differs from the supplied contract. | S-M |
-| ☐ | IOP-023 | Sandbox agents: reflection off, older reflection, server differs from its contract. | S |
+| ☑ | IOP-020 | Read `.proto` files and descriptor sets; list services and methods; clear message for a missing import. | M |
+| ☑ | IOP-021 | Server reflection (`v1` and `v1alpha`); off is information, not a failure. | M |
+| ☑ | IOP-022 | Report where the server differs from the supplied contract. | S-M |
+| ☑ | IOP-023 | Sandbox: an agent without reflection, and a contract the echo agent differs from (the others already use the older reflection). | S |
 
 ## Phase 3: call it
 
