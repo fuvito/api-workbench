@@ -156,3 +156,16 @@ func TestTheOperationsOfTheSpecAreRead(t *testing.T) {
 		t.Errorf("%s", ids(r))
 	}
 }
+
+func TestASpecUnderThePathIsFound(t *testing.T) {
+	url := server(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v3/openapi.json" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = io.WriteString(w, `{"openapi":"3.0.3","info":{"title":"t","version":"1"},"paths":{}}`)
+	})
+	if r := check(t, restcheck.Options{Address: url + "/api/v3"}); !restcheck.HasSpec(r) {
+		t.Errorf("%+v", r.Steps)
+	}
+}

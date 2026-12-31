@@ -286,6 +286,18 @@ func (r *run) openapi(a answer) {
 			}
 		}
 	}
+	if r.spec == "" {
+		// an API under a path often keeps its spec there, where a documentation page would not
+		for _, name := range []string{"openapi.json", "openapi.yaml"} {
+			u := *r.URL
+			u.Path, u.RawPath, u.RawQuery = path.Join("/", u.Path, name), "", ""
+			got, err := r.request(http.MethodGet, &u, http.Header{"Accept": []string{specAccept + ", */*"}})
+			if err == nil && got.status == http.StatusOK && specStart.Match(got.body[:min(len(got.body), 4096)]) {
+				r.spec, address = u.String(), u.String()
+				break
+			}
+		}
+	}
 	if r.spec != "" {
 		r.Add(interop.Step{Name: StepSpec, Status: interop.Passed, Detail: "found at " + r.spec}, started)
 		r.schemas(address)
