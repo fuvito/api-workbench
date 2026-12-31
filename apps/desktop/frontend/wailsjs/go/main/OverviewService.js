@@ -14,6 +14,22 @@ export function ExportOverviewReport(arg1) {
   return window['go']['main']['OverviewService']['ExportOverviewReport'](arg1);
 }
 
+export function ListSavedAgents() {
+  return window['go']['main']['OverviewService']['ListSavedAgents']();
+}
+
+export function LoadSavedAgent(arg1) {
+  return window['go']['main']['OverviewService']['LoadSavedAgent'](arg1);
+}
+
 export function PickOverviewFiles(arg1) {
   return window['go']['main']['OverviewService']['PickOverviewFiles'](arg1);
+}
+
+export function SaveAgent(arg1) {
+  return window['go']['main']['OverviewService']['SaveAgent'](arg1);
+}
+
+export function SaveAgentBaseline() {
+  return window['go']['main']['OverviewService']['SaveAgentBaseline']();
 }

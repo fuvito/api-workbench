@@ -6,6 +6,7 @@ import { cancelOverview, checkOverview, exportOverviewReport, pickOverviewFiles,
 import type { OverviewCheck as Check, OverviewInput, OverviewReport } from '@/lib/bridge'
 import type { InteropPart } from './InteroperabilitySidebarPanel'
 import { OverviewMatrix } from './OverviewMatrix'
+import { SavedAgentPicker, HeaderVariables, Changes } from './SavedAgents'
 import { TryServers } from './TryServers'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
@@ -14,6 +15,7 @@ import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles
 const EMPTY: OverviewInput = {
   address: '', token: '', expectMcp: false, expectGrpc: false, expectA2a: false, spec: '',
   caFile: '', clientCertFile: '', clientKeyFile: '', protos: [], expectFile: '', timeoutSeconds: 10,
+  headerVars: [], agentPath: '', agentName: '',
 }
 
 // Public demo servers. Others run them, so filling one in empties the form first: no token or file
@@ -53,7 +55,9 @@ function openWith(input: OverviewInput): OpenWith {
   }
 }
 
-export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: OpenWith) => void }) {
+type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string }
+
+export function OverviewCheck({ onOpen, workspacePath }: Props) {
   const [input, setInput] = useState<OverviewInput>(EMPTY)
   // what the report on screen was made from, so that Open does not take later edits
   const [sent, setSent] = useState<OverviewInput>(EMPTY)
@@ -61,6 +65,8 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(false)
+  // the last run was of a saved agent, so what it found can be recorded
+  const [saved, setSaved] = useState(false)
   const resultRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (report) resultRef.current?.scrollIntoView?.({ block: 'start' })
@@ -72,6 +78,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
   async function run() {
     setError('')
     setReport(null)
+    setSaved(false)
     setRunning(true)
     const asked = { ...input, expectMcp: isUrl && input.expectMcp, expectA2a: isUrl && input.expectA2a }
     try {
@@ -80,6 +87,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
       else if (out.report) {
         setSent(asked)
         setReport(out.report)
+        setSaved(!!out.saved)
       }
     } catch (e) {
       setError(String(e))
@@ -158,6 +166,15 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
         </TryServers>
       )}
 
+      <SavedAgentPicker
+        input={input}
+        workspacePath={workspacePath}
+        busy={running}
+        onLoad={loaded => { setInput(loaded); setReport(null); setError('') }}
+        onNew={() => { setInput(EMPTY); setReport(null); setError('') }}
+        onError={setError}
+      />
+
       <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (ready) void run() }}>
         <section aria-label="Agent" className={cardCls}>
           <h2 className={sectionCaptionCls}>The agent</h2>
@@ -181,6 +198,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
             </label>
             <button type="button" className={smallButtonCls} onClick={() => void chooseSpec()}>Choose file…</button>
           </div>
+          <HeaderVariables headers={input.headerVars} onChange={headerVars => set({ headerVars })} />
           <details>
             <summary className="cursor-pointer w-fit">More options</summary>
             <div className="mt-2 flex flex-col gap-2">
@@ -220,6 +238,7 @@ export function OverviewCheck({ onOpen }: { onOpen: (part: InteropPart, with_: O
                 ))}
               </div>
             </div>
+            <Changes report={report} canRecord={saved} onError={setError} />
             <OverviewMatrix checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
             {report.findings.length > 0 && (
               <ul aria-label="Findings" className={cardCls}>

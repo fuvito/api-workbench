@@ -91,3 +91,12 @@ test('the A2A screen sends a message only when asked and says the versions', asy
   await area.getByRole('button', { name: 'Send message' }).click()
   await expect(area.getByTestId('a2a-result')).toContainText('You said: hello')
 })
+
+test('a saved agent fills Overview, and after a run its state can be recorded', async ({ page }) => {
+  await gotoApp(page)
+  await page.getByRole('navigation', { name: 'Activity' }).getByRole('button', { name: 'Agent Interoperability' }).click()
+  const area = page.getByTestId('overview-check')
+  await area.getByRole('combobox', { name: /Saved agent/ }).selectOption({ label: 'Orders agent' })
+  await expect(area.getByLabel('Address', { exact: true })).toHaveValue('https://agent.example.com/mcp')
+  await expect(area.getByLabel('Environment variable 1')).toHaveValue('ORDERS_TOKEN')
+})

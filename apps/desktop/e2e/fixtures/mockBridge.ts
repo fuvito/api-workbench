@@ -318,6 +318,13 @@ export function setupMockBridge() {
         ExportGrpcReport: () => Promise.resolve({ content: '# grpc check' }),
       },
       OverviewService: {
+        ListSavedAgents: () => Promise.resolve({ workspace: true, agents: [{ path: '/ws/agents/orders.yaml', name: 'Orders agent' }] }),
+        LoadSavedAgent: (path: string) => Promise.resolve({ path, input: {
+          address: 'https://agent.example.com/mcp', token: '', expectMcp: true, expectA2a: false, expectGrpc: false, spec: '', caFile: '', clientCertFile: '', clientKeyFile: '',
+          protos: [], expectFile: '', timeoutSeconds: 10, headerVars: [{ name: 'Authorization', env: 'ORDERS_TOKEN' }], agentPath: path, agentName: 'Orders agent',
+        } }),
+        SaveAgent: (input: { agentName: string }) => Promise.resolve({ path: '/ws/agents/new.yaml', input: { ...input, agentPath: '/ws/agents/new.yaml' } }),
+        SaveAgentBaseline: () => Promise.resolve({ path: '/ws/agents/orders.baseline.yaml' }),
         CheckOverview: (input: { address: string }) => Promise.resolve({
           report: {
             schemaVersion: 1, target: input.address, time: '2026-12-31T00:00:00Z', verdict: 'needs-attention', verdictText: 'Needs attention',

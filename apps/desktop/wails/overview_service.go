@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"strings"
 	"sync"
@@ -29,6 +30,8 @@ type OverviewService struct {
 	runs interopRuns
 	mu   sync.Mutex
 	last *overview.Report
+	// lastAgent is the file of the saved agent the last report is of, if it is of one.
+	lastAgent string
 }
 
 func NewOverviewService(ws *WorkspaceService, specs *ConformanceService) *OverviewService {
@@ -52,11 +55,18 @@ type OverviewInput struct {
 	Protos         []string `json:"protos"`
 	ExpectFile     string   `json:"expectFile"`
 	TimeoutSeconds int      `json:"timeoutSeconds"`
+	// HeaderVars are headers read from environment variables of the app.
+	HeaderVars []AgentHeaderIO `json:"headerVars"`
+	// AgentPath and AgentName are of the saved agent that was opened, if one was.
+	AgentPath string `json:"agentPath"`
+	AgentName string `json:"agentName"`
 }
 
 type OverviewOutput struct {
 	Report *overview.Report `json:"report,omitempty"`
 	Error  string           `json:"error,omitempty"`
+	// Saved says that the run was of a saved agent, so a baseline can be recorded.
+	Saved bool `json:"saved,omitempty"`
 }
 
 func (s *OverviewService) setContext(ctx context.Context) { s.ctx = ctx }
@@ -110,6 +120,21 @@ func (s *OverviewService) options(ctx context.Context, in OverviewInput) (overvi
 		}
 		opts.Headers["Authorization"] = token
 	}
+	for _, h := range in.HeaderVars {
+		name, env := strings.TrimSpace(h.Name), strings.TrimSpace(h.Env)
+		if name == "" && env == "" {
+			continue
+		}
+		// a typed token stands in for the variable of Authorization
+		if strings.EqualFold(name, "Authorization") && strings.TrimSpace(in.Token) != "" {
+			continue
+		}
+		value := os.Getenv(env)
+		if name == "" || value == "" {
+			return opts, fmt.Errorf("header %s: the variable %s is not set for this app; set it and start the app again, or type the token above", name, env)
+		}
+		opts.Headers[name] = value
+	}
 	var err error
 	if opts.Contract, err = grpccheck.LoadContract(ctx, grpccheck.ContractFiles{Protos: in.Protos}); err != nil {
 		return opts, err
@@ -151,14 +176,21 @@ func (s *OverviewService) CheckOverview(in OverviewInput) OverviewOutput {
 	if err != nil {
 		return OverviewOutput{Error: redact.Credentials(err.Error())}
 	}
+	agent, err := s.compare(in, report)
+	if err != nil {
+		return OverviewOutput{Error: redact.Credentials(err.Error())}
+	}
 	s.keep(report)
-	return OverviewOutput{Report: report}
+	s.mu.Lock()
+	s.lastAgent = agent
+	s.mu.Unlock()
+	return OverviewOutput{Report: report, Saved: agent != ""}
 }
 
 func (s *OverviewService) keep(report *overview.Report) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.last = report
+	s.last, s.lastAgent = report, ""
 }
 
 // CancelOverview stops the checks that are running.

@@ -34,7 +34,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
         <div className="shrink-0 px-8 pt-6 pb-2">
           <PageHeader purpose="Agent Interoperability" title={<>Run every check on one agent <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
         </div>
-        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><OverviewCheck onOpen={open} /></div>
+        <div className="flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><OverviewCheck onOpen={open} workspacePath={workspacePath} /></div>
       </div>
 
       {([['grpc', 'gRPC', GrpcCheck], ['mcp', 'MCP', McpCheck], ['a2a', 'A2A', A2aCheck]] as const).map(([id, name, Screen]) => (

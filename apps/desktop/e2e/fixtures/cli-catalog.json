@@ -569,7 +569,7 @@
       "name": "interop",
       "section": "Run and check",
       "goal": "Agent Interoperability: run every check on one agent",
-      "summary": "Checks MCP and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
+      "summary": "Checks MCP, A2A and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
       "when": "To get one report about an agent without saying which protocol it speaks.",
       "inputs": [
         {

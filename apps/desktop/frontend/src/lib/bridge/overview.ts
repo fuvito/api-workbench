@@ -1,5 +1,6 @@
 import {
   CheckOverview as WailsCheck, CancelOverview as WailsCancel, PickOverviewFiles as WailsPick, ExportOverviewReport as WailsExport,
+  ListSavedAgents as WailsListSavedAgents, LoadSavedAgent as WailsLoadSavedAgent, SaveAgent as WailsSaveAgent, SaveAgentBaseline as WailsSaveAgentBaseline,
 } from '@wailsjs/go/main/OverviewService'
 import type { RunReport } from './scenarios'
 import type { GrpcPickOutput, InteropReport } from './grpc'
@@ -13,6 +14,11 @@ export interface OverviewInput {
   expectMcp: boolean
   expectGrpc: boolean
   expectA2a: boolean
+  /** Headers read from environment variables of the app */
+  headerVars: AgentHeader[]
+  /** The saved agent that was opened, if one was */
+  agentPath: string
+  agentName: string
   /** An OpenAPI address or file, for Agent readiness */
   spec: string
   caFile: string
@@ -46,10 +52,14 @@ export interface OverviewReport {
   checks: OverviewCheck[]
   findings: { check: string; checkId: string; status: string; detail: string; fix?: string }[]
   notCovered: string[]
+  compared?: boolean
+  changes?: { check: string; kind: 'failure' | 'note'; checkId: string; text: string }[]
 }
 
 export interface OverviewOutput {
   report?: OverviewReport
+  /** The run was of a saved agent, so a baseline can be recorded */
+  saved?: boolean
   error?: string
 }
 
@@ -67,4 +77,38 @@ export async function pickOverviewFiles(kind: 'proto' | 'toollist' | 'pem'): Pro
 
 export async function exportOverviewReport(format: 'markdown' | 'json'): Promise<RunReport> {
   return (await WailsExport(format)) as unknown as RunReport
+}
+
+export interface AgentHeader {
+  name: string
+  env: string
+}
+
+export interface SavedAgents {
+  agents: { path: string; name: string }[]
+  /** A workspace is open, so agents can be saved */
+  workspace: boolean
+  error?: string
+}
+
+export interface SavedAgent {
+  path: string
+  input: OverviewInput
+  error?: string
+}
+
+export async function listSavedAgents(): Promise<SavedAgents> {
+  return (await WailsListSavedAgents()) as unknown as SavedAgents
+}
+
+export async function loadSavedAgent(path: string): Promise<SavedAgent> {
+  return (await WailsLoadSavedAgent(path)) as unknown as SavedAgent
+}
+
+export async function saveAgent(input: OverviewInput): Promise<SavedAgent> {
+  return (await WailsSaveAgent(input as never)) as unknown as SavedAgent
+}
+
+export async function saveAgentBaseline(): Promise<{ path: string; error?: string }> {
+  return (await WailsSaveAgentBaseline()) as unknown as { path: string; error?: string }
 }

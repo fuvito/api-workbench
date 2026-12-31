@@ -1,6 +1,6 @@
 # Agent Interoperability: save an agent and see what changed (IOP-117)
 
-**Status:** Proposed 2026-12-31. Nothing is built.
+**Status:** Done on the branch 2026-12-31 (phases 1 to 3); not released.
 
 ## 1. Summary
 
@@ -84,3 +84,5 @@ Core tests for reading, writing and each kind of change; CLI, service and browse
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | Save an agent comes after A2A | Owner |
+| 2026-12-31 | Agreed as recommended (section 9) | Owner |
+| 2026-12-31 | Findings that were there when the baseline was recorded are still reported and still count; a baseline says what changed, it does not accept findings | Built so; the owner may change it |

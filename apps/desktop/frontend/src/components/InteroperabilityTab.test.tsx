@@ -6,6 +6,7 @@ import { InteroperabilitySidebarPanel } from './InteroperabilitySidebarPanel'
 const bridge = vi.hoisted(() => ({
   getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(),
   checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
+  listSavedAgents: vi.fn(), loadSavedAgent: vi.fn(), saveAgent: vi.fn(), saveAgentBaseline: vi.fn(),
   checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
   checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), exportMcpToolList: vi.fn(),
 }))
@@ -28,6 +29,7 @@ const type = (label: string | RegExp, value: string) => fireEvent.change(shown()
 describe('InteroperabilityTab', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    bridge.listSavedAgents.mockResolvedValue({ workspace: false, agents: [] })
     bridge.getConformContext.mockResolvedValue({ specs: [] })
     bridge.checkGrpc.mockResolvedValue({ report })
     bridge.pickGrpcFiles.mockResolvedValue({ paths: ['/x/a.proto'] })
@@ -228,5 +230,26 @@ describe('InteroperabilityTab', () => {
     expect(all.getByRole('checkbox', { name: 'gRPC' })).toBeChecked()
     expect(bridge.checkOverview).not.toHaveBeenCalled()
   })
-})
 
+  it('Overview: opens a saved agent, shows what changed and records only when asked', async () => {
+    const input = { address: 'https://x.test/mcp', token: '', expectMcp: true, expectA2a: false, expectGrpc: false, spec: '', caFile: '', clientCertFile: '', clientKeyFile: '',
+      protos: [], expectFile: '', timeoutSeconds: 10, headerVars: [{ name: 'Authorization', env: 'T' }], agentPath: '/ws/agents/o.yaml', agentName: 'Orders' }
+    bridge.listSavedAgents.mockResolvedValue({ workspace: true, agents: [{ path: input.agentPath, name: 'Orders' }] })
+    bridge.loadSavedAgent.mockResolvedValue({ path: input.agentPath, input })
+    bridge.saveAgentBaseline.mockResolvedValue({ path: '/ws/agents/o.baseline.yaml' })
+    bridge.checkOverview.mockResolvedValue({ saved: true, report: {
+      schemaVersion: 1, target: input.address, time: '', verdict: 'problems', verdictText: 'Problems found', checks: [], findings: [], notCovered: [],
+      compared: true, changes: [{ check: 'MCP', kind: 'failure', checkId: 'CS-INTEROP-005', text: 'tool list is gone' }],
+    } })
+    render(<InteroperabilityTab part="overview" />)
+    const all = within(screen.getByTestId('overview-check'))
+    fireEvent.change(await all.findByLabelText('Saved agent'), { target: { value: input.agentPath } })
+    await vi.waitFor(() => expect(all.getByLabelText('Environment variable 1')).toHaveValue('T'))
+    expect(bridge.checkOverview).not.toHaveBeenCalled()
+    fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
+    expect(await screen.findByText('tool list is gone', { exact: false })).toBeInTheDocument()
+    expect(bridge.saveAgentBaseline).not.toHaveBeenCalled()
+    fireEvent.click(all.getByRole('button', { name: 'Record again' }))
+    expect(await all.findByText(/^Recorded/)).toBeInTheDocument()
+  })
+})

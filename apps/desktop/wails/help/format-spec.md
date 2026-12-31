@@ -566,6 +566,33 @@ Written by the app and by `clrsig run` and `bundle run` with `--workspace`, one 
 
 ---
 
+## Agent File (experimental)
+
+One saved agent, in `agents/<name>.yaml` (or `.json`) of a workspace, run by `clrsig interop --agent <file>` and by **Overview** under Agent Interoperability. It is meant to be committed: it holds **no secret**.
+
+```yaml
+schemaVersion: "1"                   # required, the quoted string "1"
+name: Orders agent                   # optional
+address: https://agent.example.com/mcp   # required: https://host/path or host:port; no credential, query or fragment
+expect: [mcp]                        # optional: mcp, a2a, grpc
+headers:                             # optional
+  - name: Authorization
+    env: ORDERS_AGENT_TOKEN          # the variable that holds the whole value; a value is refused
+spec: ../specs/orders.yaml           # optional: OpenAPI, a file or an address
+protos: [../protos/orders.proto]     # optional
+toolList: ../tools.json              # optional: a saved MCP tool list
+caFile: ../certs/ca.pem              # optional, as are clientCertFile and clientKeyFile
+timeoutSeconds: 10                   # optional, 1 to 600
+```
+
+Paths are relative to the folder of the file. Unknown keys are errors; `x-` keys are kept.
+
+### Agent baseline
+
+`<name>.baseline.yaml` beside the agent file, written only on request (`--write-baseline`, or **Save as baseline**). It has `schemaVersion: "1"` and `protocols`: for each, `name`, `answers`, `versions`, `access` (`open` or `protected`), `tools` (`name`, `arguments`, a required one ending in `*`, `description`), `skills`, `methods` and `findings`. It has no times and no replies, so it changes only when the agent does. Do not edit it by hand: record it again.
+
+---
+
 ## File Naming Conventions
 
 | File type | Convention | Example |

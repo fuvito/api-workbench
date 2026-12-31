@@ -3175,3 +3175,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Behaviour change:** `clrsig mcp check` sends up to three more `initialize` requests, each closing its session. `interop` also reads the agent card of the address's host, with your headers.
 - **Guards:** version tests for both protocols, overview tests with an A2A agent, desktop service and browser tests.
 - **Not done:** gRPC has no version to report; no real A2A agent tried.
+
+## 2026-12-31: saved agents and what changed (IOP-117)
+
+- **What and why:** an agent is saved once (`agents/<name>.yaml`, no secrets) and run again with `clrsig interop --agent` or from Overview; `--write-baseline` or **Save as baseline** records its state, and later runs say what changed (CS-INTEROP-003 to 009). New format, in `format-spec.md`. `packages/core/interop/agentfile` and `overview/baseline.go`.
+- **Choice made:** a baseline does not accept findings, unlike `conform --baseline`: old findings still fail the run.
+- **Guards:** file, comparison, CLI, desktop service and screen tests.
+- **Risk:** an agent file from someone else chooses which environment variables are sent where; the guides say to read it first.
