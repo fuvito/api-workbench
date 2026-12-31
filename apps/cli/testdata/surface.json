@@ -434,6 +434,38 @@
     ]
   },
   {
+    "path": "clrsig grpc",
+    "flags": [
+      {
+        "name": "fail-on",
+        "type": "string",
+        "default": "failure"
+      },
+      {
+        "name": "format",
+        "shorthand": "f",
+        "type": "string",
+        "default": "text"
+      },
+      {
+        "name": "output",
+        "shorthand": "o",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "plaintext",
+        "type": "bool",
+        "default": "false"
+      },
+      {
+        "name": "timeout",
+        "type": "duration",
+        "default": "10s"
+      }
+    ]
+  },
+  {
     "path": "clrsig impact",
     "flags": [
       {

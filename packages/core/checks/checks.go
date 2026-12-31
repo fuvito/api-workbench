@@ -31,6 +31,7 @@ const (
 	AreaNotChecked = "not-checked"
 	AreaSpec       = "spec"
 	AreaAgent      = "agent"
+	AreaInterop    = "interop"
 )
 
 // Check is one thing Clear Signal can report.
@@ -107,6 +108,15 @@ var all = []Check{
 	{"CS-AGENT-020", "Bulk operation", Note, AreaAgent},
 	{"CS-AGENT-021", "POST without idempotency information", Note, AreaAgent},
 	{"CS-AGENT-022", "Accepted (202) without a way to see the outcome", Note, AreaAgent},
+
+	{"CS-GRPC-001", "Host name not resolved", Failure, AreaInterop},
+	{"CS-GRPC-002", "No TCP connection", Failure, AreaInterop},
+	{"CS-GRPC-003", "TLS handshake failed", Failure, AreaInterop},
+	{"CS-GRPC-004", "HTTP/2 not offered", Failure, AreaInterop},
+	{"CS-GRPC-005", "Does not answer as gRPC", Failure, AreaInterop},
+	{"CS-GRPC-006", "Certificate that expires within 30 days", Warning, AreaInterop},
+	{"CS-GRPC-007", "Connection not encrypted", Note, AreaInterop},
+	{"CS-GRPC-008", "Not checked: an earlier step failed", Note, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

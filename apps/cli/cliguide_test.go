@@ -27,6 +27,7 @@ var guidePages = map[string]string{
 	"coverage reset":      "coverage.md",
 	"diff":                "diff.md",
 	"generate":            "generate.md",
+	"grpc":                "grpc.md",
 	"impact":              "impact.md",
 	"import":              "import.md",
 	"init":                "init.md",

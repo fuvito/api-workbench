@@ -3028,3 +3028,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `callers_test.go` (a spec check without a sentence fails), the desktop spec report test, a panel test (shown, and not in the message for the provider).
 - **Behaviour:** Spec Report only. **Copy for the provider** and the downloaded reports are unchanged.
 - **Not done:** Agent Readiness (phase 2); not released, and the user-facing change log line is written with the release.
+
+## 2026-12-30: `clrsig grpc`, the first Agent Interoperability check (IOP-010 to IOP-013)
+
+- **What and why:** the first part of Protocol Contract Validation: host name, TCP, TLS and certificate, HTTP/2, and whether the address answers as gRPC, one step after the other (`packages/core/interop`, `interop/grpccheck`). It speaks the probe itself over `net/http`, because a gRPC client library reports a web server's 404 as `UNIMPLEMENTED`. It calls a method that does not exist, so nothing runs on the server. New checks `CS-GRPC-001` to `008`.
+- **Guarded by:** `interop/grpccheck/check_test.go` against real local servers, `apps/cli/grpc_test.go`, the surface snapshot (additive).
+- **Dependency:** `google.golang.org/grpc` is required by the core, so far only by tests, so the binaries do not link it yet. The CLI module's `go.sum` moved `golang.org/x/net` and related versions up.
+- **Not done:** the contract and calls (phases 2 and 3), the desktop page and the CLI Command Builder entry (phase 4); not released.

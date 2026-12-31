@@ -1,0 +1,79 @@
+// Package interop is Agent Interoperability: it tests how one agent communicates and says what
+// passed, what failed and what was not checked. Each protocol has its own package below this one.
+// The rest of the product does not depend on it, so it can become its own application.
+package interop
+
+import (
+	"strings"
+	"unicode"
+
+	"github.com/fuvito/api-workbench/packages/core/checks"
+)
+
+// SchemaVersion is the version of the report's JSON shape.
+const SchemaVersion = 1
+
+// Status is the outcome of one step.
+type Status string
+
+const (
+	Passed     Status = "passed"
+	Failed     Status = "failed"
+	Warned     Status = "warning"
+	NotChecked Status = "not-checked"
+	// NotApplicable is a step this target does not have, such as DNS for an IP address.
+	NotApplicable Status = "not-applicable"
+)
+
+// Step is one layer of a check, in the order they run.
+type Step struct {
+	Name   string `json:"name"`
+	Status Status `json:"status"`
+	// Detail says what was seen.
+	Detail     string `json:"detail"`
+	CheckID    string `json:"checkId,omitempty"`
+	Why        string `json:"why,omitempty"`
+	Fix        string `json:"fix,omitempty"`
+	DurationMS int64  `json:"durationMs"`
+}
+
+// Report is what was found out about one target with one protocol.
+type Report struct {
+	SchemaVersion int    `json:"schemaVersion"`
+	Target        string `json:"target"`
+	Protocol      string `json:"protocol"`
+	Encrypted     bool   `json:"encrypted"`
+	Verdict       string `json:"verdict"`
+	Steps         []Step `json:"steps"`
+	// NotCovered names what this check never looks at, so a clean report is not read as more
+	// than it is.
+	NotCovered []string `json:"notCovered"`
+}
+
+// Fails says whether the report fails a run with the given --fail-on level.
+func (r *Report) Fails(failOn checks.Severity) bool {
+	for _, s := range r.Steps {
+		if s.Status == Failed || (s.Status == Warned && failOn == checks.Warning) {
+			return true
+		}
+	}
+	return false
+}
+
+// maxText is the longest piece of the target's own text a report quotes.
+const maxText = 300
+
+// Clean makes text that came from the target safe to print: what an agent says about itself is
+// untrusted, and a terminal obeys control characters.
+func Clean(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
+			return ' '
+		}
+		return r
+	}, s)
+	if r := []rune(s); len(r) > maxText {
+		return string(r[:maxText]) + "…"
+	}
+	return s
+}

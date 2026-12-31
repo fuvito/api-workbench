@@ -2,7 +2,7 @@
 
 The work to grow Agent Readiness into Agent Interoperability. Design: [the proposal](../enhancements/2026-12-30-agent-interoperability-grpc.md). Source: [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md).
 
-**Not started.** `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
+**Phases 0 and 1 built 2026-12-30** on the local branch. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
 
 All work is on the branch `feature/agent-interoperability`, tested locally, not pushed until the owner asks. Contract Validation and Spec Conformance are not touched.
 
@@ -10,8 +10,8 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 
 | Done | ID | Item | Size |
 |---|---|---|---|
-| ☐ | IOP-001 | Create the branch; commit the three documents. | S |
-| ☐ | IOP-002 | `CLAUDE.md`: allow gRPC, name Agent Interoperability as its own area, add the three dependencies to the stack. | S |
+| ☑ | IOP-001 | Create the branch; commit the three documents. | S |
+| ☑ | IOP-002 | `CLAUDE.md`: allow gRPC, name Agent Interoperability as its own area, add the three dependencies to the stack. | S |
 | ☐ | IOP-003 | Sandbox: `agents/` folder and its rules in the sandbox `CLAUDE.md`; each agent its own process, on localhost only. | S |
 | ☐ | IOP-004 | Sandbox: first gRPC agent (unary methods, plaintext, reflection on) with its `.proto`. | S |
 
@@ -19,10 +19,10 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 
 | Done | ID | Item | Size |
 |---|---|---|---|
-| ☐ | IOP-010 | `packages/core/interop`: target, result and report types. | S |
-| ☐ | IOP-011 | gRPC connection checks: address, DNS, TCP, TLS and certificate, HTTP/2, answers as gRPC. | M |
-| ☐ | IOP-012 | New check IDs in `packages/core/checks` and What We Check, each with an evidence test. | S |
-| ☐ | IOP-013 | Experimental `clrsig grpc` command: text and JSON, exit codes; CLI Command Builder entry, surface snapshot and reference. | M |
+| ☑ | IOP-010 | `packages/core/interop`: target, result and report types. | S |
+| ☑ | IOP-011 | gRPC connection checks: address, DNS, TCP, TLS and certificate, HTTP/2, answers as gRPC. | M |
+| ☑ | IOP-012 | New check IDs in `packages/core/checks` and What We Check, each with an evidence test. | S |
+| ☑ | IOP-013 | Experimental `clrsig grpc` command: text and JSON, exit codes, surface snapshot and guide page. | M |
 | ☐ | IOP-014 | Sandbox agents: TLS, bad certificate, plain web server, slow. | S |
 
 ## Phase 2: its contract
@@ -49,6 +49,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-040 | Rename the Agent Readiness entry to Agent Interoperability; the schema check stays inside it. | S |
 | ☐ | IOP-041 | gRPC check on the page: address, contract, call; same findings as the CLI. | L |
 | ☐ | IOP-042 | Report download in the existing formats that fit. | M |
+| ☐ | IOP-044 | CLI Command Builder entry for `clrsig grpc`. | S |
 | ☐ | IOP-043 | Vitest and Playwright tests, user guide, engineering changelog. | M |
 
 ## Later, each with its own proposal

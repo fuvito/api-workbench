@@ -1,6 +1,6 @@
 # From Agent Readiness to Agent Interoperability
 
-**Status:** Accepted (2026-12-30), not started. Nothing is built. To be built later in a local branch and tested locally.
+**Status:** In progress: phases 0 and 1 built 2026-12-30 on a local branch, not released. To be built later in a local branch and tested locally.
 **Source:** [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md), copied unchanged.
 
 ## 1. Summary
@@ -96,7 +96,7 @@ User guide, What We Check, `CLAUDE.md`, engineering changelog, backlog. The webs
 ## 10. Open decisions
 
 1. Which real agent do we test against? The owner will find one.
-2. How do the test agents sit in the sandbox? Recommended: an `agents/` folder, each agent its own process, leaving today's REST program as it is.
+2. None other: the test agents sit in an `agents/` folder in the sandbox, each its own process (agreed 2026-12-30).
 
 ## 11. Decision log
 
