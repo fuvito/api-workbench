@@ -91,3 +91,15 @@ The check IDs (`CS-GRPC-…`) are listed in [What We Check](../../../apps/deskto
 ## Related commands and the desktop app
 
 [`agent-readiness`](agent-readiness.md) reads an OpenAPI spec. The desktop app does not show this check yet.
+
+## Try it on a public test server
+
+`grpcb.in:443` is a public server made for trying gRPC (grpcbin). It is not ours and may be unavailable; do not send it real tokens or data.
+
+```bash
+clrsig grpc grpcb.in:443
+clrsig grpc grpcb.in:443 --call grpcbin.GRPCBin/DummyUnary --data '{"f_string":"hello"}' --show-reply
+clrsig grpc grpcb.in:443 --call grpcbin.GRPCBin/SpecificError --data '{"code":16,"reason":"test"}'
+```
+
+The first lists its services, the second returns `hello`, and the third fails with `UNAUTHENTICATED` (exit code `1`). The quoting is for a POSIX shell and PowerShell 7.

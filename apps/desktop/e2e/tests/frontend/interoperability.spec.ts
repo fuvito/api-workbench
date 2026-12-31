@@ -24,3 +24,13 @@ test('Agent Interoperability checks a gRPC agent and calls a method only when as
   await side.getByRole('button', { name: /gRPC/ }).click()
   await expect(area.getByLabel('Address')).toHaveValue('localhost:50051')
 })
+
+test('the help on the gRPC page fills in a public test server', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const area = page.getByTestId('interoperability-page')
+  await area.getByRole('button', { name: 'Try it on a public test server' }).click()
+  await area.getByRole('button', { name: 'Fill in a call that works' }).click()
+  await expect(area.getByLabel('Address')).toHaveValue('grpcb.in:443')
+  await expect(area.getByRole('button', { name: 'Call method' })).toBeEnabled()
+})

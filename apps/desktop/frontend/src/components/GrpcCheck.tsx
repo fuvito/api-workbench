@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, Loader2, Plus, X } from 'lucide-react'
+import { Download, HelpCircle, Loader2, Plus, X } from 'lucide-react'
 import { Verdict } from '@/components/Verdict'
 import { cancelGrpc, checkGrpc, exportGrpcReport, pickGrpcFiles, saveContentToFile } from '@/lib/bridge'
 import type { GrpcFileKind, GrpcInput, GrpcMetadataIO, InteropReport, InteropStatus } from '@/lib/bridge'
@@ -10,6 +10,14 @@ const EMPTY: GrpcInput = {
   address: '', plaintext: false, caFile: '', clientCertFile: '', clientKeyFile: '', timeoutSeconds: 10,
   protos: [], importPaths: [], descriptorSet: '', method: '', data: '', showReply: false, metadata: [],
 }
+
+// A public server made for trying gRPC clients (grpcbin). Someone else runs it, so filling it in
+// empties the form first: no token or file of the user's goes there by accident.
+const EXAMPLE_ADDRESS = 'grpcb.in:443'
+const EXAMPLES = [
+  { label: 'Fill in a call that works', method: 'grpcbin.GRPCBin/DummyUnary', data: '{"f_string": "hello"}', expect: 'the reply holds "hello"' },
+  { label: 'Fill in a call that fails', method: 'grpcbin.GRPCBin/SpecificError', data: '{"code": 16, "reason": "test"}', expect: 'it fails with UNAUTHENTICATED: test' },
+]
 
 const text = cn(inputCls, 'px-2.5 py-1.5')
 const button = cn(buttonCls, 'px-2.5 py-1.5')
@@ -31,6 +39,7 @@ export function GrpcCheck() {
   const [report, setReport] = useState<InteropReport | null>(null)
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
+  const [help, setHelp] = useState(false)
 
   const resultRef = useRef<HTMLDivElement>(null)
   const methodRef = useRef<HTMLInputElement>(null)
@@ -40,6 +49,12 @@ export function GrpcCheck() {
   }, [report])
 
   const set = (change: Partial<GrpcInput>) => setInput(prev => ({ ...prev, ...change }))
+
+  function fillExample(method: string, data: string) {
+    setInput({ ...EMPTY, address: EXAMPLE_ADDRESS, method, data, showReply: true })
+    setReport(null)
+    setError('')
+  }
 
   async function run(call: boolean) {
     setError('')
@@ -100,6 +115,28 @@ export function GrpcCheck() {
 
   return (
     <div data-testid="grpc-check" className="flex flex-col gap-4">
+      <button type="button" aria-expanded={help} aria-controls="grpc-help" className={cn(button, 'w-fit flex items-center gap-1.5')} onClick={() => setHelp(h => !h)}>
+        <HelpCircle size={13} aria-hidden /> Try it on a public test server
+      </button>
+      {help && (
+        <section id="grpc-help" aria-label="Try it on a public test server" className={card}>
+          <p><span className="font-mono">{EXAMPLE_ADDRESS}</span> is a public server made for trying gRPC (grpcbin). It is not ours and may be unavailable. Do not send it real tokens or data.</p>
+          <ol className="list-decimal pl-5 flex flex-col gap-1">
+            <li>Press one of the buttons below. It replaces what is in the form and sends nothing.</li>
+            <li>Press <strong>Check</strong>: it should answer as gRPC and list its services.</li>
+            <li>Press <strong>Call method</strong> to run the call.</li>
+          </ol>
+          <ul className="flex flex-col gap-2">
+            {EXAMPLES.map(x => (
+              <li key={x.method} className="flex flex-wrap items-center gap-2">
+                <button type="button" className={button} disabled={running} onClick={() => fillExample(x.method, x.data)}>{x.label}</button>
+                <span className={muted}>{x.method.split('/')[1]}: {x.expect}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (ready) void run(false) }}>
         <section aria-label="Target" className={card}>
           <h2 className={sectionCaptionCls}>Target</h2>

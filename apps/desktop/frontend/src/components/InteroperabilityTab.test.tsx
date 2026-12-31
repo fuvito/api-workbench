@@ -94,6 +94,19 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkGrpc).toHaveBeenLastCalledWith(expect.objectContaining({ protos: ['/x/a.proto'], metadata: [{ name: 'authorization', value: 'Bearer x' }] }))
   })
 
+  it('fills in the public test server, sends nothing and drops what was typed', () => {
+    render(<InteroperabilityTab part="grpc" />)
+    fireEvent.click(screen.getByRole('button', { name: /Add metadata/ }))
+    type('Metadata name 1', 'authorization')
+    type('Metadata value 1', 'Bearer mine')
+    fireEvent.click(screen.getByRole('button', { name: 'Try it on a public test server' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fill in a call that works' }))
+    expect(screen.getByLabelText('Address')).toHaveValue('grpcb.in:443')
+    expect(screen.getByLabelText('Method')).toHaveValue('grpcbin.GRPCBin/DummyUnary')
+    expect(screen.queryByLabelText('Metadata value 1')).toBeNull()
+    expect(bridge.checkGrpc).not.toHaveBeenCalled()
+  })
+
   it('says what went wrong', async () => {
     bridge.checkGrpc.mockResolvedValue({ error: 'give host:port' })
     render(<InteroperabilityTab part="grpc" />)
