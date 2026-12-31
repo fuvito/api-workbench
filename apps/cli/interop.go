@@ -4,18 +4,24 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
+	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/overview"
 )
 
 func interopCmd() *cobra.Command {
 	var out interopOutput
 	var headerFlags, headerEnv, expect []string
-	var spec string
+	var spec, agent string
+	var writeBaseline bool
 	var timeout time.Duration
 
 	cmd := &cobra.Command{
@@ -29,13 +35,24 @@ method is called.
 A protocol that does not answer is listed and not counted, unless --expect-protocol names it.
 Headers go to MCP and A2A, and to gRPC only when gRPC is expected or the address is host:port.
 
+--agent runs a saved agent: a file with the address, what must answer and the names of the
+variables that hold its headers, never their values. --write-baseline records what was found beside
+the file (orders.yaml gives orders.baseline.yaml); later runs say what changed since. A dropped
+version, a tool that is gone or asks for more, or access that became open is a failure. What was
+already there when it was recorded is still reported and still counts.
+
 This command is experimental: its checks and report may change before they are promised.
 
 Exit codes:
   0  no finding at or above --fail-on
   1  a finding, or access was refused so it could not be checked
   2  nothing could be tried: the command, a file or a variable was wrong`,
-		Args: cobra.ExactArgs(1),
+		Args: func(cmd *cobra.Command, args []string) error {
+			if agent == "" {
+				return cobra.ExactArgs(1)(cmd, args)
+			}
+			return cobra.NoArgs(cmd, args)
+		},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			failOn, err := out.check("interop")
 			if err != nil {
@@ -44,16 +61,37 @@ Exit codes:
 			if timeout <= 0 {
 				return fmt.Errorf("--timeout must be more than 0")
 			}
-			headers, err := namedValues("header", "--header", "--header-env", headerFlags, headerEnv)
-			if err != nil {
-				return err
-			}
-			opts := overview.Options{Address: args[0], Headers: headers, Expect: expect, TLS: effectiveTLS(), Timeout: timeout, ClrsigVersion: version}
-			if spec != "" {
-				if opts.Spec, opts.SpecFormat, err = fetchSpec(spec); err != nil {
-					return fmt.Errorf("--spec: %w", err)
+			var opts overview.Options
+			if agent != "" {
+				for _, name := range []string{"header", "header-env", "expect-protocol", "spec"} {
+					if cmd.Flags().Changed(name) {
+						return fmt.Errorf("--%s goes without --agent: the agent file holds it", name)
+					}
 				}
-				opts.SpecName = spec
+				if opts, err = agentOptions(cmd, agent, &timeout); err != nil {
+					return fmt.Errorf("--agent: %w", err)
+				}
+			} else {
+				if writeBaseline {
+					return fmt.Errorf("--write-baseline goes with --agent")
+				}
+				headers, err := namedValues("header", "--header", "--header-env", headerFlags, headerEnv)
+				if err != nil {
+					return err
+				}
+				opts := overview.Options{Address: args[0], Headers: headers, Expect: expect, TLS: effectiveTLS(), Timeout: timeout, ClrsigVersion: version}
+				if spec != "" {
+					if opts.Spec, opts.SpecFormat, err = fetchSpec(spec); err != nil {
+						return fmt.Errorf("--spec: %w", err)
+					}
+					opts.SpecName = spec
+				}
+			}
+			var baseline *overview.Baseline
+			if agent != "" && !writeBaseline {
+				if baseline, err = overview.LoadBaseline(agentfile.BaselinePath(agent)); err != nil {
+					return err
+				}
 			}
 			wait := startBusy("clrsig interop")
 			opts.Doing = func(what string) { wait.set(fmt.Sprintf("%s (each step up to %s)", what, timeout)) }
@@ -61,6 +99,9 @@ Exit codes:
 			wait.stop()
 			if err != nil {
 				return err
+			}
+			if baseline != nil {
+				overview.Compare(baseline, report)
 			}
 			var text strings.Builder
 			switch strings.ToLower(out.format) {
@@ -79,6 +120,9 @@ Exit codes:
 			if err := writeReport(cmd, out.file, []byte(text.String())); err != nil {
 				return err
 			}
+			if writeBaseline {
+				return recordBaseline(cmd, agent, report)
+			}
 			if report.Fails(failOn) {
 				return &exitError{1}
 			}
@@ -91,7 +135,73 @@ Exit codes:
 	cmd.Flags().StringArrayVar(&expect, "expect-protocol", nil, "a protocol that must answer: mcp, a2a or grpc; repeat for more")
 	cmd.Flags().StringVar(&spec, "spec", "", "an OpenAPI spec, a file or an address, for Agent readiness")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
+	cmd.Flags().StringVar(&agent, "agent", "", "run the saved agent of this file")
+	cmd.Flags().BoolVar(&writeBaseline, "write-baseline", false, "record what was found, to compare later runs with")
 	return cmd
+}
+
+// agentOptions reads a saved agent. Its paths are relative to its folder.
+func agentOptions(cmd *cobra.Command, path string, timeout *time.Duration) (overview.Options, error) {
+	var opts overview.Options
+	f, err := agentfile.Load(path)
+	if err != nil {
+		return opts, err
+	}
+	if f.TimeoutSeconds > 0 && !cmd.Flags().Changed("timeout") {
+		*timeout = time.Duration(f.TimeoutSeconds) * time.Second
+	}
+	opts = overview.Options{Address: f.Address, Expect: f.Expect, Timeout: *timeout, ClrsigVersion: version, Headers: map[string]string{}, TLS: effectiveTLS()}
+	for _, h := range f.Headers {
+		value := os.Getenv(h.Env)
+		if value == "" {
+			return opts, fmt.Errorf("header %s: the variable %s is not set", h.Name, h.Env)
+		}
+		opts.Headers[h.Name] = value
+	}
+	for _, p := range []struct{ from, to *string }{{&f.CAFile, &opts.TLS.CAFile}, {&f.ClientCertFile, &opts.TLS.ClientCertFile}, {&f.ClientKeyFile, &opts.TLS.ClientKeyFile}} {
+		if *p.from != "" {
+			*p.to = agentfile.Resolve(path, *p.from)
+		}
+	}
+	var protos []string
+	for _, p := range f.Protos {
+		protos = append(protos, agentfile.Resolve(path, p))
+	}
+	if opts.Contract, err = grpccheck.LoadContract(cmd.Context(), grpccheck.ContractFiles{Protos: protos}); err != nil {
+		return opts, err
+	}
+	if f.ToolList != "" {
+		data, err := os.ReadFile(agentfile.Resolve(path, f.ToolList))
+		if err != nil {
+			return opts, fmt.Errorf("toolList: %w", err)
+		}
+		if opts.Tools, err = mcpcheck.ParseList(data); err != nil {
+			return opts, fmt.Errorf("toolList: %w", err)
+		}
+	}
+	if f.Spec != "" {
+		opts.SpecName = f.Spec
+		if opts.Spec, opts.SpecFormat, err = fetchSpec(agentfile.Resolve(path, f.Spec)); err != nil {
+			return opts, fmt.Errorf("spec: %w", err)
+		}
+	}
+	return opts, nil
+}
+
+// recordBaseline writes what was found beside the agent file. The exit code says whether it was
+// written, not whether the agent is good.
+func recordBaseline(cmd *cobra.Command, agent string, report *overview.Report) error {
+	b, err := overview.Snapshot(report)
+	if err != nil {
+		fmt.Fprintf(cmd.ErrOrStderr(), "--write-baseline: nothing was recorded: %v\n", err)
+		return &exitError{1}
+	}
+	path := agentfile.BaselinePath(agent)
+	if err := overview.SaveBaseline(path, b); err != nil {
+		return fmt.Errorf("--write-baseline: %w", err)
+	}
+	fmt.Fprintf(cmd.ErrOrStderr(), "Recorded in %s\n", path)
+	return nil
 }
 
 // writeOverviewText puts the verdict and summary first, then each check's own report.
@@ -104,6 +214,19 @@ func writeOverviewText(w io.Writer, r *overview.Report) error {
 			fmt.Fprintf(&b, ": %d failure(s), %d warning(s)", c.Failures, c.Warnings)
 		}
 		b.WriteByte('\n')
+	}
+	if r.Compared {
+		b.WriteString("\nChanges since the baseline:\n")
+		if len(r.Changes) == 0 {
+			b.WriteString("  none\n")
+		}
+		for _, c := range r.Changes {
+			mark := "FAIL"
+			if c.Kind != "failure" {
+				mark = "note"
+			}
+			fmt.Fprintf(&b, "  [%s] %s: %s  (%s)\n", mark, c.Check, interop.Clean(c.Text), c.ID)
+		}
 	}
 	if len(r.Findings) > 0 {
 		b.WriteString("\nFindings:\n")

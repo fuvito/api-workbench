@@ -111,6 +111,13 @@ var all = []Check{
 
 	{"CS-INTEROP-001", "An expected protocol did not answer", Failure, AreaInterop},
 	{"CS-INTEROP-002", "No protocol answered", Failure, AreaInterop},
+	{"CS-INTEROP-003", "A protocol stopped answering", Failure, AreaInterop},
+	{"CS-INTEROP-004", "A protocol version is gone", Failure, AreaInterop},
+	{"CS-INTEROP-005", "A tool, skill or method is gone", Failure, AreaInterop},
+	{"CS-INTEROP-006", "A tool or method changed so that a caller can break", Failure, AreaInterop},
+	{"CS-INTEROP-007", "Access became open", Failure, AreaInterop},
+	{"CS-INTEROP-008", "Something was added or changed", Note, AreaInterop},
+	{"CS-INTEROP-009", "Fixed since the baseline, or not compared", Note, AreaInterop},
 	{"CS-GRPC-001", "Host name not resolved", Failure, AreaInterop},
 	{"CS-GRPC-002", "No TCP connection", Failure, AreaInterop},
 	{"CS-GRPC-003", "TLS handshake failed", Failure, AreaInterop},

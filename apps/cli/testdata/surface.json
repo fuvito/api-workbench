@@ -665,6 +665,11 @@
     "path": "clrsig interop",
     "flags": [
       {
+        "name": "agent",
+        "type": "string",
+        "default": ""
+      },
+      {
         "name": "expect-protocol",
         "type": "stringArray",
         "default": "[]"
@@ -705,6 +710,11 @@
         "name": "timeout",
         "type": "duration",
         "default": "10s"
+      },
+      {
+        "name": "write-baseline",
+        "type": "bool",
+        "default": "false"
       }
     ]
   },

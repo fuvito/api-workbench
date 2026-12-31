@@ -260,7 +260,14 @@ Experimental. Every check that applies to one address, under one verdict. These 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
 | CS-INTEROP-001 | An expected protocol did not answer | `clrsig interop --expect-protocol`: the protocol was named and the address did not answer as it. | A gRPC service that was not started | caught | failure | `TestASilentProtocolIsNotAFaultUnlessExpected` |
-| CS-INTEROP-002 | No protocol answered | The host was reached, and neither MCP nor gRPC answered. | A wrong path | caught | failure | `TestRefusedUnreachableAndSilent` |
+| CS-INTEROP-002 | No protocol answered | The host was reached, and neither MCP, A2A nor gRPC answered. | A wrong path | caught | failure | `TestRefusedUnreachableAndSilent` |
+| CS-INTEROP-003 | A protocol stopped answering | It answered when the baseline was recorded. | The server is down or the path moved | caught | failure | `TestCompareWithABaseline` |
+| CS-INTEROP-004 | A protocol version is gone | Callers of that version stop working. | `2025-06-18` removed | caught | failure | `TestCompareWithABaseline` |
+| CS-INTEROP-005 | A tool, skill or method is gone | A caller that uses it gets an error. | A renamed tool | caught | failure | `TestCompareWithABaseline` |
+| CS-INTEROP-006 | A tool or method changed so that a caller can break | A new required argument, a removed argument, or another gRPC signature. | `order_id` became required | caught | failure | `TestCompareWithABaseline` |
+| CS-INTEROP-007 | Access became open | It asked for a credential before and answers without one now. | A check left out in a release | caught | failure | `TestCompareWithABaseline` |
+| CS-INTEROP-008 | Something was added or changed | New tools, versions or descriptions. Nothing breaks. | A new tool | caught | note | `TestCompareWithABaseline` |
+| CS-INTEROP-009 | Fixed since the baseline, or not compared | A finding is gone, or a protocol could not be compared because access was refused. | A fixed description | caught | note | `TestCompareWithABaseline` |
 
 ## Agent Interoperability (`clrsig grpc`)
 

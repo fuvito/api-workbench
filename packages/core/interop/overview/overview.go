@@ -121,7 +121,10 @@ type Report struct {
 	Words         string    `json:"verdictText"`
 	Checks        []Check   `json:"checks"`
 	Findings      []Finding `json:"findings"`
-	NotCovered    []string  `json:"notCovered"`
+	// Compared says that the run was compared with a baseline; Changes are what differs.
+	Compared   bool     `json:"compared,omitempty"`
+	Changes    []Change `json:"changes,omitempty"`
+	NotCovered []string `json:"notCovered"`
 }
 
 // Fails says whether the report has a finding at or above failOn. An address that could not be
@@ -330,6 +333,12 @@ func conclude(r *Report) {
 		add("Address", "CS-INTEROP-002", interop.Failed, "neither MCP, A2A nor gRPC answered", "Check the address: an MCP endpoint is often /mcp, and gRPC is host:port.")
 	}
 
+	verdict(r)
+}
+
+// verdict sums up the findings; a check that was refused stands before warnings.
+func verdict(r *Report) {
+	refused := slices.ContainsFunc(r.Checks, func(c Check) bool { return c.Result == Refused })
 	switch {
 	case slices.ContainsFunc(r.Findings, func(f Finding) bool { return f.Status == string(interop.Failed) }):
 		r.Verdict = Problems
@@ -353,6 +362,15 @@ func (r *Report) Markdown() string {
 	fmt.Fprintf(&b, "# Agent Interoperability: %s\n\n**%s** (%s)\n\n| Check | Result | Failures | Warnings |\n|---|---|---|---|\n", cell(r.Target), r.Words, r.Time)
 	for _, c := range r.Checks {
 		fmt.Fprintf(&b, "| %s | %s | %d | %d |\n", c.Name, c.ResultWords(), c.Failures, c.Warnings)
+	}
+	if r.Compared {
+		b.WriteString("\n## Changes since the baseline\n\n")
+		if len(r.Changes) == 0 {
+			b.WriteString("None.\n")
+		}
+		for _, c := range r.Changes {
+			fmt.Fprintf(&b, "- **%s** %s (%s): %s\n", c.Kind, c.ID, c.Check, cell(c.Text))
+		}
 	}
 	if len(r.Findings) > 0 {
 		b.WriteString("\n## Findings\n\n")

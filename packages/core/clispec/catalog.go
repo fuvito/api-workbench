@@ -342,13 +342,21 @@ var catalog = []Command{
 		Section: SectionRun,
 		Sends:   true,
 		Goal:    "Agent Interoperability: run every check on one agent",
-		Summary: "Checks MCP and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
+		Summary: "Checks MCP, A2A and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
 		When:    "To get one report about an agent without saying which protocol it speaks.",
 		Inputs: []Input{
 			{
 				Name: "address", Positional: true, Required: true, Kind: KindString,
 				Label: "Address", Help: "https://host/path, or host:port for gRPC only.",
 				Example: "https://proceptio.com/api/demo/mcp", Group: GroupEssential,
+			},
+			{
+				Name: "agent", Kind: KindString, Deferred: true,
+				Label: "Saved agent", Help: "A file that holds the address and the settings; give it in place of the address.", Example: "agents/orders.yaml", Group: GroupAdvanced,
+			},
+			{
+				Name: "write-baseline", Kind: KindBool, Default: "false", Deferred: true,
+				Label: "Record what is found", Help: "With a saved agent: later runs say what changed.", Group: GroupAdvanced,
 			},
 			{
 				Name: "header-env", Kind: KindString, Repeatable: true, Deferred: true,

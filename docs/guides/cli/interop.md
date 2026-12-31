@@ -28,8 +28,34 @@ Agent readiness runs when `--spec` is given.
 | `--format <text\|json\|markdown>`, `-f` | The form of the report. | `text`. |
 | `--output <file>`, `-o` | Write the report to a file. | The screen. |
 | `--fail-on <failure\|warning>` | What makes the command fail. | `failure`. |
+| `--agent <file>` | Run the saved agent of this file; the address and the settings above come from it. | The address you type. |
+| `--write-baseline` | With `--agent`: record what was found, to compare later runs with. | Nothing is recorded. |
 
 Headers go to MCP and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands.
+
+## Save an agent and see what changed
+
+A saved agent is a file you commit. It holds no secret: a header names the environment variable that has its value.
+
+```yaml
+schemaVersion: "1"
+name: Orders agent
+address: https://agent.example.com/mcp
+expect: [mcp]
+headers:
+  - name: Authorization
+    env: ORDERS_AGENT_TOKEN   # holds the whole value, "Bearer …"
+```
+
+<!-- not run: example.com is a placeholder -->
+```bash
+clrsig interop --agent agents/orders.yaml --write-baseline
+clrsig interop --agent agents/orders.yaml
+```
+
+The first records what the agent is now in `agents/orders.baseline.yaml`. The second says what differs: a protocol that stopped answering, a dropped version, a tool, skill or method that is gone or asks for more, and access that became open are failures; additions, new wording and fixed findings are notes. Findings that were there when you recorded are still reported and still count. Record again only when a change is meant: a run never updates the file by itself. A server that lists different things to different callers looks changed when the token is another.
+
+An agent file names which variables are sent and where: read one you did not write before you run it.
 
 ## Examples
 
