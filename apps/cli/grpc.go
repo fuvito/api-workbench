@@ -28,7 +28,7 @@ func grpcCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "grpc <host:port>",
 		Short: "Check that an address can be reached and answers as gRPC (experimental)",
-		Long: `Part of Agent Interoperability (Protocol Contract Validation). It checks, one layer after the
+		Long: `Part of Agent Interoperability (Protocol Interoperability). It checks, one layer after the
 other: the host name, the TCP connection, TLS and the certificate, HTTP/2, and whether the address
 answers as gRPC. For the last it calls a method that does not exist, so nothing is run on the server.
 

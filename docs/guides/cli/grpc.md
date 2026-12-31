@@ -6,7 +6,7 @@
 
 ## Purpose
 
-The first step of Agent Interoperability (Protocol Contract Validation): can this address be reached, and does it answer as gRPC? It checks one layer after the other, so you see where it stops: host name, TCP connection, TLS and certificate, HTTP/2, gRPC.
+Part of Agent Interoperability, under Protocol Interoperability: can this address be reached, and does it answer as gRPC? It checks one layer after the other, so you see where it stops: host name, TCP connection, TLS and certificate, HTTP/2, gRPC.
 
 For the last step it calls a method that does not exist. A gRPC server answers that with a gRPC status, so nothing is run on the server.
 

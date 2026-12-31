@@ -255,7 +255,7 @@ Not in this first version: checks of responses, authentication and safety classe
 
 ## Agent Interoperability (`clrsig grpc`)
 
-Experimental. The first part is Protocol Contract Validation for gRPC: can the address be reached, does it answer as gRPC, what does it offer, is that what your `.proto` files say, and does one method you choose answer. The comparison uses the server's own description (reflection). **Not caught:** whether a reply is right (only that it fits the contract), the methods you did not call, streaming calls, and whether authentication is required. Without reflection the server cannot be compared with your files.
+Experimental. This is Protocol Interoperability, for gRPC: can the address be reached, does it answer as gRPC, what does it offer, is that what your `.proto` files say, and does one method you choose answer. The comparison uses the server's own description (reflection). **Not caught:** whether a reply is right (only that it fits the contract), the methods you did not call, streaming calls, and whether authentication is required. Without reflection the server cannot be compared with your files.
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
