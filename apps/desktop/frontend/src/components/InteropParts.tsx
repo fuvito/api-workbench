@@ -1,4 +1,5 @@
-import { Download, X } from 'lucide-react'
+import { useState } from 'react'
+import { Check, Copy, Download, X } from 'lucide-react'
 import { Verdict } from '@/components/Verdict'
 import type { InteropReport, InteropStatus } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
@@ -23,9 +24,26 @@ export function Chosen({ path, onRemove }: { path: string; onRemove: () => void 
   )
 }
 
-// A command to select and copy, for POSIX shells and PowerShell 7.
+// A command for POSIX shells and PowerShell 7; a click copies it.
 export function Command({ line }: { line: string }) {
-  return <code className="block select-all rounded border border-[var(--color-border)] px-2 py-1 font-mono break-all">{line}</code>
+  const [state, setState] = useState<'ready' | 'copied' | 'failed'>('ready')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(line)
+      setState('copied')
+    } catch {
+      setState('failed')
+    }
+    setTimeout(() => setState('ready'), 2000)
+  }
+  return (
+    <button type="button" title="Copy the command" onClick={() => void copy()} className="flex w-full items-start gap-2 rounded border border-[var(--color-border)] px-2 py-1 text-left hover:bg-[var(--color-accent)]">
+      <code className="flex-1 font-mono break-all">{line}</code>
+      <span role="status" className={cn('flex shrink-0 items-center gap-1', state === 'failed' ? 'text-red-400' : mutedCls)}>
+        {state === 'copied' ? <><Check size={12} aria-hidden /> Copied</> : state === 'failed' ? 'Could not copy' : <><Copy size={12} aria-hidden /> Copy</>}
+      </span>
+    </button>
+  )
 }
 
 type ResultProps = {

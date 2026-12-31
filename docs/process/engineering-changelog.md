@@ -3096,3 +3096,8 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `mcp_service_test.go`, `InteroperabilityTab.test.tsx`, `interoperability.spec.ts` (mocked bridge).
 - **Safety and redaction:** nothing is called without **Call tool**; filling an example empties the form first; files are read only when chosen or in the workspace; a saved tool list is masked in the core for both callers.
 - **Limits:** the screen was not tried by hand in the built desktop app. No OAuth. Not released.
+
+## 2026-12-30: the commands in the gRPC and MCP help copy on a click
+
+- **What and why:** they had to be selected by hand. Both use `Command` in `InteropParts.tsx`, which says **Copied** or **Could not copy**.
+- **Guarded by:** `InteroperabilityTab.test.tsx`, `interoperability.spec.ts`. Not released.

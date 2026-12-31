@@ -142,6 +142,20 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkMcp).toHaveBeenLastCalledWith(expect.objectContaining({ tool: 'findOrder' }))
   })
 
+  it('a click on a command of the help copies it, and says when it could not', async () => {
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('no'))
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    render(<InteroperabilityTab part="mcp" />)
+    const mcp = within(screen.getByTestId('mcp-check'))
+    fireEvent.click(mcp.getByRole('button', { name: 'Try it on a public demo server' }))
+    const command = 'clrsig mcp check https://proceptio.com/api/demo/mcp'
+    fireEvent.click(mcp.getByText(command))
+    expect(writeText).toHaveBeenCalledWith(command)
+    expect(await mcp.findByText('Copied')).toBeInTheDocument()
+    fireEvent.click(mcp.getByText('clrsig mcp check https://app.mockmcp.com/servers/fpFnWsRviXla/mcp'))
+    expect(await mcp.findByText('Could not copy')).toBeInTheDocument()
+  })
+
   it('MCP: the help fills in a public demo server, shows the commands and drops what was typed', () => {
     render(<InteroperabilityTab part="mcp" />)
     const mcp = within(screen.getByTestId('mcp-check'))

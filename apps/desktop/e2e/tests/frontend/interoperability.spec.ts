@@ -41,7 +41,11 @@ test('the MCP screen lists tools and calls one only when asked', async ({ page }
   await page.getByTestId('sidebar-interop').getByRole('button', { name: /MCP/ }).click()
   const area = page.getByTestId('mcp-check')
 
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await area.getByRole('button', { name: 'Try it on a public demo server' }).click()
+  await area.getByText('clrsig mcp check https://proceptio.com/api/demo/mcp', { exact: true }).click()
+  await expect(area.getByText('Copied')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('clrsig mcp check https://proceptio.com/api/demo/mcp')
   await area.getByRole('button', { name: 'Fill in a call that works' }).click()
   await area.getByRole('button', { name: 'Check', exact: true }).click()
   await expect(area.getByTestId('mcp-verdict')).toBeInViewport()
