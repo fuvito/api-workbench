@@ -59,7 +59,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. |
 | ☑ | IOP-101 | From one URL, work out which protocols the agent speaks. |
 | ☐ | IOP-102 | MCP checks (GitHub is a candidate real agent). |
-| ☐ | IOP-103 | A2A checks. |
+| ☐ | IOP-103 | A2A checks. [Proposal](../enhancements/2026-12-31-agent-interoperability-a2a.md) written 2026-12-31, not yet agreed. Order after it: IOP-117, IOP-116, IOP-106, IOP-118. |
 | ☐ | IOP-104 | REST checks for an agent. |
 | ☐ | IOP-105 | JSON-RPC, GraphQL, WebSocket and other protocols. |
 | ☐ | IOP-106 | gRPC streaming and comparing contract versions. |
@@ -73,6 +73,8 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☑ | IOP-114 | MCP phase 4: the desktop page and CLI Command Builder. Its help offers two demo servers to try, `https://app.mockmcp.com/servers/fpFnWsRviXla/mcp` and `https://proceptio.com/api/demo/mcp`, with the `clrsig mcp check` commands beside them (owner, 2026-12-30). |
 | ☑ | IOP-115 | `clrsig mcp` (our own server) serves MCP `2026-07-28` and keeps the older handshake (owner, 2026-12-30). |
 | ☐ | IOP-116 | Check other real MCP servers, starting with GitHub's (`https://api.githubcopilot.com/mcp/`, the owner's own read-only token), and perhaps offer them in the app's **Server** list with what each needs (owner, 2026-12-31). |
+| ☐ | IOP-117 | Save an agent: its address and settings (no secrets), to run again later and see what changed. Needs a file format with `schemaVersion`, so a proposal first (owner, 2026-12-31). |
+| ☐ | IOP-118 | OAuth sign-in, so a protected agent is checked without pasting a token (owner, 2026-12-31). |
 
 ## Decisions
 
