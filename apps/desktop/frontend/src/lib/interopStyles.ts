@@ -6,3 +6,6 @@ export const fieldCls = cn(inputCls, 'px-2.5 py-1.5')
 export const smallButtonCls = cn(buttonCls, 'px-2.5 py-1.5')
 export const cardCls = 'rounded bg-[var(--color-section)] px-4 py-3 flex flex-col gap-3'
 export const mutedCls = 'text-[var(--color-muted-foreground)]'
+
+// Arguments as --arg name=value: unlike JSON, they are typed the same in every shell.
+export const argFlags = (json: string) => Object.entries(JSON.parse(json) as Record<string, unknown>).map(([name, value]) => ` --arg ${name}=${String(value)}`).join('')

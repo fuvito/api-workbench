@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, Command, DataCommand, InteropResult } from './InteropParts'
-import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+import { Chosen, Command, InteropResult } from './InteropParts'
+import { cardCls, fieldCls, mutedCls, smallButtonCls, argFlags } from '@/lib/interopStyles'
 import { cancelMcp, checkMcp, exportMcpReport, exportMcpToolList, pickMcpFiles, saveContentToFile } from '@/lib/bridge'
 import type { InteropReport, McpHeaderIO, McpInput, RunReport } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
@@ -116,7 +116,7 @@ export function McpCheck() {
                   <button type="button" className={smallButtonCls} disabled={running} onClick={() => fillExample(x.url, x.tool, x.arguments)}>{x.label}</button>
                   <span className={mutedCls}>{x.expect}</span>
                 </div>
-                <DataCommand before={`clrsig mcp check ${x.url} --call ${x.tool}`} json={x.arguments} after="--show-reply" />
+                <Command line={`clrsig mcp check ${x.url} --call ${x.tool}${argFlags(x.arguments)} --show-reply`} />
               </li>
             ))}
           </ul>

@@ -29,6 +29,9 @@ type CallRequest struct {
 	Tool string
 	// Arguments is a JSON object; an empty one when nil.
 	Arguments []byte
+	// Named are arguments as name=value, in place of Arguments. The tool's input schema says
+	// whether a value is text.
+	Named map[string]string
 	// ShowReply puts the reply in the report, with credentials masked. A reply may hold data that
 	// must not be kept.
 	ShowReply bool
@@ -61,6 +64,13 @@ func (r *run) call(s *server, tools []ToolDef, complete bool) {
 	wanted := r.opts.Call
 	arguments, _ := Arguments(wanted.Arguments)
 	at := slices.IndexFunc(tools, func(t ToolDef) bool { return t.Name == wanted.Tool })
+	if len(wanted.Named) > 0 {
+		var input json.RawMessage
+		if at >= 0 {
+			input = tools[at].InputSchema
+		}
+		arguments = named(wanted.Named, input)
+	}
 	if complete && at < 0 {
 		r.callFailed("CS-MCP-026", "", "the server lists no tool "+wanted.Tool, "Nothing was sent, so nothing is known about the tool.", "Use a name from the list of tools.", started)
 		return
@@ -137,6 +147,24 @@ func (r *run) call(s *server, tools []ToolDef, complete bool) {
 		}
 		r.fits(output, result.StructuredContent, len(result.Content), started)
 	}
+}
+
+// named types each value by what the input schema declares for it.
+func named(values map[string]string, input json.RawMessage) map[string]any {
+	var schema struct {
+		Properties map[string]struct {
+			Type any `json:"type"`
+		} `json:"properties"`
+	}
+	_ = json.Unmarshal(input, &schema)
+	out := map[string]any{}
+	for name, value := range values {
+		kind := schema.Properties[name].Type
+		// with a choice of types, text wins: it is what was typed
+		list, _ := kind.([]any)
+		out[name] = interop.Named(value, kind == nil || kind == "string" || slices.Contains(list, any("string")))
+	}
+	return out
 }
 
 // fits holds the result against the output schema the tool declares. A schema this check cannot

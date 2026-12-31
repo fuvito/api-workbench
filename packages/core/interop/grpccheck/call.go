@@ -3,6 +3,7 @@ package grpccheck
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -31,6 +32,8 @@ type CallRequest struct {
 	Method string
 	// Data is the request as JSON; an empty message when nil.
 	Data []byte
+	// Named are fields as name=value, in place of Data.
+	Named map[string]string
 	// ShowReply puts the reply in the report, with credentials masked. Without it the report only
 	// says that there was one: a reply may hold data that must not be kept.
 	ShowReply bool
@@ -142,13 +145,21 @@ func (r *run) call(cfg *tls.Config, known []protoreflect.ServiceDescriptor) {
 	}
 
 	request := dynamicpb.NewMessage(method.Input())
-	if len(wanted.Data) > 0 {
-		if err := protojson.Unmarshal(wanted.Data, request); err != nil {
+	data := wanted.Data
+	if len(wanted.Named) > 0 {
+		data, err = named(wanted.Named, method.Input())
+		if err != nil {
+			r.notSent(err.Error(), "Correct the values of --arg.", started)
+			return
+		}
+	}
+	if len(data) > 0 {
+		if err := protojson.Unmarshal(data, request); err != nil {
 			r.notSent("the request does not fit "+string(method.Input().FullName())+": "+err.Error(), "Correct the JSON of --data.", started)
 			return
 		}
 	}
-	data, err := proto.Marshal(request)
+	data, err = proto.Marshal(request)
 	if err != nil {
 		r.notSent(err.Error(), "Correct the JSON of --data.", started)
 		return
@@ -173,6 +184,20 @@ func (r *run) call(cfg *tls.Config, known []protoreflect.ServiceDescriptor) {
 		return
 	}
 	r.reply(method.Output(), reply, started)
+}
+
+// named writes the request from name=value pairs; protobuf's JSON reads numbers given as text.
+func named(values map[string]string, message protoreflect.MessageDescriptor) ([]byte, error) {
+	out := map[string]any{}
+	for name, value := range values {
+		field := message.Fields().ByName(protoreflect.Name(name))
+		if field == nil {
+			field = message.Fields().ByJSONName(name)
+		}
+		text := field == nil || !field.IsList() && !field.IsMap() && field.Kind() != protoreflect.BoolKind && field.Message() == nil
+		out[name] = interop.Named(value, text)
+	}
+	return json.Marshal(out)
 }
 
 func (r *run) errorStatus(code codes.Code, message string, started time.Time) {

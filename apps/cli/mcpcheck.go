@@ -16,6 +16,7 @@ func mcpCheckCmd() *cobra.Command {
 	var out interopOutput
 	var headerFlags, headerEnv []string
 	var expect, saveList, tool, data string
+	var argFlags []string
 	var showReply bool
 	var timeout time.Duration
 
@@ -30,7 +31,9 @@ a credential, and whether it refuses a request from a foreign web page. Then it 
 resources and prompts, and looks at how the tools are described.
 
 Nothing is called unless you name it with --call: what a server says about a tool is not proof of
-what it does. --data is the arguments as a JSON object, or the name of a file holding it. The reply
+what it does. Give an argument as
+--arg name=value, which works in every shell; --data takes them all as a JSON object, or the name of
+a file holding it. The reply
 is shown only with --show-reply.
 
 --save-list keeps the tool list in a file; --expect compares the server with such a file and says
@@ -63,6 +66,13 @@ Exit codes:
 			opts := mcpcheck.Options{URL: args[0], Headers: headers, TLS: effectiveTLS(), Timeout: timeout}
 			if opts.Call, err = mcpCall(tool, data, showReply); err != nil {
 				return err
+			}
+			named, err := argValues(argFlags, data, tool)
+			if err != nil {
+				return err
+			}
+			if opts.Call != nil {
+				opts.Call.Named = named
 			}
 			if expect != "" {
 				data, err := os.ReadFile(expect)
@@ -100,6 +110,7 @@ Exit codes:
 	cmd.Flags().StringVar(&saveList, "save-list", "", "save the tool list to this file, to compare with later")
 	cmd.Flags().StringVar(&tool, "call", "", "call this one tool")
 	cmd.Flags().StringVar(&data, "data", "", "the arguments for --call: a JSON object, or a file holding it (default: none)")
+	cmd.Flags().StringArrayVar(&argFlags, "arg", nil, "one argument for --call, as name=value; repeat for more")
 	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the reply of --call in the report, with credentials masked")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	return cmd
@@ -122,7 +133,7 @@ func mcpCall(tool, data string, showReply bool) (*mcpcheck.CallRequest, error) {
 		call.Arguments = content
 	}
 	if _, err := mcpcheck.Arguments(call.Arguments); err != nil {
-		return nil, fmt.Errorf("--data: %w", err)
+		return nil, fmt.Errorf("--data: %w (%s)", err, quotingHelp)
 	}
 	return call, nil
 }

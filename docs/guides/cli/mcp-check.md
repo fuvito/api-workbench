@@ -4,7 +4,7 @@
 
 While it waits, a line on the screen says which step it is on and for how long. It is shown only at a terminal, never in a report, a file or a pipe.
 
-The examples quote JSON for PowerShell and bash. Command Prompt does not read `'…'`: write `--data "{\"id\": \"1\"}"` there, or give the name of a file.
+`--arg name=value` is typed the same in every shell. The JSON of `--data` is not: the examples quote it for bash and PowerShell 7; Command Prompt and Windows PowerShell 5.1 need the inner quotes escaped, or give the name of a file.
 
 ## Purpose
 
@@ -36,6 +36,7 @@ clrsig mcp check <url> [flags]
 | `--header-env name=VARIABLE` | A header whose whole value is in an environment variable, such as `Authorization=MCP_TOKEN` with `MCP_TOKEN` holding `Bearer …`. Repeat for more. | The value is never written out. |
 | `--call <tool>` | Call this one tool, for real. | Nothing is called. |
 | `--data <JSON or file>` | The arguments for `--call`, a JSON object. Do not put secrets here. | No arguments. |
+| `--arg <name=value>` | One argument for `--call`, in place of `--data`; repeat for more. A value the target declares as text stays text. | No arguments. |
 | `--show-reply` | Put the reply in the report, likely credentials masked. It may hold personal data. | Off. |
 | `--save-list <file>` | Save the tool list (JSON, with `schemaVersion`), to compare with later. Nothing is saved unless the whole list was read. | Not saved. |
 | `--expect <file>` | Compare the tools with a saved list: gone, changed so that a caller can break, changed, new. The result of `tools/list` with a `tools` array is read too. | Nothing compared. |

@@ -24,21 +24,6 @@ export function Chosen({ path, onRemove }: { path: string; onRemove: () => void 
   )
 }
 
-// The shells do not agree on how to quote JSON: Command Prompt does not read '…', and PowerShell
-// keeps the backslashes Command Prompt needs. So a command with JSON is shown once for each.
-export function DataCommand({ before, json, after }: { before: string; json: string; after: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      {([['PowerShell or bash', `'${json}'`], ['Command Prompt', `"${json.replaceAll('"', '\\"')}"`]] as const).map(([shell, data]) => (
-        <div key={shell} className="flex items-center gap-2">
-          <span className={cn('w-32 shrink-0', mutedCls)}>{shell}</span>
-          <Command line={`${before} --data ${data} ${after}`} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 // A command that a click copies.
 export function Command({ line }: { line: string }) {
   const [state, setState] = useState<'ready' | 'copied' | 'failed'>('ready')

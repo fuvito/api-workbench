@@ -376,6 +376,10 @@ var catalog = []Command{
 				Example: "sandbox.echo.v1.EchoAgent/Echo", Group: GroupAdvanced,
 			},
 			{
+				Name: "arg", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Argument", Help: "One field of the request, as name=value, repeatable. In place of the JSON.", Example: "code=16", Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
+			},
+			{
 				Name: "data", Kind: KindString,
 				Label: "Request (JSON)", Help: "The request for the method, as JSON or the name of a file holding it. Do not put secrets here.",
 				Example: "request.json", Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
@@ -452,6 +456,10 @@ var catalog = []Command{
 			{
 				Name: "call", Kind: KindString,
 				Label: "Tool to call", Help: "The name of one tool. Nothing is called without it.", Example: "findOrder", Group: GroupAdvanced,
+			},
+			{
+				Name: "arg", Kind: KindString, Repeatable: true, Deferred: true,
+				Label: "Argument", Help: "One argument, as name=value, repeatable. In place of the JSON.", Example: "order_id=1001", Requires: []Requirement{{Input: "call"}}, Group: GroupAdvanced,
 			},
 			{
 				Name: "data", Kind: KindString,

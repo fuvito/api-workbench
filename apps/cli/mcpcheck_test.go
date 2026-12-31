@@ -104,3 +104,32 @@ func TestSplitDataSaysWhy(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+func TestArgNeedsNoQuoting(t *testing.T) {
+	var sent string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		result, id := `{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{}}}`, "1"
+		switch {
+		case strings.Contains(string(body), `"tools/list"`):
+			result, id = `{"tools":[{"name":"get","inputSchema":{"type":"object","properties":{"id":{"type":"string"},"limit":{"type":"integer"}}}}]}`, "100"
+		case strings.Contains(string(body), `"tools/call"`):
+			sent = string(body)
+			result, id = `{"content":[]}`, "200"
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":`+id+`,"result":`+result+`}`)
+	}))
+	t.Cleanup(server.Close)
+	if out, code := runMCPCheck(server.URL, "--call", "get", "--arg", "id=9001", "--arg", "limit=2"); code != 0 {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if !strings.Contains(sent, `"arguments":{"id":"9001","limit":2}`) {
+		t.Errorf("%s", sent)
+	}
+	for _, args := range [][]string{{"--arg", "a=1"}, {"--call", "get", "--arg", "a"}, {"--call", "get", "--arg", "a=1", "--data", "{}"}} {
+		if _, code := runMCPCheck(append([]string{server.URL}, args...)...); code != 2 {
+			t.Errorf("%v was accepted", args)
+		}
+	}
+}

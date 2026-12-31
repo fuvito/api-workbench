@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, Command, DataCommand, InteropResult } from './InteropParts'
-import { cardCls as card, fieldCls as text, mutedCls as muted, smallButtonCls as button } from '@/lib/interopStyles'
+import { Chosen, Command, InteropResult } from './InteropParts'
+import { cardCls as card, fieldCls as text, mutedCls as muted, smallButtonCls as button, argFlags } from '@/lib/interopStyles'
 import { cancelGrpc, checkGrpc, exportGrpcReport, pickGrpcFiles, saveContentToFile } from '@/lib/bridge'
 import type { GrpcFileKind, GrpcInput, GrpcMetadataIO, InteropReport } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
@@ -119,7 +119,7 @@ export function GrpcCheck() {
                   <button type="button" className={button} disabled={running} onClick={() => fillExample(x.method, x.data)}>{x.label}</button>
                   <span className={muted}>{x.method.split('/')[1]}: {x.expect}</span>
                 </div>
-                <DataCommand before={`clrsig grpc ${EXAMPLE_ADDRESS} --call ${x.method}`} json={x.data} after="--show-reply" />
+                <Command line={`clrsig grpc ${EXAMPLE_ADDRESS} --call ${x.method}${argFlags(x.data)} --show-reply`} />
               </li>
             ))}
           </ul>

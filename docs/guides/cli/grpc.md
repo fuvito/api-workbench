@@ -6,7 +6,7 @@
 
 While it waits, a line on the screen says which step it is on and for how long. It is shown only at a terminal, never in a report, a file or a pipe.
 
-The examples quote JSON for PowerShell and bash. Command Prompt does not read `'…'`: write `--data "{\"id\": \"1\"}"` there, or give the name of a file.
+`--arg name=value` is typed the same in every shell. The JSON of `--data` is not: the examples quote it for bash and PowerShell 7; Command Prompt and Windows PowerShell 5.1 need the inner quotes escaped, or give the name of a file.
 
 ## Purpose
 
@@ -42,6 +42,7 @@ clrsig grpc <host:port> [flags]
 | `--descriptor-set` | The contract as a file written by `protoc --descriptor_set_out --include_imports`. Not with `--proto`. | none |
 | `--call` | Call this method, written `package.Service/Method`. | nothing is called |
 | `--data` | The request: JSON, or a file holding it. | an empty message |
+| `--arg <name=value>` | One argument for `--call`, in place of `--data`; repeat for more. A value the target declares as text stays text. | No arguments. |
 | `--metadata` | Metadata to send, as `name=value`; repeat for more. Not for secrets. | none |
 | `--metadata-env` | Metadata whose value is in an environment variable, as `name=VARIABLE`; for credentials. | none |
 | `--show-reply` | Show the reply, with credentials masked. It may hold personal data. | only its size |

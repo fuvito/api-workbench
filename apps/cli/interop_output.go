@@ -121,3 +121,31 @@ func oneArgument(cmd *cobra.Command, args []string) error {
 	}
 	return cobra.ExactArgs(1)(cmd, args)
 }
+
+// argValues reads --arg name=value, which needs no quoting in any shell, unlike the JSON of --data.
+func argValues(flags []string, data, call string) (map[string]string, error) {
+	if len(flags) == 0 {
+		return nil, nil
+	}
+	if call == "" {
+		return nil, fmt.Errorf("--arg goes with --call")
+	}
+	if data != "" {
+		return nil, fmt.Errorf("give --arg or --data, not both")
+	}
+	out := map[string]string{}
+	for _, flag := range flags {
+		name, value, ok := strings.Cut(flag, "=")
+		if !ok || name == "" {
+			return nil, fmt.Errorf("--arg is name=value, such as id=1")
+		}
+		if _, twice := out[name]; twice {
+			return nil, fmt.Errorf("--arg %s is given twice", name)
+		}
+		out[name] = value
+	}
+	return out, nil
+}
+
+// quotingHelp follows an error about the JSON of --data, which shells change on the way.
+const quotingHelp = "a shell may have changed the quotes; --arg name=value needs none, and --data also takes a file"

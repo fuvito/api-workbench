@@ -17,6 +17,7 @@ import (
 func grpcCmd() *cobra.Command {
 	var output interopOutput
 	var files grpccheck.ContractFiles
+	var argFlags []string
 	var method, data string
 	var metadataFlags, metadataEnv []string
 	var showReply bool
@@ -35,7 +36,8 @@ server's reflection. With files and reflection both, it says where the server di
 files. Reflection is optional; without it nothing can be compared, and the report says so.
 
 Nothing of yours is called unless you name it with --call: a method's name does not say whether it
-changes data. --data is the request as JSON, or the name of a file holding it. A credential is
+changes data. --arg name=value sets one field and
+works in every shell; --data is the whole request as JSON, or the name of a file holding it. A credential is
 given with --metadata-env name=VARIABLE, so that it is not typed on the command line; it goes to
 reflection and to the call, and is never written out. The reply is shown only with --show-reply.
 
@@ -66,6 +68,13 @@ Exit codes:
 			if err != nil {
 				return err
 			}
+			named, err := argValues(argFlags, data, method)
+			if err != nil {
+				return err
+			}
+			if call != nil {
+				call.Named = named
+			}
 			md, err := namedValues("metadata", "--metadata", "--metadata-env", metadataFlags, metadataEnv)
 			if err != nil {
 				return err
@@ -90,6 +99,7 @@ Exit codes:
 	cmd.Flags().StringVar(&files.DescriptorSet, "descriptor-set", "", "the contract as a file written by protoc --descriptor_set_out --include_imports")
 	cmd.Flags().StringVar(&method, "call", "", "call this unary method, written package.Service/Method")
 	cmd.Flags().StringVar(&data, "data", "", "the request for --call: JSON, or a file holding it (default: an empty message)")
+	cmd.Flags().StringArrayVar(&argFlags, "arg", nil, "one field of the request for --call, as name=value; repeat for more")
 	cmd.Flags().StringArrayVar(&metadataFlags, "metadata", nil, "metadata to send, as name=value; repeat for more")
 	cmd.Flags().StringArrayVar(&metadataEnv, "metadata-env", nil, "metadata whose value is in an environment variable, as name=VARIABLE")
 	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the reply of --call in the report, with credentials masked")
@@ -122,7 +132,7 @@ func grpcCall(method, data string, showReply bool) (*grpccheck.CallRequest, erro
 		call.Data = content
 	}
 	if !json.Valid(call.Data) {
-		return nil, fmt.Errorf("--data is not JSON")
+		return nil, fmt.Errorf("--data is not JSON (%s)", quotingHelp)
 	}
 	return call, nil
 }

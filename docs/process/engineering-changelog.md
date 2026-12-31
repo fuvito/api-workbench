@@ -3118,3 +3118,9 @@ The owner asked for the release. Version, release notes (shortened from the draf
 
 - **What and why:** the owner pasted one into Command Prompt and got `accepts 1 arg(s), received 2`. The help now gives each such command for PowerShell or bash and for Command Prompt, and the CLI names the cause.
 - **Guarded by:** `TestSplitDataSaysWhy`, `InteroperabilityTab.test.tsx`; the Command Prompt form was run against the mockmcp demo. Not released.
+
+## 2026-12-30: `--arg name=value` for `clrsig mcp check` and `clrsig grpc`
+
+- **What and why:** JSON on the command line is quoted differently in every shell; the owner's `--data` failed in Command Prompt and then in Windows PowerShell 5.1. `--arg` needs no quoting. The values take the type the tool's schema or the message declares. The help uses it, replacing the per-shell lines of the entry above.
+- **Guarded by:** `TestArgNeedsNoQuoting`; run in Command Prompt, Windows PowerShell 5.1 and PowerShell 7.
+- **Limits:** top-level fields only; use `--data` with a file for nested ones. Not released.

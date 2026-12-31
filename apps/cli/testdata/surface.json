@@ -437,6 +437,11 @@
     "path": "clrsig grpc",
     "flags": [
       {
+        "name": "arg",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
         "name": "call",
         "type": "string",
         "default": ""
@@ -628,6 +633,11 @@
   {
     "path": "clrsig mcp check",
     "flags": [
+      {
+        "name": "arg",
+        "type": "stringArray",
+        "default": "[]"
+      },
       {
         "name": "call",
         "type": "string",
