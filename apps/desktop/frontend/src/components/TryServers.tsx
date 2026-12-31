@@ -1,0 +1,55 @@
+import { useState } from 'react'
+import { Command } from './InteropParts'
+import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+
+export type DemoServer = {
+  name: string
+  about: string
+  /** Fills the form; the command does the same from a terminal */
+  examples: { label: string; expect: string; command: string; fill: () => void }[]
+  /** The command that only checks */
+  check: string
+}
+
+type Props = {
+  id: string
+  title: string
+  servers: DemoServer[]
+  busy: boolean
+  /** What to do after filling in, as list items */
+  children: React.ReactNode
+}
+
+// The public servers others run for trying a protocol, one at a time.
+export function TryServers({ id, title, servers, busy, children }: Props) {
+  const [chosen, setChosen] = useState(0)
+  const server = servers[chosen]
+  return (
+    <section id={id} aria-label={title} className={cardCls}>
+      <label className="flex flex-wrap items-center gap-2">Server
+        <select aria-label="Server" className={fieldCls} value={chosen} onChange={e => setChosen(Number(e.target.value))}>
+          {servers.map((s, i) => <option key={s.name} value={i}>{s.name}</option>)}
+        </select>
+      </label>
+      <p>{server.about} It is not ours and may be unavailable. Do not send it real tokens or data.</p>
+      <ol className="list-decimal pl-5 flex flex-col gap-1">
+        <li>Press one of the buttons below. It replaces what is in the form and sends nothing.</li>
+        {children}
+      </ol>
+      <ul className="flex flex-col gap-2">
+        {server.examples.map(x => (
+          <li key={x.command} className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className={smallButtonCls} disabled={busy} onClick={x.fill}>{x.label}</button>
+              <span className={mutedCls}>{x.expect}</span>
+            </div>
+            <Command line={x.command} />
+          </li>
+        ))}
+      </ul>
+      <p>To only check, from a terminal:</p>
+      <Command key={server.check} line={server.check} />
+      <p className={mutedCls}>The commands need <span className="font-mono">clrsig</span> of the same version as this app; check with <span className="font-mono">clrsig --version</span>.</p>
+    </section>
+  )
+}

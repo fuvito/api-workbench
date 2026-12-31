@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, Command, InteropResult } from './InteropParts'
+import { Chosen, InteropResult } from './InteropParts'
+import { TryServers } from './TryServers'
 import { cardCls as card, fieldCls as text, mutedCls as muted, smallButtonCls as button, argFlags } from '@/lib/interopStyles'
 import { cancelGrpc, checkGrpc, exportGrpcReport, pickGrpcFiles, saveContentToFile } from '@/lib/bridge'
 import type { GrpcFileKind, GrpcInput, GrpcMetadataIO, InteropReport } from '@/lib/bridge'
@@ -105,28 +106,25 @@ export function GrpcCheck() {
         <HelpCircle size={13} aria-hidden /> Try it on a public test server
       </button>
       {help && (
-        <section id="grpc-help" aria-label="Try it on a public test server" className={card}>
-          <p><span className="font-mono">{EXAMPLE_ADDRESS}</span> is a public server made for trying gRPC (grpcbin). It is not ours and may be unavailable. Do not send it real tokens or data.</p>
-          <ol className="list-decimal pl-5 flex flex-col gap-1">
-            <li>Press one of the buttons below. It replaces what is in the form and sends nothing.</li>
-            <li>Press <strong>Check</strong>: it should answer as gRPC and list its services.</li>
-            <li>Press <strong>Call method</strong> to run the call.</li>
-          </ol>
-          <ul className="flex flex-col gap-2">
-            {EXAMPLES.map(x => (
-              <li key={x.method} className="flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" className={button} disabled={running} onClick={() => fillExample(x.method, x.data)}>{x.label}</button>
-                  <span className={muted}>{x.method.split('/')[1]}: {x.expect}</span>
-                </div>
-                <Command line={`clrsig grpc ${EXAMPLE_ADDRESS} --call ${x.method}${argFlags(x.data)} --show-reply`} />
-              </li>
-            ))}
-          </ul>
-          <p>The same from a terminal. To only check and list the services:</p>
-          <p className={muted}>The commands need <span className="font-mono">clrsig</span> of the same version as this app; check with <span className="font-mono">clrsig --version</span>.</p>
-          <Command line={`clrsig grpc ${EXAMPLE_ADDRESS}`} />
-        </section>
+        <TryServers
+          id="grpc-help"
+          title="Try it on a public test server"
+          busy={running}
+          servers={[{
+            name: `grpcbin (${EXAMPLE_ADDRESS})`,
+            about: 'A public server made for trying gRPC.',
+            check: `clrsig grpc ${EXAMPLE_ADDRESS}`,
+            examples: EXAMPLES.map(x => ({
+              label: x.label,
+              expect: `${x.method.split('/')[1]}: ${x.expect}`,
+              command: `clrsig grpc ${EXAMPLE_ADDRESS} --call ${x.method}${argFlags(x.data)} --show-reply`,
+              fill: () => fillExample(x.method, x.data),
+            })),
+          }]}
+        >
+          <li>Press <strong>Check</strong>: it should answer as gRPC and list its services.</li>
+          <li>Press <strong>Call method</strong> to run the call.</li>
+        </TryServers>
       )}
 
       <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (ready) void run(false) }}>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, Command, InteropResult } from './InteropParts'
+import { Chosen, InteropResult } from './InteropParts'
+import { TryServers } from './TryServers'
 import { cardCls, fieldCls, mutedCls, smallButtonCls, argFlags } from '@/lib/interopStyles'
 import { cancelMcp, checkMcp, exportMcpReport, exportMcpToolList, pickMcpFiles, saveContentToFile } from '@/lib/bridge'
 import type { InteropReport, McpHeaderIO, McpInput, RunReport } from '@/lib/bridge'
@@ -14,12 +15,24 @@ const EMPTY: McpInput = {
 
 // Public demo servers. Others run them, so filling one in empties the form first: no token or file
 // of the user's goes there by accident.
-const MOCK = 'https://app.mockmcp.com/servers/fpFnWsRviXla/mcp'
-const PROCEPTIO = 'https://proceptio.com/api/demo/mcp'
-const EXAMPLES = [
-  { label: 'Fill in a call that works', url: MOCK, tool: 'findOrder', arguments: '{"order_id": "1001"}', expect: 'findOrder says the order is shipped' },
-  { label: 'Fill in a call that fails', url: MOCK, tool: 'findOrder', arguments: '{"order_id": "9001"}', expect: 'findOrder answers that there is no such order' },
-  { label: 'Fill in an older server', url: PROCEPTIO, tool: 'get_top_debtors', arguments: '{"limit": 2}', expect: 'get_top_debtors returns made-up demo figures' },
+const SERVERS = [
+  {
+    name: 'mockmcp demo (newest MCP)',
+    url: 'https://app.mockmcp.com/servers/fpFnWsRviXla/mcp',
+    about: 'A made-up shop on mockmcp.com that speaks MCP 2026-07-28.',
+    examples: [
+      { label: 'Fill in a call that works', tool: 'findOrder', arguments: '{"order_id": "1001"}', expect: 'findOrder says the order is shipped' },
+      { label: 'Fill in a call that fails', tool: 'findOrder', arguments: '{"order_id": "9001"}', expect: 'findOrder answers that there is no such order' },
+    ],
+  },
+  {
+    name: 'Proceptio demo (older MCP)',
+    url: 'https://proceptio.com/api/demo/mcp',
+    about: 'A fictional distributor on proceptio.com that speaks the older form of MCP, with a handshake.',
+    examples: [
+      { label: 'Fill in a call', tool: 'get_top_debtors', arguments: '{"limit": 2}', expect: 'get_top_debtors returns made-up demo figures' },
+    ],
+  },
 ]
 
 export function McpCheck() {
@@ -102,29 +115,25 @@ export function McpCheck() {
         <HelpCircle size={13} aria-hidden /> Try it on a public demo server
       </button>
       {help && (
-        <section id="mcp-help" aria-label="Try it on a public demo server" className={cardCls}>
-          <p>These are public servers for trying MCP. They are not ours and may be unavailable. Do not send them real tokens or data.</p>
-          <ol className="list-decimal pl-5 flex flex-col gap-1">
-            <li>Press one of the buttons below. It replaces what is in the form and sends nothing.</li>
-            <li>Press <strong>Check</strong>: it should answer as MCP and list its tools. A warning or two is expected.</li>
-            <li>Press <strong>Call tool</strong> to run the call.</li>
-          </ol>
-          <ul className="flex flex-col gap-2">
-            {EXAMPLES.map(x => (
-              <li key={x.label} className="flex flex-col gap-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" className={smallButtonCls} disabled={running} onClick={() => fillExample(x.url, x.tool, x.arguments)}>{x.label}</button>
-                  <span className={mutedCls}>{x.expect}</span>
-                </div>
-                <Command line={`clrsig mcp check ${x.url} --call ${x.tool}${argFlags(x.arguments)} --show-reply`} />
-              </li>
-            ))}
-          </ul>
-          <p>To only check and list the tools, from a terminal:</p>
-          <p className={mutedCls}>The commands need <span className="font-mono">clrsig</span> of the same version as this app; check with <span className="font-mono">clrsig --version</span>.</p>
-          <Command line={`clrsig mcp check ${MOCK}`} />
-          <Command line={`clrsig mcp check ${PROCEPTIO}`} />
-        </section>
+        <TryServers
+          id="mcp-help"
+          title="Try it on a public demo server"
+          busy={running}
+          servers={SERVERS.map(s => ({
+            name: s.name,
+            about: s.about,
+            check: `clrsig mcp check ${s.url}`,
+            examples: s.examples.map(x => ({
+              label: x.label,
+              expect: x.expect,
+              command: `clrsig mcp check ${s.url} --call ${x.tool}${argFlags(x.arguments)} --show-reply`,
+              fill: () => fillExample(s.url, x.tool, x.arguments),
+            })),
+          }))}
+        >
+          <li>Press <strong>Check</strong>: it should answer as MCP and list its tools. A warning or two is expected.</li>
+          <li>Press <strong>Call tool</strong> to run the call.</li>
+        </TryServers>
       )}
 
       <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (ready) void run(false) }}>

@@ -3124,3 +3124,8 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **What and why:** JSON on the command line is quoted differently in every shell; the owner's `--data` failed in Command Prompt and then in Windows PowerShell 5.1. `--arg` needs no quoting. The values take the type the tool's schema or the message declares. The help uses it, replacing the per-shell lines of the entry above.
 - **Guarded by:** `TestArgNeedsNoQuoting`; run in Command Prompt, Windows PowerShell 5.1 and PowerShell 7.
 - **Limits:** top-level fields only; use `--data` with a file for nested ones. Not released.
+
+## 2026-12-31: the try-it help shows one public server at a time
+
+- **What and why:** with more live MCP and gRPC servers to come, one list of all their examples would be hard to read. A **Server** list picks one; both screens use `TryServers.tsx`, so a server is added as data.
+- **Guarded by:** `InteroperabilityTab.test.tsx`, `interoperability.spec.ts`. Not released.
