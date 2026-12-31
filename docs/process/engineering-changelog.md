@@ -3167,4 +3167,4 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **What and why:** the third protocol of Agent Interoperability. `packages/core/interop/a2acheck` reads the agent card, probes the interface with `GetTask` for a task that does not exist, checks access, and sends one message only with `--send`. A2A 1.0 and 0.3; JSON-RPC, and HTTP+JSON for 1.0. No new dependency.
 - **Guards:** `a2acheck` tests against a local agent (credential only to the given host, nothing sent unasked); CS-A2A-001 to 026 in `checks` and What We Check; CLI, surface snapshot and guide tests.
 - **Changed with it:** check ID areas may now contain a digit (`A2A`).
-- **Not done:** the screen, the Overview column and `clrsig interop` (phase 4); test agents in the sandbox; no real agent has been tried, so only our reading of the specification is proven.
+- **Not done:** the screen, the Overview column and `clrsig interop` (phase 4); no real agent has been tried (the sandbox has six A2A agents, all answering as expected), so only our reading of the specification is proven.
