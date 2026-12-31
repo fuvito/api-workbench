@@ -5,6 +5,8 @@ import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles
 export type DemoServer = {
   name: string
   about: string
+  /** Said after what this server is, in place of the panel's own note */
+  note?: string
   /** Fills the form; the command does the same from a terminal */
   examples: { label: string; expect: string; command: string; fill: () => void }[]
   /** The command that only checks, when the examples do more than that */
@@ -33,7 +35,7 @@ export function TryServers({ id, title, servers, busy, note, children }: Props) 
           {servers.map((s, i) => <option key={s.name} value={i}>{s.name}</option>)}
         </select>
       </label>
-      <p>{server.about} {note ?? 'It is not ours and may be unavailable. Do not send it real tokens or data.'}</p>
+      <p>{server.about} {server.note ?? note ?? 'It is not ours and may be unavailable. Do not send it real tokens or data.'}</p>
       <ol className="list-decimal pl-5 flex flex-col gap-1">
         <li>Press one of the buttons below. It replaces what is in the form and sends nothing.</li>
         {children}

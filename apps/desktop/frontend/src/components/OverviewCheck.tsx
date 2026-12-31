@@ -8,6 +8,7 @@ import type { InteropPart } from './InteroperabilitySidebarPanel'
 import { OverviewMatrix } from './OverviewMatrix'
 import { SavedAgentPicker, HeaderVariables, Changes } from './SavedAgents'
 import { TryServers } from './TryServers'
+import { SANDBOX_NOTE } from '@/lib/sandbox'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
@@ -20,7 +21,7 @@ const EMPTY: OverviewInput = {
 
 // Public demo servers. Others run them, so filling one in empties the form first: no token or file
 // of the user's goes there by accident.
-const SERVERS = [
+const SERVERS: { name: string; about: string; note?: string; address: string; expectMcp?: boolean; expectA2a?: boolean; expectGrpc?: boolean; expect: string }[] = [
   {
     name: 'mockmcp demo (MCP)', about: 'A made-up shop on mockmcp.com that speaks the newest MCP.',
     address: 'https://app.mockmcp.com/servers/fpFnWsRviXla/mcp', expectMcp: true, expectGrpc: false,
@@ -35,6 +36,21 @@ const SERVERS = [
     name: 'grpcbin (gRPC)', about: 'A public server made for trying gRPC.',
     address: 'grpcb.in:443', expectMcp: false, expectGrpc: true,
     expect: 'gRPC answers; MCP is not tried, because it needs a web address',
+  },
+  {
+    name: 'Test agent (MCP, your computer)', about: 'A sandbox agent that speaks the newest MCP.', note: SANDBOX_NOTE,
+    address: 'http://127.0.0.1:50070/mcp', expectMcp: true,
+    expect: 'MCP answers',
+  },
+  {
+    name: 'Test agent (A2A, your computer)', about: 'A sandbox agent that speaks A2A 1.0.', note: SANDBOX_NOTE,
+    address: 'http://127.0.0.1:50080', expectA2a: true,
+    expect: 'A2A answers',
+  },
+  {
+    name: 'Test agent (gRPC, your computer)', about: 'A sandbox echo agent without TLS.', note: SANDBOX_NOTE,
+    address: 'http://127.0.0.1:50051', expectGrpc: true,
+    expect: 'gRPC answers',
   },
 ]
 
@@ -139,22 +155,23 @@ export function OverviewCheck({ onOpen, workspacePath }: Props) {
   return (
     <div data-testid="overview-check" className="flex flex-col gap-4">
       <button type="button" aria-expanded={help} aria-controls="overview-help" className={cn(smallButtonCls, 'w-fit flex items-center gap-1.5')} onClick={() => setHelp(h => !h)}>
-        <HelpCircle size={13} aria-hidden /> Try it on a public server
+        <HelpCircle size={13} aria-hidden /> Try it on a test agent
       </button>
       {help && (
         <TryServers
           id="overview-help"
-          title="Try it on a public server"
+          title="Try it on a test agent"
           busy={running}
           servers={SERVERS.map(s => ({
             name: s.name,
             about: s.about,
+            note: s.note,
             examples: [{
               label: 'Fill in this agent',
               expect: s.expect,
-              command: `clrsig interop ${s.address} --expect-protocol ${s.expectMcp ? 'mcp' : 'grpc'}`,
+              command: `clrsig interop ${s.address} --expect-protocol ${s.expectMcp ? 'mcp' : s.expectA2a ? 'a2a' : 'grpc'}`,
               fill: () => {
-                setInput({ ...EMPTY, address: s.address, expectMcp: s.expectMcp, expectGrpc: s.expectGrpc })
+                setInput({ ...EMPTY, address: s.address, expectMcp: !!s.expectMcp, expectA2a: !!s.expectA2a, expectGrpc: !!s.expectGrpc })
                 setReport(null)
                 setError('')
               },

@@ -4,6 +4,7 @@ import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { bearer } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
+import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import { cardCls as card, fieldCls as text, mutedCls as muted, smallButtonCls as button, argFlags } from '@/lib/interopStyles'
 import { cancelGrpc, checkGrpc, exportGrpcReport, pickGrpcFiles, saveContentToFile } from '@/lib/bridge'
 import type { GrpcFileKind, GrpcInput, GrpcMetadataIO, InteropReport } from '@/lib/bridge'
@@ -22,6 +23,13 @@ const EXAMPLES = [
   { label: 'Fill in a call that works', method: 'grpcbin.GRPCBin/DummyUnary', data: '{"f_string": "hello"}', expect: 'the reply holds "hello"' },
   { label: 'Fill in a call that fails', method: 'grpcbin.GRPCBin/SpecificError', data: '{"code": 16, "reason": "test"}', expect: 'it fails with UNAUTHENTICATED: test' },
 ]
+
+// Test agents of the sandbox, without TLS.
+const SANDBOX = [
+  { name: 'Test agent (echo, your computer)', address: '127.0.0.1:50051', about: 'An echo agent with reflection.', expect: 'the reply holds "hello"' },
+  { name: 'Test agent (asks for a token, your computer)', address: '127.0.0.1:50060', about: 'Refuses a caller without its token, for the list of services too.', expect: 'the public test token is filled in as metadata', token: SANDBOX_TOKEN },
+]
+const ECHO = 'sandbox.echo.v1.EchoAgent/Echo'
 
 export function GrpcCheck({ start }: { start?: OpenWith }) {
   const [input, setInput] = useState<GrpcInput>(EMPTY)
@@ -113,12 +121,12 @@ export function GrpcCheck({ start }: { start?: OpenWith }) {
   return (
     <div data-testid="grpc-check" className="flex flex-col gap-4">
       <button type="button" aria-expanded={help} aria-controls="grpc-help" className={cn(button, 'w-fit flex items-center gap-1.5')} onClick={() => setHelp(h => !h)}>
-        <HelpCircle size={13} aria-hidden /> Try it on a public test server
+        <HelpCircle size={13} aria-hidden /> Try it on a test server
       </button>
       {help && (
         <TryServers
           id="grpc-help"
-          title="Try it on a public test server"
+          title="Try it on a test server"
           busy={running}
           servers={[{
             name: `grpcbin (${EXAMPLE_ADDRESS})`,
@@ -130,7 +138,21 @@ export function GrpcCheck({ start }: { start?: OpenWith }) {
               command: `clrsig grpc ${EXAMPLE_ADDRESS} --call ${x.method}${argFlags(x.data)} --show-reply`,
               fill: () => fillExample(x.method, x.data),
             })),
-          }]}
+          }, ...SANDBOX.map(a => ({
+            name: a.name,
+            about: a.about,
+            note: SANDBOX_NOTE,
+            examples: [{
+              label: 'Fill in this agent',
+              expect: a.expect,
+              command: `clrsig grpc ${a.address} --plaintext${a.token ? ` --metadata "authorization=${a.token}"` : ''} --call ${ECHO} --arg text=hello --show-reply`,
+              fill: () => {
+                setInput({ ...EMPTY, address: a.address, plaintext: true, method: ECHO, data: '{"text": "hello"}', showReply: true, metadata: a.token ? [{ name: 'authorization', value: a.token }] : [] })
+                setReport(null)
+                setError('')
+              },
+            }],
+          }))]}
         >
           <li>Press <strong>Check</strong>: it should answer as gRPC and list its services.</li>
           <li>Press <strong>Call method</strong> to run the call.</li>

@@ -3,6 +3,7 @@ import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
 import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { TryServers } from './TryServers'
+import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import { bearer, cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 import { cancelA2a, checkA2a, exportA2aReport, pickA2aFiles, saveContentToFile } from '@/lib/bridge'
 import type { A2aInput, InteropReport, McpHeaderIO } from '@/lib/bridge'
@@ -15,10 +16,12 @@ const EMPTY: A2aInput = {
 }
 
 // No public agent is known to need no sign-in, so these are test agents the user starts.
-const AGENTS = [
+const AGENTS: { name: string; url: string; about: string; expect: string; token?: string }[] = [
   { name: 'Test agent (correct)', url: 'http://127.0.0.1:50080', about: 'An A2A 1.0 agent that answers as it should.', expect: 'no warning; a message is echoed back' },
   { name: 'Test agent (careless)', url: 'http://127.0.0.1:50084', about: 'An agent with a faulty card that asks callers to sign in and does not check.', expect: 'one failure and some warnings' },
   { name: 'Test agent (card names another host)', url: 'http://127.0.0.1:50085', about: 'Its card sends callers to another host name.', expect: 'a warning; a message is not sent there unless you allow it' },
+  { name: 'Test agent (A2A 0.3)', url: 'http://127.0.0.1:50082', about: 'An agent of the older A2A 0.3.', expect: 'it answers, and says that clients of 1.0 only cannot use it' },
+  { name: 'Test agent (asks for a token)', url: 'http://127.0.0.1:50083', about: 'An agent that refuses a caller without its token.', expect: 'the public test token is filled in as a header', token: SANDBOX_TOKEN },
 ]
 
 export function A2aCheck({ start }: { start?: OpenWith }) {
@@ -102,16 +105,16 @@ export function A2aCheck({ start }: { start?: OpenWith }) {
           id="a2a-help"
           title="Try it on a test agent"
           busy={running}
-          note="Start it first, in the api-workbench-sandbox project: uv run --group agents python -m agents"
+          note={SANDBOX_NOTE}
           servers={AGENTS.map(a => ({
             name: a.name,
             about: a.about,
             examples: [{
               label: 'Fill in this agent',
               expect: a.expect,
-              command: `clrsig a2a check ${a.url} --send "hello" --show-reply`,
+              command: `clrsig a2a check ${a.url}${a.token ? ` --header "Authorization=${a.token}"` : ''} --send "hello" --show-reply`,
               fill: () => {
-                setInput({ ...EMPTY, address: a.url, message: 'hello', showReply: true })
+                setInput({ ...EMPTY, address: a.url, message: 'hello', showReply: true, headers: a.token ? [{ name: 'Authorization', value: a.token }] : [] })
                 setReport(null)
                 setError('')
               },

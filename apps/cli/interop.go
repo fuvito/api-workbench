@@ -79,7 +79,7 @@ Exit codes:
 				if err != nil {
 					return err
 				}
-				opts := overview.Options{Address: args[0], Headers: headers, Expect: expect, TLS: effectiveTLS(), Timeout: timeout, ClrsigVersion: version}
+				opts = overview.Options{Address: args[0], Headers: headers, Expect: expect, TLS: effectiveTLS(), Timeout: timeout, ClrsigVersion: version}
 				if spec != "" {
 					if opts.Spec, opts.SpecFormat, err = fetchSpec(spec); err != nil {
 						return fmt.Errorf("--spec: %w", err)

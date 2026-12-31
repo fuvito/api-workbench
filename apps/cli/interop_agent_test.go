@@ -79,3 +79,18 @@ func TestInteropRunsASavedAgentAndSaysWhatChanged(t *testing.T) {
 		}
 	}
 }
+
+func TestInteropRunsAPlainAddress(t *testing.T) {
+	s := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(s.Close)
+	cmd := interopCmd()
+	var out strings.Builder
+	cmd.SetOut(&out)
+	cmd.SetErr(&out)
+	cmd.SetArgs([]string{s.URL, "--header", "X-Test=1"})
+	cmd.SilenceUsage, cmd.SilenceErrors = true, true
+	err := cmd.Execute()
+	if exit, ok := err.(*exitError); !ok || exit.code != 1 || !strings.Contains(out.String(), "Agent Interoperability: "+s.URL) || !strings.Contains(out.String(), "CS-INTEROP-002") {
+		t.Errorf("%v\n%s", err, out.String())
+	}
+}

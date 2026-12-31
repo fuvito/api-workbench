@@ -4,6 +4,7 @@ import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { bearer } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
+import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import { cardCls, fieldCls, mutedCls, smallButtonCls, argFlags } from '@/lib/interopStyles'
 import { cancelMcp, checkMcp, exportMcpReport, exportMcpToolList, pickMcpFiles, saveContentToFile } from '@/lib/bridge'
 import type { InteropReport, McpHeaderIO, McpInput, RunReport } from '@/lib/bridge'
@@ -35,6 +36,14 @@ const SERVERS = [
       { label: 'Fill in a call', tool: 'get_top_debtors', arguments: '{"limit": 2}', expect: 'get_top_debtors returns made-up demo figures' },
     ],
   },
+]
+
+// Test agents of the sandbox. They have no tools, so there is only the check to fill in.
+const SANDBOX = [
+  { name: 'Test agent (newest MCP, your computer)', url: 'http://127.0.0.1:50070', about: 'Speaks MCP 2026-07-28.', expect: 'it answers, and older clients cannot connect' },
+  { name: 'Test agent (older MCP, your computer)', url: 'http://127.0.0.1:50071', about: 'Speaks the older form of MCP, with a handshake.', expect: 'it answers, and clients of 2026-07-28 only cannot connect' },
+  { name: 'Test agent (asks for a token, your computer)', url: 'http://127.0.0.1:50072', about: 'Refuses a caller without its token.', expect: 'the public test token is filled in as a header', token: SANDBOX_TOKEN },
+  { name: 'Test agent (careless, your computer)', url: 'http://127.0.0.1:50073', about: 'Accepts any web page and answers any method.', expect: 'two warnings' },
 ]
 
 export function McpCheck({ start }: { start?: OpenWith }) {
@@ -122,14 +131,14 @@ export function McpCheck({ start }: { start?: OpenWith }) {
   return (
     <div data-testid="mcp-check" className="flex flex-col gap-4">
       <button type="button" aria-expanded={help} aria-controls="mcp-help" className={cn(smallButtonCls, 'w-fit flex items-center gap-1.5')} onClick={() => setHelp(h => !h)}>
-        <HelpCircle size={13} aria-hidden /> Try it on a public demo server
+        <HelpCircle size={13} aria-hidden /> Try it on a test server
       </button>
       {help && (
         <TryServers
           id="mcp-help"
-          title="Try it on a public demo server"
+          title="Try it on a test server"
           busy={running}
-          servers={SERVERS.map(s => ({
+          servers={[...SERVERS.map(s => ({
             name: s.name,
             about: s.about,
             check: `clrsig mcp check ${s.url}`,
@@ -139,10 +148,24 @@ export function McpCheck({ start }: { start?: OpenWith }) {
               command: `clrsig mcp check ${s.url} --call ${x.tool}${argFlags(x.arguments)} --show-reply`,
               fill: () => fillExample(s.url, x.tool, x.arguments),
             })),
-          }))}
+          })), ...SANDBOX.map(a => ({
+            name: a.name,
+            about: a.about,
+            note: SANDBOX_NOTE,
+            examples: [{
+              label: 'Fill in this agent',
+              expect: a.expect,
+              command: `clrsig mcp check ${a.url}/mcp${a.token ? ` --header "Authorization=${a.token}"` : ''}`,
+              fill: () => {
+                setInput({ ...EMPTY, url: `${a.url}/mcp`, headers: a.token ? [{ name: 'Authorization', value: a.token }] : [] })
+                setReport(null)
+                setError('')
+              },
+            }],
+          }))]}
         >
           <li>Press <strong>Check</strong>: it should answer as MCP and list its tools. A warning or two is expected.</li>
-          <li>Press <strong>Call tool</strong> to run the call.</li>
+          <li>Where a call was filled in, press <strong>Call tool</strong> to run it.</li>
         </TryServers>
       )}
 
