@@ -19,7 +19,7 @@ func TestCheckOverviewPutsTheChecksTogether(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := s.CheckOverview(OverviewInput{Address: mcpTestServer(t), Token: "secret-token-value", Spec: spec, ExpectMcp: true})
-	if out.Error != "" || out.Report.Checks[0].ResultText != "answers" || out.Report.Checks[len(out.Report.Checks)-1].Name != "Agent readiness" {
+	if out.Error != "" || out.Report.Checks[1].ResultText != "answers" || out.Report.Checks[len(out.Report.Checks)-1].Name != "Agent readiness" {
 		t.Fatalf("%+v", out)
 	}
 	for _, format := range []string{"markdown", "json"} {

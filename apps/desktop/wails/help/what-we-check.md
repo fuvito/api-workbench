@@ -380,6 +380,53 @@ Part of the MCP and A2A checks: are an agent's claims true, and enough to act on
 | CS-DISC-004 | Skill without examples or tags | Another agent has less to choose the skill by. | A skill with a name only | caught | note | `TestClaimsAreTried` |
 | CS-DISC-005 | No input type a caller can send | The card lists no input media type. | `"defaultInputModes": []` | caught | warning | `TestClaimsAreTried` |
 
+## Agent Interoperability: REST
+
+`clrsig rest check` and the REST screen. Only `GET` and `OPTIONS` are sent. **Not checked:** the operations of a spec, and whether the server matches its spec (Spec Conformance does that).
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-REST-001 | Host name not found | The name has no address. | A typo in the host | caught | failure | `TestNothingThere` |
+| CS-REST-002 | Connection failed | Nothing accepts the connection. | Wrong port | caught | failure | `TestNothingThere` |
+| CS-REST-003 | TLS failed | The certificate cannot be verified. | Unknown issuer | caught | failure | `TestAGoodEndpoint` |
+| CS-REST-004 | No HTTP answer | The port is open and no HTTP answer comes. | Another protocol | caught | failure | `TestNothingThere` |
+| CS-REST-006 | Certificate expires soon | Within 30 days. | Five days left | caught | warning | `TestAGoodEndpoint` |
+| CS-REST-007 | Connection not encrypted | Plain HTTP. | `http://` | caught | warning | `TestAGoodEndpoint` |
+| CS-REST-008 | Refuses a caller without a credential | It asks who is calling. | `401` with `WWW-Authenticate` | caught | note | `TestACredentialIsUsedAndNeverWritten` |
+| CS-REST-009 | Answers without a credential | Anyone who can reach it gets the answer. | `200` with no header | caught | note | `TestAGoodEndpoint` |
+| CS-REST-010 | 401 without WWW-Authenticate | A caller cannot learn how to sign in. | A bare `401` | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+| CS-REST-011 | Refused although headers were given | The credential does not work. | `401` with a wrong token | caught | failure | `TestACredentialIsUsedAndNeverWritten` |
+| CS-REST-012 | A missing path is answered as if it existed | A caller takes a wrong address for a result. | A web page for every path | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+| CS-REST-013 | An error has no readable body | A caller learns only the number. | An empty `404` | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+| CS-REST-014 | Says how it is built | A stack trace or a version header. | `Server: demo/1.2.3` | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+| CS-REST-015 | No OpenAPI spec found | Another agent has to be told what to call. | No `/openapi.json` | caught | note | `TestWhatIsWrongWithAnEndpoint` |
+| CS-REST-016 | Not checked | An earlier step gave nothing to go on. | Host unreachable | caught | note | `TestNothingThere` |
+| CS-REST-017 | Answers with a redirect | It is reported and not followed. | `302` | caught | note | `TestAGoodEndpoint` |
+| CS-REST-018 | Answers with a server error | A caller cannot tell whether to retry. | `500` | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+
+## Agent Interoperability: WebSocket
+
+`clrsig ws check` and the WebSocket screen. No message is sent unless you give one. **Not checked:** what the messages mean, and large or fragmented messages.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-WS-001 | Host name not found | The name has no address. | A typo in the host | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-002 | Connection failed | Nothing accepts the connection. | Wrong port | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-003 | TLS failed | The certificate cannot be verified. | Unknown issuer | caught | failure | `TestAGoodEndpoint` |
+| CS-WS-004 | Did not switch to WebSocket | The opening request gets an ordinary answer. | `404` on the path | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-005 | Opening handshake answered wrongly | A standard client drops the connection. | Wrong `Sec-WebSocket-Accept` | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-006 | Certificate expires soon | Within 30 days. | Five days left | caught | warning | `TestAGoodEndpoint` |
+| CS-WS-007 | Connection not encrypted | `ws`, not `wss`. | `ws://` | caught | warning | `TestAGoodEndpoint` |
+| CS-WS-008 | Refuses a caller without a credential | It asks who is calling. | `401` | caught | note | `TestACredentialIsUsedAndNeverWritten` |
+| CS-WS-009 | Opens without a credential | Anyone who can reach it can use it. | No header needed | caught | note | `TestAGoodEndpoint` |
+| CS-WS-010 | A foreign web page is accepted | A page in a browser could use it. | Any `Origin` accepted | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-011 | Access refused | Nothing else can be checked. | `401` | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-012 | A ping is not answered | A dead connection cannot be told from a quiet one. | No pong | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-013 | A close is not answered | The end is not agreed. | No close frame | caught | warning | `TestAGoodEndpoint` |
+| CS-WS-014 | Subprotocol not agreed | Asked for with `--subprotocol`. | Offered and ignored | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
+| CS-WS-015 | No reply to the message | Only when a message was sent. | Silence | caught | warning | `TestAGoodEndpoint` |
+| CS-WS-016 | Not checked | An earlier step gave nothing to go on. | Host unreachable | caught | note | `TestWhatIsWrongWithAnEndpoint` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

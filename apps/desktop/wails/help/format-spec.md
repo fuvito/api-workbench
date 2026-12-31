@@ -574,7 +574,7 @@ One saved agent, in `agents/<name>.yaml` (or `.json`) of a workspace, run by `cl
 schemaVersion: "1"                   # required, the quoted string "1"
 name: Orders agent                   # optional
 address: https://agent.example.com/mcp   # required: https://host/path or host:port; no credential, query or fragment
-expect: [mcp]                        # optional: mcp, a2a, grpc
+expect: [mcp]                        # optional: rest, mcp, websocket, grpc, a2a
 headers:                             # optional
   - name: Authorization
     env: ORDERS_AGENT_TOKEN          # the variable that holds the whole value; a value is refused

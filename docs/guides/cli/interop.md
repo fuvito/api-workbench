@@ -2,17 +2,19 @@
 
 Runs every Agent Interoperability check that applies to one agent and gives one report: a verdict and summary first, then each check's own report. Experimental.
 
-**No tool and no method is called, and no message is sent.** To call one, use [`mcp check`](mcp-check.md), [`a2a check`](a2a-check.md) or [`grpc`](grpc.md).
+**No tool and no method is called, and no message is sent.** To call one, use [`mcp check`](mcp-check.md), [`a2a check`](a2a-check.md), [`ws check`](ws-check.md) or [`grpc`](grpc.md).
 
 When a gRPC server lists the standard health service (`grpc.health.v1.Health`), the check asks it whether the server is serving. It is the one method called without being named.
 
 ## What runs
 
-| Address | MCP | A2A | gRPC |
-|---|---|---|---|
-| `https://host/path` | at the address | the agent card at the address or its host | at its host and port (443), with TLS |
-| `http://host/path` | at the address | the agent card at the address or its host | at its host and port (80), without TLS |
-| `host:port` | not tried: MCP needs a URL | not tried: needs a URL | at the address, with TLS |
+| Address | REST and MCP | WebSocket | gRPC | A2A |
+|---|---|---|---|---|
+| `https://host/path` or `wss://…` | at the address | at the address, as `wss` | at its host and port (443), with TLS | the agent card at the address or its host |
+| `http://host/path` or `ws://…` | at the address | at the address, as `ws` | at its host and port (80), without TLS | the agent card at the address or its host |
+| `host:port` | not tried: they need a URL | not tried: needs a URL | at the address, with TLS | not tried: needs a URL |
+
+Any web server answers HTTP, so **REST** is counted when an OpenAPI spec is found, when JSON is all that answers, or when you expect it.
 
 Agent readiness runs when `--spec` is given.
 
@@ -20,7 +22,7 @@ Agent readiness runs when `--spec` is given.
 
 | Option | What it does | Without it |
 |---|---|---|
-| `--expect-protocol <mcp\|a2a\|grpc>` | This protocol must answer. Repeat for more. | A silent protocol is listed and not counted. |
+| `--expect-protocol <rest\|mcp\|websocket\|grpc\|a2a>` | This protocol must answer. Repeat for more. | A silent protocol is listed and not counted. |
 | `--spec <file or URL>` | Also run Agent readiness on this OpenAPI spec. | It does not run. |
 | `--header-env <name=VARIABLE>` | A header from an environment variable, such as a token. | None. |
 | `--header <name=value>` | A header given on the line. Do not put secrets here. | None. |
@@ -31,7 +33,7 @@ Agent readiness runs when `--spec` is given.
 | `--agent <file>` | Run the saved agent of this file; the address and the settings above come from it. | The address you type. |
 | `--write-baseline` | With `--agent`: record what was found, to compare later runs with. | Nothing is recorded. |
 
-Headers go to MCP and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands.
+Headers go to REST, MCP, WebSocket and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands.
 
 ## Save an agent and see what changed
 

@@ -18,7 +18,10 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/a2acheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/restcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/wscheck"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/redact"
 	"github.com/fuvito/api-workbench/packages/core/reporting"
@@ -29,9 +32,11 @@ const SchemaVersion = 1
 
 // The protocols that can be expected.
 const (
-	MCP  = "mcp"
-	A2A  = "a2a"
-	GRPC = "grpc"
+	REST      = "rest"
+	MCP       = "mcp"
+	WebSocket = "websocket"
+	GRPC      = "grpc"
+	A2A       = "a2a"
 )
 
 // Verdicts.
@@ -134,7 +139,8 @@ func (r *Report) Fails(failOn checks.Severity) bool {
 }
 
 type target struct {
-	mcpURL    string // empty when the address is no URL
+	url       string // the http form of the address; empty when the address is no URL
+	ws        string // the address for WebSocket
 	grpc      string
 	plaintext bool
 }
@@ -144,14 +150,17 @@ func parse(address string) (target, error) {
 		return target{grpc: address}, nil
 	}
 	u, err := url.Parse(address)
-	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" || u.User != nil {
+	schemes := map[string]string{"http": "http", "https": "https", "ws": "http", "wss": "https"}
+	if err != nil || schemes[u.Scheme] == "" || u.Hostname() == "" || u.User != nil {
 		return target{}, fmt.Errorf("give https://host/path or host:port, with no credential in the address")
 	}
+	ws := address
+	u.Scheme = schemes[u.Scheme]
 	port := u.Port()
 	if port == "" {
 		port = map[string]string{"http": "80", "https": "443"}[u.Scheme]
 	}
-	return target{mcpURL: address, grpc: net.JoinHostPort(u.Hostname(), port), plaintext: u.Scheme == "http"}, nil
+	return target{url: u.String(), ws: ws, grpc: net.JoinHostPort(u.Hostname(), port), plaintext: u.Scheme == "http"}, nil
 }
 
 // Run checks the address. An error means nothing could be tried.
@@ -161,11 +170,11 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, err
 	}
 	for _, p := range opts.Expect {
-		if p != MCP && p != A2A && p != GRPC {
-			return nil, fmt.Errorf("%q is not a protocol: use mcp, a2a or grpc", interop.Clean(p))
+		if p != REST && p != MCP && p != WebSocket && p != GRPC && p != A2A {
+			return nil, fmt.Errorf("%q is not a protocol: use rest, mcp, websocket, grpc or a2a", interop.Clean(p))
 		}
-		if p != GRPC && t.mcpURL == "" {
-			return nil, fmt.Errorf("%s cannot be expected of host:port: it needs a URL, such as https://host/path", strings.ToUpper(p))
+		if p != GRPC && t.url == "" {
+			return nil, fmt.Errorf("%s cannot be expected of host:port: it needs a URL, such as https://host/path", p)
 		}
 	}
 	var analysis *Check
@@ -176,7 +185,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 
 	report := &Report{SchemaVersion: SchemaVersion, Target: opts.Address, Time: time.Now().UTC().Format(time.RFC3339),
-		Findings: []Finding{}, NotCovered: []string{"calling a tool or a method", "protocols other than MCP, A2A and gRPC"}}
+		Findings: []Finding{}, NotCovered: []string{"calling a tool, a method or an operation", "protocols other than REST, MCP, WebSocket, gRPC and A2A"}}
 	doing := func(check string) func(string) {
 		return func(what string) {
 			if opts.Doing != nil {
@@ -186,8 +195,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 
 	unreachable := false
-	if t.mcpURL != "" {
-		sub, err := mcpcheck.Run(ctx, mcpcheck.Options{URL: t.mcpURL, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Expect: opts.Tools, Doing: doing("MCP")})
+	if t.url != "" {
+		sub, err := mcpcheck.Run(ctx, mcpcheck.Options{URL: t.url, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Expect: opts.Tools, Doing: doing("MCP")})
 		if err != nil {
 			return nil, err
 		}
@@ -196,8 +205,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		unreachable = check.Result == Unreachable
 		report.Checks = append(report.Checks, check)
 	}
-	if t.mcpURL != "" && !unreachable {
-		sub, err := a2acheck.Run(ctx, a2acheck.Options{Address: t.mcpURL, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Doing: doing("A2A")})
+	if t.url != "" && !unreachable {
+		sub, err := a2acheck.Run(ctx, a2acheck.Options{Address: t.url, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Doing: doing("A2A")})
 		if err != nil {
 			return nil, err
 		}
@@ -211,7 +220,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	// a host that cannot be reached is said once
 	if !unreachable {
 		var metadata map[string]string
-		if t.mcpURL == "" || slices.Contains(opts.Expect, GRPC) {
+		if t.url == "" || slices.Contains(opts.Expect, GRPC) {
 			metadata = map[string]string{}
 			for name, value := range opts.Headers {
 				metadata[strings.ToLower(name)] = value
@@ -223,6 +232,29 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		report.Checks = append(report.Checks, judge("gRPC", sub, sub.Verdict == grpccheck.Answers, slices.Contains(opts.Expect, GRPC), false))
 	}
+	// HTTP and WebSocket endpoints are often the same address as the others, so they come after
+	if t.url != "" && !unreachable {
+		common := httpcheck.Options{Address: t.url, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Doing: doing("REST")}
+		sub, err := restcheck.Run(ctx, common)
+		if err != nil {
+			return nil, err
+		}
+		expected := slices.Contains(opts.Expect, REST)
+		// any web server answers HTTP: without a spec, JSON is taken for REST only when nothing else spoke
+		others := slices.ContainsFunc(report.Checks, func(c Check) bool { return c.Result == Answers || c.Result == Refused })
+		isREST := restcheck.HasSpec(sub) || (sub.Verdict == restcheck.AnswersREST && !others)
+		rest := judge("REST", sub, isREST && (!restcheck.Refused(sub) || restcheck.HasSpec(sub)), expected, restcheck.Refused(sub) && (isREST || expected))
+
+		common.Address, common.Doing = t.ws, doing("WebSocket")
+		sub, err = wscheck.Run(ctx, wscheck.Options{Options: common})
+		if err != nil {
+			return nil, err
+		}
+		expected = slices.Contains(opts.Expect, WebSocket)
+		socket := judge("WebSocket", sub, sub.Verdict == wscheck.Answers, expected, has(sub, "CS-WS-011") && expected)
+		report.Checks = append(report.Checks, rest, socket)
+	}
+	order(report.Checks)
 	if analysis != nil {
 		report.Checks = append(report.Checks, *analysis)
 	} else {
@@ -230,6 +262,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	conclude(report)
 	return report, ctx.Err()
+}
+
+// order puts the protocols from the most to the least common, however they were tried.
+func order(checks []Check) {
+	place := []string{"REST", "MCP", "WebSocket", "gRPC", "A2A"}
+	slices.SortStableFunc(checks, func(a, b Check) int { return slices.Index(place, a.Name) - slices.Index(place, b.Name) })
 }
 
 func has(r *interop.Report, id string) bool {
@@ -330,7 +368,7 @@ func conclude(r *Report) {
 		}
 	}
 	if !answered && !refused && !unreachable && !slices.ContainsFunc(r.Checks, func(c Check) bool { return c.Result == Missing }) {
-		add("Address", "CS-INTEROP-002", interop.Failed, "neither MCP, A2A nor gRPC answered", "Check the address: an MCP endpoint is often /mcp, and gRPC is host:port.")
+		add("Address", "CS-INTEROP-002", interop.Failed, "no protocol answered: REST, MCP, WebSocket, gRPC and A2A were tried as far as the address allows", "Check the address: an MCP endpoint is often /mcp, and gRPC is host:port.")
 	}
 
 	verdict(r)

@@ -342,12 +342,12 @@ var catalog = []Command{
 		Section: SectionRun,
 		Sends:   true,
 		Goal:    "Agent Interoperability: run every check on one agent",
-		Summary: "Checks MCP, A2A and gRPC at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
+		Summary: "Checks REST, MCP, WebSocket, gRPC and A2A at one address, and Agent readiness when a spec is given, and puts one verdict and summary on top. Nothing is called. Experimental.",
 		When:    "To get one report about an agent without saying which protocol it speaks.",
 		Inputs: []Input{
 			{
 				Name: "address", Positional: true, Required: true, Kind: KindString,
-				Label: "Address", Help: "https://host/path, or host:port for gRPC only.",
+				Label: "Address", Help: "https://host/path, ws://host/path for WebSocket, or host:port for gRPC only.",
 				Example: "https://proceptio.com/api/demo/mcp", Group: GroupEssential,
 			},
 			{
@@ -368,7 +368,7 @@ var catalog = []Command{
 			},
 			{
 				Name: "expect-protocol", Kind: KindString, Repeatable: true, Deferred: true,
-				Label: "Expected protocol", Help: "mcp or grpc, repeatable: it fails when that one does not answer.", Example: "mcp", Group: GroupEssential,
+				Label: "Expected protocol", Help: "rest, mcp, websocket, grpc or a2a, repeatable: it fails when that one does not answer.", Example: "mcp", Group: GroupEssential,
 			},
 			{
 				Name: "spec", Kind: KindFileOrURL, Accepts: []string{".yaml", ".yml", ".json"},

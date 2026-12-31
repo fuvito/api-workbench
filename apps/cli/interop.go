@@ -28,12 +28,13 @@ func interopCmd() *cobra.Command {
 		Use:   "interop <address>",
 		Short: "Run every Agent Interoperability check on one agent (experimental)",
 		Long: `Part of Agent Interoperability. Give the agent once, as https://host/path or host:port, and every
-check that applies runs: MCP at the URL, A2A from the agent card of that host, gRPC at its host and port, and Agent readiness when --spec
-names an OpenAPI spec. One report comes back, with a verdict and summary first. No tool and no
+check that applies runs: REST, MCP and WebSocket at the URL, gRPC at its host and port, A2A from the
+agent card of that host, and Agent readiness when --spec names an OpenAPI spec. One report comes back, with a verdict and summary first. No tool and no
 method is called.
 
 A protocol that does not answer is listed and not counted, unless --expect-protocol names it.
-Headers go to MCP and A2A, and to gRPC only when gRPC is expected or the address is host:port.
+Any web server answers HTTP, so REST is counted when a spec is found, when JSON is all that answers,
+or when it is expected. Headers go to REST, MCP, WebSocket and A2A, and to gRPC only when gRPC is expected or the address is host:port.
 
 --agent runs a saved agent: a file with the address, what must answer and the names of the
 variables that hold its headers, never their values. --write-baseline records what was found beside
@@ -132,7 +133,7 @@ Exit codes:
 	out.flags(cmd)
 	cmd.Flags().StringArrayVar(&headerFlags, "header", nil, "a header to send, as name=value; repeat for more")
 	cmd.Flags().StringArrayVar(&headerEnv, "header-env", nil, "a header whose value is in an environment variable, as name=VARIABLE")
-	cmd.Flags().StringArrayVar(&expect, "expect-protocol", nil, "a protocol that must answer: mcp, a2a or grpc; repeat for more")
+	cmd.Flags().StringArrayVar(&expect, "expect-protocol", nil, "a protocol that must answer: rest, mcp, websocket, grpc or a2a; repeat for more")
 	cmd.Flags().StringVar(&spec, "spec", "", "an OpenAPI spec, a file or an address, for Agent readiness")
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	cmd.Flags().StringVar(&agent, "agent", "", "run the saved agent of this file")

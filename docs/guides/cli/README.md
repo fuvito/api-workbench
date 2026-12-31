@@ -38,6 +38,8 @@ For every `clrsig` command: what it is for, every option, examples with what you
 | [`clrsig import`](import.md) | Turn a Postman or Insomnia export into request files |
 | [`clrsig mcp`](mcp.md) | Let an AI agent use Clear Signal. Read what it can change first |
 | [`clrsig mcp check`](mcp-check.md) | Experimental: check that a server can be reached and speaks MCP |
+| [`clrsig rest check`](rest-check.md) | Experimental: check how an agent's endpoint answers over HTTP |
+| [`clrsig ws check`](ws-check.md) | Experimental: check an agent's WebSocket endpoint |
 | [`clrsig a2a check`](a2a-check.md) | Experimental: check that an agent can be reached and speaks A2A |
 | [`clrsig interop`](interop.md) | Every Agent Interoperability check on one agent, with a summary |
 | [`clrsig telemetry`](telemetry.md) (`status`, `enable`, `disable`) | The opt-in usage record, and what it holds |

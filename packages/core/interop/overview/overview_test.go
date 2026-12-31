@@ -92,11 +92,11 @@ func ids(r *overview.Report) string {
 func TestASilentProtocolIsNotAFaultUnlessExpected(t *testing.T) {
 	url := mcpServer(t, "")
 	r := run(t, overview.Options{Address: url})
-	if results(r) != "MCP answers, A2A not-found, gRPC not-found" || r.Verdict == overview.Problems || strings.Contains(ids(r), "GRPC") {
+	if results(r) != "REST not-found, MCP answers, WebSocket not-found, gRPC not-found, A2A not-found" || r.Verdict == overview.Problems || strings.Contains(ids(r), "GRPC") {
 		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
 	}
 	r = run(t, overview.Options{Address: url, Expect: []string{"grpc"}})
-	if results(r) != "MCP answers, A2A not-found, gRPC missing" || r.Verdict != overview.Problems || !strings.Contains(ids(r), "CS-INTEROP-001") {
+	if results(r) != "REST not-found, MCP answers, WebSocket not-found, gRPC missing, A2A not-found" || r.Verdict != overview.Problems || !strings.Contains(ids(r), "CS-INTEROP-001") {
 		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
 	}
 }
@@ -105,11 +105,11 @@ func TestOnlyHostAndPortTriesGRPCWithTheHeaders(t *testing.T) {
 	var seen string
 	address := grpcServer(t, &seen)
 	r := run(t, overview.Options{Address: "http://" + address, Headers: map[string]string{"Authorization": "Bearer secret-value"}})
-	if results(r) != "MCP not-found, A2A not-found, gRPC answers" || seen != "" {
+	if results(r) != "REST not-found, MCP not-found, WebSocket not-found, gRPC answers, A2A not-found" || seen != "" {
 		t.Errorf("a second protocol was sent the token: %s %q", results(r), seen)
 	}
 	r = run(t, overview.Options{Address: "http://" + address, Expect: []string{"grpc"}, Headers: map[string]string{"Authorization": "Bearer secret-value"}})
-	if results(r) != "MCP not-found, A2A not-found, gRPC answers" || r.Verdict == overview.Problems {
+	if results(r) != "REST not-found, MCP not-found, WebSocket not-found, gRPC answers, A2A not-found" || r.Verdict == overview.Problems {
 		t.Errorf("%s %s %s", results(r), r.Verdict, ids(r))
 	}
 }
@@ -144,7 +144,7 @@ func TestReadinessRunsWhenASpecIsGiven(t *testing.T) {
 		t.Fatalf("%+v", last)
 	}
 	md := r.Markdown()
-	for _, want := range []string{"# Agent Interoperability: ", "| Agent readiness | spec read |", "\n## mcp check: ", "calling a tool or a method"} {
+	for _, want := range []string{"# Agent Interoperability: ", "| Agent readiness | spec read |", "\n## mcp check: ", "calling a tool, a method or an operation"} {
 		if !strings.Contains(md, want) {
 			t.Errorf("no %q in\n%s", want, md)
 		}
@@ -184,7 +184,7 @@ func TestAnA2AAgentAndAHostThatRefusesEverythingElse(t *testing.T) {
 	// an MCP server with a token in front of every path is not an A2A agent that refused
 	mcp := mcpServer(t, "Bearer right-token")
 	r = run(t, overview.Options{Address: mcp, Headers: map[string]string{"Authorization": "Bearer right-token"}})
-	if !strings.Contains(results(r), "MCP answers, A2A not-found") || r.Verdict == overview.CouldNotCheck {
+	if !strings.Contains(results(r), "MCP answers") || !strings.Contains(results(r), "A2A not-found") || r.Verdict == overview.CouldNotCheck {
 		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
 	}
 }
