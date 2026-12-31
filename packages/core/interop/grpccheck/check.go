@@ -259,7 +259,7 @@ func (r *run) probe(cfg *tls.Config) {
 func (r *run) noAnswer(err error, started time.Time) {
 	detail, fix := err.Error(), ""
 	// what net/http says when the bytes that came back are not HTTP/2 frames
-	if r.opts.Plaintext && (strings.Contains(detail, "frame too large") || strings.Contains(detail, "HTTP/1.1")) {
+	if r.opts.Plaintext && !errors.Is(err, context.DeadlineExceeded) && (strings.Contains(detail, "frame too large") || strings.Contains(detail, "HTTP/1.1") || r.answersHTTP1()) {
 		r.add(interop.Step{
 			Name: StepHTTP2, Status: interop.Failed, CheckID: "CS-GRPC-004",
 			Detail: "the server did not answer in HTTP/2: " + detail,
@@ -278,6 +278,26 @@ func (r *run) noAnswer(err error, started time.Time) {
 		fix = "The server asks for a client certificate: give --client-cert and --client-key."
 	}
 	r.notGRPC(detail, fix, started)
+}
+
+// answersHTTP1 asks in HTTP/1.1. A plain web server may answer and close while the HTTP/2 request
+// is still being written, and then the error says nothing about what is there.
+func (r *run) answersHTTP1() bool {
+	ctx, cancel := context.WithTimeout(r.ctx, r.opts.Timeout)
+	defer cancel()
+	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", r.opts.Address)
+	if err != nil {
+		return false
+	}
+	defer func() { _ = conn.Close() }()
+	deadline, _ := ctx.Deadline()
+	_ = conn.SetDeadline(deadline)
+	if _, err := io.WriteString(conn, "GET / HTTP/1.1\r\nHost: "+r.opts.Address+"\r\nConnection: close\r\n\r\n"); err != nil {
+		return false
+	}
+	start := make([]byte, len("HTTP/1."))
+	_, err = io.ReadFull(conn, start)
+	return err == nil && string(start) == "HTTP/1."
 }
 
 func (r *run) notGRPC(detail, fix string, started time.Time) {
