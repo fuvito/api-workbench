@@ -3059,3 +3059,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Safety:** a method is called only by **Call method**; **Check** sends none even when one is filled in. Files are read only when chosen in a dialog or inside the workspace. Metadata values are typed into a password field and never saved. A downloaded report holds the reply when **Show the reply** was ticked, masked as in the CLI.
 - **Behaviour change:** the left bar entry is renamed, is no longer under **Spec Review** and is set apart by a line; the bar is a few pixels wider when expanded. The schema check is one click further (**Agent readiness** in the sidebar). The internal id `agentreadiness` is kept, so saved settings still apply.
 - **Not done:** `.proto` files, import folders and metadata are not offered by the CLI Command Builder; typed fields on the page are not saved between sessions; not tried against a third-party agent; not released.
+
+## 2026-12-30: `clrsig mcp` serves MCP 2026-07-28 (IOP-115)
+
+- **What and why:** the newest MCP version has no handshake, so a client that speaks only it could not connect. The server now answers `server/discover` and requests that carry their version in `_meta`, and still answers `initialize`.
+- **Guarded by:** `apps/cli/mcp_versions_test.go`.
+- **Behaviour change:** `initialize` answers with the version asked for (`2025-11-25`, `2025-06-18`, `2024-11-05`) or `2025-11-25`, not always `2024-11-05`. Tools, their limits and their replies are unchanged.
+- **Not done:** not tried against MCP Inspector or an agent app; not released.

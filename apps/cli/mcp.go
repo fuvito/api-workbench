@@ -60,7 +60,8 @@ to the hosts named with --allow-host, without a proxy. ${NAME} in an environment
 process variables named with --allow-env; any other counts as not available, and the request that
 uses it is not sent.
 
-Connect via stdio transport (newline-delimited JSON-RPC 2.0).`,
+Connect via stdio transport (newline-delimited JSON-RPC 2.0). MCP 2026-07-28 is served, and so is the
+initialize handshake of 2025-11-25, 2025-06-18 and 2024-11-05 for older clients.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			srv, err := newMCPServer(cmd, mcpOptions{allowWrites: allowWrites, root: rootFlag, hosts: allowHosts, env: allowEnv}, os.Stdin, os.Stdout)
 			if err != nil {
@@ -304,6 +305,7 @@ type rpcResponse struct {
 type rpcError struct {
 	Code    int    `json:"code"`
 	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
 }
 
 // --- MCP server ---
@@ -345,13 +347,16 @@ func unreadable(line []byte) rpcResponse {
 }
 
 func (s *mcpServer) dispatch(req rpcRequest) rpcResponse {
+	if meta, modern := modernRequest(req); modern {
+		return s.dispatchModern(req, meta)
+	}
 	switch req.Method {
 	case "initialize":
 		return rpcResponse{
 			JSONRPC: "2.0",
 			ID:      req.ID,
 			Result: map[string]interface{}{
-				"protocolVersion": "2024-11-05",
+				"protocolVersion": handshakeVersion(req.Params),
 				"capabilities":    map[string]interface{}{"tools": map[string]interface{}{}},
 				"serverInfo":      map[string]interface{}{"name": "clrsig", "version": version},
 			},

@@ -1,6 +1,6 @@
 # Agent Interoperability: MCP (IOP-102)
 
-**Status:** Proposed 2026-12-30. Nothing is built.
+**Status:** Agreed 2026-12-30 with the four suggestions in section 10; phase 1 being built.
 
 ## 1. Summary
 
@@ -85,3 +85,4 @@ CLI guide, user guide, What We Check (new `CS-MCP-…` IDs), engineering changel
 ## 11. Decision log
 
 - 2026-12-30: proposed.
+- 2026-12-30: agreed. `clrsig mcp` is also upgraded to the newest version (IOP-115). The owner's demo servers to try and to offer in the app: `https://app.mockmcp.com/servers/fpFnWsRviXla/mcp` and `https://proceptio.com/api/demo/mcp`.

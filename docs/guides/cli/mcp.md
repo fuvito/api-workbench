@@ -98,7 +98,9 @@ Where that file is depends on the agent: see its documentation. Use the full pat
 
 ## Which apps can connect
 
-`clrsig mcp` uses the **older MCP connection method** (`initialize`, protocol version `2024-11-05`) over stdio. An app that supports both that method and the newer `2026-07-28` one can fall back to it. **An app that only speaks `2026-07-28` cannot connect.**
+Over stdio, `clrsig mcp` serves **MCP `2026-07-28`** (no handshake, `server/discover`) and the **`initialize` handshake** of `2025-11-25`, `2025-06-18` and `2024-11-05`, so older and newer apps can both connect. A handshake that asks for another version is offered `2025-11-25`.
+
+**Releases up to 0.33.0** served only the handshake, as `2024-11-05`: an app that speaks only `2026-07-28` could not connect. The table below is from those releases; the newer way has been tested by our own tests, not yet with these apps.
 
 | Tried on 2026-11-30, Windows, with v0.20.1 | Result |
 |---|---|
