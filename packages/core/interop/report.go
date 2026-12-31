@@ -50,6 +50,8 @@ type Report struct {
 	Steps []Step `json:"steps"`
 	// Versions are the protocol versions found, for protocols that have them.
 	Versions *Versions `json:"versions,omitempty"`
+	// Claims are what the target says it can do, against what answers.
+	Claims []Claim `json:"claims,omitempty"`
 	// Contract is what the target offers, as far as it could be read.
 	Contract *Contract `json:"contract,omitempty"`
 	// Offer is what the target says it can do, for protocols with tools.

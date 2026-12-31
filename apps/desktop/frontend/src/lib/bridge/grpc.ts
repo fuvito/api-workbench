@@ -55,6 +55,13 @@ export interface InteropVersions {
   note?: string
 }
 
+export interface InteropClaim {
+  capability: string
+  claimed: boolean
+  answers: 'yes' | 'no' | 'not-checked'
+  detail?: string
+}
+
 export interface InteropReport {
   schemaVersion: number
   target: string
@@ -64,6 +71,7 @@ export interface InteropReport {
   verdictText: string
   steps: InteropStep[]
   versions?: InteropVersions
+  claims?: InteropClaim[]
   contract?: { source: string; compared: boolean; services: { name: string; methods: InteropMethod[] }[] }
   offer?: {
     tools: { name: string; description?: string; arguments?: string[]; claimsReadOnly?: boolean }[]

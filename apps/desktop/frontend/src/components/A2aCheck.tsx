@@ -22,9 +22,10 @@ const AGENTS: { name: string; url: string; about: string; expect: string; token?
   { name: 'Test agent (card names another host)', url: 'http://127.0.0.1:50085', about: 'Its card sends callers to another host name.', expect: 'a warning; a message is not sent there unless you allow it' },
   { name: 'Test agent (A2A 0.3)', url: 'http://127.0.0.1:50082', about: 'An agent of the older A2A 0.3.', expect: 'it answers, and says that clients of 1.0 only cannot use it' },
   { name: 'Test agent (asks for a token)', url: 'http://127.0.0.1:50083', about: 'An agent that refuses a caller without its token.', expect: 'the public test token is filled in as a header', token: SANDBOX_TOKEN },
+  { name: 'Test agent (false claims)', url: 'http://127.0.0.1:50086', about: 'An agent whose card claims streaming and an extended card it does not have.', expect: 'a failure for the false claims' },
 ]
 
-export function A2aCheck({ start }: { start?: OpenWith }) {
+export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport) => void }) {
   const [input, setInput] = useState<A2aInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [error, setError] = useState('')
@@ -54,7 +55,10 @@ export function A2aCheck({ start }: { start?: OpenWith }) {
       // a message is sent only by its own button
       const out = await checkA2a(send ? input : { ...input, message: '', showReply: false, allowHost: false })
       if (out.error) setError(out.error)
-      else if (out.report) setReport(out.report)
+      else if (out.report) {
+        setReport(out.report)
+        onReport?.(out.report)
+      }
     } catch (e) {
       setError(String(e))
     } finally {

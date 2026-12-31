@@ -100,3 +100,17 @@ test('a saved agent fills Overview, and after a run its state can be recorded', 
   await expect(area.getByLabel('Address', { exact: true })).toHaveValue('https://agent.example.com/mcp')
   await expect(area.getByLabel('Environment variable 1')).toHaveValue('ORDERS_TOKEN')
 })
+
+test('Discovery & Capability shows what the last run found, and sends you to Overview before that', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const side = page.getByTestId('sidebar-interop')
+  await side.getByRole('button', { name: /Discovery & Capability/ }).click()
+  await page.getByRole('button', { name: 'Go to Overview' }).click()
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://x.test/mcp')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  await expect(area.getByTestId('overview-verdict')).toBeVisible()
+  await side.getByRole('button', { name: /Discovery & Capability/ }).click()
+  await expect(page.getByRole('table', { name: 'Capabilities' }).getByRole('row', { name: /Prompts MCP No Yes, though not declared/ })).toBeVisible()
+})

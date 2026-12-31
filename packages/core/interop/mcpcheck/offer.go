@@ -50,6 +50,7 @@ func (r *run) offer(s *server) {
 			_ = json.Unmarshal(item, &tools[i])
 		}
 		r.definitions(tools)
+		r.arguments(tools)
 		for _, t := range tools {
 			r.report.Offer.Tools = append(r.report.Offer.Tools, r.shown(t))
 		}
@@ -102,8 +103,11 @@ func (r *run) list(s *server, step, key string) (items []json.RawMessage, ok boo
 	started := time.Now()
 	if _, declared := s.capabilities[key]; !declared {
 		r.add(interop.Step{Name: step, Status: interop.NotApplicable, Detail: "the server says it has no " + key}, started)
+		r.undeclared(s, key)
 		return nil, false
 	}
+	answers := interop.ClaimFails
+	defer func() { r.claim(key, true, answers, "") }()
 	failed := func(detail string) ([]json.RawMessage, bool) {
 		r.add(interop.Step{
 			Name: step, Status: interop.Failed, CheckID: "CS-MCP-016", Detail: detail,
@@ -159,11 +163,13 @@ func (r *run) list(s *server, step, key string) (items []json.RawMessage, ok boo
 		seen[*next] = true
 		if page+1 >= maxPages || len(items) > maxItems {
 			r.add(interop.Step{Name: step, Status: interop.NotChecked, CheckID: "CS-MCP-011", Detail: fmt.Sprintf("more than %d %s: the list was not read to its end", len(items), key)}, started)
+			answers = interop.ClaimUnknown
 			return nil, false
 		}
 		cursor = next
 	}
 	r.add(interop.Step{Name: step, Status: interop.Passed, Detail: fmt.Sprintf("%d listed", len(items))}, started)
+	answers = interop.ClaimHolds
 	return items, true
 }
 

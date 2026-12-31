@@ -31,7 +31,7 @@ const SANDBOX = [
 ]
 const ECHO = 'sandbox.echo.v1.EchoAgent/Echo'
 
-export function GrpcCheck({ start }: { start?: OpenWith }) {
+export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport) => void }) {
   const [input, setInput] = useState<GrpcInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [error, setError] = useState('')
@@ -69,7 +69,10 @@ export function GrpcCheck({ start }: { start?: OpenWith }) {
       // a method is sent only by its own button
       const out = await checkGrpc(call ? input : { ...input, method: '', data: '', showReply: false })
       if (out.error) setError(out.error)
-      else if (out.report) setReport(out.report)
+      else if (out.report) {
+        setReport(out.report)
+        onReport?.(out.report)
+      }
     } catch (e) {
       setError(String(e))
     } finally {

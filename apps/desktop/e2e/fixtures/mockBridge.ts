@@ -329,7 +329,7 @@ export function setupMockBridge() {
           report: {
             schemaVersion: 1, target: input.address, time: '2026-12-31T00:00:00Z', verdict: 'needs-attention', verdictText: 'Needs attention',
             checks: [
-              { name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: { target: input.address, verdictText: 'answers as MCP', notCovered: [], steps: [{ name: 'TLS', status: 'passed', detail: '' }, { name: 'MCP', status: 'passed', detail: '' }, { name: 'Origin', status: 'warning', detail: '' }, { name: 'Tools', status: 'passed', detail: '' }] } },
+              { name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: { target: input.address, verdictText: 'answers as MCP', notCovered: [], steps: [{ name: 'TLS', status: 'passed', detail: '' }, { name: 'MCP', status: 'passed', detail: '' }, { name: 'Origin', status: 'warning', detail: '' }, { name: 'Tools', status: 'passed', detail: '' }], claims: [{ capability: 'tools', claimed: true, answers: 'yes' }, { capability: 'prompts', claimed: false, answers: 'yes' }] } },
               { name: 'gRPC', result: 'not-found', resultText: 'not found (not expected, so not counted)', failures: 0, warnings: 0, report: { target: 'x.test:443', verdictText: 'did not answer as gRPC', notCovered: [], steps: [{ name: 'TLS', status: 'passed', detail: '' }, { name: 'gRPC', status: 'failed', detail: '' }] } },
             ],
             findings: [{ check: 'MCP', checkId: 'CS-MCP-015', status: 'warning', detail: 'a request from a foreign web page was not refused', fix: 'Check the Origin header.' }],

@@ -42,6 +42,16 @@ func (r *Report) Markdown() string {
 			}
 		}
 	}
+	if len(r.Claims) > 0 {
+		b.WriteString("\n## Claims\n\n| Capability | Claimed | Answers |\n|---|---|---|\n")
+		for _, c := range r.Claims {
+			claimed := "no"
+			if c.Claimed {
+				claimed = "yes"
+			}
+			fmt.Fprintf(&b, "| %s | %s | %s |\n", Clean(c.Capability), claimed, strings.ReplaceAll(c.Answers, "-", " "))
+		}
+	}
 	if r.Offer != nil {
 		list := func(title string, items []string) {
 			if len(items) == 0 {

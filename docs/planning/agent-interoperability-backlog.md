@@ -75,7 +75,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-116 | Check other real MCP servers, starting with GitHub's (`https://api.githubcopilot.com/mcp/`, the owner's own read-only token), and perhaps offer them in the app's **Server** list with what each needs (owner, 2026-12-31). |
 | ☑ | IOP-117 | Save an agent: its address and settings (no secrets), to run again later and see what changed. Needs a file format with `schemaVersion`, so a proposal first (owner, 2026-12-31). [Proposal](../enhancements/2026-12-31-agent-interoperability-saved-agents.md) written and agreed 2026-12-31; built on the branch. |
 | ☐ | IOP-118 | OAuth sign-in, so a protected agent is checked without pasting a token (owner, 2026-12-31). |
-| ☐ | IOP-119 | Discovery and Capability: are an agent's claims true and enough to act on. [Proposal](../enhancements/2026-12-31-agent-interoperability-discovery.md) written 2026-12-31, not yet agreed. |
+| ☑ | IOP-119 | Discovery and Capability: are an agent's claims true and enough to act on. [Proposal](../enhancements/2026-12-31-agent-interoperability-discovery.md) built 2026-12-31 on the branch. |
 
 ## Decisions
 

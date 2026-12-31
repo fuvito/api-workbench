@@ -11,7 +11,8 @@ const ROWS = [
   { label: 'Speaks the protocol', steps: ['MCP', 'A2A', 'HTTP/2', 'gRPC'] },
   { label: 'Versions', steps: [] },
   { label: 'Access and safety', steps: ['Access', 'Origin', 'Errors', 'Interface', 'Signature'] },
-  { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills'] },
+  { label: 'Claims hold', steps: [] },
+  { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Tool arguments', 'Skill details', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills'] },
   { label: 'Health', steps: ['Health'] },
   { label: 'Matches what you gave', steps: ['Tools vs saved list', 'Contract', 'Server vs contract'] },
 ]
@@ -35,6 +36,12 @@ function cell(check: OverviewCheck | undefined, row: typeof ROWS[number]): Cell 
     return spoken?.length ? { word: spoken.join(', '), color: 'font-mono' } : NONE
   }
   if (!check?.report) return row.label === 'Speaks the protocol' ? { word: 'Not tried', color: mutedCls } : NONE
+  if (row.label === 'Claims hold') {
+    const claimed = check?.report?.claims?.filter(c => c.claimed) ?? []
+    if (claimed.length === 0) return NONE
+    if (claimed.some(c => c.answers === 'no')) return CELL.failed
+    return claimed.some(c => c.answers === 'not-checked') ? CELL['not-checked'] : CELL.passed
+  }
   const reaching = row.label === 'Reach the host' || row.label === 'Encryption'
   // a protocol that was not expected and is not there is not a failure of anything
   if (!reaching && (check.result === 'not-found' || check.result === 'could-not-check')) {

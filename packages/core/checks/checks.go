@@ -198,6 +198,12 @@ var all = []Check{
 	{"CS-A2A-025", "No reply before the deadline", Failure, AreaInterop},
 	{"CS-A2A-026", "Task not finished", Warning, AreaInterop},
 
+	{"CS-DISC-001", "A claimed capability is not there", Failure, AreaInterop},
+	{"CS-DISC-002", "Answers to what it does not declare", Note, AreaInterop},
+	{"CS-DISC-003", "Tool argument without type or description", Warning, AreaInterop},
+	{"CS-DISC-004", "Skill without examples or tags", Note, AreaInterop},
+	{"CS-DISC-005", "No input type a caller can send", Warning, AreaInterop},
+
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},
 	{"CS-NC-003", "Binary or schema-less media type", Note, AreaNotChecked},

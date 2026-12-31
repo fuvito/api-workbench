@@ -368,6 +368,18 @@ Experimental. This is the Protocols part, for A2A (Agent2Agent) 1.0 and 0.3, ove
 | CS-A2A-025 | No reply before the deadline | No reply within `--timeout`. Whether the agent acted is not known. | A slow agent | caught | failure | `TestSendingAMessage` |
 | CS-A2A-026 | Task not finished | The task waits for input or sign-in, or is still working; it is not followed. | An agent that asks back | caught | warning | `TestSendingAMessage` |
 
+## Agent Interoperability: Discovery and Capability
+
+Part of the MCP and A2A checks: are an agent's claims true, and enough to act on? Nothing is run and no message is sent. **Not checked:** whether a skill or tool does what its description says; A2A claims the agent's answer does not settle, which stay "not checked".
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-DISC-001 | A claimed capability is not there | The A2A card claims `streaming`, `pushNotifications` or an extended card, and the agent answers that it has no such thing. | `streaming: true` and `UnsupportedOperation` | caught | failure | `TestClaimsAreTried` |
+| CS-DISC-002 | Answers to what it does not declare | An MCP server lists tools, resources or prompts it did not declare. Another agent will not ask for them. | Prompts listed, none declared | caught | note | `TestWhatIsNotDeclaredIsFound` |
+| CS-DISC-003 | Tool argument without type or description | Another agent has to guess what to send. | `"properties": {"id": {}}` | caught | warning | `TestWhatIsNotDeclaredIsFound` |
+| CS-DISC-004 | Skill without examples or tags | Another agent has less to choose the skill by. | A skill with a name only | caught | note | `TestClaimsAreTried` |
+| CS-DISC-005 | No input type a caller can send | The card lists no input media type. | `"defaultInputModes": []` | caught | warning | `TestClaimsAreTried` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

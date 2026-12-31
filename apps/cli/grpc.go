@@ -149,6 +149,13 @@ func protocolName(p string) string {
 	return strings.ToUpper(p)
 }
 
+func yesNo(yes bool) string {
+	if yes {
+		return "yes"
+	}
+	return "no"
+}
+
 func writeInteropText(w io.Writer, r *interop.Report) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s check: %s\nVerdict: %s\n", protocolName(r.Protocol), r.Target, r.Summary())
@@ -164,6 +171,12 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 		b.WriteByte('\n')
 		if s.Why != "" {
 			fmt.Fprintf(&b, "         Why: %s\n         Fix: %s\n", s.Why, s.Fix)
+		}
+	}
+	if len(r.Claims) > 0 {
+		b.WriteString("\nClaims:\n")
+		for _, c := range r.Claims {
+			fmt.Fprintf(&b, "  %-20s claimed: %-4s answers: %s\n", c.Capability, yesNo(c.Claimed), strings.ReplaceAll(c.Answers, "-", " "))
 		}
 	}
 	if r.Contract != nil {

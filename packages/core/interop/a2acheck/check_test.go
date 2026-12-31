@@ -391,3 +391,40 @@ func TestVersionsAreReported(t *testing.T) {
 		}
 	}
 }
+
+func TestClaimsAreTried(t *testing.T) {
+	for name, c := range map[string]struct {
+		code    int
+		answers string
+		failed  bool
+	}{
+		"holds":       {-32001, "yes", false},
+		"unsupported": {-32004, "no", true},
+		"unclear":     {-32603, "not-checked", false},
+	} {
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if strings.HasPrefix(r.URL.Path, "/.well-known/") {
+				_, _ = fmt.Fprintf(w, `{"name":"a","capabilities":{"streaming":true},"defaultInputModes":[],"skills":[{"id":"s","name":"Find"}],"supportedInterfaces":[{"url":"http://%s/a2a","protocolBinding":"JSONRPC"}]}`, r.Host)
+				return
+			}
+			body, _ := io.ReadAll(r.Body)
+			code := -32001
+			if strings.Contains(string(body), "SubscribeToTask") {
+				code = c.code
+			}
+			_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":1,"error":{"code":%d,"message":"x"}}`, code)
+		}))
+		r := check(t, a2acheck.Options{Address: s.URL})
+		s.Close()
+		if len(r.Claims) != 3 || r.Claims[0].Answers != c.answers || !r.Claims[0].Claimed || r.Claims[1].Claimed || r.Claims[1].Answers != "not-checked" {
+			t.Errorf("%s: %+v", name, r.Claims)
+		}
+		ids := ""
+		for _, st := range r.Steps {
+			ids += st.CheckID + " "
+		}
+		if strings.Contains(ids, "CS-DISC-001") != c.failed || !strings.Contains(ids, "CS-DISC-004") || !strings.Contains(ids, "CS-DISC-005") {
+			t.Errorf("%s: %s", name, ids)
+		}
+	}
+}

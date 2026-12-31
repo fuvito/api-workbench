@@ -34,10 +34,12 @@ type State struct {
 	Answers  bool     `yaml:"answers"`
 	Versions []string `yaml:"versions,omitempty"`
 	Access   string   `yaml:"access,omitempty"`
-	Tools    []Tool   `yaml:"tools,omitempty"`
-	Skills   []string `yaml:"skills,omitempty"`
-	Methods  []string `yaml:"methods,omitempty"`
-	Findings []string `yaml:"findings,omitempty"`
+	// Capabilities are what it claims and did not contradict.
+	Capabilities []string `yaml:"capabilities,omitempty"`
+	Tools        []Tool   `yaml:"tools,omitempty"`
+	Skills       []string `yaml:"skills,omitempty"`
+	Methods      []string `yaml:"methods,omitempty"`
+	Findings     []string `yaml:"findings,omitempty"`
 }
 
 // Tool is one tool and what it takes; a required argument ends with *.
@@ -69,6 +71,12 @@ func state(c Check) State {
 		s.Versions = slices.Clone(r.Versions.Spoken)
 		slices.Sort(s.Versions)
 	}
+	for _, claim := range r.Claims {
+		if claim.Claimed && claim.Answers != interop.ClaimFails {
+			s.Capabilities = append(s.Capabilities, claim.Capability)
+		}
+	}
+	slices.Sort(s.Capabilities)
 	for _, step := range r.Steps {
 		if step.Name == "Access" {
 			switch step.CheckID {
@@ -201,6 +209,13 @@ func Compare(b *Baseline, r *Report) {
 		}
 		if c.Report.Contract != nil {
 			named(c.Name, "method", methodNames(old.Methods), methodNames(now.Methods), old.Methods, now.Methods, breaks, note)
+		}
+		more, less := differ(old.Capabilities, now.Capabilities)
+		for _, v := range less {
+			breaks(c.Name, "CS-INTEROP-005", "capability %s is gone or not true any more", v)
+		}
+		for _, v := range more {
+			note(c.Name, "CS-INTEROP-008", "capability %s is new", v)
 		}
 		fresh, fixed := differ(old.Findings, now.Findings)
 		for _, f := range fresh {

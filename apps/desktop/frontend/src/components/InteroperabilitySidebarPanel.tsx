@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import { panelTitleCls, panelHeadingCls } from '@/lib/styles'
 
-export type InteropPart = 'overview' | 'grpc' | 'mcp' | 'a2a' | 'readiness'
+export type InteropPart = 'overview' | 'grpc' | 'mcp' | 'a2a' | 'discovery' | 'readiness'
 
 type Props = {
   selected: InteropPart
@@ -36,6 +36,7 @@ export function InteroperabilitySidebarPanel({ selected, onSelect }: Props) {
         {entry('a2a', 'A2A', 'Check an agent and its card', 'pl-6')}
       </section>
       <div className="mt-3 border-t border-[var(--color-border)]">
+        {entry('discovery', 'Discovery & Capability', 'What an agent claims, and whether it holds', 'pl-3')}
         {entry('readiness', 'Agent readiness', 'Check an OpenAPI spec; nothing is sent to the API', 'pl-3')}
       </div>
     </div>

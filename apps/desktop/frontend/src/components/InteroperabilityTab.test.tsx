@@ -253,4 +253,31 @@ describe('InteroperabilityTab', () => {
     fireEvent.click(all.getByRole('button', { name: 'Record again' }))
     expect(await all.findByText(/^Recorded/)).toBeInTheDocument()
   })
+
+  it('Discovery & Capability: says when there is nothing, and shows what the last run found', async () => {
+    const onPart = vi.fn()
+    const mcp = { ...report, target: 'https://x.test/mcp', protocol: 'mcp',
+      steps: [{ name: 'Tool arguments', status: 'warning', detail: 'without a type or a description (1): find.id', checkId: 'CS-DISC-003', fix: 'Say what it is.', durationMs: 0 }],
+      offer: { tools: [{ name: 'find', description: 'Finds.' }], resources: [], prompts: [] },
+      claims: [{ capability: 'tools', claimed: true, answers: 'yes' }, { capability: 'prompts', claimed: false, answers: 'yes' }] }
+    const a2a = { ...report, target: 'https://x.test', protocol: 'a2a', steps: [], claims: [{ capability: 'streaming', claimed: true, answers: 'no' }] }
+    bridge.checkOverview.mockResolvedValue({ report: { schemaVersion: 1, target: 'https://x.test', time: '', verdict: 'problems', verdictText: 'Problems found', findings: [], notCovered: [],
+      checks: [{ name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: mcp }, { name: 'A2A', result: 'answers', resultText: 'answers', failures: 1, warnings: 0, report: a2a }] } })
+    const { rerender } = render(<InteroperabilityTab part="discovery" onPart={onPart} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Go to Overview' }))
+    expect(onPart).toHaveBeenCalledWith('overview')
+
+    rerender(<InteroperabilityTab part="overview" onPart={onPart} />)
+    const all = within(screen.getByTestId('overview-check'))
+    fireEvent.change(all.getByLabelText('Address'), { target: { value: 'https://x.test' } })
+    fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
+    expect(await all.findByRole('row', { name: /Claims hold Passed Failed/ })).toBeInTheDocument()
+
+    rerender(<InteroperabilityTab part="discovery" onPart={onPart} />)
+    const table = within(screen.getByRole('table', { name: 'Capabilities' }))
+    expect(table.getByRole('row', { name: /Streaming A2A Yes No: the claim is false/ })).toBeInTheDocument()
+    expect(table.getByRole('row', { name: /Prompts MCP No Yes, though not declared/ })).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'MCP missing' })).toHaveTextContent('CS-DISC-003')
+    expect(bridge.checkOverview).toHaveBeenCalledTimes(1)
+  })
 })

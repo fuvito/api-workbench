@@ -1,6 +1,6 @@
 # Agent Interoperability: Discovery and Capability (IOP-119)
 
-**Status:** Proposed 2026-12-31. Nothing is built.
+**Status:** Built 2026-12-31 on the feature branch.
 
 ## 1. Summary
 
@@ -76,3 +76,5 @@ User guide, the CLI guide pages, What We Check, engineering changelog.
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | After Protocols comes Discovery and Capability; write the proposal | Owner |
+| 2026-12-31 | The three recommendations of section 9 are agreed | Owner |
+| 2026-12-31 | A dedicated page as well, which shows the results; it has no form of its own and sends the reader to Overview when there is nothing to show | Owner asked for the page and left the form to us |

@@ -44,9 +44,10 @@ const SANDBOX = [
   { name: 'Test agent (older MCP, your computer)', url: 'http://127.0.0.1:50071', about: 'Speaks the older form of MCP, with a handshake.', expect: 'it answers, and clients of 2026-07-28 only cannot connect' },
   { name: 'Test agent (asks for a token, your computer)', url: 'http://127.0.0.1:50072', about: 'Refuses a caller without its token.', expect: 'the public test token is filled in as a header', token: SANDBOX_TOKEN },
   { name: 'Test agent (careless, your computer)', url: 'http://127.0.0.1:50073', about: 'Accepts any web page and answers any method.', expect: 'two warnings' },
+  { name: 'Test agent (false claims, your computer)', url: 'http://127.0.0.1:50074', about: 'Claims resources it does not have, and has prompts it does not declare.', expect: 'the Claims table shows both' },
 ]
 
-export function McpCheck({ start }: { start?: OpenWith }) {
+export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport) => void }) {
   const [input, setInput] = useState<McpInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [listRead, setListRead] = useState(false)
@@ -87,6 +88,7 @@ export function McpCheck({ start }: { start?: OpenWith }) {
       else if (out.report) {
         setListRead(out.toolListRead)
         setReport(out.report)
+        onReport?.(out.report)
       }
     } catch (e) {
       setError(String(e))

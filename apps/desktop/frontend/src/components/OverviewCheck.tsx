@@ -71,9 +71,9 @@ function openWith(input: OverviewInput): OpenWith {
   }
 }
 
-type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string }
+type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string; onReport?: (report: OverviewReport) => void }
 
-export function OverviewCheck({ onOpen, workspacePath }: Props) {
+export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
   const [input, setInput] = useState<OverviewInput>(EMPTY)
   // what the report on screen was made from, so that Open does not take later edits
   const [sent, setSent] = useState<OverviewInput>(EMPTY)
@@ -103,6 +103,7 @@ export function OverviewCheck({ onOpen, workspacePath }: Props) {
       else if (out.report) {
         setSent(asked)
         setReport(out.report)
+        onReport?.(out.report)
         setSaved(!!out.saved)
       }
     } catch (e) {

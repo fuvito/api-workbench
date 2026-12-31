@@ -187,6 +187,7 @@ func (r *run) agent() {
 	r.versions(c)
 	r.contents(c)
 	r.skills(c)
+	r.usable(c)
 	r.signature(c)
 	chosen, ok := r.choose(c)
 	if !ok {
@@ -195,6 +196,7 @@ func (r *run) agent() {
 	if !r.speak(c, chosen) {
 		return
 	}
+	r.claims(c, chosen)
 	if r.opts.Send != nil {
 		r.send(c, chosen)
 	}

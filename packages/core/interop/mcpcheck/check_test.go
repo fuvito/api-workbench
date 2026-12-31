@@ -370,7 +370,7 @@ func ids(r *interop.Report, name string) (out []string) {
 	return out
 }
 
-const goodTool = `{"name":"get","description":"Reads one.","inputSchema":{"type":"object","properties":{"id":{"type":"string"}},"required":["id"]},"annotations":{"readOnlyHint":true}}`
+const goodTool = `{"name":"get","description":"Reads one.","inputSchema":{"type":"object","properties":{"id":{"type":"string","description":"which one"}},"required":["id"]},"annotations":{"readOnlyHint":true}}`
 
 func TestToolsArePagedAndListed(t *testing.T) {
 	second := strings.Replace(goodTool, `"get"`, `"find"`, 1)
@@ -565,5 +565,44 @@ func TestVersionsAreReported(t *testing.T) {
 		if v == nil || fmt.Sprint(v.Spoken) != c.spoken || fmt.Sprint(v.Refused) != c.refused || !strings.Contains(v.Note, c.note) {
 			t.Errorf("%s: %+v", name, v)
 		}
+	}
+}
+
+func TestWhatIsNotDeclaredIsFound(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			ID     json.RawMessage `json:"id"`
+			Method string          `json:"method"`
+		}
+		body, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(body, &req)
+		result := map[string]string{
+			"server/discover": `{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{}}}`,
+			"tools/list":      `{"tools":[{"name":"find","description":"Finds.","inputSchema":{"type":"object","properties":{"id":{},"by":{"type":"string","description":"field"}}}}]}`,
+			"prompts/list":    `{"prompts":[{"name":"chase"}]}`,
+			"resources/list":  `{"resources":[]}`,
+		}[req.Method]
+		w.Header().Set("Content-Type", "application/json")
+		if result == "" {
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,"error":{"code":-32601,"message":"no"}}`, req.ID)
+			return
+		}
+		_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,"result":%s}`, req.ID, result)
+	}))
+	t.Cleanup(s.Close)
+	r := check(t, mcpcheck.Options{URL: s.URL})
+	got := map[string]string{}
+	for _, c := range r.Claims {
+		got[c.Capability] = fmt.Sprint(c.Claimed, " ", c.Answers)
+	}
+	if got["tools"] != "true yes" || got["prompts"] != "false yes" || got["resources"] != "false no" {
+		t.Errorf("%v", got)
+	}
+	if s := step(t, r, mcpcheck.StepClaims); s.CheckID != "CS-DISC-002" {
+		t.Errorf("%+v", s)
+	}
+	if s := step(t, r, mcpcheck.StepArguments); s.CheckID != "CS-DISC-003" || !strings.Contains(s.Detail, "find.id") || strings.Contains(s.Detail, "find.by") {
+		t.Errorf("%+v", s)
 	}
 }
