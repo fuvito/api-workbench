@@ -250,6 +250,10 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		if err != nil {
 			return nil, err
 		}
+		// a ws address is shown as it was given
+		if strings.HasPrefix(t.ws, "ws") {
+			report.Target = sub.Target
+		}
 		expected = slices.Contains(opts.Expect, WebSocket)
 		socket := judge("WebSocket", sub, sub.Verdict == wscheck.Answers, expected, has(sub, "CS-WS-011") && expected)
 		report.Checks = append(report.Checks, rest, socket)

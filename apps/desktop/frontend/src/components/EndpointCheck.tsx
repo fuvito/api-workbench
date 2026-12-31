@@ -220,7 +220,14 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
       {error && <p role="alert" className="text-red-400 break-words">{error}</p>}
       {report && (
         <div ref={resultRef}>
-          <InteropResult testId={kind} report={report} onDownload={format => void download(format)} />
+          <InteropResult testId={kind} report={report} onDownload={format => void download(format)}>
+            {report.call && (
+              <section aria-label="Reply" className={cardCls}>
+                <h2 className="font-medium">The message got {report.call.status}</h2>
+                {report.call.reply && <pre className="whitespace-pre-wrap break-words font-mono">{report.call.reply}</pre>}
+              </section>
+            )}
+          </InteropResult>
         </div>
       )}
     </div>
