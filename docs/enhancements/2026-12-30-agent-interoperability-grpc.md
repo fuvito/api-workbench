@@ -14,7 +14,7 @@ Agent Interoperability goes further: it takes **one agent** (its URL and whateve
 The structure:
 
 - **Agent Interoperability**
-  - **Protocol Interoperability**
+  - **Protocols**
     - **gRPC** (first), then REST, MCP, A2A, JSON-RPC, GraphQL, WebSocket and any other protocol an agent may use, one at a time.
 
 ## 2. Goals / non-goals
@@ -50,7 +50,7 @@ Today's schema check is kept. It becomes one part of Agent Interoperability: wha
 - `CLAUDE.md` section 9 lists gRPC, GraphQL and WebSockets as out of scope, and section 1 names two purposes only. Both need changing: Agent Interoperability is its own area.
 - gRPC needs new dependencies: `google.golang.org/grpc`, `google.golang.org/protobuf` and a `.proto` parser (`github.com/bufbuild/protocompile`).
 - The source document calls Agent Readiness "initially focused on A2A". There is no A2A code in the repository today, so A2A is new work.
-- The source document says "Protocol Contract Validation". The owner's name for it is **Protocol Interoperability**, which also cannot be mistaken for Contract Validation.
+- The source document says "Protocol Contract Validation". The owner's name for it is **Protocols**, which also cannot be mistaken for Contract Validation.
 
 ## 5. Design
 
@@ -60,7 +60,7 @@ Today's schema check is kept. It becomes one part of Agent Interoperability: wha
 - it may use shared code, but the rest of the product does not depend on it;
 - a shared protocol framework only once a second protocol shows what is really common.
 
-**User experience.** In the desktop app the "Agent Readiness" entry becomes "Agent Interoperability", holding Protocol Interoperability (with gRPC in it) and the schema check beside it. The `agent-readiness` command keeps working. In the first version you give the address and say it is gRPC; later the tool works out from a URL which protocols the agent speaks.
+**User experience.** In the desktop app the "Agent Readiness" entry becomes "Agent Interoperability", holding Protocols (with gRPC in it) and the schema check beside it. The `agent-readiness` command keeps working. In the first version you give the address and say it is gRPC; later the tool works out from a URL which protocols the agent speaks.
 
 **Results.** The product's existing failure, warning and note severities, with "not checked" notes for skipped, unsupported and inconclusive checks.
 
@@ -107,7 +107,8 @@ User guide, What We Check, `CLAUDE.md`, engineering changelog, backlog. The webs
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-30 | Agent Readiness evolves into Agent Interoperability; Protocol Contract Validation first, gRPC first | Owner |
-| 2026-12-30 | Structure: Agent Interoperability contains Protocol Interoperability, which contains gRPC. This replaces the name "Protocol Contract Validation" | Owner |
+| 2026-12-30 | Structure: Agent Interoperability contains a protocol level, which contains gRPC. This replaces the name "Protocol Contract Validation" | Owner |
+| 2026-12-30 | The middle level is named **Protocols** (not "Protocol Interoperability") | Owner |
 | 2026-12-30 | One agent at first, no comparing; Contract Validation and Spec Conformance are not touched | Owner |
 | 2026-12-30 | Implementation later, in a branch, tested locally | Owner |
 | 2026-12-30 | Allow gRPC and add Agent Interoperability to `CLAUDE.md` (done when the branch starts) | Owner |

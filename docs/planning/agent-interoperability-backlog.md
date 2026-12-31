@@ -47,7 +47,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | Done | ID | Item | Size |
 |---|---|---|---|
 | ☐ | IOP-040 | Rename the Agent Readiness entry to Agent Interoperability; the schema check stays inside it. | S |
-| ☐ | IOP-041 | Protocol Interoperability on the page, with gRPC in it: address, contract, call; same findings as the CLI. | L |
+| ☐ | IOP-041 | Protocols on the page, with gRPC in it: address, contract, call; same findings as the CLI. | L |
 | ☐ | IOP-042 | Report download in the existing formats that fit. | M |
 | ☐ | IOP-044 | CLI Command Builder entry for `clrsig grpc`. | S |
 | ☐ | IOP-043 | Vitest and Playwright tests, user guide, engineering changelog. | M |
