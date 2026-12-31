@@ -33,9 +33,9 @@ func mcpCmd() *cobra.Command {
 	var rootFlag string
 	var allowHosts, allowEnv []string
 	cmd := &cobra.Command{
-		Use:   "mcp",
+		Use: "mcp",
 		// a mistyped subcommand must not start the server, which waits without a word
-		Args: cobra.NoArgs,
+		Args:  cobra.NoArgs,
 		Short: "Start an MCP tool server over stdio",
 		Long: `Start a Model Context Protocol (MCP) server over stdio. AI agents (Claude
 Desktop, Cursor, etc.) can call clrsig tools — conform, run_scenario, diff,
