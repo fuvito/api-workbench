@@ -153,7 +153,7 @@ function HeaderAction({ id, done, label, doneLabel, icon, title, onClick }: {
 }
 
 function isCheckId(children: React.ReactNode): boolean {
-  return typeof children === 'string' && /^CS-[A-Z]+-\d{3}$/.test(children)
+  return typeof children === 'string' && /^CS-[A-Z0-9]+-\d{3}$/.test(children)
 }
 
 export function HelpPanel({ onClose, initialTab = 'guide', theme = 'dark' }: Props) {

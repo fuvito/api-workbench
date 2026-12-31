@@ -1,6 +1,6 @@
 # Agent Interoperability: A2A (IOP-103)
 
-**Status:** Proposed 2026-12-31. Nothing is built.
+**Status:** Agreed 2026-12-31 (the four recommendations of section 9). Phases 1 to 3 built (`clrsig a2a check`); phase 4 is not.
 
 ## 1. Summary
 
@@ -89,3 +89,4 @@ User guide, `docs/guides/cli/a2a-check.md`, `what-we-check.md` (`CS-A2A-…`), t
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | Write the proposal; after A2A: save an agent, other MCP servers, gRPC streaming, OAuth | Owner |
+| 2026-12-31 | Agreed as recommended: also 0.3; probe with `GetTask`; say whether signed, do not verify; the owner names a real agent | Owner |

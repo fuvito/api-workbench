@@ -7,6 +7,8 @@ type Offer struct {
 	Tools     []Tool   `json:"tools"`
 	Resources []string `json:"resources"`
 	Prompts   []string `json:"prompts"`
+	// Skills are what an A2A agent says it can do, each as name and description.
+	Skills []string `json:"skills,omitempty"`
 }
 
 // Tool is one operation an agent offers.

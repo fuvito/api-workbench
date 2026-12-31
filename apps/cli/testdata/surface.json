@@ -4,6 +4,62 @@
     "flags": []
   },
   {
+    "path": "clrsig a2a",
+    "flags": []
+  },
+  {
+    "path": "clrsig a2a check",
+    "flags": [
+      {
+        "name": "allow-host",
+        "type": "bool",
+        "default": "false"
+      },
+      {
+        "name": "fail-on",
+        "type": "string",
+        "default": "failure"
+      },
+      {
+        "name": "format",
+        "shorthand": "f",
+        "type": "string",
+        "default": "text"
+      },
+      {
+        "name": "header",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
+        "name": "header-env",
+        "type": "stringArray",
+        "default": "[]"
+      },
+      {
+        "name": "output",
+        "shorthand": "o",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "send",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "name": "show-reply",
+        "type": "bool",
+        "default": "false"
+      },
+      {
+        "name": "timeout",
+        "type": "duration",
+        "default": "10s"
+      }
+    ]
+  },
+  {
     "path": "clrsig agent-readiness",
     "flags": [
       {

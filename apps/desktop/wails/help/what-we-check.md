@@ -328,6 +328,39 @@ Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the 
 | CS-MCP-030 | Result does not fit the output schema | The tool declares an `outputSchema`, and the result has no `structuredContent` or does not fit it. A schema with references is reported as not checked. | A number sent as text | caught | failure | `TestCallingATool` |
 | CS-MCP-031 | Tool asks for more input | The server answered `input_required`; this check does not answer it. | A tool that asks to confirm | caught | warning | `TestCallingATool` |
 
+## Agent Interoperability (`clrsig a2a check`)
+
+Experimental. This is the Protocols part, for A2A (Agent2Agent) 1.0 and 0.3, over JSON-RPC and, for 1.0, HTTP+JSON: the agent card, the interface it names, whether it answers as A2A (it is asked for a task that does not exist), how it protects access, and its skills. With `--send` it sends the one message you give. **Not caught:** whether a reply is right, whether a skill does what it says, streaming and push notifications, the extended card, the card's signature, and gRPC interfaces.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-A2A-001 | Host name not resolved | The name in the address has no IP address. | `https://no-such-host.invalid` | caught | failure | `TestReachFailures` |
+| CS-A2A-002 | No TCP connection | Nothing accepted the connection. | A closed port | caught | failure | `TestReachFailures` |
+| CS-A2A-003 | TLS handshake failed | The certificate is not trusted, has another name or has expired, or the port does not speak TLS. | A self-signed certificate without `--ca-cert` | caught | failure | `TestReachFailures` |
+| CS-A2A-004 | No agent card | No card at `/.well-known/agent-card.json` (or the older `agent.json`), or nothing came back in time. A redirect is reported and not followed. | A web server answering `404` | caught | failure | `TestNoCard` |
+| CS-A2A-005 | Agent card cannot be read | What is served is not a JSON object of at most 1 MB. | An HTML page | caught | failure | `TestNoCard` |
+| CS-A2A-006 | Certificate that expires within 30 days | The certificate is verified but close to its end. The same rule as for gRPC. | Valid for two more days | caught | warning | `TestReachFailures` |
+| CS-A2A-007 | Connection not encrypted | An `http://` address: the traffic can be read and changed on the way. | `http://localhost:9000` | caught | note | `TestBothGenerationsAndBindingsAnswer` |
+| CS-A2A-008 | Required card fields missing | The card lacks a field its generation requires. | No `description` | caught | failure | `TestFaultsAreFound` |
+| CS-A2A-009 | Card only at the old path | The card is at `agent.json`, not `agent-card.json`. | An agent from before 0.3 | caught | warning | `TestFaultsAreFound` |
+| CS-A2A-010 | Skills missing or undescribed | The card names no skill, or a skill has no description. | `"skills": []` | caught | warning | `TestFaultsAreFound` |
+| CS-A2A-011 | Interface on another host | The card sends callers to another scheme or host. Your headers are not sent there. | A card naming a different domain | caught | warning | `TestAnInterfaceElsewhereGetsNoCredentialAndNoMessage` |
+| CS-A2A-012 | Interface not encrypted | A card read over `https` names an `http` address. | `"url": "http://…"` | caught | warning | `TestFaultsOfTheInterface` |
+| CS-A2A-013 | No interface this check speaks | Only gRPC, or HTTP+JSON of 0.3, is offered. | A gRPC-only agent | caught | note | `TestFaultsOfTheInterface` |
+| CS-A2A-014 | Does not answer as A2A | The interface in the card does not answer in the protocol, or its URL is unusable. | `404` for every request | caught | failure | `TestFaultsAreFound` |
+| CS-A2A-015 | Missing task not reported as such | Asked for a task that does not exist, the agent answers with another error. | Internal error instead of task not found | caught | warning | `TestFaultsAreFound` |
+| CS-A2A-016 | Access refused | The agent answered `401` or `403`, so A2A could not be checked. | No token, or a wrong one | caught | failure | `TestFaultsAreFound` |
+| CS-A2A-017 | Open although the card asks callers to sign in | The card declares a requirement and a request without credential is answered. | A forgotten check on the endpoint | caught | warning | `TestFaultsAreFound` |
+| CS-A2A-018 | Does not say how to sign in | A request without credential is refused, and neither the card nor the answer names a scheme. | A bare `401` | caught | warning | `TestFaultsOfTheInterface` |
+| CS-A2A-019 | Answers without a credential | No credential is asked for. | An open agent | caught | note | `TestBothGenerationsAndBindingsAnswer` |
+| CS-A2A-020 | Agent card not signed | The card carries no signature. A signature that is there is not verified. | Most cards | caught | note | `TestBothGenerationsAndBindingsAnswer` |
+| CS-A2A-021 | Not checked: an earlier step gave nothing to go on | The step did not run or could not be told. It has not passed. | Steps after a closed port | caught | note | `TestNoCard` |
+| CS-A2A-022 | The message was not sent | It could not be delivered, or the interface is on another host and `--allow-host` was not given. | A card naming a different domain | caught | failure | `TestAnInterfaceElsewhereGetsNoCredentialAndNoMessage` |
+| CS-A2A-023 | Message refused or reply unreadable | The agent answered with an error, or with neither a task nor a message. | An error for every message | caught | failure | `TestFaultsOfTheInterface` |
+| CS-A2A-024 | Task ended without success | The task is failed, rejected or canceled. | A request the agent cannot do | caught | failure | `TestSendingAMessage` |
+| CS-A2A-025 | No reply before the deadline | No reply within `--timeout`. Whether the agent acted is not known. | A slow agent | caught | failure | `TestSendingAMessage` |
+| CS-A2A-026 | Task not finished | The task waits for input or sign-in, or is still working; it is not followed. | An agent that asks back | caught | warning | `TestSendingAMessage` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

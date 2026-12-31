@@ -59,7 +59,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. |
 | ☑ | IOP-101 | From one URL, work out which protocols the agent speaks. |
 | ☐ | IOP-102 | MCP checks (GitHub is a candidate real agent). |
-| ☐ | IOP-103 | A2A checks. [Proposal](../enhancements/2026-12-31-agent-interoperability-a2a.md) written 2026-12-31, not yet agreed. Order after it: IOP-117, IOP-116, IOP-106, IOP-118. |
+| ☐ | IOP-103 | A2A checks. [Proposal](../enhancements/2026-12-31-agent-interoperability-a2a.md) agreed 2026-12-31; `clrsig a2a check` built, screen and Overview column open. Order after it: IOP-117, IOP-116, IOP-106, IOP-118. |
 | ☐ | IOP-104 | REST checks for an agent. |
 | ☐ | IOP-105 | JSON-RPC, GraphQL, WebSocket and other protocols. |
 | ☐ | IOP-106 | gRPC streaming and comparing contract versions. |

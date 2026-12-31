@@ -181,7 +181,7 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 		for _, list := range []struct {
 			title string
 			items []string
-		}{{"Resources", r.Offer.Resources}, {"Prompts", r.Offer.Prompts}} {
+		}{{"Resources", r.Offer.Resources}, {"Prompts", r.Offer.Prompts}, {"Skills", r.Offer.Skills}} {
 			if len(list.items) > 0 {
 				fmt.Fprintf(&b, "\n%s (%d):\n  %s\n", list.title, len(list.items), strings.Join(list.items, "\n  "))
 			}

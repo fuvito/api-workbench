@@ -16,8 +16,8 @@ import (
 
 var (
 	reCitedTest = regexp.MustCompile("`(Test[A-Za-z0-9_]+)`")
-	reDefinedID = regexp.MustCompile(`(?m)^\| (CS-[A-Z]+-\d{3}) \|`)
-	reAnyID     = regexp.MustCompile(`CS-[A-Z]+-\d{3}`)
+	reDefinedID = regexp.MustCompile(`(?m)^\| (CS-[A-Z0-9]+-\d{3}) \|`)
+	reAnyID     = regexp.MustCompile(`CS-[A-Z0-9]+-\d{3}`)
 	reTestFunc  = regexp.MustCompile(`(?m)^func (Test[A-Za-z0-9_]+)\(`)
 )
 

@@ -24,7 +24,7 @@ type Cell struct {
 	Text  string
 }
 
-var rowID = regexp.MustCompile(`^CS-[A-Z]+-\d{3}$`)
+var rowID = regexp.MustCompile(`^CS-[A-Z0-9]+-\d{3}$`)
 
 // ParseCatalog reads the rows of the catalog document (what-we-check.md): the rows of every table
 // whose first column is the ID and second the title. The document is where each row is written;

@@ -43,6 +43,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(grpcCmd())
 	root.AddCommand(interopCmd())
 	root.AddCommand(mcpCmd())
+	root.AddCommand(a2aCmd())
 	root.AddCommand(telemetryCmd())
 	root.AddCommand(bundleCmd())
 	root.AddCommand(importCmd())

@@ -3161,3 +3161,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **What and why:** first run on all platforms. New guide examples did not say how they are tested (now marked `not run`: they call servers that are not ours). With Linux fonts the left bar is 203 px wide for "Agent Interoperability"; the browser test limits are now 208 px for the bar and 240 px for the URL field.
 - **Behaviour change:** on Linux the bar is about 11 px wider than designed, and the URL field that much narrower.
 - **Not done:** shortening the name on the bar; that is the owner's decision.
+
+## 2026-12-31: A2A check, `clrsig a2a check` (IOP-103, phases 1 to 3)
+
+- **What and why:** the third protocol of Agent Interoperability. `packages/core/interop/a2acheck` reads the agent card, probes the interface with `GetTask` for a task that does not exist, checks access, and sends one message only with `--send`. A2A 1.0 and 0.3; JSON-RPC, and HTTP+JSON for 1.0. No new dependency.
+- **Guards:** `a2acheck` tests against a local agent (credential only to the given host, nothing sent unasked); CS-A2A-001 to 026 in `checks` and What We Check; CLI, surface snapshot and guide tests.
+- **Changed with it:** check ID areas may now contain a digit (`A2A`).
+- **Not done:** the screen, the Overview column and `clrsig interop` (phase 4); test agents in the sandbox; no real agent has been tried, so only our reading of the specification is proven.
