@@ -66,6 +66,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-107 | Comparing agents (not decided). |
 | ☐ | IOP-108 | Decide: stay in this project or become its own application (after gRPC and one of MCP or A2A). |
 | ☐ | IOP-109 | A main page for Agent Interoperability: the owner gives the agent's information once, every check runs together, and the result is a collection of reports that opens with a summary and a verdict from evaluating the results (owner, 2026-12-30: later). |
+| ☐ | IOP-110 | When a server offers the standard gRPC health service (`grpc.health.v1.Health`), ask it with `Check` and report the answer; today it is only listed. Found on grpcb.in, 2026-12-30. |
 
 ## Decisions
 
