@@ -103,6 +103,7 @@ The check IDs (`CS-GRPC-…`) are listed in [What We Check](../../../apps/deskto
 
 `grpcb.in:443` is a public server made for trying gRPC (grpcbin). It is not ours and may be unavailable; do not send it real tokens or data.
 
+<!-- not run: calls a public server -->
 ```bash
 clrsig grpc grpcb.in:443
 clrsig grpc grpcb.in:443 --call grpcbin.GRPCBin/DummyUnary --data '{"f_string":"hello"}' --show-reply

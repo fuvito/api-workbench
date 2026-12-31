@@ -51,6 +51,7 @@ The credential goes only to the address you give: a redirect is reported, not fo
 
 ## Calling a tool
 
+<!-- not run: calls a public server -->
 ```bash
 clrsig mcp check https://app.mockmcp.com/servers/fpFnWsRviXla/mcp --call findOrder --data '{"order_id":"1001"}' --show-reply
 ```
@@ -59,6 +60,7 @@ That is a public demo server. A tool's name and its "only reads" hint are the se
 
 ## Has the server changed?
 
+<!-- not run: example.com is a placeholder -->
 ```bash
 clrsig mcp check https://example.com/mcp --save-list tools.json
 clrsig mcp check https://example.com/mcp --expect tools.json

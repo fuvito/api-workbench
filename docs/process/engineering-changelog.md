@@ -3155,3 +3155,9 @@ The owner asked for the release. Version, release notes (shortened from the draf
 
 - **What and why:** it was the only screen of the area without one. **Try it on a public server** fills in one of three demo agents, one at a time, and shows the `clrsig interop` command.
 - **Guarded by:** `InteroperabilityTab.test.tsx`, `interoperability.spec.ts`. Not released.
+
+## 2026-12-31: CI failures of the Agent Interoperability branch
+
+- **What and why:** first run on all platforms. New guide examples did not say how they are tested (now marked `not run`: they call servers that are not ours). With Linux fonts the left bar is 203 px wide for "Agent Interoperability"; the browser test limits are now 208 px for the bar and 240 px for the URL field.
+- **Behaviour change:** on Linux the bar is about 11 px wider than designed, and the URL field that much narrower.
+- **Not done:** shortening the name on the bar; that is the owner's decision.

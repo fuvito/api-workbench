@@ -33,6 +33,7 @@ Headers go to MCP. They go to gRPC only when gRPC is expected or the address is 
 
 ## Examples
 
+<!-- not run: calls public servers -->
 ```bash
 clrsig interop https://proceptio.com/api/demo/mcp
 clrsig interop grpcb.in:443 --expect-protocol grpc
