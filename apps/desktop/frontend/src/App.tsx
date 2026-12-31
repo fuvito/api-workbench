@@ -28,6 +28,7 @@ import {SpecPanelArea} from '@/components/SpecPanelArea'
 import {SpecReportTab} from '@/components/SpecReportTab'
 import type {SpecReportRequest} from '@/components/SpecReportTab'
 import {InteroperabilityTab} from '@/components/InteroperabilityTab'
+import {InteroperabilitySidebarPanel, type InteropPart} from '@/components/InteroperabilitySidebarPanel'
 import type {AgentReadinessRequest} from '@/components/AgentReadinessTab'
 import {WorkspaceTab} from '@/components/WorkspaceTab'
 import type {StartAction} from '@/components/WorkspaceStart'
@@ -98,7 +99,7 @@ import {useAppShortcuts} from '@/hooks/useAppShortcuts'
 import {applyUrlPaste} from '@/lib/urlPaste'
 import {buildAppMenus} from '@/lib/appMenus'
 
-const PAGES_WITHOUT_SIDEBAR: RailTab[] = ['workspace', 'conformance', 'specreport', 'agentreadiness']
+const PAGES_WITHOUT_SIDEBAR: RailTab[] = ['workspace', 'conformance', 'specreport']
 
 export default function App() {
   // Cross-dependency ref: useTabsState needs refreshWorkspace before useWorkspace is initialized
@@ -413,6 +414,7 @@ export default function App() {
   // Conformance and CLI Builder: the sidebars pick inputs on the pages (a request the page applies),
   // and the pages report back what is chosen so the sidebars can mark it.
   const [cliCommand, setCliCommand] = useState('')
+  const [interopPart, setInteropPart] = useState<InteropPart>('grpc')
   // Spec Report: other pages and the sidebar ask it for a spec, and it says which workspace spec it shows.
   const [specReportRequest, setSpecReportRequest] = useState<SpecReportRequest | null>(null)
   function openSpecReport(source: {specPath?: string; scenarioPath?: string; select?: boolean}) {
@@ -925,6 +927,7 @@ export default function App() {
                     }}
                     settingsPanel={<SettingsSidebarPanel settings={settings.settings} />}
                     cliPanel={<CliBuilderSidebarPanel selected={cliCommand} onSelect={name => openCliBuilder({ command: name })} />}
+                    interopPanel={<InteroperabilitySidebarPanel selected={interopPart} onSelect={part => { setInteropPart(part); tabs.openAgentReadinessTab() }} />}
                     clipboard={fileClipboard}
                     onCopyFile={path => setFileClipboard({ op: 'copy', kind: 'request', srcPath: path })}
                     onCutFile={path => setFileClipboard({ op: 'cut', kind: 'request', srcPath: path })}
@@ -1025,7 +1028,7 @@ export default function App() {
                     className="absolute inset-0 overflow-hidden"
                     style={{ display: t.id === activeTabId ? 'flex' : 'none', flexDirection: 'column' }}
                   >
-                    <InteroperabilityTab workspacePath={workspace.workspacePath} request={agentRequest} />
+                    <InteroperabilityTab part={interopPart} workspacePath={workspace.workspacePath} request={agentRequest} />
                   </div>
                 ))}
 

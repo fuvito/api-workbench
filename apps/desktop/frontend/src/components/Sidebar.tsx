@@ -105,6 +105,7 @@ export type SidebarProps = {
   onPasteToScenarioFolder?: (relFolderPath: string) => void
   // The Workspace icon's panel, built by the app because it shares its snapshot with the Workspace page.
   cliPanel?: React.ReactNode
+  interopPanel?: React.ReactNode
   settingsPanel?: React.ReactNode
   request?: SidebarRequest | null
   onRequestHandled?: () => void
@@ -126,7 +127,7 @@ export function Sidebar({
   onRunFolder, onRunScenarioFolder, folderRunState, onDismissFolderRun, onCancelFolderRun,
   selectedCoverageSpecFile, onSelectCoverageSpec,
   clipboard, onCopyFile, onCutFile, onPasteToRequestFolder, onPasteToRequestRoot,
-  onMoveScenario, onCopyScenario, onCutScenario, onPasteToScenarioFolder, cliPanel, settingsPanel, request, onRequestHandled,
+  onMoveScenario, onCopyScenario, onCutScenario, onPasteToScenarioFolder, cliPanel, interopPanel, settingsPanel, request, onRequestHandled,
 }: SidebarProps) {
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [requestsView, setRequestsView] = useState<'requests' | 'history'>(() => {
@@ -316,6 +317,8 @@ export function Sidebar({
       )}
 
       {tab === 'cli' && (cliPanel ?? null)}
+
+      {tab === 'agentreadiness' && (interopPanel ?? null)}
 
       {tab === 'settings' && (settingsPanel ?? null)}
 

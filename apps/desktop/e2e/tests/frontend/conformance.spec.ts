@@ -67,7 +67,7 @@ test.describe('Conformance page', () => {
     const names = await rail.getByRole('button').evaluateAll(b => b.map(x => x.getAttribute('aria-label')))
     expect(names).toEqual(['Workspace', 'Requests', 'Scenarios', 'Conformance', 'Coverage', 'Spec Report', 'Agent Interoperability'])
     await openTool(page, 'Agent Interoperability')
-    await page.getByRole('tab', { name: 'Agent readiness' }).click()
+    await page.getByTestId('sidebar-interop').getByRole('button', { name: /Agent readiness/ }).click()
     const report = page.getByTestId('agent-readiness-page')
     await expect(report.getByRole('heading', { name: /for AI agents/ })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Agent Interoperability', exact: true })).toHaveAttribute('aria-current', 'page')

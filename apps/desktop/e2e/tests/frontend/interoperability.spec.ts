@@ -4,7 +4,8 @@ test('Agent Interoperability checks a gRPC agent and calls a method only when as
   await gotoApp(page)
   await openTool(page, 'Agent Interoperability')
   const area = page.getByTestId('interoperability-page')
-  await expect(area.getByRole('tab', { name: 'Protocols' })).toHaveAttribute('aria-selected', 'true')
+  const side = page.getByTestId('sidebar-interop')
+  await expect(side.getByRole('button', { name: /gRPC/ })).toHaveAttribute('aria-pressed', 'true')
 
   await area.getByLabel('Address').fill('localhost:50051')
   await area.getByRole('button', { name: 'Check', exact: true }).click()
@@ -18,6 +19,8 @@ test('Agent Interoperability checks a gRPC agent and calls a method only when as
   await area.getByRole('button', { name: 'Call method' }).click()
   await expect(area.getByTestId('grpc-result')).toContainText('EchoReply of 7 bytes')
 
-  await area.getByRole('tab', { name: 'Agent readiness' }).click()
+  await side.getByRole('button', { name: /Agent readiness/ }).click()
   await expect(area.getByTestId('agent-readiness-page')).toBeVisible()
+  await side.getByRole('button', { name: /gRPC/ }).click()
+  await expect(area.getByLabel('Address')).toHaveValue('localhost:50051')
 })

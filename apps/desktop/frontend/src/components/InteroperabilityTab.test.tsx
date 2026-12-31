@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { InteroperabilityTab } from './InteroperabilityTab'
+import { InteroperabilitySidebarPanel } from './InteroperabilitySidebarPanel'
 
 const bridge = vi.hoisted(() => ({
   getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(),
@@ -30,18 +31,27 @@ describe('InteroperabilityTab', () => {
     bridge.exportGrpcReport.mockResolvedValue({ content: '# report' })
   })
 
-  it('holds Protocols and Agent readiness, and sends nothing until asked', () => {
-    render(<InteroperabilityTab />)
-    expect(screen.getByRole('tab', { name: 'Protocols' })).toHaveAttribute('aria-selected', 'true')
+  it('shows the screen the sidebar picked, keeps what was typed, and sends nothing until asked', () => {
+    const { rerender } = render(<InteroperabilityTab part="grpc" />)
     expect(screen.getByRole('button', { name: 'Check' })).toBeDisabled()
-    fireEvent.click(screen.getByRole('tab', { name: 'Agent readiness' }))
-    expect(screen.getByRole('tab', { name: 'Agent readiness' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByTestId('agent-readiness-page')).toBeInTheDocument()
+    type('Address', 'h:1')
+    rerender(<InteroperabilityTab part="readiness" />)
+    expect(screen.getByTestId('agent-readiness-page')).toBeVisible()
+    rerender(<InteroperabilityTab part="grpc" />)
+    expect(screen.getByLabelText('Address')).toHaveValue('h:1')
     expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
 
+  it('lists the screens in the sidebar, gRPC under Protocols', () => {
+    const onSelect = vi.fn()
+    render(<InteroperabilitySidebarPanel selected="grpc" onSelect={onSelect} />)
+    expect(within(screen.getByRole('region', { name: 'Protocols' })).getByRole('button', { name: /gRPC/ })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: /Agent readiness/ }))
+    expect(onSelect).toHaveBeenCalledWith('readiness')
+  })
+
   it('Check never calls a method; Call method does', async () => {
-    render(<InteroperabilityTab />)
+    render(<InteroperabilityTab part="grpc" />)
     type('Address', 'localhost:50051')
     type('Method', 'a.S/Do')
     type('Request (JSON)', '{"text":"x"}')
@@ -54,7 +64,7 @@ describe('InteroperabilityTab', () => {
   })
 
   it('shows the verdict, the steps with how to fix, and the methods to choose', async () => {
-    render(<InteroperabilityTab />)
+    render(<InteroperabilityTab part="grpc" />)
     type('Address', 'localhost:50051')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(await screen.findByTestId('grpc-verdict')).toHaveTextContent('Answers as gRPC (compared with the contract from files)')
@@ -71,7 +81,7 @@ describe('InteroperabilityTab', () => {
   })
 
   it('takes the contract from chosen files and hides the metadata value', async () => {
-    render(<InteroperabilityTab />)
+    render(<InteroperabilityTab part="grpc" />)
     type('Address', 'h:1')
     fireEvent.click(screen.getByRole('button', { name: 'Browse for .proto files' }))
     expect(await screen.findByText('a.proto')).toBeInTheDocument()
@@ -86,7 +96,7 @@ describe('InteroperabilityTab', () => {
 
   it('says what went wrong', async () => {
     bridge.checkGrpc.mockResolvedValue({ error: 'give host:port' })
-    render(<InteroperabilityTab />)
+    render(<InteroperabilityTab part="grpc" />)
     type('Address', 'nonsense')
     fireEvent.click(screen.getByRole('button', { name: 'Check' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('give host:port')

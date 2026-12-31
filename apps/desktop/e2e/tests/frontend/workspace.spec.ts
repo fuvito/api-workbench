@@ -120,7 +120,7 @@ test.describe('Workspace page', () => {
     const sidebar = page.getByTestId('sidebar')
     const rail = { getByRole: (_: 'button', o: { name: string }) => page.locator(`button[aria-label="${o.name}"]`) }
     const icons: [string, string | null][] = [
-      ['CLI Command Builder', 'sidebar-cli'],
+      ['CLI Command Builder', 'sidebar-cli'], ['Agent Interoperability', 'sidebar-interop'],
       ['Requests', null], ['Scenarios', null], ['Coverage', null],
     ]
     for (const [name, id] of icons) {
