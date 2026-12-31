@@ -199,7 +199,7 @@ Every persisted project definition must:
 
 ## 9. What is Explicitly Out of Scope (MVP)
 
-Cloud accounts, team sync, hosted collaboration, GraphQL, WebSockets, gRPC (except in Agent Interoperability), load testing, mock servers, plugin marketplace, AI-generated tests, cross-platform OS credential store (Keychain / Windows Credential Manager / libsecret).
+Cloud accounts, team sync, hosted collaboration, GraphQL, WebSockets (except in Agent Interoperability), gRPC (except in Agent Interoperability), load testing, mock servers, plugin marketplace, AI-generated tests, cross-platform OS credential store (Keychain / Windows Credential Manager / libsecret).
 
 Do not implement or stub any of these without explicit user direction.
 
