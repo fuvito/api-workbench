@@ -284,7 +284,7 @@ func (r *run) invented() {
 		r.Add(seccheck.Unknown(err.Error()), started)
 		return
 	}
-	r.Add(seccheck.Invented(h.socket != nil), started)
+	r.Add(seccheck.Tried(h.socket != nil, h.status, fmt.Sprintf("HTTP %d", h.status)), started)
 }
 
 func (r *run) origin() {

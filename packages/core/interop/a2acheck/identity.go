@@ -21,7 +21,7 @@ func (r *run) invented(c *agentCard, e endpoint) {
 		r.add(seccheck.Unknown(err.Error()), started)
 		return
 	}
-	r.add(seccheck.Invented(!refused(a) && answersTheProbe(e, a)), started)
+	r.add(seccheck.Tried(!refused(a) && answersTheProbe(e, a), a.status, a.what()), started)
 }
 
 // schemes names the sign-in requirements the card does not define.

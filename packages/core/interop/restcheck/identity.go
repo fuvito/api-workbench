@@ -1,6 +1,7 @@
 package restcheck
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
@@ -17,7 +18,7 @@ func (r *run) identity(bare answer) {
 	if a, err := r.request(http.MethodGet, r.URL, seccheck.Fake(r.Headers)); err != nil {
 		r.Add(seccheck.Unknown(err.Error()), started)
 	} else {
-		r.Add(seccheck.Invented(a.status >= 200 && a.status < 300), started)
+		r.Add(seccheck.Tried(a.status >= 200 && a.status < 300, a.status, fmt.Sprintf("HTTP %d", a.status)), started)
 	}
 	if at := seccheck.MetadataURL(bare.header.Get("WWW-Authenticate")); at != "" {
 		for _, s := range seccheck.SignIn(r.Ctx, r.client, r.Opts.Timeout, at, r.URL) {

@@ -326,7 +326,11 @@ export function setupMockBridge() {
         SaveAgent: (input: { agentName: string }) => Promise.resolve({ path: '/ws/agents/new.yaml', input: { ...input, agentPath: '/ws/agents/new.yaml' } }),
         SaveAgentBaseline: () => Promise.resolve({ path: '/ws/agents/orders.baseline.yaml' }),
         CheckOverview: (input: { address: string }) => Promise.resolve({
-          report: {
+          report: input.address.includes('card-only') ? {
+            schemaVersion: 1, target: input.address, time: '2026-12-31T00:00:00Z', verdict: 'could-not-check', verdictText: 'Could not check',
+            checks: [{ name: 'A2A', result: 'not-spoken', resultText: 'could not check: it offers no interface this check speaks', failures: 0, warnings: 0, report: { target: input.address, verdictText: 'could not check', notCovered: [], steps: [{ name: 'Agent card', status: 'passed', detail: '' }, { name: 'Interface', status: 'not-checked', detail: '' }] } }],
+            findings: [], notCovered: [],
+          } : {
             schemaVersion: 1, target: input.address, time: '2026-12-31T00:00:00Z', verdict: 'needs-attention', verdictText: 'Needs attention',
             checks: [
               { name: 'MCP', result: 'answers', resultText: 'answers', failures: 0, warnings: 1, report: { target: input.address, verdictText: 'answers as MCP', notCovered: [], steps: [{ name: 'TLS', status: 'passed', detail: '' }, { name: 'MCP', status: 'passed', detail: '' }, { name: 'Origin', status: 'warning', detail: '' }, { name: 'Tools', status: 'passed', detail: '' }], claims: [{ capability: 'tools', claimed: true, answers: 'yes' }, { capability: 'prompts', claimed: false, answers: 'yes' }], shapes: [{ name: 'find', direction: 'input', fields: [{ name: 'createdAt', type: 'string' }] }] } },

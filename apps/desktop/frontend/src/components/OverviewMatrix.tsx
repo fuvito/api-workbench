@@ -54,11 +54,18 @@ function cell(name: string, check: OverviewCheck | undefined, row: typeof ROWS[n
   }
   const reaching = row.label === 'Reach the host' || row.label === 'Encryption'
   // a protocol that was not expected and is not there is not a failure of anything
+  // a protocol that refused access may still have shown how it treats a made-up token
+  if (check.result === 'could-not-check' && row.steps.includes('Identity')) {
+    const seen = check.report.steps.filter(s => s.name === 'Identity').map(s => s.status)
+    const worst = ORDER.find(status => seen.includes(status))
+    return worst ? CELL[worst] : NONE
+  }
   if (!reaching && (check.result === 'not-found' || check.result === 'could-not-check')) {
     if (row.label !== 'Speaks the protocol') return NONE
     return { word: check.result === 'not-found' ? 'Not found' : 'Access refused', color: check.result === 'not-found' ? mutedCls : 'text-amber-400' }
   }
   if (row.label === 'Speaks the protocol' && check.result === 'missing') return CELL.failed
+  if (row.label === 'Speaks the protocol' && check.result === 'not-spoken') return { word: 'Could not check', color: 'text-amber-400' }
   const statuses = check.report.steps.filter(s => row.steps.includes(s.name)).map(s => s.status)
   const worst = ORDER.find(status => statuses.includes(status))
   return worst ? CELL[worst] : NONE

@@ -353,7 +353,7 @@ Experimental. This is the Protocols part, for A2A (Agent2Agent) 1.0 and 0.3, ove
 | CS-A2A-010 | Skills missing or undescribed | The card names no skill, or a skill has no description. | `"skills": []` | caught | warning | `TestFaultsAreFound` |
 | CS-A2A-011 | Interface on another host | The card sends callers to another scheme or host. Your headers are not sent there. | A card naming a different domain | caught | warning | `TestAnInterfaceElsewhereGetsNoCredentialAndNoMessage` |
 | CS-A2A-012 | Interface not encrypted | A card read over `https` names an `http` address. | `"url": "http://…"` | caught | warning | `TestFaultsOfTheInterface` |
-| CS-A2A-013 | No interface this check speaks | Only gRPC, or HTTP+JSON of 0.3, is offered. | A gRPC-only agent | caught | note | `TestFaultsOfTheInterface` |
+| CS-A2A-013 | No interface this check speaks | Only gRPC, or HTTP+JSON of 0.3, is offered, so the agent could not be checked: the exit code is 1. | A gRPC-only agent | caught | note | `TestACardWithNothingToSpeakFails` |
 | CS-A2A-014 | Does not answer as A2A | The interface in the card does not answer in the protocol, or its URL is unusable. | `404` for every request | caught | failure | `TestFaultsAreFound` |
 | CS-A2A-015 | Missing task not reported as such | Asked for a task that does not exist, the agent answers with another error. | Internal error instead of task not found | caught | warning | `TestFaultsAreFound` |
 | CS-A2A-016 | Access refused | The agent answered `401` or `403`, so A2A could not be checked. | No token, or a wrong one | caught | failure | `TestFaultsAreFound` |
@@ -455,7 +455,7 @@ Part of the five protocol checks. The made-up token `clearsignal-invalid-token` 
 | CS-SEC-005 | Your token is not signed | Anyone can write one. | `"alg": "none"` | caught | failure | `TestYourToken` |
 | CS-SEC-006 | Your token has expired | Every call with it should be refused. | `exp` in the past | caught | failure | `TestYourToken` |
 | CS-SEC-007 | Your token is weak | No expiry, a life over a day, or no audience. | no `aud` | caught | note | `TestYourToken` |
-| CS-SEC-008 | Identity not checked | The token is not a JWT, or the made-up token could not be tried. | an opaque token | caught | note | `TestYourToken` |
+| CS-SEC-008 | Identity not checked | The token is not a JWT, or the made-up token could not be tried, or was answered with something other than `401` or `403`. | a `500` to the made-up token | caught | note | `TestOnlyARefusalRefusesAMadeUpToken` |
 | CS-SEC-009 | Open without a credential (gRPC) | Reflection or health answers anyone; methods are not tried. | health answers SERVING | caught | note | `TestWhoGetsIn` |
 
 ## Agent Interoperability: Invocation and Execution

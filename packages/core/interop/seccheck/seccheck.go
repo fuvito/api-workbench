@@ -51,6 +51,18 @@ func Invented(accepted bool) interop.Step {
 	return interop.Step{Name: StepIdentity, Status: interop.Passed, Detail: "a made-up token is refused"}
 }
 
+// Tried reads what became of the made-up token. Only 401 and 403 say that it was refused: a crash
+// or any other answer says nothing about who gets in.
+func Tried(accepted bool, status int, answered string) interop.Step {
+	switch {
+	case accepted:
+		return Invented(true)
+	case status == http.StatusUnauthorized || status == http.StatusForbidden:
+		return Invented(false)
+	}
+	return Unknown("it was answered with " + answered)
+}
+
 // Unknown says that the made-up token could not be tried.
 func Unknown(why string) interop.Step {
 	return interop.Step{Name: StepIdentity, Status: interop.NotChecked, CheckID: "CS-SEC-008", Detail: "whether a made-up token is accepted could not be told: " + why}

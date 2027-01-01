@@ -99,3 +99,22 @@ func TestSignInInformation(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+func TestOnlyARefusalRefusesAMadeUpToken(t *testing.T) {
+	for _, tt := range []struct {
+		accepted bool
+		status   int
+		want     interop.Status
+	}{
+		{true, 200, interop.Failed},
+		{false, 401, interop.Passed},
+		{false, 403, interop.Passed},
+		{false, 500, interop.NotChecked},
+		{false, 400, interop.NotChecked},
+		{false, 200, interop.NotChecked},
+	} {
+		if got := seccheck.Tried(tt.accepted, tt.status, "that"); got.Status != tt.want {
+			t.Errorf("%v %d: %s", tt.accepted, tt.status, got.Status)
+		}
+	}
+}

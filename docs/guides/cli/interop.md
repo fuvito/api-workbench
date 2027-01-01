@@ -109,7 +109,7 @@ The first two are public demo servers that are not ours; do not send them real t
 | Verdict | Meaning |
 |---|---|
 | Problems found | a failure in a protocol that answers, an expected protocol that does not, nothing answers, or a failure in Agent readiness |
-| Could not check | no problem found, but access was refused: give a token |
+| Could not check | no problem found, but access was refused (give a token), or an A2A card offers no interface this check speaks |
 | Needs attention | warnings only |
 | No problem found | none of the above, for what was checked. Read **Not covered** |
 

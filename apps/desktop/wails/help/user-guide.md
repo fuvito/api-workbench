@@ -1114,7 +1114,7 @@ clrsig validate scenarios
 
 **Identity & Security (experimental).** Can another agent prove who it is, and is everyone else kept out? The page shows, for each protocol you checked, whether the connection is encrypted, whether a credential is needed, what a foreign web page gets, and these:
 
-- **A made-up token.** When a server refuses a caller without a credential, the check sends `Bearer clearsignal-invalid-token` (and the same value in any header you gave). If that gets in, it is a failure. The server may log it as a failed sign-in.
+- **A made-up token.** When a server refuses a caller without a credential, the check sends `Bearer clearsignal-invalid-token` (and the same value in any header you gave). If that gets in, it is a failure. Only `401` or `403` counts as a refusal; any other answer is reported as not checked. The server may log it as a failed sign-in.
 - **Sign-in information** that a server points to (`resource_metadata`) is read, and a warning says when another agent cannot use it or PKCE is missing. A URL without HTTPS is read only for a server on your computer.
 - **Your own token** is read on your computer only: unsigned and expired are failures; no expiry, a life over a day or no audience are notes. Nothing it says is written to a report.
 

@@ -20,7 +20,9 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 	"github.com/fuvito/api-workbench/packages/core/interop/restcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/wscheck"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 	"github.com/fuvito/api-workbench/packages/core/redact"
@@ -59,11 +61,14 @@ const (
 	Refused     = "could-not-check"
 	Unreachable = "unreachable"
 	Read        = "read"
+	// Unspoken is an agent that says how to reach it in ways this check does not speak.
+	Unspoken = "not-spoken"
 )
 
 var resultWords = map[string]string{
 	Answers: "answers", NotFound: "not found (not expected, so not counted)", Missing: "expected, and did not answer",
 	Refused: "could not check: access was refused", Unreachable: "could not be reached", Read: "spec read",
+	Unspoken: "could not check: it offers no interface this check speaks",
 }
 
 // Options says what to check.
@@ -241,7 +246,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		expected := slices.Contains(opts.Expect, REST)
 		// any web server answers HTTP: without a spec, JSON is taken for REST only when nothing else spoke
-		others := slices.ContainsFunc(report.Checks, func(c Check) bool { return c.Result == Answers || c.Result == Refused })
+		others := slices.ContainsFunc(report.Checks, func(c Check) bool { return c.Result == Answers || c.Result == Refused || c.Result == Unspoken })
 		isREST := restcheck.HasSpec(sub) || (sub.Verdict == restcheck.AnswersREST && !others)
 		rest := judge("REST", sub, isREST && (!restcheck.Refused(sub) || restcheck.HasSpec(sub)), expected, restcheck.Refused(sub) && (isREST || expected))
 
@@ -278,10 +283,11 @@ func has(r *interop.Report, id string) bool {
 	return slices.ContainsFunc(r.Steps, func(s interop.Step) bool { return s.CheckID == id })
 }
 
-// reach are the steps before a protocol is spoken; their failure is the host's, not the protocol's.
+// unreached looks at the steps before a protocol is spoken: their failure is the host's, not the
+// protocol's.
 func unreached(r *interop.Report) bool {
 	return slices.ContainsFunc(r.Steps, func(s interop.Step) bool {
-		return s.Status == interop.Failed && (strings.HasSuffix(s.CheckID, "-001") || strings.HasSuffix(s.CheckID, "-002") || strings.HasSuffix(s.CheckID, "-003"))
+		return s.Status == interop.Failed && (s.Name == reach.StepDNS || s.Name == reach.StepTCP || s.Name == reach.StepTLS)
 	})
 }
 
@@ -292,6 +298,8 @@ func judge(name string, sub *interop.Report, answers, expected, refused bool) Ch
 		c.Result = Unreachable
 	case refused:
 		c.Result = Refused
+	case sub.CouldNotCheck:
+		c.Result = Unspoken
 	case answers:
 		c.Result = Answers
 	case expected:
@@ -299,10 +307,10 @@ func judge(name string, sub *interop.Report, answers, expected, refused bool) Ch
 	default:
 		c.Result = NotFound
 	}
-	if c.Result == NotFound || c.Result == Refused {
-		return c
-	}
 	for _, s := range sub.Steps {
+		if !counts(c.Result, s) {
+			continue
+		}
 		switch s.Status {
 		case interop.Failed:
 			c.Failures++
@@ -311,6 +319,18 @@ func judge(name string, sub *interop.Report, answers, expected, refused bool) Ch
 		}
 	}
 	return c
+}
+
+// counts says whether a step of a check is part of the summary. A protocol that refused access says
+// one thing only, what was seen about who gets in; the refusal itself is the result.
+func counts(result string, s interop.Step) bool {
+	switch result {
+	case NotFound:
+		return false
+	case Refused:
+		return s.Name == seccheck.StepIdentity
+	}
+	return true
 }
 
 func readiness(opts Options) (*Check, error) {
@@ -338,19 +358,16 @@ func conclude(r *Report) {
 		switch c.Result {
 		case Answers:
 			answered = true
-		case Refused:
+		case Refused, Unspoken:
 			refused = true
 		case Unreachable:
 			unreachable = true
 		case Missing:
 			add(c.Name, "CS-INTEROP-001", interop.Failed, c.Name+" was expected and did not answer", "Check the address and that the server offers "+c.Name+"; its report below says what was seen.")
 		}
-		if c.Result == NotFound || c.Result == Refused {
-			continue
-		}
 		if c.Report != nil {
 			for _, s := range c.Report.Steps {
-				if s.Status == interop.Failed || s.Status == interop.Warned {
+				if counts(c.Result, s) && (s.Status == interop.Failed || s.Status == interop.Warned) {
 					add(c.Name, s.CheckID, s.Status, s.Detail, s.Fix)
 				}
 			}
@@ -378,9 +395,9 @@ func conclude(r *Report) {
 	verdict(r)
 }
 
-// verdict sums up the findings; a check that was refused stands before warnings.
+// verdict sums up the findings; a check that could not be made stands before warnings.
 func verdict(r *Report) {
-	refused := slices.ContainsFunc(r.Checks, func(c Check) bool { return c.Result == Refused })
+	refused := slices.ContainsFunc(r.Checks, func(c Check) bool { return c.Result == Refused || c.Result == Unspoken })
 	switch {
 	case slices.ContainsFunc(r.Findings, func(f Finding) bool { return f.Status == string(interop.Failed) }):
 		r.Verdict = Problems

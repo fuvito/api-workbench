@@ -219,6 +219,18 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
 
+  it('Overview: an agent that cannot be spoken to reads "Could not check"', async () => {
+    bridge.checkOverview.mockResolvedValue({ report: { schemaVersion: 1, target: 'https://x.test', time: '', verdict: 'could-not-check', verdictText: 'Could not check', findings: [], notCovered: [],
+      checks: [{ name: 'MCP', result: 'could-not-check', resultText: 'could not check', failures: 1, warnings: 0, report: { steps: [{ name: 'Identity', status: 'failed' }], notCovered: [], verdictText: 'refused', target: 'x' } }, { name: 'A2A', result: 'not-spoken', resultText: 'could not check', failures: 0, warnings: 0, report: { steps: [{ name: 'Interface', status: 'not-checked' }], notCovered: [], verdictText: 'could not check', target: 'x' } }] } })
+    render(<InteroperabilityTab part="overview" onPart={vi.fn()} />)
+    const all = within(screen.getByTestId('overview-check'))
+    fireEvent.change(all.getByLabelText('Address'), { target: { value: 'https://x.test' } })
+    fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
+    const result = within(await screen.findByTestId('overview-result'))
+    expect(within(result.getByRole('row', { name: /^Speaks the protocol/ })).getByText('Could not check')).toBeInTheDocument()
+    expect(within(result.getByRole('row', { name: /^Identity and access/ })).getByText('Failed')).toBeInTheDocument()
+  })
+
   it('Overview: the help fills in one public server and drops what was typed', () => {
     render(<InteroperabilityTab part="overview" />)
     const all = within(screen.getByTestId('overview-check'))

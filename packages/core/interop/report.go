@@ -62,6 +62,8 @@ type Report struct {
 	Offer *Offer `json:"offer,omitempty"`
 	// Call is the one method that was called, when one was asked for and sent.
 	Call *Call `json:"call,omitempty"`
+	// CouldNotCheck says that the target could not be spoken to, so finding nothing proves nothing.
+	CouldNotCheck bool `json:"couldNotCheck,omitempty"`
 	// NotCovered names what this check never looks at, so a clean report is not read as more
 	// than it is.
 	NotCovered []string `json:"notCovered"`
@@ -116,6 +118,9 @@ func (m Method) Signature() string {
 
 // Fails says whether the report fails a run with the given --fail-on level.
 func (r *Report) Fails(failOn checks.Severity) bool {
+	if r.CouldNotCheck {
+		return true
+	}
 	for _, s := range r.Steps {
 		if s.Status == Failed || (s.Status == Warned && failOn == checks.Warning) {
 			return true

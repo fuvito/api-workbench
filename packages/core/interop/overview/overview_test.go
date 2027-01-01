@@ -2,6 +2,8 @@ package overview_test
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -186,5 +188,63 @@ func TestAnA2AAgentAndAHostThatRefusesEverythingElse(t *testing.T) {
 	r = run(t, overview.Options{Address: mcp, Headers: map[string]string{"Authorization": "Bearer right-token"}})
 	if !strings.Contains(results(r), "MCP answers") || !strings.Contains(results(r), "A2A not-found") || r.Verdict == overview.CouldNotCheck {
 		t.Errorf("%s: %s %s", results(r), r.Verdict, ids(r))
+	}
+}
+
+// careless is an MCP 2026-07-28 server that wants a bearer token and takes any.
+func careless(t *testing.T) string {
+	t.Helper()
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		w.Header().Set("Content-Type", "application/json")
+		if strings.Contains(string(body), `"server/discover"`) {
+			var asked struct{ ID json.RawMessage }
+			_ = json.Unmarshal(body, &asked)
+			_, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,"result":{"supportedVersions":["2026-07-28"],"capabilities":{}}}`, asked.ID)
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"no"}}`)
+	}))
+	t.Cleanup(s.Close)
+	return s.URL
+}
+
+func TestAServerThatTakesAnyTokenIsSeenWithoutOne(t *testing.T) {
+	r := run(t, overview.Options{Address: careless(t)})
+	if !strings.Contains(results(r), "MCP could-not-check") || !strings.Contains(results(r), "gRPC") {
+		t.Errorf("%s", results(r))
+	}
+	var mcp []string
+	for _, s := range r.Checks[1].Report.Steps {
+		mcp = append(mcp, s.CheckID)
+	}
+	if !strings.Contains(strings.Join(mcp, " "), "CS-SEC-001") {
+		t.Errorf("the made-up token was not seen to be accepted: %v", mcp)
+	}
+	// refused or not, what was seen about who gets in belongs in the summary
+	if !strings.Contains(ids(r), "CS-SEC-001") || r.Verdict != overview.Problems || r.Checks[1].Failures != 1 {
+		t.Errorf("%s: %s %s %d", results(r), r.Verdict, ids(r), r.Checks[1].Failures)
+	}
+}
+
+func TestACardWithNothingToSpeakCouldNotBeChecked(t *testing.T) {
+	agent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/.well-known/agent-card.json" {
+			_, _ = io.WriteString(w, `{"name":"a","supportedInterfaces":[{"url":"http://`+r.Host+`","protocolBinding":"GRPC"}]}`)
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	t.Cleanup(agent.Close)
+	for _, expect := range [][]string{nil, {"a2a"}} {
+		r := run(t, overview.Options{Address: agent.URL, Expect: expect})
+		if !strings.Contains(results(r), "A2A not-spoken") || r.Verdict == overview.NoProblem || !r.Fails(checks.Failure) || strings.Contains(ids(r), "CS-INTEROP-00") {
+			t.Errorf("expect %v: %s: %s %s", expect, results(r), r.Verdict, ids(r))
+		}
 	}
 }

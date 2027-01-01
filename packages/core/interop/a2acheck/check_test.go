@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/a2acheck"
@@ -497,5 +498,19 @@ func TestLifecycle(t *testing.T) {
 		if c.a.sent != 0 {
 			t.Errorf("%s: a message was sent", name)
 		}
+	}
+}
+
+func TestACardWithNothingToSpeakFails(t *testing.T) {
+	agent := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, `{"name":"a","supportedInterfaces":[{"url":"http://`+r.Host+`","protocolBinding":"GRPC"}]}`)
+	}))
+	t.Cleanup(agent.Close)
+	r, err := a2acheck.Run(context.Background(), a2acheck.Options{Address: agent.URL, Timeout: 2 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.CouldNotCheck || !r.Fails(checks.Failure) || !strings.HasPrefix(r.Words, "could not check") {
+		t.Errorf("%v %q", r.CouldNotCheck, r.Words)
 	}
 }

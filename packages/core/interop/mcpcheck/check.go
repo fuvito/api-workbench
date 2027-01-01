@@ -531,8 +531,8 @@ func (r *run) refused(a answer, started time.Time) bool {
 		} else {
 			r.add(signIn(a), time.Now())
 		}
-		// the generation is not known yet, so the older opening request is tried
-		r.identity(a, false)
+		// the generation is not known yet, so both are tried
+		r.identity(a, true, false)
 	}
 	return true
 }

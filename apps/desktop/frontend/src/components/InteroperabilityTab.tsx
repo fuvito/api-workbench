@@ -24,6 +24,9 @@ const SCREENS = [['rest', 'REST'], ['mcp', 'MCP'], ['ws', 'WebSocket'], ['grpc',
 type ScreenId = (typeof SCREENS)[number][0]
 
 const NAMES: (keyof Found)[] = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A']
+// a refusal, or a card that names nothing we speak, still says something about the agent
+const reportOf = (report: OverviewReport, name: string) =>
+  report.checks.find(c => c.name === name && c.result !== 'not-found')?.report
 
 // the pages that show what the last checks found
 const PAGES = [['discovery', 'What an agent claims, and whether it holds', DiscoveryPage], ['schema', 'Whether data can be exchanged with an agent', SchemaPage], ['security', 'Who gets in, and how', SecurityPage], ['lifecycle', 'Sessions, tasks and broken messages', LifecyclePage]] as const
@@ -44,7 +47,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
   const [called, setCalled] = useState<InteropReport>()
   // Overview checks everything, so its answer replaces all that was known
   function overviewFound(report: OverviewReport, again: Again) {
-    const of = (name: string) => report.checks.find(c => c.name === name && c.result === 'answers')?.report
+    const of = (name: string) => reportOf(report, name)
     setFound(Object.fromEntries(NAMES.map(name => [name, of(name)])))
     setAgains({ overview: again })
     setAgainError('')
@@ -78,7 +81,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
         if (out.error) setAgainError(out.error)
         else if (out.report) {
           const report = out.report as OverviewReport
-          const of = (name: string) => report.checks.find(c => c.name === name && c.result === 'answers')?.report
+          const of = (name: string) => reportOf(report, name)
           setFound(prev => Object.fromEntries(NAMES.map(name => [name, agains[name] ? prev[name] : of(name)])))
         }
       }

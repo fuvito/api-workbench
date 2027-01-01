@@ -75,6 +75,15 @@ test('the overview runs every check and opens a protocol with the address filled
   await expect(page.getByTestId('mcp-check').getByLabel('Address')).toHaveValue('https://x.test/mcp')
 })
 
+test('an agent that cannot be spoken to is not shown as fine', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://card-only.test')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  await expect(area.getByTestId('overview-verdict')).toContainText('Could not check')
+  await expect(area.getByRole('row', { name: /^Speaks the protocol/ })).toContainText('Could not check')
+})
 
 test('the A2A screen sends a message only when asked and says the versions', async ({ page }) => {
   await gotoApp(page)

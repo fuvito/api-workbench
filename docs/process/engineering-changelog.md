@@ -3218,3 +3218,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Why:** a caller has to be able to stop work, and to trust that it stopped.
 - **Guarded by:** `TestCancel` in `interop/invoke`, unit tests, sandbox agents `a2a` and `a2aloose` (message `work`).
 - **Not done / risk:** the field names and error code come from a summary of the A2A specification and are not yet tried against a real agent.
+
+## 2026-12-31: Agent Interoperability check, false results (A-01 to A-03)
+
+- **What:** Overview takes an agent for unreachable only when the host name, the TCP connection or TLS failed, not for any finding numbered 001 to 003. A made-up token is "refused" only on `401` or `403`, and an MCP server whose generation is not known is asked in both. An A2A card with no interface this check speaks is "could not check" (`a2a check` exits 1). Overview keeps the identity findings of a protocol that refused access, and the result pages keep its report.
+- **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): agents with faults read as unreachable, and one that takes any token passed.
+- **Guarded by:** `overview` tests (first layers, a careless server, a card only), `TestOnlyARefusalRefusesAMadeUpToken`, `TestACardWithNothingToSpeakFails`, unit and browser tests; sandbox agent `a2agrpc`.
+- **Behaviour change:** an A2A agent with only such interfaces now fails a pipeline; JSON reports gain `couldNotCheck`, and Overview the result `not-spoken`.
+- **Not done:** A-04 to A-28 of the same report.

@@ -33,6 +33,20 @@ wails dev
 - [ ] Under **Saved agents** give a **Name**, then **Save agent**. It appears in the **Saved agent** list.
 - [ ] **Save as baseline**, then run again: "Nothing changed."
 
+Faulty agents must show on Overview too, not only on their own page. Put each address in and **Run all checks**:
+
+| Address | Overview shows |
+|---|---|
+| `http://127.0.0.1:50075/mcp` | MCP answers; schema faults; the other protocols were tried |
+| `http://127.0.0.1:50076/mcp` | Could not check for MCP, and "a made-up token is accepted" |
+| `http://127.0.0.1:50078/mcp` | two session failures |
+| `http://127.0.0.1:50086` | A2A answers; a claim that is not true |
+| `http://127.0.0.1:50094/api` | "a made-up token is accepted" |
+| `http://127.0.0.1:50088` | A2A **Could not check**, never "No problem found" |
+
+- [ ] Each reads as above, and none says "could not be reached".
+- [ ] After the run on 50075, **Schema & Data** shows the faults.
+
 ## 2. Protocol pages
 
 Each has a help panel (**Try it on a test agent** or **server**) with the same addresses.
@@ -68,7 +82,7 @@ Each has a help panel (**Try it on a test agent** or **server**) with the same a
 ## 5. Identity & Security
 
 - [ ] Check `http://127.0.0.1:50072/mcp` without a token: refused, and it says where to sign in.
-- [ ] Check `http://127.0.0.1:50076/mcp`: a made-up token is accepted (failure) and PKCE is missing (warning).
+- [ ] Check `http://127.0.0.1:50076/mcp`, without a token: a made-up token is accepted (failure) and PKCE is missing (warning).
 
 ## 6. Lifecycle & Resilience
 

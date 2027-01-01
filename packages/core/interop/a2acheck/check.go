@@ -261,7 +261,7 @@ func (r *run) words() string {
 		case s.CheckID == "CS-A2A-016":
 			return "refused access, so A2A could not be checked"
 		case s.CheckID == "CS-A2A-013":
-			return "has an agent card; its interfaces are not ones this check speaks"
+			return "could not check: it has an agent card, and offers no interface this check speaks"
 		case s.Name == StepCard && s.Status != interop.Failed && s.Status != interop.NotChecked:
 			card = true
 		}

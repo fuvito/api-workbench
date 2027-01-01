@@ -34,7 +34,7 @@ export interface OverviewInput {
 
 export interface OverviewCheck {
   name: string
-  result: 'answers' | 'not-found' | 'missing' | 'could-not-check' | 'unreachable' | 'read'
+  result: 'answers' | 'not-found' | 'missing' | 'could-not-check' | 'not-spoken' | 'unreachable' | 'read'
   resultText: string
   failures: number
   warnings: number

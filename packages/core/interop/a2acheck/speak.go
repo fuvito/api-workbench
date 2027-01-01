@@ -95,6 +95,7 @@ func (r *run) choose(c *agentCard) (endpoint, bool) {
 	}
 	r.add(interop.Step{Name: StepInterface, Status: interop.NotChecked, CheckID: "CS-A2A-013",
 		Detail: "the card offers " + strings.Join(offered, ", ") + "; this check speaks JSON-RPC, and HTTP+JSON of 1.0 (a gRPC interface can be checked with clrsig grpc)"}, started)
+	r.report.CouldNotCheck = true
 	return endpoint{}, false
 }
 
