@@ -56,7 +56,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 
 | Done | ID | Item |
 |---|---|---|
-| ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. |
+| ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. First trial 2026-12-31 on public demo servers, no tokens and no calls: MockMCP, Proceptio (MCP), Petstore (REST) and echo.websocket.org answered; Proceptio answers a broken message with a 500 web page (confirmed with curl); grpcb.in did not accept a connection on 9000 or 9001; no A2A agent and no protected server tried. |
 | ☑ | IOP-101 | From one URL, work out which protocols the agent speaks. |
 | ☐ | IOP-102 | MCP checks (GitHub is a candidate real agent). |
 | ☐ | IOP-103 | A2A checks. [Proposal](../enhancements/2026-12-31-agent-interoperability-a2a.md) agreed 2026-12-31; `clrsig a2a check`, the screen and the Overview column built; a real agent still to be tried. Order after it: IOP-117, IOP-116, IOP-106, IOP-118. |
@@ -81,6 +81,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☑ | IOP-122 | Identity and Security. [Proposal](../enhancements/2026-12-31-agent-interoperability-security.md) built 2026-12-31 on the branch. |
 | ☑ | IOP-123 | Invocation and Execution. [Proposal](../enhancements/2026-12-31-agent-interoperability-invocation.md) agreed 2026-12-31. MCP, REST, gRPC and A2A built. |
 | ☑ | IOP-124 | Lifecycle and Resilience. [Proposal](../enhancements/2026-12-31-agent-interoperability-lifecycle.md) agreed and built 2026-12-31. |
+| ☐ | IOP-125 | A finding that names many fields is hard to read: on Petstore the Schemas note (`CS-SCHEMA-006`) lists 42 identifiers on one line. Name a few and count the rest, or group by field. Found in the first trial, 2026-12-31. |
 
 ## Decisions
 
