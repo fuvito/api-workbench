@@ -2,9 +2,9 @@
 
 The work to grow Agent Readiness into Agent Interoperability. Design: [the proposal](../enhancements/2026-12-30-agent-interoperability-grpc.md). Source: [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md).
 
-**Phases 0 to 3 built 2026-12-30** on the local branch. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
+**Phases 0 to 4 built 2026-12-30**; what was built after is ticked under **Later**. `☐` open, `☑` done (add the date or commit). Sizes: **S** about a day or less, **M** a few days, **L** a week or more; rough estimates. IDs are never reused.
 
-All work is on the branch `feature/agent-interoperability`, tested locally, not pushed until the owner asks. Contract Validation and Spec Conformance are not touched.
+All work is on the branch `feature/agent-interoperability`, tested locally, pushed to the remote, not merged and not released. Contract Validation and Spec Conformance are not touched.
 
 ## Phase 0: ground
 

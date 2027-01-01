@@ -24,7 +24,7 @@ Both purposes are equal. Documentation, UI text, the website, courses and propos
 
 The workbench features (request editor, collections, scenario runner) exist to support and complement these primary purposes.
 
-**Agent Interoperability** (owner, 2026-12-30) is a separate area beside the two purposes, not a third name for either. It takes one agent, discovers how it communicates, tests that and reports what it found; Agent Readiness grows into it. It contains **Protocols**, which contains one check per protocol, gRPC first. It does not change Contract Validation or Spec Conformance. It may later become its own application, so its code stays in its own packages (`packages/core/interop`) and the rest of the product does not depend on them. See `docs/enhancements/2026-12-30-agent-interoperability-grpc.md`.
+**Agent Interoperability** (owner, 2026-12-30) is a separate area beside the two purposes, not a third name for either. It takes one agent, discovers how it communicates, tests that and reports what it found; Agent Readiness grows into it. It contains **Overview** (every check at once); **Protocols**, one check per protocol (REST, MCP, WebSocket, gRPC, A2A); the result pages **Discovery & Capability**, **Schema & Data**, **Identity & Security** and **Lifecycle & Resilience**; **Invocation & Execution**; and **Agent readiness**. It does not change Contract Validation or Spec Conformance. It may later become its own application, so its code stays in its own packages (`packages/core/interop`) and the rest of the product does not depend on them. See `docs/enhancements/2026-12-30-agent-interoperability-grpc.md`.
 
 ---
 

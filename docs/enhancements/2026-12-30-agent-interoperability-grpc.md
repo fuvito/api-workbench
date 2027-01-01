@@ -1,6 +1,6 @@
 # From Agent Readiness to Agent Interoperability
 
-**Status:** In progress: phases 0 to 4 built 2026-12-30 on a local branch, not released. To be built later in a local branch and tested locally.
+**Status:** Agreed and built: phases 0 to 4 (2026-12-30), on the branch `feature/agent-interoperability`, tested locally, not released. What came after is in [the backlog](../planning/agent-interoperability-backlog.md).
 **Source:** [the owner's specification](../product/2026-12-30-agent-interoperability-spec.md), copied unchanged.
 **The bigger picture:** [validation domains](../product/2026-12-30-agent-interoperability-validation-domains.md), for later.
 

@@ -1,6 +1,6 @@
 # Agent Interoperability: one page that runs every check (IOP-109)
 
-**Status:** Agreed 2026-12-31 with the four recommendations of section 9; phases 1 (core and CLI) and 2 (desktop) built on a local branch, not released.
+**Status:** Agreed 2026-12-31 with the four recommendations of section 9; phases 1 (core and CLI) and 2 (desktop) built on the feature branch, not released.
 
 ## 1. Summary
 

@@ -3259,3 +3259,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `TestTheAppGivesNoCommandLineAdvice`, `TestAReportIsPutInTheWordsOfTheApp`, unit tests, and browser tests at 1280 x 800 and 900 x 600.
 - **Behaviour change:** the CLI's advice for an A2A interface on another host now names `clrsig a2a check --allow-host`. In the app a typed token replaces a typed Authorization header.
 - **Not done:** A-26 and A-27 of the same report. The progress line was not watched in the native app.
+
+## 2027-01-01: Agent Interoperability check, before merge (A-26, A-27)
+
+- **What:** the gRPC proposal, the backlog and `CLAUDE.md` say what is built and list all the screens; the lines of this file that `main` has are back to their endings on `main`.
+- **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): status lines disagreed, and `688dfa0e` had rewritten the file's line endings, which hid what the branch adds.
+- **Guarded by:** nothing; `git diff --numstat main` shows only added lines for this file.
+- **Not done:** a real A2A agent and a protected MCP server (IOP-100, IOP-116), before a release.
