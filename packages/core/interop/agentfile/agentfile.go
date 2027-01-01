@@ -56,8 +56,10 @@ type Call struct {
 	// Same is the field of the reply that must not change the second time.
 	Same string `yaml:"same,omitempty" json:"same"`
 	// IdempotencyKey sends one Idempotency-Key header with both.
-	IdempotencyKey bool           `yaml:"idempotencyKey,omitempty" json:"idempotencyKey"`
-	Extra          map[string]any `yaml:",inline" json:"-"`
+	IdempotencyKey bool `yaml:"idempotencyKey,omitempty" json:"idempotencyKey"`
+	// Cancel cancels the task an A2A message starts, while it runs.
+	Cancel bool           `yaml:"cancel,omitempty" json:"cancel"`
+	Extra  map[string]any `yaml:",inline" json:"-"`
 }
 
 // ValidateCalls says why the calls cannot be run.
@@ -78,6 +80,9 @@ func ValidateCalls(calls []Call) error {
 		}
 		if !c.Again && (c.Same != "" || c.IdempotencyKey) {
 			return fmt.Errorf("%s: same and idempotencyKey need again: true", where)
+		}
+		if c.Cancel && (c.Protocol != "a2a" || c.Expect == ExpectRefused || c.Again || c.Contains != "") {
+			return fmt.Errorf("%s: cancel is for an A2A message, without expect: refused, again or contains", where)
 		}
 		if err := c.check(); err != nil {
 			return fmt.Errorf("%s: %w", where, err)

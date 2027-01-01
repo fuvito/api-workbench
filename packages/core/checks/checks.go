@@ -273,6 +273,10 @@ var all = []Check{
 	{"CS-LIFE-007", "A repeated call fails", Failure, AreaInterop},
 	{"CS-LIFE-008", "A repeated call is done twice", Failure, AreaInterop},
 	{"CS-LIFE-009", "A repeated call was not compared", Note, AreaInterop},
+	{"CS-LIFE-010", "A running task cannot be cancelled, without saying why", Warning, AreaInterop},
+	{"CS-LIFE-011", "A cancelled task completes after all", Failure, AreaInterop},
+	{"CS-LIFE-012", "A finished task is cancelled without an error", Warning, AreaInterop},
+	{"CS-LIFE-013", "Cancel not tried on a running task", Note, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

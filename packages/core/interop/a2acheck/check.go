@@ -75,6 +75,8 @@ type run struct {
 	report  *interop.Report
 	// task is the id of the task the last message started.
 	task string
+	// atOnce asks for the task before it is done
+	atOnce bool
 	// messageID is set while a message may be sent twice
 	messageID string
 }

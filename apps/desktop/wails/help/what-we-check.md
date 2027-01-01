@@ -487,6 +487,10 @@ Part of the MCP, A2A, WebSocket and gRPC checks. Nothing is called: an MCP sessi
 | CS-LIFE-007 | A repeated call fails | A call you marked **send again** succeeds once and fails the second time. | HTTP 500 on the retry | caught | failure | `TestSendAgain` |
 | CS-LIFE-008 | A repeated call is done twice | The field you named changes in the second reply. | a new `order_id` | caught | failure | `TestSendAgain` |
 | CS-LIFE-009 | A repeated call was not compared | No field was named, or the reply does not have it. | both answered | caught | note | `TestSendAgain` |
+| CS-LIFE-010 | A running task cannot be cancelled, without saying why | An error that is not "not cancelable", or the task keeps running. | `CancelTask` answers "method not found" | caught | warning | `TestCancel` |
+| CS-LIFE-011 | A cancelled task completes after all | The cancel is accepted and the task later reports completed. | `canceled`, then `completed` | caught | failure | `TestCancel` |
+| CS-LIFE-012 | A finished task is cancelled without an error | A completed task accepts the cancel. | a result for a done task | caught | warning | `TestCancel` |
+| CS-LIFE-013 | Cancel not tried on a running task | The agent answered with a message, or finished first. | quick reply | caught | note | `TestCancel` |
 
 ## 3. Known gaps: what we do not catch
 

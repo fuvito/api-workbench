@@ -25,8 +25,13 @@ func (r *run) calls(c *agentCard, e endpoint) {
 	}
 }
 
-// follow asks for a task until it stops working or the time for a step is up.
-func (r *run) follow(c *agentCard, e endpoint) (now_ string, payload []byte) {
+// taskState asks for the task once; empty when it could not be told.
+func (r *run) taskState(c *agentCard, e endpoint) string {
+	now, _ := r.get(c, e)
+	return now
+}
+
+func (r *run) get(c *agentCard, e endpoint) (string, []byte) {
 	method := "GetTask"
 	if c.old {
 		method = "tasks/get"
@@ -35,6 +40,23 @@ func (r *run) follow(c *agentCard, e endpoint) (now_ string, payload []byte) {
 	if e.same {
 		headers = r.headers
 	}
+	a, err := r.ask(c, e, headers, method, map[string]any{"id": r.task}, http.MethodGet, "/tasks/"+url.PathEscape(r.task))
+	if err != nil {
+		return "", nil
+	}
+	body := []byte(a.result)
+	if e.binding == bindingHTTP {
+		body = a.body
+	}
+	var got task
+	if json.Unmarshal(body, &got) != nil || got.Status.State == "" {
+		return "", nil
+	}
+	return state(got.Status.State), body
+}
+
+// follow asks for a task until it stops working or the time for a step is up.
+func (r *run) follow(c *agentCard, e endpoint) (now_ string, payload []byte) {
 	until := time.Now().Add(r.opts.Timeout)
 	for time.Now().Before(until) {
 		select {
@@ -42,21 +64,11 @@ func (r *run) follow(c *agentCard, e endpoint) (now_ string, payload []byte) {
 			return now_, payload
 		case <-time.After(pollEvery):
 		}
-		a, err := r.ask(c, e, headers, method, map[string]any{"id": r.task}, http.MethodGet, "/tasks/"+url.PathEscape(r.task))
-		if err != nil {
-			continue
-		}
-		body := []byte(a.result)
-		if e.binding == bindingHTTP {
-			body = a.body
-		}
-		var got task
-		if json.Unmarshal(body, &got) != nil || got.Status.State == "" {
-			continue
-		}
-		now_, payload = state(got.Status.State), body
-		if now_ != "working" && now_ != "submitted" {
-			break
+		if now, body := r.get(c, e); now != "" {
+			now_, payload = now, body
+			if now_ != "working" && now_ != "submitted" {
+				break
+			}
 		}
 	}
 	return now_, payload
@@ -71,6 +83,10 @@ func (r *run) one(card *agentCard, e endpoint, wanted agentfile.Call) {
 	if wanted.IdempotencyKey {
 		r.headers = plain.Clone()
 		r.headers.Set(interop.IdempotencyHeader, interop.IdempotencyKey())
+	}
+	if wanted.Cancel {
+		r.cancelled(card, e, c, text)
+		return
 	}
 	// a retry is the same message, so both sends carry this
 	r.messageID = messageID()
@@ -130,7 +146,7 @@ func (r *run) attempt(card *agentCard, e endpoint, text string) attempted {
 		return out
 	}
 	out.status, out.reply = call.Status, call.Reply
-	if (out.status == "working" || out.status == "submitted") && r.task != "" {
+	if !r.atOnce && (out.status == "working" || out.status == "submitted") && r.task != "" {
 		r.doing("following the task")
 		if now, payload := r.follow(card, e); now != "" {
 			out.status, out.said = now, "the task is "+now

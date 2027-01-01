@@ -71,7 +71,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	out := &interop.Report{
 		SchemaVersion: interop.SchemaVersion, Target: opts.Address, Protocol: "calls", Encrypted: true,
-		NotCovered: []string{"calls you did not name", "whether a reply is right beyond what you expect", "timing, retries and cancellation"},
+		NotCovered: []string{"calls you did not name", "whether a reply is right beyond what you expect", "timing and load, and what the agent did inside"},
 		Calls:      make([]interop.CallResult, len(opts.Calls)),
 	}
 	var protocols []string

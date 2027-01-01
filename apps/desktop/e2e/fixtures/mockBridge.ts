@@ -337,7 +337,7 @@ export function setupMockBridge() {
           },
         }),
         CancelOverview: noop,
-        LoadAgentCalls: () => Promise.resolve({ address: 'https://agent.example.com/mcp', calls: [{ protocol: 'mcp', name: 'find', input: '{"id":"1"}', expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false }] }),
+        LoadAgentCalls: () => Promise.resolve({ address: 'https://agent.example.com/mcp', calls: [{ protocol: 'mcp', name: 'find', input: '{"id":"1"}', expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false, cancel: false }] }),
         ListAgentOperations: () => Promise.resolve({ calls: [] }),
         SaveAgentCalls: (_path: string, calls: unknown[]) => Promise.resolve({ address: 'https://agent.example.com/mcp', calls }),
         RunAgentCalls: () => Promise.resolve({ calls: [], report: { schemaVersion: 1, target: 'https://agent.example.com/mcp', protocol: 'mcp', encrypted: true, verdict: 'answers-mcp', verdictText: 'answers as MCP', notCovered: [], steps: [],

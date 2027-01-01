@@ -91,7 +91,7 @@ clrsig interop --agent agents/orders.yaml --calls
 
 `--calls` makes the calls in the agent file and no other. A call really runs. A REST path is added to the base path of the spec's first server, or to the address without a spec, always on the agent's host; a REST call other than `GET` or `HEAD` needs `changesData: true` in the file and `--allow-writes`. For MCP and REST, wrong input is also sent where the call only reads, or has `wrongInput: true`. `--show-reply` puts the replies in the report; a reply may hold data you do not want kept.
 
-A call with `again: true` is sent a second time when it succeeds, as a client would after a lost reply, so the agent may do the work twice. `same: order_id` names a field that must not change, and `idempotencyKey: true` sends one `Idempotency-Key` header with both.
+A call with `again: true` is sent a second time when it succeeds, as a client would after a lost reply, so the agent may do the work twice. `same: order_id` names a field that must not change, and `idempotencyKey: true` sends one `Idempotency-Key` header with both. An A2A call with `cancel: true` cancels the task it starts while it runs.
 
 ## Examples
 

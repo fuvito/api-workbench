@@ -22,7 +22,7 @@ function names(protocol: CallProtocol, report: InteropReport | null): string[] {
 function starter(protocol: CallProtocol, name: string, report: InteropReport | null): AgentCall {
   const shape = report?.shapes?.find(s => s.name === name && s.direction === 'input')
   const fields = protocol === 'a2a' ? { text: '' } : Object.fromEntries((shape?.fields ?? []).filter(f => f.required).map(f => [f.name, EMPTY_VALUE[(f.type ?? '').split(' ')[0]] ?? '']))
-  return { protocol, name, input: JSON.stringify(fields), expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false }
+  return { protocol, name, input: JSON.stringify(fields), expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false, cancel: false }
 }
 
 const reads = (call: AgentCall) => /^(GET|HEAD) /.test(call.name)
@@ -186,12 +186,12 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
       </label>
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1">Expect
-          <select aria-label="Expect" className={fieldCls} value={call.expect} onChange={e => onChange(e.target.value === 'refused' ? { expect: 'refused', again: false, same: '', idempotencyKey: false } : { expect: 'success' })}>
+          <select aria-label="Expect" className={fieldCls} value={call.expect} onChange={e => onChange(e.target.value === 'refused' ? { expect: 'refused', again: false, same: '', idempotencyKey: false, cancel: false } : { expect: 'success' })}>
             <option value="success">Success</option>
             <option value="refused">Refused</option>
           </select>
         </label>
-        {call.expect === 'success' && (
+        {call.expect === 'success' && !call.cancel && (
           <label className="flex flex-col gap-1 flex-1">Reply contains (optional)
             <input className={fieldCls} value={call.contains} onChange={e => onChange({ contains: e.target.value })} />
           </label>
@@ -203,7 +203,13 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
           Also try wrong input, although it may change data (only if that is safe)
         </label>
       )}
-      {call.expect === 'success' && (
+      {call.protocol === 'a2a' && call.expect === 'success' && (
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={call.cancel} onChange={e => onChange(e.target.checked ? { cancel: true, contains: '', again: false, same: '', idempotencyKey: false } : { cancel: false })} />
+          Cancel its task while it runs
+        </label>
+      )}
+      {call.expect === 'success' && !call.cancel && (
         <>
           <label className="flex items-center gap-2">
             <input type="checkbox" checked={call.again} onChange={e => onChange(e.target.checked ? { again: true } : { again: false, same: '', idempotencyKey: false })} />

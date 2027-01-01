@@ -3211,3 +3211,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Behaviour change:** agent files may hold the three new fields; an older build refuses them as unknown.
 - **Risk:** it repeats real work by design. Only calls marked for it are repeated, and the form says so.
 - **Not done:** whether a thing was done twice inside the agent cannot be seen when the reply does not change.
+
+## 2026-12-31: Lifecycle and Resilience, cancel an A2A task (IOP-124)
+
+- **What:** an A2A call with `cancel: true` asks for the task before it is done (`returnImmediately`, `blocking: false` in 0.3), cancels it and watches it briefly; a task that finished first is asked whether it refuses the cancel. `CS-LIFE-010` to `013`.
+- **Why:** a caller has to be able to stop work, and to trust that it stopped.
+- **Guarded by:** `TestCancel` in `interop/invoke`, unit tests, sandbox agents `a2a` and `a2aloose` (message `work`).
+- **Not done / risk:** the field names and error code come from a summary of the A2A specification and are not yet tried against a real agent.

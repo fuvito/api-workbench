@@ -138,6 +138,8 @@ export interface AgentCall {
   again: boolean
   same: string
   idempotencyKey: boolean
+  /** Cancel the task an A2A message starts */
+  cancel: boolean
 }
 
 export interface AgentCallsOutput {

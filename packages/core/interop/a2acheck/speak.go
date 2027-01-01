@@ -336,9 +336,17 @@ func (r *run) send(c *agentCard, e endpoint) {
 	if e.same {
 		headers = r.headers
 	}
+	params := map[string]any{"message": message}
+	if r.atOnce {
+		// answer with the task before it is done; 1.0 and 0.3 name this differently
+		params["configuration"] = map[string]any{"returnImmediately": true}
+		if c.old {
+			params["configuration"] = map[string]any{"blocking": false}
+		}
+	}
 	r.report.Call = &interop.Call{Method: method}
 	r.doing("waiting for the reply to the message")
-	a, err := r.ask(c, e, headers, method, map[string]any{"message": message}, http.MethodPost, "/message:send")
+	a, err := r.ask(c, e, headers, method, params, http.MethodPost, "/message:send")
 	switch {
 	case errors.Is(err, context.DeadlineExceeded):
 		failed("CS-A2A-025", "timeout", fmt.Sprintf("no reply within %s", r.opts.Timeout), "Whether the agent acted on the message is not known.", "Give it longer with --timeout.")

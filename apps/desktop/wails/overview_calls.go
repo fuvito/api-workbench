@@ -31,6 +31,8 @@ type AgentCallIO struct {
 	Again          bool   `json:"again"`
 	Same           string `json:"same"`
 	IdempotencyKey bool   `json:"idempotencyKey"`
+	// Cancel cancels the task an A2A message starts.
+	Cancel bool `json:"cancel"`
 }
 
 type AgentCallsOutput struct {
@@ -51,7 +53,7 @@ func callsOf(calls []agentfile.Call) []AgentCallIO {
 		if expect == "" {
 			expect = agentfile.ExpectSuccess
 		}
-		out = append(out, AgentCallIO{Protocol: c.Protocol, Name: c.Tool + c.Operation, Input: string(input), Expect: expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData, Again: c.Again, Same: c.Same, IdempotencyKey: c.IdempotencyKey})
+		out = append(out, AgentCallIO{Protocol: c.Protocol, Name: c.Tool + c.Operation, Input: string(input), Expect: expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData, Again: c.Again, Same: c.Same, IdempotencyKey: c.IdempotencyKey, Cancel: c.Cancel})
 	}
 	return out
 }
@@ -92,7 +94,7 @@ func fileCalls(calls []AgentCallIO) ([]agentfile.Call, error) {
 			numbers(input)
 		}
 		call := agentfile.Call{Protocol: c.Protocol, Input: input, Expect: c.Expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData,
-			Again: c.Again, Same: strings.TrimSpace(c.Same), IdempotencyKey: c.IdempotencyKey}
+			Again: c.Again, Same: strings.TrimSpace(c.Same), IdempotencyKey: c.IdempotencyKey, Cancel: c.Cancel}
 		switch c.Protocol {
 		case "mcp":
 			call.Tool = c.Name
