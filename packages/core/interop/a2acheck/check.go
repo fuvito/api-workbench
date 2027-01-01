@@ -9,6 +9,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -101,6 +102,7 @@ func parseAddress(raw string) (*url.URL, error) {
 // Run checks the agent. An error means nothing could be tried; everything learned about the agent
 // is in the report.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	started := time.Now()
 	if err := agentfile.ValidateCalls(opts.Calls); err != nil {
 		return nil, err
 	}
@@ -189,6 +191,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	r.token()
 	r.skipTheRest()
 	r.report.Words = r.words()
+	r.report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "", r.report.Versions.VersionScope())
 	return r.report, ctx.Err()
 }
 

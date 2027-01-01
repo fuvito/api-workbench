@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -98,6 +99,7 @@ type run struct {
 // Run checks the address. An error means nothing could be tried (a bad address or certificate
 // file); everything learned about the target is in the report.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	started := time.Now()
 	host, err := parseAddress(opts.Address)
 	if err != nil {
 		return nil, err
@@ -154,6 +156,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	r.token()
 	r.skipTheRest()
 	r.report.Words = words(r.report)
+	r.report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Metadata)), opts.TLS.ClientCertFile != "", r.report.Versions.VersionScope())
 	return r.report, ctx.Err()
 }
 
@@ -387,6 +390,7 @@ func (r *run) differences(found []difference) {
 		"CS-GRPC-012": {Status: interop.Failed, Why: "Client and server read the same bytes differently, or one cannot send what the other expects.", Fix: "Use one contract on both sides. A field keeps its number and type for good."},
 		"CS-GRPC-013": {Status: interop.Warned, Why: "The bytes still fit, but the JSON form and generated code use the name.", Fix: "Use the same name on both sides."},
 		"CS-GRPC-014": {Status: interop.Passed},
+		"CS-GRPC-022": {Status: interop.Warned, Why: "Ordinary values are read, but not every value of one type fits the other, and generated code has another type.", Fix: "Use the same type on both sides, or be sure the values stay within both."},
 	}
 	failing := 0
 	for i, d := range found {

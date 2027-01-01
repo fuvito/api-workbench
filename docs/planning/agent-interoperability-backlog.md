@@ -85,15 +85,15 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 
 ## From the concept review (2027-01-01)
 
-[Review](../reports/check-2027-01-01.md) of the owner's [concept and roadmap](../product/2027-01-01-agent-interoperability-concept-and-roadmap.md). Proposed order: 126, 127, 128, 129, 130, then 107. Waiting for the owner's go.
+[Review](../reports/check-2027-01-01.md) of the owner's [concept and roadmap](../product/2027-01-01-agent-interoperability-concept-and-roadmap.md). Proposed order: 126, 127, 128, 129, 130, then 107. 126 to 130 done 2027-01-01. The objections in the review are to be discussed (owner, 2027-01-01).
 
 | Done | ID | Item | Size |
 |---|---|---|---|
-| ☐ | IOP-126 | What We Check says of `CS-INTEROP-002` that MCP, A2A and gRPC were tried; it is all five protocols. | S |
-| ☐ | IOP-127 | gRPC contract comparison: a type change that still reads on the wire (such as `int32` to `int64`) is a warning that says what still changes, not the failure it is today; test each group of types. Correct What We Check and book chapter 10. | S |
-| ☐ | IOP-128 | The definition, the twelve domains and a coverage table for each protocol (tested, not tested, not applicable) in the user guide and What We Check. Authorization is shown as not tested. | S |
-| ☐ | IOP-129 | Book: chapter on the twelve domains and the testing layers, examples where shape agrees and meaning does not, workflow, resilience, observability and trust as not covered, single-agent or pair labelled, and no claim that every question applies to every protocol. | M |
-| ☐ | IOP-130 | A scope line at the top of every report: address, protocols, versions, with or without a credential, time. | S |
+| ☑ | IOP-126 | What We Check says of `CS-INTEROP-002` that MCP, A2A and gRPC were tried; it is all five protocols. | S |
+| ☑ | IOP-127 | gRPC contract comparison: a type change that still reads on the wire (such as `int32` to `int64`) is a warning that says what still changes, not the failure it is today; test each group of types. Correct What We Check and book chapter 10. | S |
+| ☑ | IOP-128 | The definition, the twelve domains and a coverage table for each protocol (tested, not tested, not applicable) in the user guide and What We Check. Authorization is shown as not tested. | S |
+| ☑ | IOP-129 | Book: chapter on the twelve domains and the testing layers, examples where shape agrees and meaning does not, workflow, resilience, observability and trust as not covered, single-agent or pair labelled, and no claim that every question applies to every protocol. | M |
+| ☑ | IOP-130 | A scope line at the top of every report: address, protocols, versions, with or without a credential, time. | S |
 | ☐ | IOP-131 | Later: capability negotiation and fallback, once a real agent shows what to look at. | M |
 | ☐ | IOP-132 | Later: verify the signature of an A2A agent card. | M |
 | ☐ | IOP-133 | Later: send a trace context header and report whether it comes back; it cannot show what happens inside. | S |

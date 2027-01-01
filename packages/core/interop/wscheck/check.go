@@ -11,7 +11,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -76,6 +78,7 @@ type run struct {
 
 // Run checks the address. An error means nothing could be tried.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	started := time.Now()
 	base, err := httpcheck.New(ctx, opts.Options, "websocket", reserved, []string{"ws", "wss", "http", "https"})
 	if err != nil {
 		return nil, err
@@ -113,6 +116,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		r.Add(s, time.Now())
 	}
 	r.Report.Words = r.words()
+	r.Report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Options.Headers)), opts.Options.TLS.ClientCertFile != "")
 	return r.Report, ctx.Err()
 }
 

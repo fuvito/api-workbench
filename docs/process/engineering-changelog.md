@@ -3266,3 +3266,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): status lines disagreed, and `688dfa0e` had rewritten the file's line endings, which hid what the branch adds.
 - **Guarded by:** nothing; `git diff --numstat main` shows only added lines for this file.
 - **Not done:** a real A2A agent and a protected MCP server (IOP-100, IOP-116), before a release.
+
+## 2027-01-01: Agent Interoperability, plan from the concept review (IOP-126 to 130)
+
+- **What:** every report has a scope line (versions, header names and certificate sent, time); the gRPC contract comparison warns (`CS-GRPC-022`) where protobuf still reads a changed type, instead of failing; What We Check has a coverage table for each protocol and the right list of protocols under `CS-INTEROP-002`; the user guide gives the definition and the twelve domains.
+- **Why:** [the review](../reports/check-2027-01-01.md): a supported protocol read as a fully tested one, and two statements were wrong.
+- **Behaviour change:** a type change such as `int32` to `int64` no longer fails a run; `--fail-on warning` still does.
+- **Guarded by:** `TestATypeChangeThatStillReadsIsAWarning`, `TestScopeLineNamesWhatWasSentAndNeverAValue`, `TestEveryInteropReportSaysItsScope`, a Vitest case.
+- **Not done:** the coverage table is written by hand, so it can fall behind the checks; a renamed message type is still a failure; the caller against provider check (IOP-107) is not started.

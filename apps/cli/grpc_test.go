@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -122,6 +124,29 @@ func TestGRPCCommandCallFlags(t *testing.T) {
 	} {
 		if out, code := runGRPC(append([]string{address, "--plaintext"}, args...)...); code != 2 {
 			t.Errorf("%v: exit %d: %s", args, code, out)
+		}
+	}
+}
+
+func TestEveryInteropReportSaysItsScope(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(server.Close)
+	t.Setenv("SCOPE_TOKEN", "Bearer scope-secret-value")
+	for _, args := range [][]string{
+		{"rest", "check", server.URL},
+		{"mcp", "check", server.URL},
+		{"interop", server.URL},
+		{"interop", server.URL, "-f", "markdown"},
+	} {
+		cmd := newRootCmd()
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetErr(&out)
+		cmd.SetArgs(append(args, "--header-env", "Authorization=SCOPE_TOKEN"))
+		_ = cmd.Execute()
+		got := out.String()
+		if !strings.Contains(got, "sent with authorization") || strings.Contains(got, "scope-secret-value") {
+			t.Errorf("%v: %s", args, got)
 		}
 	}
 }

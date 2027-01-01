@@ -162,6 +162,9 @@ func yesNo(yes bool) string {
 func writeInteropText(w io.Writer, r *interop.Report) error {
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s check: %s\nVerdict: %s\n", protocolName(r.Protocol), r.Target, r.Summary())
+	if r.Scope != "" {
+		fmt.Fprintf(&b, "Scope: %s\n", r.Scope)
+	}
 	if r.Versions != nil {
 		fmt.Fprintf(&b, "Versions: %s\n", r.Versions.Line())
 	}

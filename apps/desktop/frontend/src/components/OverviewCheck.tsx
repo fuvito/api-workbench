@@ -277,6 +277,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props)
                 ))}
               </div>
             </div>
+            {report.scope && <p className={mutedCls}>Scope: {report.scope}</p>}
             <Changes report={report} canRecord={saved} onError={setError} />
             {report.findings.length > 0 && (
               <ul aria-label="Findings" className={cardCls}>

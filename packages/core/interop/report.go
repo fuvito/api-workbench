@@ -49,6 +49,8 @@ type Report struct {
 	Verdict       string `json:"verdict"`
 	// Words is the verdict as a sentence.
 	Words string `json:"verdictText"`
+	// Scope says under what conditions the check was made.
+	Scope string `json:"scope,omitempty"`
 	Steps []Step `json:"steps"`
 	// Versions are the protocol versions found, for protocols that have them.
 	Versions *Versions `json:"versions,omitempty"`

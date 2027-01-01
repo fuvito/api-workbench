@@ -27,6 +27,8 @@ Then it looks at the contract:
 
 The comparison is between your files and the server's **description of itself**, not with what the server does.
 
+Fields are compared by number. Another type is a failure (`CS-GRPC-012`), except for the changes protobuf still reads on the wire, which are a warning (`CS-GRPC-022`): between `int32`, `int64`, `uint32`, `uint64`, `bool` and enum, `sint32` and `sint64`, `fixed` and `sfixed` of one size, and `string` and `bytes`. A value that does not fit both types is still read wrongly, and generated code changes.
+
 To see what one method does, call it with `--call`. Nothing of yours is called otherwise: a method's name does not say whether it changes data, so choose it yourself, and take care on a production system. Only unary methods can be called.
 
 ## Synopsis

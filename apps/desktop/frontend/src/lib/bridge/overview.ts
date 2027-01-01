@@ -53,6 +53,7 @@ export interface OverviewReport {
   time: string
   verdict: 'problems' | 'could-not-check' | 'needs-attention' | 'no-problem-found'
   verdictText: string
+  scope?: string
   checks: OverviewCheck[]
   findings: { check: string; checkId: string; status: string; detail: string; fix?: string }[]
   notCovered: string[]

@@ -246,3 +246,42 @@ func TestContractThatCannotBeReadIsAnError(t *testing.T) {
 		}
 	}
 }
+
+func TestATypeChangeThatStillReadsIsAWarning(t *testing.T) {
+	for name, change := range map[string][2]string{
+		"integers":        {"int32 text = 1", "int64 text = 1"},
+		"bool and number": {"bool text = 1", "uint32 text = 1"},
+		"zigzag":          {"sint32 text = 1", "sint64 text = 1"},
+		"fixed":           {"fixed32 text = 1", "sfixed32 text = 1"},
+		"text":            {"bytes text = 1", "string text = 1"},
+		"repeated":        {"repeated int32 text = 1", "repeated int64 text = 1"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := wireChange(t, change[0], change[1]); !strings.Contains(got, "CS-GRPC-022") || strings.Contains(got, "CS-GRPC-012") {
+				t.Errorf("%s to %s: %q", change[0], change[1], got)
+			}
+		})
+	}
+	for name, change := range map[string][2]string{
+		"written differently": {"int32 text = 1", "sint32 text = 1"},
+		"another size":        {"fixed32 text = 1", "fixed64 text = 1"},
+		"repeated to single":  {"repeated string text = 1", "string text = 1"},
+		"number to text":      {"string text = 1", "int32 text = 1"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := wireChange(t, change[0], change[1]); !strings.Contains(got, "CS-GRPC-012") || strings.Contains(got, "CS-GRPC-022") {
+				t.Errorf("%s to %s: %q", change[0], change[1], got)
+			}
+		})
+	}
+}
+
+// wireChange compares a server whose one request field is declared one way with a contract that
+// declares it another way.
+func wireChange(t *testing.T, contracted, served string) string {
+	t.Helper()
+	return differences(check(t, grpccheck.Options{
+		Address: shopServer(t, changed(t, "string text = 1", served), onlyV1Alpha), Plaintext: true,
+		Contract: contract(t, grpccheck.ContractFiles{Protos: []string{protoFile(t, changed(t, "string text = 1", contracted))}}),
+	}))
+}

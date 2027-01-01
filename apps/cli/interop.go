@@ -226,7 +226,11 @@ func recordBaseline(cmd *cobra.Command, agent string, report *overview.Report) e
 // writeOverviewText puts the verdict and summary first, then each check's own report.
 func writeOverviewText(w io.Writer, r *overview.Report) error {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Agent Interoperability: %s\nVerdict: %s\n\n", r.Target, r.Words)
+	fmt.Fprintf(&b, "Agent Interoperability: %s\nVerdict: %s\n", r.Target, r.Words)
+	if r.Scope != "" {
+		fmt.Fprintf(&b, "Scope: %s\n", r.Scope)
+	}
+	b.WriteByte('\n')
 	for _, c := range r.Checks {
 		fmt.Fprintf(&b, "  %-16s %s", c.Name, c.ResultWords())
 		if c.Failures+c.Warnings > 0 {

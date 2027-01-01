@@ -139,6 +139,7 @@ var all = []Check{
 	{"CS-GRPC-019", "Reply carries data the contract does not describe", Warning, AreaInterop},
 	{"CS-GRPC-020", "Server says it is not serving", Warning, AreaInterop},
 	{"CS-GRPC-021", "Health service listed and not answering", Warning, AreaInterop},
+	{"CS-GRPC-022", "Field type differs and still reads on the wire", Warning, AreaInterop},
 	{"CS-MCP-001", "Host name not resolved", Failure, AreaInterop},
 	{"CS-MCP-002", "No TCP connection", Failure, AreaInterop},
 	{"CS-MCP-003", "TLS handshake failed", Failure, AreaInterop},

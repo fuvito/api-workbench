@@ -93,6 +93,7 @@ export interface InteropReport {
   encrypted: boolean
   verdict: 'answers-grpc' | 'answers-mcp' | 'answers-a2a' | 'answers-rest' | 'answers-http' | 'answers-websocket' | 'failed'
   verdictText: string
+  scope?: string
   steps: InteropStep[]
   versions?: InteropVersions
   claims?: InteropClaim[]

@@ -15,6 +15,9 @@ func (r *Report) Markdown() string {
 	var b strings.Builder
 	cell := func(s string) string { return strings.ReplaceAll(Clean(s), "|", "\\|") }
 	fmt.Fprintf(&b, "# %s check: %s\n\n%s\n\n", cell(r.Protocol), cell(r.Target), cell(r.Summary()))
+	if r.Scope != "" {
+		fmt.Fprintf(&b, "**Scope:** %s\n\n", cell(r.Scope))
+	}
 	if r.Versions != nil {
 		fmt.Fprintf(&b, "**Versions:** %s\n\n", cell(r.Versions.Line()))
 	}

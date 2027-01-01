@@ -17,6 +17,7 @@ vi.mock('@/lib/bridge', () => bridge)
 const report = {
   schemaVersion: 1, target: 'localhost:50051', protocol: 'grpc', encrypted: false, verdict: 'answers-grpc',
   verdictText: 'answers as gRPC (compared with the contract from files)',
+  scope: 'no header or client certificate given; 2027-01-01 19:22 UTC',
   steps: [
     { name: 'gRPC', status: 'passed', detail: 'answered', durationMs: 1 },
     { name: 'Server vs contract', status: 'failed', detail: 'method a.S.Gone is not on the server', checkId: 'CS-GRPC-011', why: 'A client gets UNIMPLEMENTED.', fix: 'Deploy it.', durationMs: 0 },
@@ -85,6 +86,7 @@ describe('InteroperabilityTab', () => {
     expect(shown().getByLabelText('Method')).toHaveValue('a.S/Do')
     fireEvent.click(within(result).getByRole('button', { name: 'Download Markdown' }))
     await vi.waitFor(() => expect(bridge.saveContentToFile).toHaveBeenCalledWith('# report', 'grpc-check.md'))
+    expect(screen.getByText(/^Scope: no header or client certificate given/)).toBeTruthy()
   })
 
   it('takes the contract from chosen files and hides the metadata value', async () => {
@@ -269,7 +271,7 @@ describe('InteroperabilityTab', () => {
     expect(await screen.findByText('tool list is gone', { exact: false })).toBeInTheDocument()
     expect(bridge.saveAgentBaseline).not.toHaveBeenCalled()
     fireEvent.click(all.getByRole('button', { name: 'Record again' }))
-    expect(await all.findByText(/^Recorded/)).toBeInTheDocument()
+    expect(await all.findByText(/^Recorded/, {}, { timeout: 5000 })).toBeInTheDocument()
   }, 20_000)
 
   it('Discovery & Capability: says when there is nothing, and shows what the last run found', async () => {

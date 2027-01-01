@@ -106,6 +106,10 @@ clrsig interop https://example.com/mcp --header-env Authorization=AGENT_TOKEN --
 
 The first two are public demo servers that are not ours; do not send them real tokens or data.
 
+## The scope line
+
+Under the verdict every report says how it was made: which protocols were tried and answered, with which versions, which headers and client certificate were sent (names only, never values), and when.
+
 ## The verdict
 
 | Verdict | Meaning |

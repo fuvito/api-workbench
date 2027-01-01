@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -66,6 +67,7 @@ func List(ctx context.Context, opts Options, protocol string) (*interop.Report, 
 
 // Run makes the calls, and no other. The results are in the order of the calls.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	started := time.Now()
 	if err := agentfile.ValidateCalls(opts.Calls); err != nil {
 		return nil, err
 	}
@@ -135,5 +137,6 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		out.Words += fmt.Sprintf(", %d not checked", unchecked)
 		out.CouldNotCheck = true
 	}
+	out.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "", "protocols "+strings.Join(protocols, ", "))
 	return out, ctx.Err()
 }

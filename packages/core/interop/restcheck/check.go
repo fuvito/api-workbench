@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"path"
@@ -80,6 +81,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 
 // RunCalls checks the address and then makes the calls given; nothing else is called.
 func RunCalls(ctx context.Context, opts Options, calls []agentfile.Call) (*interop.Report, error) {
+	started := time.Now()
 	if err := agentfile.ValidateCalls(calls); err != nil {
 		return nil, err
 	}
@@ -104,6 +106,7 @@ func RunCalls(ctx context.Context, opts Options, calls []agentfile.Call) (*inter
 		r.Add(s, time.Now())
 	}
 	r.Report.Words = r.words()
+	r.Report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "")
 	return r.Report, ctx.Err()
 }
 

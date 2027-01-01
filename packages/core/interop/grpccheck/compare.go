@@ -106,8 +106,12 @@ func (c *comparison) message(want, have protoreflect.MessageDescriptor) {
 			continue
 		}
 		if fieldType(w) != fieldType(h) {
-			c.note("CS-GRPC-012", "field %s (number %d) is %s in the contract and %s on the server", w.FullName(), w.Number(), fieldType(w), fieldType(h))
-			continue
+			if condition := stillReads(w, h); condition != "" {
+				c.note("CS-GRPC-022", "field %s (number %d) is %s in the contract and %s on the server: %s", w.FullName(), w.Number(), fieldType(w), fieldType(h), condition)
+			} else {
+				c.note("CS-GRPC-012", "field %s (number %d) is %s in the contract and %s on the server", w.FullName(), w.Number(), fieldType(w), fieldType(h))
+				continue
+			}
 		}
 		if w.Name() != h.Name() {
 			c.note("CS-GRPC-013", "field %d of %s is %s in the contract and %s on the server", w.Number(), want.FullName(), w.Name(), h.Name())
@@ -115,7 +119,7 @@ func (c *comparison) message(want, have protoreflect.MessageDescriptor) {
 		switch {
 		case w.Message() != nil:
 			c.message(w.Message(), h.Message())
-		case w.Enum() != nil:
+		case w.Enum() != nil && h.Enum() != nil:
 			c.enum(w.Enum(), h.Enum())
 		}
 	}
@@ -125,6 +129,39 @@ func (c *comparison) message(want, have protoreflect.MessageDescriptor) {
 			c.note("CS-GRPC-014", "the server also has field %s (number %d)", f.FullName(), f.Number())
 		}
 	}
+}
+
+// stillReads says on what condition one side still reads what the other wrote, for a type change
+// that protobuf lists as wire-compatible. It is empty for a change that can lose or garble data for
+// ordinary values too: repeated to single, a map, a message, or types that are written differently.
+func stillReads(want, have protoreflect.FieldDescriptor) string {
+	if want.IsList() != have.IsList() || want.IsMap() || have.IsMap() {
+		return ""
+	}
+	a, b := wireGroup(want.Kind()), wireGroup(have.Kind())
+	if a != b || a == "" || want.Kind() == have.Kind() {
+		return ""
+	}
+	if a == "text" {
+		return "the bytes read, as long as they are valid UTF-8 where a string is expected"
+	}
+	return "the bytes read, and a value that does not fit the other type is read as a different one"
+}
+
+func wireGroup(k protoreflect.Kind) string {
+	switch k {
+	case protoreflect.Int32Kind, protoreflect.Int64Kind, protoreflect.Uint32Kind, protoreflect.Uint64Kind, protoreflect.BoolKind, protoreflect.EnumKind:
+		return "integer"
+	case protoreflect.Sint32Kind, protoreflect.Sint64Kind:
+		return "zigzag"
+	case protoreflect.Fixed32Kind, protoreflect.Sfixed32Kind:
+		return "four bytes"
+	case protoreflect.Fixed64Kind, protoreflect.Sfixed64Kind:
+		return "eight bytes"
+	case protoreflect.StringKind, protoreflect.BytesKind:
+		return "text"
+	}
+	return ""
 }
 
 func fieldType(f protoreflect.FieldDescriptor) string {

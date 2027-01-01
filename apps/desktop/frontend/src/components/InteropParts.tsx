@@ -99,6 +99,8 @@ export function InteropResult({ testId, report, onDownload, actions, children }:
         </div>
       </div>
 
+      {report.scope && <p className={mutedCls}>Scope: {report.scope}</p>}
+
       {report.versions && (
         <section aria-label="Protocol versions" className={cardCls}>
           <p>

@@ -253,6 +253,34 @@ Each operation also gets a **safety class** from its method and the words of its
 
 Not in this first version: checks of responses, authentication and safety classes, and anything that needs a running server. The next versions add them.
 
+## Coverage of Agent Interoperability
+
+Supporting a protocol does not mean that everything in it is tested. **Yes** means there is a check, **Partly** that it covers only what the words say, **No** that it is not tested, and **n/a** that the protocol has nothing of the kind.
+
+| What | REST | MCP | WebSocket | gRPC | A2A |
+|---|---|---|---|---|---|
+| Name, connection, TLS and certificate | Yes | Yes | Yes | Yes | Yes |
+| Answers in the protocol | Yes | Yes | Yes: the handshake | Yes | Yes: JSON-RPC, and HTTP+JSON of 1.0; not the gRPC form |
+| Versions | n/a | Yes: each published version is tried | n/a | Partly: only which reflection version answers | Partly: as the card declares |
+| Says what it offers | Partly: when an OpenAPI spec is found | Yes: tools, resources, prompts | n/a | Partly: with reflection or your contract | Yes: the card and its skills |
+| Claims against behavior | No | Partly: lists that are declared or not | n/a | Partly: server against your contract | Partly: whether claimed features exist |
+| Schemas | Partly: of the spec, not of replies unless you call | Yes: tool schemas | No: there is no contract | Yes: against your contract | Partly: media types only |
+| A missing and a made-up token | Yes | Yes | Yes | Partly: reflection and health only | Yes |
+| Sign-in information | Yes | Yes | No | No | Partly: the schemes the card names |
+| Signing in with OAuth | No | No | No | No | No |
+| **Authorization**: scopes, roles, another caller's data | No | No | No | No | No |
+| Foreign web page | No | Yes | Yes | n/a | No |
+| Calling | Yes: the calls you write | Yes: tools you name | Partly: one message | Partly: methods without streaming | Partly: one message or task |
+| Streaming and push notifications | No | No | n/a | No | Partly: whether claimed ones exist |
+| Sessions, tasks, ping and close | n/a | Yes: sessions | Yes: ping and close | No | Partly: cancelling |
+| A broken message | No | Yes | Yes | Partly: reflection or health | Yes |
+| A repeated call | Yes, when you ask | Yes, when you ask | No | Yes, when you ask | Yes, when you ask |
+| Load, rate limits, failover | No | No | No | No | No |
+| Tracing, logs, correlation | No | No | No | No | No |
+| Several agents working together | No | No | No | No | No |
+
+A scope line at the top of each report says the versions that answered, which headers and certificate were sent (names only), and when.
+
 ## Agent Interoperability (`clrsig interop`)
 
 Experimental. Every check that applies to one address, under one verdict. These are the findings of the whole; the findings of each protocol are in the sections below. Nothing is called.
@@ -260,7 +288,7 @@ Experimental. Every check that applies to one address, under one verdict. These 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
 | CS-INTEROP-001 | An expected protocol did not answer | `clrsig interop --expect-protocol`: the protocol was named and the address did not answer as it. | A gRPC service that was not started | caught | failure | `TestASilentProtocolIsNotAFaultUnlessExpected` |
-| CS-INTEROP-002 | No protocol answered | The host was reached, and neither MCP, A2A nor gRPC answered. | A wrong path | caught | failure | `TestRefusedUnreachableAndSilent` |
+| CS-INTEROP-002 | No protocol answered | The host was reached, and none of REST, MCP, WebSocket, gRPC and A2A answered, as far as the address allows them to be tried. | A wrong path | caught | failure | `TestRefusedUnreachableAndSilent` |
 | CS-INTEROP-003 | A protocol stopped answering | It answered when the baseline was recorded. | The server is down or the path moved | caught | failure | `TestCompareWithABaseline` |
 | CS-INTEROP-004 | A protocol version is gone | Callers of that version stop working. | `2025-06-18` removed | caught | failure | `TestCompareWithABaseline` |
 | CS-INTEROP-005 | A tool, skill or method is gone | A caller that uses it gets an error. | A renamed tool | caught | failure | `TestCompareWithABaseline` |
@@ -296,6 +324,7 @@ Experimental. This is the Protocols part, for gRPC: can the address be reached, 
 | CS-GRPC-019 | Reply carries data the contract does not describe | A field number the contract lacks, or one sent as another wire type. | A server newer than the contract | caught | warning | `TestCallReplyWithUnknownFields` |
 | CS-GRPC-020 | Server says it is not serving | The standard health service (`grpc.health.v1.Health`) answered something other than `SERVING` for the server as a whole. | A service that lost its database | caught | warning | `TestHealthService` |
 | CS-GRPC-021 | Health service listed and not answering | The server lists the health service, and `Check` failed. | A health service that was never implemented | caught | warning | `TestHealthService` |
+| CS-GRPC-022 | Field type differs and still reads on the wire | A change protobuf calls wire-compatible with a condition: between `int32`, `int64`, `uint32`, `uint64`, `bool` and enum; `sint32` and `sint64`; `fixed` and `sfixed` of one size; `string` and `bytes`. Not every value fits both, and generated code differs. | `int32 qty = 1` in the contract, `int64` on the server | caught | warning | `TestATypeChangeThatStillReadsIsAWarning` |
 
 ## Agent Interoperability (`clrsig mcp check`)
 

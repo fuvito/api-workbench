@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
@@ -133,6 +134,7 @@ func parseURL(raw string) (*url.URL, error) {
 // Run checks the URL. An error means nothing could be tried (a bad address, header or certificate
 // file); everything learned about the target is in the report.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	started := time.Now()
 	u, err := parseURL(opts.URL)
 	if err != nil {
 		return nil, err
@@ -228,6 +230,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	r.skipTheRest()
 	r.report.Words = r.words()
+	r.report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "", r.report.Versions.VersionScope())
 	return r.report, ctx.Err()
 }
 

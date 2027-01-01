@@ -1096,6 +1096,25 @@ clrsig validate scenarios
 
 **Agent Interoperability (experimental).** **Agent Interoperability** in the left bar is about one other agent or service: how it communicates, and whether it does so as expected. It is separate from Contract Validation and Spec Conformance. Its sidebar lists the screens: **Overview** first, then under **Protocols**, which talk to a running server, **REST**, **MCP**, **WebSocket**, **gRPC** and **A2A** (the most common first), then under **Results**, which only show what your last checks found, **Discovery & Capability**, **Schema & Data**, **Identity & Security** and **Lifecycle & Resilience**, then **Invocation & Execution**, which makes calls, and **Agent readiness**, which only reads an OpenAPI spec. Switching keeps what you typed.
 
+**What interoperability covers.** Agent Interoperability is the ability of independent agents and agent-enabled systems to discover one another, establish compatible communication, exchange and interpret information, invoke capabilities, coordinate work, and complete interactions correctly, securely and reliably within agreed technical and policy boundaries. Speaking the same protocol is only the start. Clear Signal tests part of this, and says which part. **A check that passed proves its own statement, under the conditions of the report, and nothing more.**
+
+| Domain | Today |
+|---|---|
+| Protocol | Tested for REST, MCP, WebSocket, gRPC and A2A, not every mode of each |
+| Discovery and identity | Partly: discovery; which agent is answering is not verified |
+| Capability | Partly: claims are tried; negotiation and fallback are not |
+| Contract and schema | Tested, with limits |
+| Data and meaning | Partly: shape and format; meaning only as far as your expected results say |
+| Authentication and authorization | Authentication partly; authorization is not tested |
+| Invocation and execution | Tested for the calls you name |
+| Lifecycle and state | Partly: sessions, tasks, ping and close, broken messages |
+| Workflows of several agents | Not tested |
+| Reliability and resilience | A small part: repeated calls, time limits, broken messages |
+| Observability and diagnostics | Not tested |
+| Trust, policy and governance | Not tested |
+
+What is tested for each protocol is in the table **Coverage of Agent Interoperability** in What We Check. Each report starts with a **Scope** line: the versions that answered, the headers and certificate sent (names only), and when.
+
 **gRPC.** Give the **Address** as `host:port`. TLS is used unless you tick **No TLS**; your own CA and a client certificate are under **Certificates**. **Check** then looks, one layer after the other, at the host name, the TCP connection, TLS, HTTP/2, whether the address answers as gRPC, and what it offers. It runs nothing of the server's own services. The one exception is a standard question: when the server lists the health service (`grpc.health.v1.Health`), **Check** asks it whether the server is serving. A step that fails says why and how to fix it, and later steps are marked not checked. **Contract (optional):** with `.proto` files or a descriptor set the server is compared with them; without, its own description (reflection) is used when it gives one. A **Token** and any **Other metadata** go to reflection and to a call; they are not saved and not written into a report. Files are read only when you choose them with **Browse…** or they are in the workspace.
 
 **Calling a method** is a button of its own, **Call method**: give `package.Service/Method` (or press **Use** beside a method in the result) and the request as JSON. The method is run for real, and its name does not say whether it changes data. Only methods without streaming can be called. The reply is shown only when you tick **Show the reply**; likely credentials are masked, but it may hold personal data, and a downloaded report then holds it too. **Download Markdown** and **Download JSON** save the report on screen. The same check is `clrsig grpc`; every check is in What We Check.

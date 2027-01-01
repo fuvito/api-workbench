@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net"
 	"net/url"
 	"slices"
@@ -129,6 +130,7 @@ type Report struct {
 	Time          string    `json:"time"`
 	Verdict       string    `json:"verdict"`
 	Words         string    `json:"verdictText"`
+	Scope         string    `json:"scope,omitempty"`
 	Checks        []Check   `json:"checks"`
 	Findings      []Finding `json:"findings"`
 	// Compared says that the run was compared with a baseline; Changes are what differs.
@@ -168,8 +170,27 @@ func parse(address string) (target, error) {
 	return target{url: u.String(), ws: ws, grpc: net.JoinHostPort(u.Hostname(), port), plaintext: u.Scheme == "http"}, nil
 }
 
+func scope(at time.Time, checks []Check, opts Options) string {
+	var tried, answered []string
+	for _, c := range checks {
+		if c.Report == nil {
+			continue
+		}
+		tried = append(tried, c.Name)
+		if c.Result == Answers {
+			answered = append(answered, strings.TrimSpace(c.Name+" "+c.Report.Versions.VersionScope()))
+		}
+	}
+	spoke := "none answered"
+	if len(answered) > 0 {
+		spoke = "answered " + strings.Join(answered, " and ")
+	}
+	return interop.ScopeLine(at, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "", "tried "+strings.Join(tried, ", "), spoke)
+}
+
 // Run checks the address. An error means nothing could be tried.
 func Run(ctx context.Context, opts Options) (*Report, error) {
+	started := time.Now()
 	t, err := parse(opts.Address)
 	if err != nil {
 		return nil, err
@@ -270,6 +291,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		report.NotCovered = append(report.NotCovered, "Agent readiness (no OpenAPI spec was given)")
 	}
 	conclude(report)
+	report.Scope = scope(started, report.Checks, opts)
 	return report, ctx.Err()
 }
 
@@ -422,6 +444,9 @@ func (r *Report) Markdown() string {
 	fmt.Fprintf(&b, "# Agent Interoperability: %s\n\n**%s** (%s)\n\n| Check | Result | Failures | Warnings |\n|---|---|---|---|\n", cell(r.Target), r.Words, r.Time)
 	for _, c := range r.Checks {
 		fmt.Fprintf(&b, "| %s | %s | %d | %d |\n", c.Name, c.ResultWords(), c.Failures, c.Warnings)
+	}
+	if r.Scope != "" {
+		fmt.Fprintf(&b, "\n**Scope:** %s\n", cell(r.Scope))
 	}
 	if r.Compared {
 		b.WriteString("\n## Changes since the baseline\n\n")
