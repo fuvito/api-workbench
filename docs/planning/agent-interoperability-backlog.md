@@ -80,6 +80,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, not 
 | ☐ | IOP-121 | Later (owner, 2026-12-31): documentation that explains the protocols for agents, what each is and how they differ, listed from most to least common (a judgement, not a measurement): REST, OpenAI-compatible chat API, MCP, Server-Sent Events, webhooks, WebSocket, GraphQL, gRPC, Kafka, JSON-RPC, MQTT, AMQP, A2A, SOAP, and ACP (folded into A2A). Of those not checked yet, suggested order for new checks: OpenAI-compatible chat API, Server-Sent Events, GraphQL. |
 | ☑ | IOP-122 | Identity and Security. [Proposal](../enhancements/2026-12-31-agent-interoperability-security.md) built 2026-12-31 on the branch. |
 | ☑ | IOP-123 | Invocation and Execution. [Proposal](../enhancements/2026-12-31-agent-interoperability-invocation.md) agreed 2026-12-31. MCP, REST, gRPC and A2A built. |
+| ☐ | IOP-124 | Lifecycle and Resilience. [Proposal](../enhancements/2026-12-31-agent-interoperability-lifecycle.md) written 2026-12-31, to be agreed. |
 
 ## Decisions
 
