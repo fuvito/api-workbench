@@ -3202,3 +3202,12 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `TestLifecycle` in `mcpcheck`, `a2acheck`, `grpccheck` and `wscheck`, unit and browser tests, sandbox agents `mcpsessions`, `a2aloose`, `wsloose`.
 - **Behaviour change:** each check sends a few more requests; a server may log the broken message as an attack. A check stopped early lists Lifecycle as not checked.
 - **Not done:** sending a call twice and cancelling a running task (the proposal's steps 2 and 3); nothing tried against a real agent.
+
+## 2026-12-31: Lifecycle and Resilience, send a call again (IOP-124)
+
+- **What:** a saved call can be sent a second time when it succeeds (`again`), with a field that must not change (`same`) and one `Idempotency-Key` for both (`idempotencyKey`). MCP, REST, gRPC and A2A; an A2A retry keeps its `messageId`. `CS-LIFE-007` to `009`.
+- **Why:** a client that loses a reply sends again; an agent that does the work twice is not safe to work with.
+- **Guarded by:** `TestSendAgain` and its companions in `interop/invoke`, unit and browser tests.
+- **Behaviour change:** agent files may hold the three new fields; an older build refuses them as unknown.
+- **Risk:** it repeats real work by design. Only calls marked for it are repeated, and the form says so.
+- **Not done:** whether a thing was done twice inside the agent cannot be seen when the reply does not change.

@@ -1,6 +1,6 @@
 # Agent Interoperability: Lifecycle and Resilience (IOP-124)
 
-**Status:** Agreed 2026-12-31. Step 1 (the probes that call nothing) built on the feature branch.
+**Status:** Agreed 2026-12-31. Steps 1 (probes that call nothing) and 2 (send it again) built on the feature branch.
 
 ## 1. Summary
 

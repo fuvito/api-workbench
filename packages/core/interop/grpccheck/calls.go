@@ -3,6 +3,7 @@ package grpccheck
 import (
 	"crypto/tls"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 
@@ -31,15 +32,16 @@ func (r *run) one(cfg *tls.Config, known []protoreflect.ServiceDescriptor, wante
 	if len(wanted.Input) > 0 {
 		data, _ = json.Marshal(wanted.Input)
 	}
-	// the call's own step is replaced by the judgement of it
-	before, single := len(r.report.Steps), r.opts.Call
-	r.opts.Call = &CallRequest{Method: wanted.Operation, Data: data, ShowReply: true}
-	r.call(cfg.Clone(), known)
-	r.opts.Call = single
-	made := slices.Clone(r.report.Steps[before:])
-	r.report.Steps = r.report.Steps[:before]
-	call := r.report.Call
-	r.report.Call = nil
+	plain := r.opts.Metadata
+	defer func() { r.opts.Metadata = plain }()
+	if wanted.IdempotencyKey {
+		r.opts.Metadata = maps.Clone(plain)
+		if r.opts.Metadata == nil {
+			r.opts.Metadata = map[string]string{}
+		}
+		r.opts.Metadata[strings.ToLower(interop.IdempotencyHeader)] = interop.IdempotencyKey()
+	}
+	made, call := r.attempt(cfg, known, wanted.Operation, data)
 
 	said := "nothing"
 	if len(made) > 0 {
@@ -65,6 +67,35 @@ func (r *run) one(cfg *tls.Config, known []protoreflect.ServiceDescriptor, wante
 		}
 	}
 	c.Lacks(call.Reply, wanted.Contains)
+	if wanted.Again {
+		c.Repeated(call.Reply, r.again(cfg, known, wanted.Operation, data), wanted.Same)
+	}
 	c.Answered()
 	c.NotTried("gRPC messages are typed, and a field left out is a default value")
+}
+
+// attempt calls the method once and takes the call's own step and result out of the report.
+func (r *run) attempt(cfg *tls.Config, known []protoreflect.ServiceDescriptor, method string, data []byte) ([]interop.Step, *interop.Call) {
+	before, single := len(r.report.Steps), r.opts.Call
+	r.opts.Call = &CallRequest{Method: method, Data: data, ShowReply: true}
+	r.call(cfg.Clone(), known)
+	r.opts.Call = single
+	made := slices.Clone(r.report.Steps[before:])
+	r.report.Steps = r.report.Steps[:before]
+	call := r.report.Call
+	r.report.Call = nil
+	return made, call
+}
+
+func (r *run) again(cfg *tls.Config, known []protoreflect.ServiceDescriptor, method string, data []byte) interop.Second {
+	made, call := r.attempt(cfg, known, method, data)
+	said := ""
+	if len(made) > 0 {
+		said = made[0].Detail
+	}
+	if call == nil {
+		return interop.Second{Fault: true, Said: said}
+	}
+	fault := slices.Contains([]string{"INTERNAL", "UNKNOWN", "UNAVAILABLE", "DEADLINE_EXCEEDED", "DATA_LOSS"}, call.Status)
+	return interop.Second{Answered: call.Status == "OK", Fault: fault, Said: said, Reply: call.Reply}
 }

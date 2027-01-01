@@ -166,6 +166,12 @@ func (r *run) one(call agentfile.Call) {
 		return
 	}
 	r.Doing("waiting for " + interop.Clean(call.Operation))
+	plain := r.Headers
+	defer func() { r.Headers = plain }()
+	if call.IdempotencyKey {
+		r.Headers = plain.Clone()
+		r.Headers.Set(interop.IdempotencyHeader, interop.IdempotencyKey())
+	}
 	a, err := r.do(method, u, body)
 	if err != nil {
 		c.Unsuccessful(err.Error())
@@ -183,9 +189,23 @@ func (r *run) one(call agentfile.Call) {
 			c.Add(interop.Failed, "CS-CALL-002", problem, "A client built from the spec misreads the reply.", "Make the reply and the spec agree.")
 		}
 		c.Lacks(string(a.body), call.Contains)
+		if call.Again {
+			c.Repeated(string(a.body), r.again(call, method, u, body), call.Same)
+		}
 		c.Answered()
 	}
+	// wrong input is other work than the call, so it does not carry its key
+	r.Headers = plain
 	r.wrongInput(call, c)
+}
+
+func (r *run) again(call agentfile.Call, method string, u *url.URL, body []byte) interop.Second {
+	r.Doing("sending " + interop.Clean(call.Operation) + " again")
+	a, err := r.do(method, u, body)
+	if err != nil {
+		return interop.Second{Fault: true, Said: err.Error()}
+	}
+	return interop.Second{Answered: a.status >= 200 && a.status < 300, Fault: a.status >= 500, Said: fmt.Sprintf("HTTP %d", a.status), Reply: string(a.body)}
 }
 
 // spoil breaks the input in one way. A value in the path or the query is text on the way, so only

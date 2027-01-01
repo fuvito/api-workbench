@@ -322,7 +322,11 @@ func (r *run) send(c *agentCard, e endpoint) {
 			"A message goes only where you said.", "Check the address in the card, then add --allow-host.")
 		return
 	}
-	message := map[string]any{"messageId": messageID(), "role": "ROLE_USER", "parts": []any{map[string]any{"text": r.opts.Send.Text}}}
+	id := r.messageID
+	if id == "" {
+		id = messageID()
+	}
+	message := map[string]any{"messageId": id, "role": "ROLE_USER", "parts": []any{map[string]any{"text": r.opts.Send.Text}}}
 	method := "SendMessage"
 	if c.old {
 		method = "message/send"

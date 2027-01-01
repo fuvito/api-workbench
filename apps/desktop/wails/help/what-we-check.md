@@ -484,6 +484,9 @@ Part of the MCP, A2A, WebSocket and gRPC checks. Nothing is called: an MCP sessi
 | CS-LIFE-004 | A broken message is not clearly refused | A server error, silence, or acceptance of what cannot be read. | half a JSON object answers 200 | caught | warning | `TestLifecycle` |
 | CS-LIFE-005 | No answer after a broken message | A normal request fails after the broken one. | HTTP 500 from then on | caught | failure | `TestLifecycle` |
 | CS-LIFE-006 | Lifecycle not checked | The agent does not have the feature, or the question could not be asked. | no session ID given | caught | note | `TestLifecycle` |
+| CS-LIFE-007 | A repeated call fails | A call you marked **send again** succeeds once and fails the second time. | HTTP 500 on the retry | caught | failure | `TestSendAgain` |
+| CS-LIFE-008 | A repeated call is done twice | The field you named changes in the second reply. | a new `order_id` | caught | failure | `TestSendAgain` |
+| CS-LIFE-009 | A repeated call was not compared | No field was named, or the reply does not have it. | both answered | caught | note | `TestSendAgain` |
 
 ## 3. Known gaps: what we do not catch
 

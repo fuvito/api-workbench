@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
@@ -65,7 +66,56 @@ func (r *run) one(card *agentCard, e endpoint, wanted agentfile.Call) {
 	c := interop.NewCall(r.report, "a2a", "message", wanted.Expect, func(text string) string { return redact.Excerpt(r.hide(text), maxReply) })
 	defer c.Done()
 	text, _ := wanted.Input["text"].(string)
-	// the message's own step is replaced by the judgement of it
+	plain := r.headers
+	defer func() { r.headers, r.messageID = plain, "" }()
+	if wanted.IdempotencyKey {
+		r.headers = plain.Clone()
+		r.headers.Set(interop.IdempotencyHeader, interop.IdempotencyKey())
+	}
+	// a retry is the same message, so both sends carry this
+	r.messageID = messageID()
+
+	got := r.attempt(card, e, text)
+	if got.status == "" {
+		c.Add(interop.Failed, "CS-CALL-001", got.said, "Nothing was sent.", got.fix)
+		return
+	}
+	c.Result.Reply = got.reply
+	if c.Refusal(got.refused(), got.said) {
+		return
+	}
+	switch {
+	case got.answered():
+		c.Lacks(got.reply, wanted.Contains)
+		if wanted.Again {
+			second := r.attempt(card, e, text)
+			c.Repeated(got.reply, interop.Second{Answered: second.answered(), Fault: second.fault(), Said: second.said, Reply: second.reply}, wanted.Same)
+		}
+		c.Answered()
+		c.NotTried("a message is free text")
+	case got.status == "working" || got.status == "submitted" || got.status == "input-required" || got.status == "auth-required":
+		c.Add(interop.Warned, "CS-CALL-007", "the task is still "+got.status+" when the time is up", "Whether the agent does what was asked is not known.", "Give it longer with a higher timeout, or answer what it asks in a client that can.")
+	default:
+		c.Unsuccessful(got.said)
+	}
+}
+
+// attempted is what one send of a message came to; without a status nothing was sent.
+type attempted struct{ status, reply, said, checkID, fix string }
+
+func (a attempted) answered() bool { return a.status == "message" || a.status == "completed" }
+
+func (a attempted) refused() bool {
+	return a.status == "failed" || a.status == "rejected" || (a.checkID == "CS-A2A-023" && a.status != "no result")
+}
+
+func (a attempted) fault() bool {
+	return a.checkID == "CS-A2A-022" || a.checkID == "CS-A2A-025" || a.status == "no result" || strings.HasPrefix(a.status, "HTTP 5") || a.status == ""
+}
+
+// attempt sends the message once, follows a task still at work, and takes the message's own step
+// and result out of the report.
+func (r *run) attempt(card *agentCard, e endpoint, text string) attempted {
 	before, single := len(r.report.Steps), r.opts.Send
 	r.opts.Send, r.task = &SendRequest{Text: text, ShowReply: true}, ""
 	r.send(card, e)
@@ -75,32 +125,17 @@ func (r *run) one(card *agentCard, e endpoint, wanted agentfile.Call) {
 	call := r.report.Call
 	r.report.Call = nil
 
+	out := attempted{said: made[0].Detail, checkID: made[0].CheckID, fix: made[0].Fix}
 	if call == nil {
-		c.Add(interop.Failed, "CS-CALL-001", made[0].Detail, "Nothing was sent.", made[0].Fix)
-		return
+		return out
 	}
-	status, reply, said := call.Status, call.Reply, made[0].Detail
-	if (status == "working" || status == "submitted") && r.task != "" {
+	out.status, out.reply = call.Status, call.Reply
+	if (out.status == "working" || out.status == "submitted") && r.task != "" {
 		r.doing("following the task")
 		if now, payload := r.follow(card, e); now != "" {
-			status, said = now, "the task is "+now
-			reply = interop.CleanLong(r.hide(redact.Excerpt(string(payload), maxReply)))
+			out.status, out.said = now, "the task is "+now
+			out.reply = interop.CleanLong(r.hide(redact.Excerpt(string(payload), maxReply)))
 		}
 	}
-	c.Result.Reply = reply
-	answered := status == "message" || status == "completed"
-	refused := status == "failed" || status == "rejected" || (made[0].CheckID == "CS-A2A-023" && status != "no result")
-	if c.Refusal(refused, said) {
-		return
-	}
-	switch {
-	case answered:
-		c.Lacks(reply, wanted.Contains)
-		c.Answered()
-		c.NotTried("a message is free text")
-	case status == "working" || status == "submitted" || status == "input-required" || status == "auth-required":
-		c.Add(interop.Warned, "CS-CALL-007", "the task is still "+status+" when the time is up", "Whether the agent does what was asked is not known.", "Give it longer with a higher timeout, or answer what it asks in a client that can.")
-	default:
-		c.Unsuccessful(said)
-	}
+	return out
 }

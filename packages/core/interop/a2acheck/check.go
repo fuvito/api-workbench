@@ -75,6 +75,8 @@ type run struct {
 	report  *interop.Report
 	// task is the id of the task the last message started.
 	task string
+	// messageID is set while a message may be sent twice
+	messageID string
 }
 
 func (r *run) doing(what string) {

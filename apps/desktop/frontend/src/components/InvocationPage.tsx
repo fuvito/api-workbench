@@ -22,7 +22,7 @@ function names(protocol: CallProtocol, report: InteropReport | null): string[] {
 function starter(protocol: CallProtocol, name: string, report: InteropReport | null): AgentCall {
   const shape = report?.shapes?.find(s => s.name === name && s.direction === 'input')
   const fields = protocol === 'a2a' ? { text: '' } : Object.fromEntries((shape?.fields ?? []).filter(f => f.required).map(f => [f.name, EMPTY_VALUE[(f.type ?? '').split(' ')[0]] ?? '']))
-  return { protocol, name, input: JSON.stringify(fields), expect: 'success', contains: '', wrongInput: false, changesData: false }
+  return { protocol, name, input: JSON.stringify(fields), expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false }
 }
 
 const reads = (call: AgentCall) => /^(GET|HEAD) /.test(call.name)
@@ -186,7 +186,7 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
       </label>
       <div className="flex flex-wrap gap-3">
         <label className="flex flex-col gap-1">Expect
-          <select aria-label="Expect" className={fieldCls} value={call.expect} onChange={e => onChange({ expect: e.target.value as AgentCall['expect'] })}>
+          <select aria-label="Expect" className={fieldCls} value={call.expect} onChange={e => onChange(e.target.value === 'refused' ? { expect: 'refused', again: false, same: '', idempotencyKey: false } : { expect: 'success' })}>
             <option value="success">Success</option>
             <option value="refused">Refused</option>
           </select>
@@ -202,6 +202,25 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
           <input type="checkbox" checked={call.wrongInput} onChange={e => onChange({ wrongInput: e.target.checked })} />
           Also try wrong input, although it may change data (only if that is safe)
         </label>
+      )}
+      {call.expect === 'success' && (
+        <>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={call.again} onChange={e => onChange(e.target.checked ? { again: true } : { again: false, same: '', idempotencyKey: false })} />
+            Send it again, as a retry after a lost reply would (the agent may do the work twice)
+          </label>
+          {call.again && (
+            <div className="flex flex-wrap items-end gap-3 pl-6">
+              <label className="flex flex-col gap-1">Field that must stay the same (optional)
+                <input className={fieldCls} placeholder="order_id" value={call.same} onChange={e => onChange({ same: e.target.value })} />
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={call.idempotencyKey} onChange={e => onChange({ idempotencyKey: e.target.checked })} />
+                Send one Idempotency-Key with both
+              </label>
+            </div>
+          )}
+        </>
       )}
       {result && (
         <>

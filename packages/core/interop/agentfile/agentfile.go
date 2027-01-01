@@ -50,8 +50,14 @@ type Call struct {
 	// it read-only.
 	WrongInput bool `yaml:"wrongInput,omitempty" json:"wrongInput"`
 	// ChangesData is needed for a REST call that is not GET or HEAD.
-	ChangesData bool           `yaml:"changesData,omitempty" json:"changesData"`
-	Extra       map[string]any `yaml:",inline" json:"-"`
+	ChangesData bool `yaml:"changesData,omitempty" json:"changesData"`
+	// Again sends a call that succeeded a second time, as a client would after a lost reply.
+	Again bool `yaml:"again,omitempty" json:"again"`
+	// Same is the field of the reply that must not change the second time.
+	Same string `yaml:"same,omitempty" json:"same"`
+	// IdempotencyKey sends one Idempotency-Key header with both.
+	IdempotencyKey bool           `yaml:"idempotencyKey,omitempty" json:"idempotencyKey"`
+	Extra          map[string]any `yaml:",inline" json:"-"`
 }
 
 // ValidateCalls says why the calls cannot be run.
@@ -66,6 +72,12 @@ func ValidateCalls(calls []Call) error {
 		}
 		if c.Expect != "" && c.Expect != ExpectSuccess && c.Expect != ExpectRefused {
 			return fmt.Errorf("%s: expect must be %s or %s", where, ExpectSuccess, ExpectRefused)
+		}
+		if c.Again && c.Expect == ExpectRefused {
+			return fmt.Errorf("%s: again is for a call that is expected to succeed", where)
+		}
+		if !c.Again && (c.Same != "" || c.IdempotencyKey) {
+			return fmt.Errorf("%s: same and idempotencyKey need again: true", where)
 		}
 		if err := c.check(); err != nil {
 			return fmt.Errorf("%s: %w", where, err)

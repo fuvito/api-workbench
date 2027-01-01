@@ -134,6 +134,10 @@ export interface AgentCall {
   wrongInput: boolean
   /** A REST call that is not GET or HEAD */
   changesData: boolean
+  /** Send a call that succeeded a second time, and the field of the reply that must not change */
+  again: boolean
+  same: string
+  idempotencyKey: boolean
 }
 
 export interface AgentCallsOutput {

@@ -41,6 +41,12 @@ func (r *run) one(s *server, tools []ToolDef, complete bool, wanted agentfile.Ca
 	if input == nil {
 		input = map[string]any{}
 	}
+	plain := r.headers
+	defer func() { r.headers = plain }()
+	if wanted.IdempotencyKey {
+		r.headers = plain.Clone()
+		r.headers.Set(interop.IdempotencyHeader, interop.IdempotencyKey())
+	}
 	o := r.send(s, wanted.Tool, input)
 	if o.content != nil || o.structured != nil {
 		c.Result.Reply = r.replyText(o)
@@ -59,8 +65,18 @@ func (r *run) one(s *server, tools []ToolDef, complete bool, wanted agentfile.Ca
 			c.Add(interop.Failed, "CS-CALL-002", problem, "A client that trusts the output schema misreads the result.", "Make the result and the outputSchema agree.")
 		}
 		c.Lacks(o.text(), wanted.Contains)
+		if wanted.Again {
+			second := r.send(s, wanted.Tool, input)
+			said := second.message
+			if said == "" {
+				said = second.status
+			}
+			c.Repeated(o.text(), interop.Second{Answered: second.status == "ok", Fault: second.failed(), Said: said, Reply: second.text()}, wanted.Same)
+		}
 		c.Answered()
 	}
+	// wrong input is other work than the call, so it does not carry its key
+	r.headers = plain
 	if o.status != "not sent" {
 		r.wrongInput(s, tool, wanted, input, c)
 	}
@@ -115,6 +131,10 @@ func (r *run) wrongInput(s *server, tool ToolDef, wanted agentfile.Call, input m
 		return
 	}
 	o := r.send(s, wanted.Tool, bad)
-	fault := o.status == "timeout" || o.status == "no result" || o.status == "not sent" || o.httpStatus >= http.StatusInternalServerError || o.code == -32603
-	c.WrongInput(what, field, o.message, o.status == "ok", fault)
+	c.WrongInput(what, field, o.message, o.status == "ok", o.failed())
+}
+
+// failed says that the server failed, rather than refused.
+func (o outcome) failed() bool {
+	return o.status == "timeout" || o.status == "no result" || o.status == "not sent" || o.httpStatus >= http.StatusInternalServerError || o.code == -32603
 }

@@ -270,6 +270,9 @@ var all = []Check{
 	{"CS-LIFE-004", "A broken message is not clearly refused", Warning, AreaInterop},
 	{"CS-LIFE-005", "No answer after a broken message", Failure, AreaInterop},
 	{"CS-LIFE-006", "Lifecycle not checked", Note, AreaInterop},
+	{"CS-LIFE-007", "A repeated call fails", Failure, AreaInterop},
+	{"CS-LIFE-008", "A repeated call is done twice", Failure, AreaInterop},
+	{"CS-LIFE-009", "A repeated call was not compared", Note, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

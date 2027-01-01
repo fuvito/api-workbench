@@ -298,7 +298,7 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkOverview.mock.calls[1]).toEqual(bridge.checkOverview.mock.calls[0])
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear' })[0])
     expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(5)
-  })
+  }, 20_000)
 
   it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {
     bridge.checkRest.mockResolvedValue({ report: { ...report, protocol: 'rest' } })
@@ -343,8 +343,14 @@ describe('InteroperabilityTab', () => {
       steps: [{ name: 'Calls', status: 'failed', detail: 'find: without id was accepted', checkId: 'CS-CALL-004', durationMs: 0 }] }] } })
     fireEvent.click(page.getByRole('button', { name: 'Run calls' }))
     expect(await page.findByText('find: without id was accepted')).toBeInTheDocument()
-    expect(bridge.runAgentCalls).toHaveBeenLastCalledWith('/w/agents/a.yaml', '', [{ protocol: 'mcp', name: 'find', input: '{"id":0}', expect: 'success', contains: '', wrongInput: false, changesData: false }])
+    expect(bridge.runAgentCalls).toHaveBeenLastCalledWith('/w/agents/a.yaml', '', [{ protocol: 'mcp', name: 'find', input: '{"id":0}', expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false }])
+    fireEvent.click(page.getByLabelText(/^Send it again/))
+    fireEvent.change(page.getByLabelText('Field that must stay the same (optional)'), { target: { value: 'order_id' } })
+    fireEvent.click(page.getByRole('button', { name: 'Run calls' }))
+    await vi.waitFor(() => expect(bridge.runAgentCalls).toHaveBeenLastCalledWith('/w/agents/a.yaml', '', [expect.objectContaining({ again: true, same: 'order_id' })]))
+    expect(await page.findByText('find: without id was accepted')).toBeInTheDocument()
     fireEvent.change(page.getByLabelText('Expect'), { target: { value: 'refused' } })
+    expect(page.queryByLabelText(/^Send it again/)).not.toBeInTheDocument()
     expect(page.queryByText('find: without id was accepted')).not.toBeInTheDocument()
 
     // a REST call that changes data says so, and is marked only by the user

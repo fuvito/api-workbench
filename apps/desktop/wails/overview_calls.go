@@ -27,6 +27,10 @@ type AgentCallIO struct {
 	WrongInput bool   `json:"wrongInput"`
 	// ChangesData marks a REST call that is not GET or HEAD.
 	ChangesData bool `json:"changesData"`
+	// Again sends a call that succeeded a second time, and Same names the field that must not change.
+	Again          bool   `json:"again"`
+	Same           string `json:"same"`
+	IdempotencyKey bool   `json:"idempotencyKey"`
 }
 
 type AgentCallsOutput struct {
@@ -47,7 +51,7 @@ func callsOf(calls []agentfile.Call) []AgentCallIO {
 		if expect == "" {
 			expect = agentfile.ExpectSuccess
 		}
-		out = append(out, AgentCallIO{Protocol: c.Protocol, Name: c.Tool + c.Operation, Input: string(input), Expect: expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData})
+		out = append(out, AgentCallIO{Protocol: c.Protocol, Name: c.Tool + c.Operation, Input: string(input), Expect: expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData, Again: c.Again, Same: c.Same, IdempotencyKey: c.IdempotencyKey})
 	}
 	return out
 }
@@ -87,7 +91,8 @@ func fileCalls(calls []AgentCallIO) ([]agentfile.Call, error) {
 			}
 			numbers(input)
 		}
-		call := agentfile.Call{Protocol: c.Protocol, Input: input, Expect: c.Expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData}
+		call := agentfile.Call{Protocol: c.Protocol, Input: input, Expect: c.Expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData,
+			Again: c.Again, Same: strings.TrimSpace(c.Same), IdempotencyKey: c.IdempotencyKey}
 		switch c.Protocol {
 		case "mcp":
 			call.Tool = c.Name
