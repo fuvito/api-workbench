@@ -10,7 +10,7 @@ const bridge = vi.hoisted(() => ({
   checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
   checkRest: vi.fn(), cancelRest: vi.fn(), pickRestFiles: vi.fn(), exportRestReport: vi.fn(),
   checkWs: vi.fn(), cancelWs: vi.fn(), pickWsFiles: vi.fn(), exportWsReport: vi.fn(),
-  checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), loadAgentCalls: vi.fn(), runAgentCalls: vi.fn(), saveAgentCalls: vi.fn(), exportMcpToolList: vi.fn(),
+  checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), loadAgentCalls: vi.fn(), runAgentCalls: vi.fn(), saveAgentCalls: vi.fn(), listAgentOperations: vi.fn(), exportMcpToolList: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
@@ -326,23 +326,34 @@ describe('InteroperabilityTab', () => {
     bridge.loadAgentCalls.mockResolvedValue({ address: 'https://x.test/mcp', calls: [] })
     const listed = { ...report, target: 'https://x.test/mcp', protocol: 'mcp', steps: [], offer: { tools: [{ name: 'find' }], resources: [], prompts: [] },
       shapes: [{ name: 'find', direction: 'input', fields: [{ name: 'id', type: 'integer', required: true }, { name: 'note', type: 'string' }] }] }
-    bridge.runAgentCalls.mockResolvedValue({ calls: [], report: listed })
+    bridge.listAgentOperations.mockResolvedValue({ calls: [], report: listed })
     render(<InteroperabilityTab part="invocation" />)
     fireEvent.change(await screen.findByLabelText('Agent', { selector: 'select' }, { timeout: 5000 }), { target: { value: '/w/agents/a.yaml' } })
     expect(await screen.findByText('https://x.test/mcp')).toBeInTheDocument()
-    expect(bridge.runAgentCalls).not.toHaveBeenCalled()
+    expect(bridge.listAgentOperations).not.toHaveBeenCalled()
     const page = within(screen.getByTestId('invocation-page'))
     fireEvent.click(page.getByRole('button', { name: 'List tools' }))
     fireEvent.change(await page.findByLabelText('Tool'), { target: { value: 'find' } })
     fireEvent.click(page.getByRole('button', { name: 'Add call' }))
     expect(page.getByLabelText('Input (JSON)')).toHaveValue('{"id":0}')
 
-    bridge.runAgentCalls.mockResolvedValue({ calls: [], report: { ...listed, calls: [{ tool: 'find', expect: 'success', status: 'failed', reply: 'oops',
+    bridge.runAgentCalls.mockResolvedValue({ calls: [], report: { ...listed, calls: [{ protocol: 'mcp', tool: 'find', expect: 'success', status: 'failed', reply: 'oops',
       steps: [{ name: 'Calls', status: 'failed', detail: 'find: without id was accepted', checkId: 'CS-CALL-004', durationMs: 0 }] }] } })
     fireEvent.click(page.getByRole('button', { name: 'Run calls' }))
     expect(await page.findByText('find: without id was accepted')).toBeInTheDocument()
-    expect(bridge.runAgentCalls).toHaveBeenLastCalledWith('/w/agents/a.yaml', '', [{ tool: 'find', input: '{"id":0}', expect: 'success', contains: '', wrongInput: false }])
+    expect(bridge.runAgentCalls).toHaveBeenLastCalledWith('/w/agents/a.yaml', '', [{ protocol: 'mcp', name: 'find', input: '{"id":0}', expect: 'success', contains: '', wrongInput: false, changesData: false }])
     fireEvent.change(page.getByLabelText('Expect'), { target: { value: 'refused' } })
     expect(page.queryByText('find: without id was accepted')).not.toBeInTheDocument()
+
+    // a REST call that changes data says so, and is marked only by the user
+    bridge.listAgentOperations.mockResolvedValue({ calls: [], report: { ...listed, shapes: [{ name: 'POST /orders', direction: 'input', fields: [{ name: 'item', type: 'string', required: true }] }] } })
+    fireEvent.change(page.getByLabelText('Protocol'), { target: { value: 'rest' } })
+    fireEvent.click(page.getByRole('button', { name: 'List operations' }))
+    fireEvent.change(await page.findByLabelText('Operation'), { target: { value: 'POST /orders' } })
+    fireEvent.click(page.getByRole('button', { name: 'Add call' }))
+    expect(page.getByLabelText('This call changes data, and I mean to run it')).not.toBeChecked()
+    fireEvent.change(page.getByLabelText('Protocol'), { target: { value: 'a2a' } })
+    fireEvent.click(page.getByRole('button', { name: 'Add message' }))
+    expect(page.getAllByLabelText('Input (JSON)')[2]).toHaveValue('{"text":""}')
   })
 })

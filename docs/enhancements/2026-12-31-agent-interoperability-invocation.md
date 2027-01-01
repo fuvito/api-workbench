@@ -1,6 +1,6 @@
 # Agent Interoperability: Invocation and Execution (IOP-123)
 
-**Status:** Agreed 2026-12-31. Phase 1 (MCP) built on the feature branch; REST, gRPC and A2A are not built.
+**Status:** Agreed 2026-12-31. All phases (MCP, REST, gRPC, A2A) built on the feature branch.
 
 ## 1. Summary
 
@@ -76,3 +76,4 @@ User guide, What We Check, CLI guide, format spec, engineering changelog.
 |---|---|---|
 | 2026-12-31 | "Go": write the Invocation and Execution proposal | Owner |
 | 2026-12-31 | "Yes" to the three recommendations: build MCP first | Owner |
+| 2026-12-31 | "I will check later proceed with next items": build REST, gRPC and A2A | Owner |

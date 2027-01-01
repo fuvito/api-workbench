@@ -378,6 +378,7 @@ func (r *run) send(c *agentCard, e endpoint) {
 		r.add(interop.Step{Name: StepSend, Status: interop.Passed, Detail: "the agent answered with a message"}, started)
 		return
 	}
+	r.task = got.ID
 	s := state(got.Status.State)
 	r.report.Call.Status = interop.Clean(s)
 	switch s {

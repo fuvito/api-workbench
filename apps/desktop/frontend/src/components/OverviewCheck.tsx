@@ -272,7 +272,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props)
               </div>
             </div>
             <Changes report={report} canRecord={saved} onError={setError} />
-            <OverviewMatrix calls={calls} checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
+            <OverviewMatrix calls={calls} target={report.target} checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
             {report.findings.length > 0 && (
               <ul aria-label="Findings" className={cardCls}>
                 {report.findings.map((f, i) => (

@@ -434,3 +434,10 @@ func (r *Report) Markdown() string {
 	}
 	return b.String()
 }
+
+// Endpoints gives what each protocol is spoken to for an address: the URL, empty when the address
+// is none, and host:port for gRPC.
+func Endpoints(address string) (web, grpc string, plaintext bool, err error) {
+	t, err := parse(address)
+	return t.url, t.grpc, t.plaintext, err
+}

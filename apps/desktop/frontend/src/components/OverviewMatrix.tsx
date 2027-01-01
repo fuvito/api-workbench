@@ -33,10 +33,10 @@ const CELL: Record<InteropStatus, Cell> = {
 const ORDER: InteropStatus[] = ['failed', 'warning', 'passed', 'not-checked', 'not-applicable']
 const NONE: Cell = { word: '—', color: mutedCls }
 
-function cell(check: OverviewCheck | undefined, row: typeof ROWS[number], calls?: InteropReport): Cell {
+function cell(name: string, check: OverviewCheck | undefined, row: typeof ROWS[number], target: string, calls?: InteropReport): Cell {
   // calls are made on their own page; they count here when they went to the same address
   if (row.label === 'Calls work') {
-    const of = check?.report && calls?.target === check.report.target && calls.protocol === 'mcp' && check.name === 'MCP' ? calls.calls : undefined
+    const of = calls?.target === target ? calls?.calls?.filter(c => c.protocol === name.toLowerCase()) : undefined
     const worst = ORDER.find(status => of?.some(c => c.status === status))
     return worst ? CELL[worst] : NONE
   }
@@ -63,9 +63,9 @@ function cell(check: OverviewCheck | undefined, row: typeof ROWS[number], calls?
   return worst ? CELL[worst] : NONE
 }
 
-type Props = { checks: OverviewCheck[]; onOpen: (name: string) => void; calls?: InteropReport }
+type Props = { checks: OverviewCheck[]; target: string; onOpen: (name: string) => void; calls?: InteropReport }
 
-export function OverviewMatrix({ checks, onOpen, calls }: Props) {
+export function OverviewMatrix({ checks, target, onOpen, calls }: Props) {
   const protocols = PROTOCOLS.map(name => ({ name, check: checks.find(c => c.name === name) }))
   const readiness = checks.find(c => c.name === 'Agent readiness')
   const open = (name: string) => <button type="button" className={smallButtonCls} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>Open</button>
@@ -83,7 +83,7 @@ export function OverviewMatrix({ checks, onOpen, calls }: Props) {
             <tr key={row.label} className="border-t border-[var(--color-border)]">
               <th scope="row" className="py-1.5 pr-4 font-normal">{row.label}</th>
               {protocols.map(p => {
-                const c = cell(p.check, row, calls)
+                const c = cell(p.name, p.check, row, target, calls)
                 return <td key={p.name} className={cn('py-1.5 pr-4', c.color)}>{c.word}</td>
               })}
             </tr>

@@ -56,6 +56,7 @@ export interface InteropVersions {
 }
 
 export interface InteropCallResult {
+  protocol: string
   tool: string
   expect: string
   status: InteropStatus

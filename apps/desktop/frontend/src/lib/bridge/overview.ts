@@ -1,7 +1,7 @@
 import {
   CheckOverview as WailsCheck, CancelOverview as WailsCancel, PickOverviewFiles as WailsPick, ExportOverviewReport as WailsExport,
   ListSavedAgents as WailsListSavedAgents, LoadSavedAgent as WailsLoadSavedAgent, SaveAgent as WailsSaveAgent, SaveAgentBaseline as WailsSaveAgentBaseline,
-  LoadAgentCalls as WailsLoadAgentCalls, SaveAgentCalls as WailsSaveAgentCalls, RunAgentCalls as WailsRunAgentCalls,
+  LoadAgentCalls as WailsLoadAgentCalls, SaveAgentCalls as WailsSaveAgentCalls, RunAgentCalls as WailsRunAgentCalls, ListAgentOperations as WailsListAgentOperations,
 } from '@wailsjs/go/main/OverviewService'
 import type { RunReport } from './scenarios'
 import type { GrpcPickOutput, InteropReport } from './grpc'
@@ -121,13 +121,19 @@ export async function saveAgentBaseline(): Promise<{ path: string; error?: strin
   return (await WailsSaveAgentBaseline()) as unknown as { path: string; error?: string }
 }
 
+export type CallProtocol = 'mcp' | 'rest' | 'grpc' | 'a2a'
+
 export interface AgentCall {
-  tool: string
+  protocol: CallProtocol
+  /** The tool, operation or method; empty for an A2A message */
+  name: string
   /** JSON, as typed */
   input: string
   expect: 'success' | 'refused'
   contains: string
   wrongInput: boolean
+  /** A REST call that is not GET or HEAD */
+  changesData: boolean
 }
 
 export interface AgentCallsOutput {
@@ -143,6 +149,10 @@ export async function loadAgentCalls(path: string): Promise<AgentCallsOutput> {
 
 export async function saveAgentCalls(path: string, calls: AgentCall[]): Promise<AgentCallsOutput> {
   return (await WailsSaveAgentCalls(path, calls as never)) as unknown as AgentCallsOutput
+}
+
+export async function listAgentOperations(path: string, token: string, protocol: CallProtocol): Promise<AgentCallsOutput> {
+  return (await WailsListAgentOperations(path, token, protocol)) as unknown as AgentCallsOutput
 }
 
 export async function runAgentCalls(path: string, token: string, calls: AgentCall[]): Promise<AgentCallsOutput> {

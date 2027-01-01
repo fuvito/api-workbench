@@ -35,18 +35,23 @@ const maxCalls = 50
 
 // Call is one call the user wants made, and what should come of it.
 type Call struct {
-	// Protocol is mcp.
-	Protocol string         `yaml:"protocol" json:"protocol"`
-	Tool     string         `yaml:"tool" json:"tool"`
-	Input    map[string]any `yaml:"input,omitempty" json:"input"`
+	// Protocol is mcp, rest, grpc or a2a.
+	Protocol string `yaml:"protocol" json:"protocol"`
+	// Tool is an MCP tool.
+	Tool string `yaml:"tool,omitempty" json:"tool"`
+	// Operation is "GET /orders/{id}" for REST, and package.Service/Method for gRPC.
+	Operation string         `yaml:"operation,omitempty" json:"operation"`
+	Input     map[string]any `yaml:"input,omitempty" json:"input"`
 	// Expect is success (the default) or refused.
 	Expect string `yaml:"expect,omitempty" json:"expect"`
 	// Contains is text the reply must have.
 	Contains string `yaml:"contains,omitempty" json:"contains"`
 	// WrongInput says the tool is safe to send wrong input to, although the server does not mark
 	// it read-only.
-	WrongInput bool           `yaml:"wrongInput,omitempty" json:"wrongInput"`
-	Extra      map[string]any `yaml:",inline" json:"-"`
+	WrongInput bool `yaml:"wrongInput,omitempty" json:"wrongInput"`
+	// ChangesData is needed for a REST call that is not GET or HEAD.
+	ChangesData bool           `yaml:"changesData,omitempty" json:"changesData"`
+	Extra       map[string]any `yaml:",inline" json:"-"`
 }
 
 // ValidateCalls says why the calls cannot be run.
@@ -59,14 +64,52 @@ func ValidateCalls(calls []Call) error {
 		if err := unknown(c.Extra, where); err != nil {
 			return err
 		}
-		switch {
-		case c.Protocol != "mcp":
-			return fmt.Errorf("%s: protocol must be mcp", where)
-		case strings.TrimSpace(c.Tool) == "":
-			return fmt.Errorf("%s: tool is missing", where)
-		case c.Expect != "" && c.Expect != ExpectSuccess && c.Expect != ExpectRefused:
+		if c.Expect != "" && c.Expect != ExpectSuccess && c.Expect != ExpectRefused {
 			return fmt.Errorf("%s: expect must be %s or %s", where, ExpectSuccess, ExpectRefused)
 		}
+		if err := c.check(); err != nil {
+			return fmt.Errorf("%s: %w", where, err)
+		}
+	}
+	return nil
+}
+
+// Method splits a REST operation into its method and path.
+func (c Call) Method() (method, path string) {
+	method, path, _ = strings.Cut(strings.TrimSpace(c.Operation), " ")
+	return strings.ToUpper(method), strings.TrimSpace(path)
+}
+
+// Reads says that the REST call only reads.
+func (c Call) Reads() bool {
+	method, _ := c.Method()
+	return method == "GET" || method == "HEAD"
+}
+
+func (c Call) check() error {
+	switch c.Protocol {
+	case "mcp":
+		if strings.TrimSpace(c.Tool) == "" {
+			return fmt.Errorf("tool is missing")
+		}
+	case "rest":
+		method, path := c.Method()
+		if !slices.Contains([]string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"}, method) || !strings.HasPrefix(path, "/") || strings.ContainsAny(path, "?# ") {
+			return fmt.Errorf(`operation must be a method and a path, such as "GET /orders/{id}"`)
+		}
+		if !c.Reads() && !c.ChangesData {
+			return fmt.Errorf("%s changes data: mark the call with changesData: true", method)
+		}
+	case "grpc":
+		if service, method, ok := strings.Cut(c.Operation, "/"); !ok || service == "" || method == "" {
+			return fmt.Errorf("operation must be package.Service/Method")
+		}
+	case "a2a":
+		if text, _ := c.Input["text"].(string); strings.TrimSpace(text) == "" {
+			return fmt.Errorf("input.text is the message, and is missing")
+		}
+	default:
+		return fmt.Errorf("protocol must be mcp, rest, grpc or a2a")
 	}
 	return nil
 }

@@ -32,8 +32,9 @@ Agent readiness runs when `--spec` is given.
 | `--fail-on <failure\|warning>` | What makes the command fail. | `failure`. |
 | `--agent <file>` | Run the saved agent of this file; the address and the settings above come from it. | The address you type. |
 | `--write-baseline` | With `--agent`: record what was found, to compare later runs with. | Nothing is recorded. |
-| `--calls` | With `--agent`: make the calls of the agent file, and check MCP only. | No tool is called. |
+| `--calls` | With `--agent`: make the calls of the agent file. | Nothing is called. |
 | `--show-reply` | With `--calls`: put the replies in the report. | Replies are left out. |
+| `--allow-writes` | With `--calls`: make the REST calls marked `changesData`. | They are refused. |
 
 Headers go to REST, MCP, WebSocket and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands.
 
@@ -73,6 +74,14 @@ calls:
     tool: find
     input: {}
     expect: refused
+  - protocol: rest
+    operation: "GET /orders/{id}"
+    input: { id: "1" }
+  - protocol: grpc
+    operation: grpc.health.v1.Health/Check
+    input: { service: "" }
+  - protocol: a2a
+    input: { text: "Where is order 1?" }
 ```
 
 <!-- not run: example.com is a placeholder -->
@@ -80,7 +89,7 @@ calls:
 clrsig interop --agent agents/orders.yaml --calls
 ```
 
-`--calls` makes the calls in the agent file and no other, and checks the MCP endpoint only. A call really runs the tool. Wrong input is also sent to a tool marked read-only, or a call with `wrongInput: true`. `--show-reply` puts the replies in the report; a reply may hold data you do not want kept.
+`--calls` makes the calls in the agent file and no other. A call really runs. A REST path is added to the base path of the spec's first server, or to the address without a spec, always on the agent's host; a REST call other than `GET` or `HEAD` needs `changesData: true` in the file and `--allow-writes`. For MCP and REST, wrong input is also sent where the call only reads, or has `wrongInput: true`. `--show-reply` puts the replies in the report; a reply may hold data you do not want kept.
 
 ## Examples
 

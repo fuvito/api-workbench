@@ -1,21 +1,35 @@
 import { useEffect, useState } from 'react'
 import * as bridge from '@/lib/bridge'
-import type { AgentCall, InteropReport, SavedAgent } from '@/lib/bridge'
+import type { AgentCall, CallProtocol, InteropReport, SavedAgent } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
 const EMPTY_VALUE: Record<string, unknown> = { string: '', integer: 0, number: 0, boolean: false, object: {}, array: [] }
 
-// A first input for a tool: its required fields, empty.
-function starter(report: InteropReport | null, tool: string) {
-  const shape = report?.shapes?.find(s => s.name === tool && s.direction === 'input')
-  return JSON.stringify(Object.fromEntries((shape?.fields ?? []).filter(f => f.required).map(f => [f.name, EMPTY_VALUE[(f.type ?? '').split(' ')[0]] ?? ''])))
+const PROTOCOLS: [CallProtocol, string, string][] = [['mcp', 'MCP', 'tool'], ['rest', 'REST', 'operation'], ['grpc', 'gRPC', 'method'], ['a2a', 'A2A', 'message']]
+
+// What a listing of a protocol offers to call.
+function names(protocol: CallProtocol, report: InteropReport | null): string[] {
+  if (!report) return []
+  if (protocol === 'mcp') return (report.offer?.tools ?? []).map(t => t.name)
+  if (protocol === 'rest') return (report.shapes ?? []).filter(s => s.direction === 'input').map(s => s.name)
+  if (protocol === 'grpc') return (report.contract?.services ?? []).flatMap(s => s.methods.map(m => `${s.name}/${m.name}`))
+  return []
 }
+
+// A first call: the required fields of the input, empty.
+function starter(protocol: CallProtocol, name: string, report: InteropReport | null): AgentCall {
+  const shape = report?.shapes?.find(s => s.name === name && s.direction === 'input')
+  const fields = protocol === 'a2a' ? { text: '' } : Object.fromEntries((shape?.fields ?? []).filter(f => f.required).map(f => [f.name, EMPTY_VALUE[(f.type ?? '').split(' ')[0]] ?? '']))
+  return { protocol, name, input: JSON.stringify(fields), expect: 'success', contains: '', wrongInput: false, changesData: false }
+}
+
+const reads = (call: AgentCall) => /^(GET|HEAD) /.test(call.name)
 
 type Props = { active: boolean; onOverview: () => void; onResult: (report: InteropReport) => void }
 
-// Whether another agent can call this one's tools and get what it expects. Only the calls listed
+// Whether another agent can call this one and get what it expects. Only the calls listed
 // here are made, and only when asked.
 export function InvocationPage({ active, onOverview, onResult }: Props) {
   const [agents, setAgents] = useState<SavedAgent[]>([])
@@ -26,6 +40,7 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
   const [listed, setListed] = useState<InteropReport | null>(null)
   const [result, setResult] = useState<InteropReport | null>(null)
   const [tool, setTool] = useState('')
+  const [protocol, setProtocol] = useState<CallProtocol>('mcp')
   const [error, setError] = useState('')
   const [saved, setSaved] = useState('')
   const [running, setRunning] = useState(false)
@@ -57,26 +72,21 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
     setCalls(out.calls)
     setError(out.error ?? '')
   }
-  async function run(send: AgentCall[]) {
+  async function send(request: () => Promise<{ report?: InteropReport; error?: string }>, done: (report: InteropReport) => void) {
     setRunning(true)
     setError('')
     try {
-      const out = await bridge.runAgentCalls(path, token, send)
-      if (out.error || !out.report) {
-        setError(out.error ?? 'nothing came back')
-        return
-      }
-      setListed(out.report)
-      if (send.length > 0) {
-        setResult(out.report)
-        onResult(out.report)
-      }
+      const out = await request()
+      if (out.error || !out.report) setError(out.error ?? 'nothing came back')
+      else done(out.report)
     } catch (e) {
       setError(String(e))
     } finally {
       setRunning(false)
     }
   }
+  const list = () => send(() => bridge.listAgentOperations(path, token, protocol), setListed)
+  const run = () => send(() => bridge.runAgentCalls(path, token, calls), report => { setResult(report); onResult(report) })
   async function save() {
     setError('')
     const out = await bridge.saveAgentCalls(path, calls)
@@ -84,7 +94,8 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
     setSaved(out.error ? '' : 'Saved in the agent file.')
   }
   const change = (at: number, part: Partial<AgentCall>) => edit(calls.map((c, i) => (i === at ? { ...c, ...part } : c)))
-  const tools = listed?.offer?.tools ?? []
+  const offered = names(protocol, listed)
+  const noun = PROTOCOLS.find(p => p[0] === protocol)![2]
 
   if (agents.length === 0) {
     return (
@@ -95,10 +106,9 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
       </div>
     )
   }
-  const stopped = result?.steps.find(s => s.status === 'failed' && s.name !== 'Calls')
   return (
     <div data-testid="invocation-page" className="flex flex-col gap-4 max-w-3xl">
-      <p className={mutedCls}>MCP only for now. A call really runs the tool and can change data: list only what you mean to run. Nothing is sent until you press a button.</p>
+      <p className={mutedCls}>A call really runs and can change data: list only what you mean to run. Nothing is sent until you press a button.</p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">Agent
           <select aria-label="Agent" className={fieldCls} value={path} onChange={e => void choose(e.target.value)}>
@@ -114,31 +124,40 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
         <>
           <p>Calls go to <span className="font-mono break-all">{address}</span></p>
           <div className="flex flex-wrap items-end gap-2">
-            <button type="button" className={smallButtonCls} disabled={running} onClick={() => void run([])}>List tools</button>
-            {tools.length > 0 && (
+            <label className="flex flex-col gap-1">Protocol
+              <select aria-label="Protocol" className={fieldCls} value={protocol} onChange={e => { setProtocol(e.target.value as CallProtocol); setListed(null); setTool('') }}>
+                {PROTOCOLS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            {protocol === 'a2a' ? (
+              <button type="button" className={smallButtonCls} onClick={() => edit([...calls, starter('a2a', '', null)])}>Add message</button>
+            ) : (
               <>
-                <label className="flex flex-col gap-1">Tool
-                  <select aria-label="Tool" className={fieldCls} value={tool} onChange={e => setTool(e.target.value)}>
-                    <option value="">Choose a tool</option>
-                    {tools.map(t => <option key={t.name} value={t.name}>{t.name}</option>)}
-                  </select>
-                </label>
-                <button type="button" className={smallButtonCls} disabled={!tool}
-                  onClick={() => edit([...calls, { tool, input: starter(listed, tool), expect: 'success', contains: '', wrongInput: false }])}>Add call</button>
+                <button type="button" className={smallButtonCls} disabled={running} onClick={() => void list()}>List {noun}s</button>
+                {offered.length > 0 && (
+                  <>
+                    <label className="flex flex-col gap-1">{noun[0].toUpperCase() + noun.slice(1)}
+                      <select aria-label={noun[0].toUpperCase() + noun.slice(1)} className={fieldCls} value={tool} onChange={e => setTool(e.target.value)}>
+                        <option value="">Choose one</option>
+                        {offered.map(name => <option key={name} value={name}>{name}</option>)}
+                      </select>
+                    </label>
+                    <button type="button" className={smallButtonCls} disabled={!tool} onClick={() => edit([...calls, starter(protocol, tool, listed)])}>Add call</button>
+                  </>
+                )}
+                {listed && offered.length === 0 && <p className={mutedCls}>{listed.verdictText}: no {noun} was listed.</p>}
               </>
             )}
-            {listed && tools.length === 0 && <p className={mutedCls}>{listed.verdictText}: no tool was listed.</p>}
           </div>
           {calls.map((c, i) => (
             <Call key={i} number={i + 1} call={c} result={result?.calls?.[i]} onChange={part => change(i, part)} onRemove={() => edit(calls.filter((_, j) => j !== i))} />
           ))}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className={primaryButtonCls} disabled={running || calls.length === 0} onClick={() => void run(calls)}>{running ? 'Running…' : 'Run calls'}</button>
+            <button type="button" className={primaryButtonCls} disabled={running || calls.length === 0} onClick={() => void run()}>{running ? 'Running…' : 'Run calls'}</button>
             {running && <button type="button" className={smallButtonCls} onClick={() => void bridge.cancelOverview()}>Cancel</button>}
             <button type="button" className={smallButtonCls} disabled={running} onClick={() => void save()}>Save calls</button>
             {saved && <span role="status" className={mutedCls}>{saved}</span>}
           </div>
-          {stopped && result?.calls === undefined && <p role="alert" className="text-red-400">No call was made: {stopped.detail}</p>}
         </>
       )}
       {error && <p role="alert" className="text-red-400">{error}</p>}
@@ -152,10 +171,16 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
   return (
     <section aria-label={`Call ${number}`} className={cardCls}>
       <div className="flex items-center gap-3">
-        <h3 className="font-semibold">{number}. <span className="font-mono">{call.tool}</span></h3>
+        <h3 className="font-semibold">{number}. {PROTOCOLS.find(p => p[0] === call.protocol)?.[1]} <span className="font-mono">{call.name || 'message'}</span></h3>
         {result && <span className={result.status === 'failed' ? 'text-red-400' : result.status === 'warning' ? 'text-amber-400' : 'text-emerald-400'}>{result.status === 'failed' ? 'Failed' : result.status === 'warning' ? 'Warning' : 'Passed'}</span>}
         <button type="button" className={cn(smallButtonCls, 'ml-auto')} onClick={onRemove}>Remove</button>
       </div>
+      {call.protocol === 'rest' && !reads(call) && (
+        <label className="flex items-center gap-2 text-amber-400">
+          <input type="checkbox" checked={call.changesData} onChange={e => onChange({ changesData: e.target.checked })} />
+          This call changes data, and I mean to run it
+        </label>
+      )}
       <label className="flex flex-col gap-1">Input (JSON)
         <textarea aria-label="Input (JSON)" className={cn(fieldCls, 'font-mono')} rows={3} spellCheck={false} value={call.input} onChange={e => onChange({ input: e.target.value })} />
       </label>
@@ -172,10 +197,10 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
           </label>
         )}
       </div>
-      {call.expect === 'success' && (
+      {call.expect === 'success' && (call.protocol === 'mcp' || call.protocol === 'rest') && (
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={call.wrongInput} onChange={e => onChange({ wrongInput: e.target.checked })} />
-          Also try wrong input, even if the tool is not marked read-only (only if that is safe)
+          Also try wrong input, although it may change data (only if that is safe)
         </label>
       )}
       {result && (

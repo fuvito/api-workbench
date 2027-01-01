@@ -670,6 +670,11 @@
         "default": ""
       },
       {
+        "name": "allow-writes",
+        "type": "bool",
+        "default": "false"
+      },
+      {
         "name": "calls",
         "type": "bool",
         "default": "false"

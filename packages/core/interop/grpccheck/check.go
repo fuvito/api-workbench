@@ -26,6 +26,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 )
 
@@ -72,6 +73,8 @@ type Options struct {
 	Contract *Contract
 	// Call is the method to call; nil calls nothing.
 	Call *CallRequest
+	// Calls are made after the checks, as the user listed them.
+	Calls []agentfile.Call
 	// Metadata is sent with the reflection questions and the call. It is never written anywhere.
 	Metadata map[string]string
 	// Doing is told what the check is about to wait for, so that a caller can show it.
@@ -100,6 +103,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	if opts.Timeout <= 0 {
 		opts.Timeout = defaultTimeout
+	}
+	if err := agentfile.ValidateCalls(opts.Calls); err != nil {
+		return nil, err
 	}
 	if err := CheckMetadata(opts.Metadata); err != nil {
 		return nil, err
@@ -132,6 +138,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	if r.report.Verdict == Answers {
 		r.doing("asking for its health")
 		r.health(cfg.Clone(), known)
+	}
+	if r.report.Verdict == Answers {
+		r.calls(cfg.Clone(), known)
 	}
 	if opts.Call != nil && r.report.Verdict == Answers {
 		r.doing("waiting for the method " + interop.Clean(opts.Call.Method))

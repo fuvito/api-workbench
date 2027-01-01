@@ -146,6 +146,9 @@ func protocolName(p string) string {
 	if p == "grpc" {
 		return "gRPC"
 	}
+	if p == "calls" {
+		return "Calls"
+	}
 	return strings.ToUpper(p)
 }
 

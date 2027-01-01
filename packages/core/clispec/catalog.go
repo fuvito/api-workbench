@@ -363,6 +363,10 @@ var catalog = []Command{
 				Label: "Make the saved calls", Help: "With a saved agent: runs the calls in its file, which can change data.", Group: GroupAdvanced,
 			},
 			{
+				Name: "allow-writes", Kind: KindBool, Default: "false", Deferred: true,
+				Label: "Allow calls that change data", Help: "With the saved calls: make the REST calls marked changesData.", Group: GroupAdvanced,
+			},
+			{
 				Name: "show-reply", Kind: KindBool, Default: "false", Deferred: true,
 				Label: "Show replies", Help: "With the saved calls: put what came back in the report.", Group: GroupAdvanced,
 			},

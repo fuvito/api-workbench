@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -9,7 +10,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
-	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/invoke"
 	"github.com/fuvito/api-workbench/packages/core/redact"
 )
 
@@ -17,11 +18,15 @@ import (
 
 // AgentCallIO is a call on screen. Input is JSON, as typed.
 type AgentCallIO struct {
-	Tool       string `json:"tool"`
+	Protocol string `json:"protocol"`
+	// Name is the tool, operation or method; empty for an A2A message.
+	Name       string `json:"name"`
 	Input      string `json:"input"`
 	Expect     string `json:"expect"`
 	Contains   string `json:"contains"`
 	WrongInput bool   `json:"wrongInput"`
+	// ChangesData marks a REST call that is not GET or HEAD.
+	ChangesData bool `json:"changesData"`
 }
 
 type AgentCallsOutput struct {
@@ -42,7 +47,7 @@ func callsOf(calls []agentfile.Call) []AgentCallIO {
 		if expect == "" {
 			expect = agentfile.ExpectSuccess
 		}
-		out = append(out, AgentCallIO{Tool: c.Tool, Input: string(input), Expect: expect, Contains: c.Contains, WrongInput: c.WrongInput})
+		out = append(out, AgentCallIO{Protocol: c.Protocol, Name: c.Tool + c.Operation, Input: string(input), Expect: expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData})
 	}
 	return out
 }
@@ -78,11 +83,18 @@ func fileCalls(calls []AgentCallIO) ([]agentfile.Call, error) {
 			decoder := json.NewDecoder(bytes.NewReader([]byte(text)))
 			decoder.UseNumber()
 			if err := decoder.Decode(&input); err != nil || input == nil || decoder.More() {
-				return nil, fmt.Errorf(`call %d (%s): the input is not a JSON object, such as {"id": "1"}`, i+1, c.Tool)
+				return nil, fmt.Errorf(`call %d (%s): the input is not a JSON object, such as {"id": "1"}`, i+1, c.Name)
 			}
 			numbers(input)
 		}
-		out = append(out, agentfile.Call{Protocol: "mcp", Tool: c.Tool, Input: input, Expect: c.Expect, Contains: c.Contains, WrongInput: c.WrongInput})
+		call := agentfile.Call{Protocol: c.Protocol, Input: input, Expect: c.Expect, Contains: c.Contains, WrongInput: c.WrongInput, ChangesData: c.ChangesData}
+		switch c.Protocol {
+		case "mcp":
+			call.Tool = c.Name
+		case "rest", "grpc":
+			call.Operation = c.Name
+		}
+		out = append(out, call)
 	}
 	return out, agentfile.ValidateCalls(out)
 }
@@ -119,17 +131,30 @@ func (s *OverviewService) SaveAgentCalls(path string, calls []AgentCallIO) Agent
 	return s.LoadAgentCalls(path)
 }
 
-// RunAgentCalls checks the MCP server of a saved agent and makes the calls given; with none, it
-// only reads what the server offers. Replies are shown and not kept.
+// RunAgentCalls makes the calls given, and no other. Replies are shown and not kept.
 func (s *OverviewService) RunAgentCalls(path, token string, calls []AgentCallIO) AgentCallsOutput {
+	wanted, err := fileCalls(calls)
+	if err != nil {
+		return AgentCallsOutput{Calls: []AgentCallIO{}, Error: redact.Credentials(err.Error())}
+	}
+	return s.invoke(path, token, func(ctx context.Context, opts invoke.Options) (*interop.Report, error) {
+		opts.Calls = wanted
+		return invoke.Run(ctx, opts)
+	})
+}
+
+// ListAgentOperations reads what a protocol of a saved agent offers. Nothing is called.
+func (s *OverviewService) ListAgentOperations(path, token, protocol string) AgentCallsOutput {
+	return s.invoke(path, token, func(ctx context.Context, opts invoke.Options) (*interop.Report, error) {
+		return invoke.List(ctx, opts, protocol)
+	})
+}
+
+func (s *OverviewService) invoke(path, token string, send func(context.Context, invoke.Options) (*interop.Report, error)) AgentCallsOutput {
 	out := AgentCallsOutput{Calls: []AgentCallIO{}}
 	fail := func(err error) AgentCallsOutput {
 		out.Error = redact.Credentials(err.Error())
 		return out
-	}
-	wanted, err := fileCalls(calls)
-	if err != nil {
-		return fail(err)
 	}
 	loaded := s.LoadSavedAgent(path)
 	if loaded.Error != "" {
@@ -145,7 +170,7 @@ func (s *OverviewService) RunAgentCalls(path, token string, calls []AgentCallIO)
 	if err != nil {
 		return fail(err)
 	}
-	report, err := mcpcheck.Run(ctx, mcpcheck.Options{URL: opts.Address, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Calls: wanted})
+	report, err := send(ctx, invoke.Options{Address: opts.Address, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Contract: opts.Contract})
 	if ctx.Err() != nil {
 		return fail(fmt.Errorf("the check was cancelled"))
 	}

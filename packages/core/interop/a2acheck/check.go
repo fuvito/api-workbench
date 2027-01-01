@@ -18,6 +18,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 )
 
@@ -52,6 +53,8 @@ type Options struct {
 	Timeout time.Duration
 	// Send is the message to send; nil sends nothing.
 	Send *SendRequest
+	// Calls are messages sent after the checks, as the user listed them.
+	Calls []agentfile.Call
 	// AllowOtherHost lets Send go to an interface that is not on the host of Address.
 	AllowOtherHost bool
 	// Doing is told what the check is about to wait for.
@@ -69,6 +72,8 @@ type run struct {
 	client  *http.Client
 	secrets []string
 	report  *interop.Report
+	// task is the id of the task the last message started.
+	task string
 }
 
 func (r *run) doing(what string) {
@@ -91,6 +96,9 @@ func parseAddress(raw string) (*url.URL, error) {
 // Run checks the agent. An error means nothing could be tried; everything learned about the agent
 // is in the report.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	if err := agentfile.ValidateCalls(opts.Calls); err != nil {
+		return nil, err
+	}
 	u, err := parseAddress(opts.Address)
 	if err != nil {
 		return nil, err
@@ -201,6 +209,7 @@ func (r *run) agent() {
 	if r.opts.Send != nil {
 		r.send(c, chosen)
 	}
+	r.calls(c, chosen)
 }
 
 // hide masks the credentials in text from the agent, which may repeat them.

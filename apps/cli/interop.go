@@ -14,6 +14,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/invoke"
 	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/overview"
 )
@@ -22,7 +23,7 @@ func interopCmd() *cobra.Command {
 	var out interopOutput
 	var headerFlags, headerEnv, expect []string
 	var spec, agent string
-	var writeBaseline, calls, showReply bool
+	var writeBaseline, calls, showReply, allowWrites bool
 	var timeout time.Duration
 
 	cmd := &cobra.Command{
@@ -37,8 +38,9 @@ A protocol that does not answer is listed and not counted, unless --expect-proto
 Any web server answers HTTP, so REST is counted when a spec is found, when JSON is all that answers,
 or when it is expected. Headers go to REST, MCP, WebSocket and A2A, and to gRPC only when gRPC is expected or the address is host:port.
 
---calls makes the calls listed in the agent file, and no other. It checks the MCP endpoint at the
-address, not the other protocols. A call can change data: list only what you mean to run.
+--calls makes the calls listed in the agent file, and no other: MCP tools, REST operations, gRPC
+methods and A2A messages. A call can change data: list only what you mean to run. A REST call
+other than GET and HEAD needs changesData: true in the file and --allow-writes.
 
 --agent runs a saved agent: a file with the address, what must answer and the names of the
 variables that hold its headers, never their values. --write-baseline records what was found beside
@@ -70,10 +72,10 @@ Exit codes:
 				if agent == "" || writeBaseline {
 					return fmt.Errorf("--calls goes with --agent, and without --write-baseline")
 				}
-				return runCalls(cmd, out, failOn, agent, &timeout, showReply)
+				return runCalls(cmd, out, failOn, agent, &timeout, showReply, allowWrites)
 			}
-			if showReply {
-				return fmt.Errorf("--show-reply goes with --calls")
+			if showReply || allowWrites {
+				return fmt.Errorf("--show-reply and --allow-writes go with --calls")
 			}
 			var opts overview.Options
 			if agent != "" {
@@ -153,6 +155,7 @@ Exit codes:
 	cmd.Flags().BoolVar(&writeBaseline, "write-baseline", false, "record what was found, to compare later runs with")
 	cmd.Flags().BoolVar(&calls, "calls", false, "make the calls of the saved agent, and check their MCP server only")
 	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the replies of --calls in the report")
+	cmd.Flags().BoolVar(&allowWrites, "allow-writes", false, "let --calls make the REST calls marked changesData")
 	return cmd
 }
 
@@ -271,7 +274,7 @@ func writeOverviewText(w io.Writer, r *overview.Report) error {
 }
 
 // runCalls makes the calls of a saved agent.
-func runCalls(cmd *cobra.Command, out interopOutput, failOn checks.Severity, path string, timeout *time.Duration, showReply bool) error {
+func runCalls(cmd *cobra.Command, out interopOutput, failOn checks.Severity, path string, timeout *time.Duration, showReply, allowWrites bool) error {
 	f, err := agentfile.Load(path)
 	if err != nil {
 		return fmt.Errorf("--agent: %w", err)
@@ -279,13 +282,18 @@ func runCalls(cmd *cobra.Command, out interopOutput, failOn checks.Severity, pat
 	if len(f.Calls) == 0 {
 		return fmt.Errorf("--calls: %s lists no call", path)
 	}
+	for _, c := range f.Calls {
+		if c.Protocol == "rest" && !c.Reads() && !allowWrites {
+			return fmt.Errorf("--calls: %s changes data: add --allow-writes to run it", c.Operation)
+		}
+	}
 	agent, err := agentOptions(cmd, path, timeout)
 	if err != nil {
 		return fmt.Errorf("--agent: %w", err)
 	}
 	wait := startBusy("clrsig interop")
-	report, err := mcpcheck.Run(cmd.Context(), mcpcheck.Options{
-		URL: agent.Address, Headers: agent.Headers, TLS: agent.TLS, Timeout: *timeout, Calls: f.Calls,
+	report, err := invoke.Run(cmd.Context(), invoke.Options{
+		Address: agent.Address, Headers: agent.Headers, TLS: agent.TLS, Timeout: *timeout, Contract: agent.Contract, Calls: f.Calls,
 		Doing: func(what string) { wait.set(fmt.Sprintf("%s (each step up to %s)", what, *timeout)) },
 	})
 	wait.stop()

@@ -460,7 +460,7 @@ Part of the five protocol checks. The made-up token `clearsignal-invalid-token` 
 
 ## Agent Interoperability: Invocation and Execution
 
-Only the calls you name are made, MCP only for now, and only when you run them. Wrong input is sent only to a tool marked `readOnlyHint` or ticked as safe. **Not checked:** whether an answer is right beyond what you expect, timing, retries and cancellation.
+Only the calls you name are made, and only when you run them: MCP tools, REST operations, gRPC methods and A2A messages. Wrong input is sent only to an MCP tool marked `readOnlyHint`, a REST `GET` or `HEAD`, or a call you ticked as safe; not to gRPC (typed, a field left out is a default) or A2A (free text). **Not checked:** whether an answer is right beyond what you expect, timing, retries and cancellation.
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
@@ -470,6 +470,7 @@ Only the calls you name are made, MCP only for now, and only when you run them. 
 | CS-CALL-004 | Wrong input is accepted | A required field left out, or a wrong type, was answered. | no `id`, and a result | caught | failure | `TestNamedCalls` |
 | CS-CALL-005 | Wrong input is refused badly | A server fault, no answer, or a message that does not name the field. | HTTP 500, or "bad request" | caught | warning | `TestNamedCalls` |
 | CS-CALL-006 | Wrong input was not tried | The tool is not marked read-only, or there is nothing to break. | no `readOnlyHint` | caught | note | `TestNamedCalls` |
+| CS-CALL-007 | A task is still running | An A2A task did not end in the time given, or waits for something. | state `working` | caught | warning | `TestA2AMessages` |
 
 ## 3. Known gaps: what we do not catch
 

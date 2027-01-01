@@ -21,7 +21,7 @@ func TestCallsAreSavedAndRun(t *testing.T) {
 	if err := os.WriteFile(path, []byte("schemaVersion: \"1\"\naddress: "+server.URL+"/mcp\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	call := AgentCallIO{Tool: "find", Input: `{"id": 12}`, Expect: "success"}
+	call := AgentCallIO{Protocol: "mcp", Name: "find", Input: `{"id": 12}`, Expect: "success"}
 	if out := s.SaveAgentCalls(path, []AgentCallIO{call}); out.Error != "" || len(out.Calls) != 1 || out.Calls[0].Input != `{"id":12}` {
 		t.Fatalf("%+v", out)
 	}
@@ -31,7 +31,10 @@ func TestCallsAreSavedAndRun(t *testing.T) {
 	if out := s.RunAgentCalls(path, "", []AgentCallIO{call}); out.Error != "" || out.Report == nil {
 		t.Errorf("%+v", out)
 	}
-	if out := s.RunAgentCalls(path, "", []AgentCallIO{{Tool: "find", Input: "[1]"}}); !strings.Contains(out.Error, "not a JSON object") {
+	if out := s.RunAgentCalls(path, "", []AgentCallIO{{Protocol: "mcp", Name: "find", Input: "[1]"}}); !strings.Contains(out.Error, "not a JSON object") {
+		t.Errorf("%+v", out)
+	}
+	if out := s.ListAgentOperations(path, "", "rest"); out.Error != "" || out.Report == nil || out.Report.Protocol != "rest" {
 		t.Errorf("%+v", out)
 	}
 	if out := s.SaveAgentCalls(path, nil); out.Error != "" || len(out.Calls) != 0 {

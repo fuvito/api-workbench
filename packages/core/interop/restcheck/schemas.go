@@ -38,6 +38,7 @@ func (r *run) schemas(address string) {
 		unread()
 		return
 	}
+	r.document, r.base = a.body, basePath(u, doc)
 	var c schemacheck.Checker
 	operations(doc, &c)
 	r.Report.Shapes = c.Shapes()
@@ -174,4 +175,21 @@ func operations(doc map[string]any, c *schemacheck.Checker) {
 			}
 		}
 	}
+}
+
+// basePath is where the spec says its paths are: its first server, read against the address of the
+// spec, or the root. Only the path is taken, so that a call stays on the host the user gave.
+func basePath(spec *url.URL, doc map[string]any) string {
+	address := "/"
+	if servers, _ := doc["servers"].([]any); len(servers) > 0 {
+		if s, _ := object(servers[0])["url"].(string); s != "" {
+			address = s
+		}
+	}
+	at, err := spec.Parse(address)
+	// a server with variables cannot be filled in here
+	if err != nil || strings.Contains(at.Path, "{") {
+		return ""
+	}
+	return at.EscapedPath()
 }

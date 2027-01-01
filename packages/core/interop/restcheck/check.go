@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
@@ -55,9 +56,13 @@ var reserved = []string{"host", "content-length", "connection", "transfer-encodi
 
 type run struct {
 	*httpcheck.Run
-	client  *http.Client
-	json    bool
-	spec    string
+	client *http.Client
+	json   bool
+	spec   string
+	// document is the spec as read, for judging the replies of calls.
+	document []byte
+	// base is the path the spec's operations are under.
+	base    string
 	refused bool
 }
 
@@ -69,6 +74,14 @@ type answer struct {
 
 // Run checks the address. An error means nothing could be tried.
 func Run(ctx context.Context, opts Options) (*interop.Report, error) {
+	return RunCalls(ctx, opts, nil)
+}
+
+// RunCalls checks the address and then makes the calls given; nothing else is called.
+func RunCalls(ctx context.Context, opts Options, calls []agentfile.Call) (*interop.Report, error) {
+	if err := agentfile.ValidateCalls(calls); err != nil {
+		return nil, err
+	}
 	base, err := httpcheck.New(ctx, opts, "rest", reserved, []string{"http", "https"})
 	if err != nil {
 		return nil, err
@@ -87,6 +100,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 			last.Status, last.Why, last.Fix = interop.Warned, "A credential or data sent this way can be read on the way.", "Offer the endpoint over https."
 		}
 		r.endpoint()
+		r.calls(calls)
 	}
 	r.SkipTheRest("CS-REST-016", StepHTTP, StepAccess, StepErrors, StepDisclosure, StepSpec)
 	for _, s := range seccheck.Token(r.Headers, time.Now()) {

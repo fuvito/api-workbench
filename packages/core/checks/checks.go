@@ -263,6 +263,7 @@ var all = []Check{
 	{"CS-CALL-004", "Wrong input is accepted", Failure, AreaInterop},
 	{"CS-CALL-005", "Wrong input is refused badly", Warning, AreaInterop},
 	{"CS-CALL-006", "Wrong input was not tried", Note, AreaInterop},
+	{"CS-CALL-007", "A task is still running", Warning, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

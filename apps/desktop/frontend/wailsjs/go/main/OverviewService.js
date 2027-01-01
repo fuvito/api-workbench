@@ -14,6 +14,10 @@ export function ExportOverviewReport(arg1) {
   return window['go']['main']['OverviewService']['ExportOverviewReport'](arg1);
 }
 
+export function ListAgentOperations(arg1, arg2, arg3) {
+  return window['go']['main']['OverviewService']['ListAgentOperations'](arg1, arg2, arg3);
+}
+
 export function ListSavedAgents() {
   return window['go']['main']['OverviewService']['ListSavedAgents']();
 }

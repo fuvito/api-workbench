@@ -8,6 +8,8 @@ export function CheckOverview(arg1:main.OverviewInput):Promise<main.OverviewOutp
 
 export function ExportOverviewReport(arg1:string):Promise<main.RunReportIO>;
 
+export function ListAgentOperations(arg1:string,arg2:string,arg3:string):Promise<main.AgentCallsOutput>;
+
 export function ListSavedAgents():Promise<main.SavedAgentsOutput>;
 
 export function LoadAgentCalls(arg1:string):Promise<main.AgentCallsOutput>;
