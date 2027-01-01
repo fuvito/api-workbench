@@ -187,7 +187,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	r.report.Target = shown.String()
 
-	transport := &http.Transport{TLSClientConfig: cfg, ForceAttemptHTTP2: true}
+	transport := reach.NewTransport(&http.Transport{TLSClientConfig: cfg, ForceAttemptHTTP2: true}, r.url)
 	defer transport.CloseIdleConnections()
 	// a redirect is reported, not followed: a credential goes only where the user said
 	r.client = &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error {

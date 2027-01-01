@@ -1,3 +1,4 @@
+import type { AgentHeader } from './overview'
 import {
   CheckGrpc as WailsCheckGrpc, CancelGrpc as WailsCancelGrpc,
   PickGrpcFiles as WailsPickGrpcFiles, ExportGrpcReport as WailsExportGrpcReport,
@@ -12,6 +13,7 @@ export interface GrpcMetadataIO {
 }
 
 export interface GrpcInput {
+  headerVars: AgentHeader[]
   address: string
   plaintext: boolean
   caFile: string

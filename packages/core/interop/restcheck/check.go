@@ -20,6 +20,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 )
@@ -89,7 +90,7 @@ func RunCalls(ctx context.Context, opts Options, calls []agentfile.Call) (*inter
 	r := &run{Run: base}
 	r.Report.Verdict = DoesNotAnswer
 	r.Report.NotCovered = []string{"calling the operations of a spec", "whether the server matches its spec (Spec Conformance does that)", "methods that change anything"}
-	transport := &http.Transport{TLSClientConfig: r.TLS, ForceAttemptHTTP2: true}
+	transport := reach.NewTransport(&http.Transport{TLSClientConfig: r.TLS, ForceAttemptHTTP2: true}, r.URL)
 	defer transport.CloseIdleConnections()
 	// a redirect is reported, not followed: a credential goes only where the user said
 	r.client = &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as bridge from '@/lib/bridge'
 import type { AgentCall, CallProtocol, InteropReport, SavedAgent } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
@@ -44,6 +44,12 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
   const [error, setError] = useState('')
   const [saved, setSaved] = useState('')
   const [running, setRunning] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  // the agent asked for while the calls on screen are not saved
+  const [leaving, setLeaving] = useState<string | null>(null)
+  // an answer counts only for the agent and the calls it was asked about
+  const chosen = useRef('')
+  const edits = useRef(0)
 
   // an agent may have been saved on Overview since the page was last open
   useEffect(() => {
@@ -58,40 +64,69 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
     // results belong to the calls as they were sent
     setResult(null)
     setSaved('')
+    setDirty(true)
+    edits.current++
   }
-  async function choose(next: string) {
+  async function load(next: string) {
+    chosen.current = next
     setPath(next)
     setAddress('')
     setListed(null)
     setTool('')
     setError('')
-    edit([])
+    setCalls([])
+    setResult(null)
+    setSaved('')
+    setDirty(false)
+    setLeaving(null)
     if (!next) return
-    const out = await bridge.loadAgentCalls(next)
-    setAddress(out.address)
-    setCalls(out.calls)
-    setError(out.error ?? '')
+    try {
+      const out = await bridge.loadAgentCalls(next)
+      if (chosen.current !== next) return
+      setAddress(out.address)
+      setCalls(out.calls)
+      setError(out.error ?? '')
+    } catch (e) {
+      if (chosen.current === next) setError(String(e))
+    }
   }
-  async function send(request: () => Promise<{ report?: InteropReport; error?: string }>, done: (report: InteropReport) => void) {
+  function choose(next: string) {
+    if (next === path) setLeaving(null)
+    else if (dirty) setLeaving(next)
+    else void load(next)
+  }
+  async function send(request: () => Promise<{ report?: InteropReport; error?: string }>, done: (report: InteropReport, current: boolean) => void) {
+    const at = chosen.current
     setRunning(true)
     setError('')
     try {
       const out = await request()
-      if (out.error || !out.report) setError(out.error ?? 'nothing came back')
-      else done(out.report)
+      const current = chosen.current === at
+      if (out.report && !out.error) done(out.report, current)
+      else if (current) setError(out.error ?? 'nothing came back')
     } catch (e) {
-      setError(String(e))
+      if (chosen.current === at) setError(String(e))
     } finally {
       setRunning(false)
     }
   }
-  const list = () => send(() => bridge.listAgentOperations(path, token, protocol), setListed)
-  const run = () => send(() => bridge.runAgentCalls(path, token, calls), report => { setResult(report); onResult(report) })
+  const list = () => send(() => bridge.listAgentOperations(path, token, protocol), (report, current) => { if (current) setListed(report) })
+  // the calls were made, so the other pages hear of them whichever agent is on screen by now
+  const run = () => send(() => bridge.runAgentCalls(path, token, calls), (report, current) => { if (current) setResult(report); onResult(report) })
   async function save() {
+    const at = chosen.current
+    const before = edits.current
     setError('')
     const out = await bridge.saveAgentCalls(path, calls)
+    if (chosen.current !== at) return false
     setError(out.error ?? '')
     setSaved(out.error ? '' : 'Saved in the agent file.')
+    if (!out.error && edits.current === before) setDirty(false)
+    return !out.error
+  }
+  async function saveAndLeave(next: string) {
+    if (await save()) await load(next)
+    else setLeaving(null)
   }
   const change = (at: number, part: Partial<AgentCall>) => edit(calls.map((c, i) => (i === at ? { ...c, ...part } : c)))
   const offered = names(protocol, listed)
@@ -111,7 +146,7 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
       <p className={mutedCls}>A call really runs and can change data: list only what you mean to run. Nothing is sent until you press a button.</p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">Agent
-          <select aria-label="Agent" className={fieldCls} value={path} onChange={e => void choose(e.target.value)}>
+          <select aria-label="Agent" className={fieldCls} value={path} onChange={e => choose(e.target.value)}>
             <option value="">Choose a saved agent</option>
             {agents.map(a => <option key={a.path} value={a.path}>{a.name}</option>)}
           </select>
@@ -120,6 +155,16 @@ export function InvocationPage({ active, onOverview, onResult }: Props) {
           <input type="password" className={fieldCls} value={token} onChange={e => setToken(e.target.value)} />
         </label>
       </div>
+      {leaving !== null && (
+        <div role="alertdialog" aria-label="Unsaved calls" className={cardCls}>
+          <p>The calls of {agents.find(a => a.path === path)?.name} are not saved.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={smallButtonCls} onClick={() => void saveAndLeave(leaving)}>Save and switch</button>
+            <button type="button" className={smallButtonCls} onClick={() => void load(leaving)}>Discard and switch</button>
+            <button type="button" className={smallButtonCls} onClick={() => setLeaving(null)}>Stay</button>
+          </div>
+        </div>
+      )}
       {path && (
         <>
           <p>Calls go to <span className="font-mono break-all">{address}</span></p>

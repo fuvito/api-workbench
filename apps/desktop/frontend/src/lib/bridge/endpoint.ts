@@ -1,3 +1,4 @@
+import type { AgentHeader } from './overview'
 import {
   CheckRest as WailsCheckRest, CancelRest as WailsCancelRest, PickRestFiles as WailsPickRestFiles, ExportRestReport as WailsExportRestReport,
 } from '@wailsjs/go/main/RestService'
@@ -11,6 +12,7 @@ import type { McpHeaderIO } from './mcp'
 // ---- Agent Interoperability: Protocols, REST and WebSocket ----
 
 export interface EndpointInput {
+  headerVars: AgentHeader[]
   address: string
   caFile: string
   clientCertFile: string

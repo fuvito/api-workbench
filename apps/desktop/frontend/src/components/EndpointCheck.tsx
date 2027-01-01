@@ -3,6 +3,7 @@ import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
 import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { TryServers } from './TryServers'
+import { HeaderVariables } from './SavedAgents'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import type { Again } from './DiscoveryPage'
 import { bearer, cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
@@ -15,7 +16,7 @@ import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 
 const EMPTY: EndpointInput = {
   address: '', caFile: '', clientCertFile: '', clientKeyFile: '', timeoutSeconds: 10,
-  headers: [], subprotocol: '', message: '', showReply: false,
+  headers: [], headerVars: [], subprotocol: '', message: '', showReply: false,
 }
 
 type Agent = { name: string; url: string; about: string; expect: string; token?: string }
@@ -68,7 +69,7 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
     const typed = start.address.includes('://') ? start.address : ''
     const address = kind === 'ws' ? typed.replace(/^http/i, 'ws') : typed.replace(/^ws/i, 'http')
     setInput({ ...EMPTY, address, caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
-      timeoutSeconds: start.timeoutSeconds, headers: start.token ? [{ name: 'Authorization', value: bearer(start.token) }] : [] })
+      timeoutSeconds: start.timeoutSeconds, headers: start.token ? [{ name: 'Authorization', value: bearer(start.token) }] : [], headerVars: start.headerVars })
     setReport(null)
     setError('')
   }, [start, kind])
@@ -190,6 +191,7 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
               <button type="button" className={cn(smallButtonCls, 'w-fit flex items-center gap-1.5')} onClick={() => set({ headers: [...input.headers, { name: '', value: '' }] })}><Plus size={12} aria-hidden /> Add header</button>
             </div>
           </details>
+          <HeaderVariables headers={input.headerVars} onChange={headerVars => set({ headerVars })} />
           <details>
             <summary className="cursor-pointer w-fit">Certificates (your own CA, mutual TLS)</summary>
             <div className="mt-2 flex flex-col gap-2">

@@ -1,3 +1,4 @@
+import type { AgentHeader } from './overview'
 import {
   CheckMcp as WailsCheckMcp, CancelMcp as WailsCancelMcp, PickMcpFiles as WailsPickMcpFiles,
   ExportMcpReport as WailsExportMcpReport, ExportMcpToolList as WailsExportMcpToolList,
@@ -13,6 +14,7 @@ export interface McpHeaderIO {
 }
 
 export interface McpInput {
+  headerVars: AgentHeader[]
   url: string
   caFile: string
   clientCertFile: string

@@ -53,6 +53,8 @@ type GrpcInput struct {
 	Data      string           `json:"data"`
 	ShowReply bool             `json:"showReply"`
 	Metadata  []GrpcMetadataIO `json:"metadata"`
+	// HeaderVars are headers of a saved agent, read from environment variables of the app.
+	HeaderVars []AgentHeaderIO `json:"headerVars"`
 }
 
 type GrpcOutput struct {
@@ -119,6 +121,9 @@ func (s *GrpcService) options(ctx context.Context, in GrpcInput) (grpccheck.Opti
 			return opts, fmt.Errorf("metadata %s is given twice", name)
 		}
 		opts.Metadata[name] = m.Value
+	}
+	if err := addHeaderVars(opts.Metadata, in.HeaderVars); err != nil {
+		return opts, err
 	}
 	if method := strings.TrimSpace(in.Method); method != "" {
 		if _, _, err := grpccheck.ParseMethod(method); err != nil {

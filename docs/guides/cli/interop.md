@@ -36,7 +36,7 @@ Agent readiness runs when `--spec` is given.
 | `--show-reply` | With `--calls`: put the replies in the report. | Replies are left out. |
 | `--allow-writes` | With `--calls`: make the REST calls marked `changesData`. | They are refused. |
 
-Headers go to REST, MCP, WebSocket and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands.
+Headers go to REST, MCP, WebSocket and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands; the client certificate is shown only to the scheme and host of the address, not to another that an A2A card or sign-in information names.
 
 ## Save an agent and see what changed
 

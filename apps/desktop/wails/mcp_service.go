@@ -45,6 +45,8 @@ type McpInput struct {
 	ClientKeyFile  string        `json:"clientKeyFile"`
 	TimeoutSeconds int           `json:"timeoutSeconds"`
 	Headers        []McpHeaderIO `json:"headers"`
+	// HeaderVars are headers of a saved agent, read from environment variables of the app.
+	HeaderVars []AgentHeaderIO `json:"headerVars"`
 	// ExpectFile is a saved tool list to compare with.
 	ExpectFile string `json:"expectFile"`
 	// Tool is called only when it is given: the page has its own button for that.
@@ -97,6 +99,9 @@ func (s *McpService) options(in McpInput) (mcpcheck.Options, error) {
 			return opts, fmt.Errorf("header %s is given twice", name)
 		}
 		opts.Headers[name] = h.Value
+	}
+	if err := addHeaderVars(opts.Headers, in.HeaderVars); err != nil {
+		return opts, err
 	}
 	if in.ExpectFile != "" {
 		data, err := os.ReadFile(in.ExpectFile)

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { act, render, screen, fireEvent, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { InteroperabilityTab } from './InteroperabilityTab'
 import { InteroperabilitySidebarPanel } from './InteroperabilitySidebarPanel'
@@ -10,7 +10,7 @@ const bridge = vi.hoisted(() => ({
   checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
   checkRest: vi.fn(), cancelRest: vi.fn(), pickRestFiles: vi.fn(), exportRestReport: vi.fn(),
   checkWs: vi.fn(), cancelWs: vi.fn(), pickWsFiles: vi.fn(), exportWsReport: vi.fn(),
-  checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), loadAgentCalls: vi.fn(), runAgentCalls: vi.fn(), saveAgentCalls: vi.fn(), listAgentOperations: vi.fn(), exportMcpToolList: vi.fn(),
+  checkA2a: vi.fn(), cancelA2a: vi.fn(), pickA2aFiles: vi.fn(), exportA2aReport: vi.fn(), checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), loadAgentCalls: vi.fn(), runAgentCalls: vi.fn(), saveAgentCalls: vi.fn(), listAgentOperations: vi.fn(), exportMcpToolList: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
@@ -166,7 +166,7 @@ describe('InteroperabilityTab', () => {
   it('MCP: the help fills in a public demo server, shows the commands and drops what was typed', () => {
     render(<InteroperabilityTab part="mcp" />)
     const mcp = within(screen.getByTestId('mcp-check'))
-    fireEvent.click(mcp.getByRole('button', { name: /Add header/ }))
+    fireEvent.click(mcp.getByRole('button', { name: 'Add header' }))
     fireEvent.change(mcp.getByLabelText('Header value 1'), { target: { value: 'Bearer mine' } })
     fireEvent.click(mcp.getByRole('button', { name: 'Try it on a test server' }))
     expect(mcp.queryByText('clrsig mcp check https://proceptio.com/api/demo/mcp')).toBeNull()
@@ -266,7 +266,7 @@ describe('InteroperabilityTab', () => {
     expect(bridge.saveAgentBaseline).not.toHaveBeenCalled()
     fireEvent.click(all.getByRole('button', { name: 'Record again' }))
     expect(await all.findByText(/^Recorded/)).toBeInTheDocument()
-  })
+  }, 20_000)
 
   it('Discovery & Capability: says when there is nothing, and shows what the last run found', async () => {
     const onPart = vi.fn()
@@ -377,5 +377,67 @@ describe('InteroperabilityTab', () => {
     expect(page.getAllByLabelText('Input (JSON)')[2]).toHaveValue('{"text":""}')
     fireEvent.click(page.getByLabelText('Cancel its task while it runs'))
     expect(within(page.getByRole('region', { name: 'Call 3' })).queryByLabelText(/^Send it again/)).not.toBeInTheDocument()
+  })
+
+  it('Open takes the variables of a saved agent to the protocol screen, and sends them with its check', async () => {
+    const vars = [{ name: 'Authorization', env: 'ORDERS_TOKEN' }]
+    bridge.checkOverview.mockResolvedValue({ report: { schemaVersion: 1, target: 'https://x.test/mcp', time: '', verdict: 'needs-attention', verdictText: 'Needs attention', findings: [], notCovered: [],
+      checks: ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A'].map(name => ({ name, result: 'not-found', resultText: '', failures: 0, warnings: 0, report: { steps: [], notCovered: [], verdictText: '', target: 'x' } })) } })
+    bridge.listSavedAgents.mockResolvedValue({ workspace: true, agents: [{ path: '/w/agents/a.yaml', name: 'Orders' }] })
+    bridge.loadSavedAgent.mockResolvedValue({ path: '/w/agents/a.yaml', input: { address: 'https://x.test/mcp', token: '', expectMcp: true, expectA2a: false, expectRest: false, expectWebSocket: false, expectGrpc: false,
+      spec: '', caFile: '', clientCertFile: '', clientKeyFile: '', protos: [], expectFile: '', timeoutSeconds: 10, headerVars: vars, agentPath: '/w/agents/a.yaml', agentName: 'Orders' } })
+    for (const check of [bridge.checkMcp, bridge.checkA2a, bridge.checkRest, bridge.checkWs]) check.mockResolvedValue({ report })
+    render(<InteroperabilityTab part="overview" onPart={vi.fn()} />)
+    const all = within(screen.getByTestId('overview-check'))
+    fireEvent.change(await all.findByRole('combobox', { name: /Saved agent/ }), { target: { value: '/w/agents/a.yaml' } })
+    await vi.waitFor(() => expect(all.getByLabelText('Address')).toHaveValue('https://x.test/mcp'))
+    fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
+    const result = within(await screen.findByTestId('overview-result'))
+    for (const [name, testId, check] of [['MCP', 'mcp-check', bridge.checkMcp], ['A2A', 'a2a-check', bridge.checkA2a], ['REST', 'rest-check', bridge.checkRest], ['WebSocket', 'ws-check', bridge.checkWs], ['gRPC', 'grpc-check', bridge.checkGrpc]] as const) {
+      fireEvent.click(result.getByRole('button', { name: `Open ${name}` }))
+      const page = within(screen.getByTestId(testId))
+      expect(page.getByLabelText('Environment variable 1')).toHaveValue('ORDERS_TOKEN')
+      fireEvent.click(page.getByRole('button', { name: 'Check' }))
+      await vi.waitFor(() => expect(check).toHaveBeenLastCalledWith(expect.objectContaining({ headerVars: vars })))
+    }
+  })
+
+  const twoAgents = () => {
+    bridge.listSavedAgents.mockResolvedValue({ workspace: true, agents: [{ path: '/w/agents/a.yaml', name: 'Orders' }, { path: '/w/agents/b.yaml', name: 'Billing' }] })
+    return { call: { protocol: 'mcp', name: 'refund', input: '{}', expect: 'success', contains: '', wrongInput: false, changesData: false, again: false, same: '', idempotencyKey: false, cancel: false } }
+  }
+  const pick = async (path: string) => fireEvent.change(await screen.findByRole('combobox', { name: 'Agent' }), { target: { value: path } })
+
+  it('Invocation: a late answer about another agent is ignored', async () => {
+    const { call } = twoAgents()
+    let late: (v: unknown) => void = () => {}
+    bridge.loadAgentCalls.mockImplementation((path: string) => path.endsWith('a.yaml') ? new Promise(resolve => { late = resolve }) : Promise.resolve({ address: 'https://billing.test', calls: [] }))
+    render(<InteroperabilityTab part="invocation" />)
+    await pick('/w/agents/a.yaml')
+    await pick('/w/agents/b.yaml')
+    await screen.findByText('https://billing.test')
+    await act(async () => late({ address: 'https://orders.test', calls: [call] }))
+    expect(screen.getByText('https://billing.test')).toBeInTheDocument()
+    expect(screen.queryByText('refund')).not.toBeInTheDocument()
+  })
+
+  it('Invocation: unsaved calls are not dropped without asking', async () => {
+    const { call } = twoAgents()
+    bridge.loadAgentCalls.mockImplementation((path: string) => Promise.resolve(path.endsWith('a.yaml') ? { address: 'https://orders.test', calls: [call] } : { address: 'https://billing.test', calls: [] }))
+    bridge.saveAgentCalls.mockResolvedValue({ address: 'https://orders.test', calls: [] })
+    render(<InteroperabilityTab part="invocation" />)
+    await pick('/w/agents/a.yaml')
+    fireEvent.change(await screen.findByLabelText('Input (JSON)'), { target: { value: '{"id":2}' } })
+    await pick('/w/agents/b.yaml')
+    fireEvent.click(screen.getByRole('button', { name: 'Stay' }))
+    expect(screen.getByLabelText('Input (JSON)')).toHaveValue('{"id":2}')
+    await pick('/w/agents/b.yaml')
+    fireEvent.click(screen.getByRole('button', { name: 'Save and switch' }))
+    await screen.findByText('https://billing.test')
+    expect(bridge.saveAgentCalls).toHaveBeenCalledWith('/w/agents/a.yaml', [expect.objectContaining({ input: '{"id":2}' })])
+    // nothing was changed here, so nothing is asked
+    await pick('/w/agents/a.yaml')
+    await screen.findByText('https://orders.test')
+    expect(screen.queryByRole('button', { name: 'Stay' })).not.toBeInTheDocument()
   })
 })

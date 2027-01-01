@@ -1,3 +1,4 @@
+import type { AgentHeader } from './overview'
 import {
   CheckA2a as WailsCheckA2a, CancelA2a as WailsCancelA2a, PickA2aFiles as WailsPickA2aFiles, ExportA2aReport as WailsExportA2aReport,
 } from '@wailsjs/go/main/A2aService'
@@ -8,6 +9,7 @@ import type { McpHeaderIO } from './mcp'
 // ---- Agent Interoperability: Protocols, A2A ----
 
 export interface A2aInput {
+  headerVars: AgentHeader[]
   address: string
   caFile: string
   clientCertFile: string

@@ -23,7 +23,9 @@ type EndpointInput struct {
 	ClientKeyFile  string        `json:"clientKeyFile"`
 	TimeoutSeconds int           `json:"timeoutSeconds"`
 	Headers        []McpHeaderIO `json:"headers"`
-	Subprotocol    string        `json:"subprotocol"`
+	// HeaderVars are headers of a saved agent, read from environment variables of the app.
+	HeaderVars  []AgentHeaderIO `json:"headerVars"`
+	Subprotocol string          `json:"subprotocol"`
 	// Message is sent only when it is given: the page has its own button for that.
 	Message   string `json:"message"`
 	ShowReply bool   `json:"showReply"`
@@ -72,6 +74,9 @@ func (s *endpointService) options(in EndpointInput) (httpcheck.Options, error) {
 			return opts, fmt.Errorf("header %s is given twice", name)
 		}
 		opts.Headers[name] = h.Value
+	}
+	if err := addHeaderVars(opts.Headers, in.HeaderVars); err != nil {
+		return opts, err
 	}
 	return opts, nil
 }

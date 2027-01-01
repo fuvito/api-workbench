@@ -4,6 +4,7 @@ import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { bearer } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
+import { HeaderVariables } from './SavedAgents'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import { cardCls as card, fieldCls as text, mutedCls as muted, smallButtonCls as button, argFlags } from '@/lib/interopStyles'
 import { cancelGrpc, checkGrpc, exportGrpcReport, pickGrpcFiles, saveContentToFile } from '@/lib/bridge'
@@ -13,7 +14,7 @@ import { primaryButtonCls, sectionCaptionCls } from '@/lib/styles'
 
 const EMPTY: GrpcInput = {
   address: '', plaintext: false, caFile: '', clientCertFile: '', clientKeyFile: '', timeoutSeconds: 10,
-  protos: [], importPaths: [], descriptorSet: '', method: '', data: '', showReply: false, metadata: [],
+  protos: [], importPaths: [], descriptorSet: '', method: '', data: '', showReply: false, metadata: [], headerVars: [],
 }
 
 // A public server made for trying gRPC clients (grpcbin). Someone else runs it, so filling it in
@@ -48,7 +49,7 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
   useEffect(() => {
     if (!start) return
     setInput({ ...EMPTY, address: start.grpcAddress, plaintext: start.plaintext, caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
-      protos: start.protos, timeoutSeconds: start.timeoutSeconds, metadata: start.token ? [{ name: 'authorization', value: bearer(start.token) }] : [] })
+      protos: start.protos, timeoutSeconds: start.timeoutSeconds, metadata: start.token ? [{ name: 'authorization', value: bearer(start.token) }] : [], headerVars: start.headerVars })
     setReport(null)
     setError('')
   }, [start])
@@ -198,6 +199,7 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
               <button type="button" className={cn(button, 'w-fit flex items-center gap-1.5')} onClick={() => set({ metadata: [...input.metadata, { name: '', value: '' }] })}><Plus size={12} aria-hidden /> Add metadata</button>
             </div>
           </details>
+          <HeaderVariables headers={input.headerVars} onChange={headerVars => set({ headerVars })} />
         </section>
 
         <section aria-label="Contract" className={card}>

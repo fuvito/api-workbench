@@ -117,6 +117,23 @@ func (s *OverviewService) LoadSavedAgent(path string) SavedAgentOutput {
 	return SavedAgentOutput{Path: path, Input: in}
 }
 
+// addHeaderVars adds the headers whose values are in environment variables, under lower case names.
+// One that was typed stands in for its variable.
+func addHeaderVars(headers map[string]string, vars []AgentHeaderIO) error {
+	for _, h := range vars {
+		name, env := strings.ToLower(strings.TrimSpace(h.Name)), strings.TrimSpace(h.Env)
+		if _, typed := headers[name]; typed || (name == "" && env == "") {
+			continue
+		}
+		value := os.Getenv(env)
+		if name == "" || value == "" {
+			return fmt.Errorf("header %s: the variable %s is not set for this app; set it and start the app again, or type the value", h.Name, env)
+		}
+		headers[name] = value
+	}
+	return nil
+}
+
 // fileName makes a file name of the name of an agent.
 func agentFileName(name string) string {
 	slug := strings.Trim(strings.Map(func(r rune) rune {

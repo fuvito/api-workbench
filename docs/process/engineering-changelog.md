@@ -3226,3 +3226,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `overview` tests (first layers, a careless server, a card only), `TestOnlyARefusalRefusesAMadeUpToken`, `TestACardWithNothingToSpeakFails`, unit and browser tests; sandbox agent `a2agrpc`.
 - **Behaviour change:** an A2A agent with only such interfaces now fails a pipeline; JSON reports gain `couldNotCheck`, and Overview the result `not-spoken`.
 - **Not done:** A-04 to A-28 of the same report.
+
+## 2027-01-01: Agent Interoperability check, credentials and saved calls (A-04, A-10, A-12, A-13, A-28)
+
+- **What:** the protocol screens take over a saved agent's header variables from **Open** and show them; the client certificate is sent only to the scheme and host given (`reach.Transport`); a late answer about another agent is ignored on Invocation & Execution; unsaved calls are asked about before another agent is chosen. One slow unit test has more time.
+- **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): Open dropped the credential without a word, another host could ask for the certificate, and calls could be saved into the wrong agent's file.
+- **Guarded by:** `TestProtocolScreensReadHeadersFromVariables`, `TestTheClientCertificateStaysWithTheHostGiven`, unit and browser tests.
+- **Behaviour change:** an A2A or sign-in host other than the given one gets no client certificate, so one that requires it now refuses.
+- **Not done:** A-05 to A-09, A-11, A-14 to A-24, A-26 and A-27 of the same report.

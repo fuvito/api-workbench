@@ -97,6 +97,7 @@ Nothing is called here. Check each on its protocol page, then open this page.
 
 - [ ] On Overview, **New agent**, address `http://127.0.0.1:50072/mcp`. Under **Headers from environment variables** add header `Authorization`, variable `AGENT_TOKEN`. Run, then save.
 - [ ] Open the agent file in the workspace: it holds the variable's name, not the token.
+- [ ] **Open** under MCP: the variable is listed there, and **Check** is not refused.
 
 ## 8. Invocation & Execution
 
@@ -108,6 +109,7 @@ Choose **Calls**, protocol **MCP**, **List tools**, then **Add call**:
 - [ ] `find_sloppy`, input `{"id": "1"}`: the reply does not fit its schema, and wrong input is accepted.
 - [ ] Tick **Send it again** on `find_order`: it says both were answered and no field was compared.
 - [ ] **Save calls**, choose another agent and back: the calls are still there.
+- [ ] Change an input without saving and choose another agent: it asks, and **Stay** keeps your change.
 - [ ] Overview has the row **Calls work** for the same address.
 
 Choose **A2A**, protocol **A2A**, **Add message**:
