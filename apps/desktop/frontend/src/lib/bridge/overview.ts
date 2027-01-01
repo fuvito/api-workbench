@@ -1,6 +1,7 @@
 import {
   CheckOverview as WailsCheck, CancelOverview as WailsCancel, PickOverviewFiles as WailsPick, ExportOverviewReport as WailsExport,
   ListSavedAgents as WailsListSavedAgents, LoadSavedAgent as WailsLoadSavedAgent, SaveAgent as WailsSaveAgent, SaveAgentBaseline as WailsSaveAgentBaseline,
+  LoadAgentCalls as WailsLoadAgentCalls, SaveAgentCalls as WailsSaveAgentCalls, RunAgentCalls as WailsRunAgentCalls,
 } from '@wailsjs/go/main/OverviewService'
 import type { RunReport } from './scenarios'
 import type { GrpcPickOutput, InteropReport } from './grpc'
@@ -118,4 +119,32 @@ export async function saveAgent(input: OverviewInput): Promise<SavedAgentOutput>
 
 export async function saveAgentBaseline(): Promise<{ path: string; error?: string }> {
   return (await WailsSaveAgentBaseline()) as unknown as { path: string; error?: string }
+}
+
+export interface AgentCall {
+  tool: string
+  /** JSON, as typed */
+  input: string
+  expect: 'success' | 'refused'
+  contains: string
+  wrongInput: boolean
+}
+
+export interface AgentCallsOutput {
+  address: string
+  calls: AgentCall[]
+  report?: InteropReport
+  error?: string
+}
+
+export async function loadAgentCalls(path: string): Promise<AgentCallsOutput> {
+  return (await WailsLoadAgentCalls(path)) as unknown as AgentCallsOutput
+}
+
+export async function saveAgentCalls(path: string, calls: AgentCall[]): Promise<AgentCallsOutput> {
+  return (await WailsSaveAgentCalls(path, calls as never)) as unknown as AgentCallsOutput
+}
+
+export async function runAgentCalls(path: string, token: string, calls: AgentCall[]): Promise<AgentCallsOutput> {
+  return (await WailsRunAgentCalls(path, token, calls as never)) as unknown as AgentCallsOutput
 }

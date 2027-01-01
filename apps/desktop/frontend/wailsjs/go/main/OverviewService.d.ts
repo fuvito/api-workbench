@@ -10,10 +10,16 @@ export function ExportOverviewReport(arg1:string):Promise<main.RunReportIO>;
 
 export function ListSavedAgents():Promise<main.SavedAgentsOutput>;
 
+export function LoadAgentCalls(arg1:string):Promise<main.AgentCallsOutput>;
+
 export function LoadSavedAgent(arg1:string):Promise<main.SavedAgentOutput>;
 
 export function PickOverviewFiles(arg1:string):Promise<main.GrpcPickOutput>;
 
+export function RunAgentCalls(arg1:string,arg2:string,arg3:Array<main.AgentCallIO>):Promise<main.AgentCallsOutput>;
+
 export function SaveAgent(arg1:main.OverviewInput):Promise<main.SavedAgentOutput>;
 
 export function SaveAgentBaseline():Promise<main.SavedAgentOutput>;
+
+export function SaveAgentCalls(arg1:string,arg2:Array<main.AgentCallIO>):Promise<main.AgentCallsOutput>;

@@ -20,6 +20,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 )
@@ -67,6 +68,8 @@ type Options struct {
 	Timeout time.Duration
 	// Expect is a saved tool list, from ParseList; nil compares nothing.
 	Expect []ToolDef
+	// Calls are made after the checks; nothing else is called.
+	Calls []agentfile.Call
 	// Listed receives the tools when the whole list was read, for saving.
 	Listed func([]ToolDef)
 	// Call is the tool to call; nil calls nothing.
@@ -144,6 +147,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 			return nil, err
 		}
 	}
+	if err := agentfile.ValidateCalls(opts.Calls); err != nil {
+		return nil, err
+	}
 	if opts.Timeout <= 0 {
 		opts.Timeout = defaultTimeout
 	}
@@ -209,6 +215,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	if reached {
 		r.speak()
+	}
+	if len(r.report.Calls) > 0 {
+		r.report.NotCovered[0] = "tools you did not name, reading a resource and getting a prompt"
 	}
 	if r.report.Call != nil {
 		r.report.NotCovered[0] = "the other tools, whether the reply is right, reading a resource and getting a prompt"

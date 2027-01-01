@@ -24,6 +24,53 @@ type Header struct {
 	Extra map[string]any `yaml:",inline" json:"-"`
 }
 
+// Expectations of a call.
+const (
+	ExpectSuccess = "success"
+	ExpectRefused = "refused"
+)
+
+// maxCalls bounds what one run sends.
+const maxCalls = 50
+
+// Call is one call the user wants made, and what should come of it.
+type Call struct {
+	// Protocol is mcp.
+	Protocol string         `yaml:"protocol" json:"protocol"`
+	Tool     string         `yaml:"tool" json:"tool"`
+	Input    map[string]any `yaml:"input,omitempty" json:"input"`
+	// Expect is success (the default) or refused.
+	Expect string `yaml:"expect,omitempty" json:"expect"`
+	// Contains is text the reply must have.
+	Contains string `yaml:"contains,omitempty" json:"contains"`
+	// WrongInput says the tool is safe to send wrong input to, although the server does not mark
+	// it read-only.
+	WrongInput bool           `yaml:"wrongInput,omitempty" json:"wrongInput"`
+	Extra      map[string]any `yaml:",inline" json:"-"`
+}
+
+// ValidateCalls says why the calls cannot be run.
+func ValidateCalls(calls []Call) error {
+	if len(calls) > maxCalls {
+		return fmt.Errorf("calls: at most %d", maxCalls)
+	}
+	for i, c := range calls {
+		where := fmt.Sprintf("calls[%d]", i)
+		if err := unknown(c.Extra, where); err != nil {
+			return err
+		}
+		switch {
+		case c.Protocol != "mcp":
+			return fmt.Errorf("%s: protocol must be mcp", where)
+		case strings.TrimSpace(c.Tool) == "":
+			return fmt.Errorf("%s: tool is missing", where)
+		case c.Expect != "" && c.Expect != ExpectSuccess && c.Expect != ExpectRefused:
+			return fmt.Errorf("%s: expect must be %s or %s", where, ExpectSuccess, ExpectRefused)
+		}
+	}
+	return nil
+}
+
 // File is one saved agent. Paths are relative to the folder of the file.
 type File struct {
 	SchemaVersion  string         `yaml:"schemaVersion" json:"schemaVersion"`
@@ -38,6 +85,7 @@ type File struct {
 	ClientCertFile string         `yaml:"clientCertFile,omitempty" json:"clientCertFile"`
 	ClientKeyFile  string         `yaml:"clientKeyFile,omitempty" json:"clientKeyFile"`
 	TimeoutSeconds int            `yaml:"timeoutSeconds,omitempty" json:"timeoutSeconds"`
+	Calls          []Call         `yaml:"calls,omitempty" json:"calls"`
 	Extra          map[string]any `yaml:",inline" json:"-"`
 }
 
@@ -100,7 +148,7 @@ func (f *File) Validate() error {
 	if f.TimeoutSeconds < 0 || f.TimeoutSeconds > 600 {
 		return fmt.Errorf("timeoutSeconds must be between 1 and 600")
 	}
-	return nil
+	return ValidateCalls(f.Calls)
 }
 
 // Parse reads an agent file, YAML or JSON.
@@ -127,6 +175,10 @@ func Load(path string) (*File, error) {
 func Save(path string, f File) error {
 	f.SchemaVersion = SchemaVersion
 	if old, err := Load(path); err == nil {
+		// the form of an agent does not hold its calls
+		if f.Calls == nil {
+			f.Calls = old.Calls
+		}
 		if f.Extra == nil {
 			f.Extra = old.Extra
 		}

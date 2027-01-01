@@ -32,6 +32,8 @@ Agent readiness runs when `--spec` is given.
 | `--fail-on <failure\|warning>` | What makes the command fail. | `failure`. |
 | `--agent <file>` | Run the saved agent of this file; the address and the settings above come from it. | The address you type. |
 | `--write-baseline` | With `--agent`: record what was found, to compare later runs with. | Nothing is recorded. |
+| `--calls` | With `--agent`: make the calls of the agent file, and check MCP only. | No tool is called. |
+| `--show-reply` | With `--calls`: put the replies in the report. | Replies are left out. |
 
 Headers go to REST, MCP, WebSocket and A2A. They go to gRPC only when gRPC is expected or the address is `host:port`, because another service may answer a second protocol on the same host. `--ca-cert`, `--client-cert` and `--client-key` work as for other commands.
 
@@ -58,6 +60,27 @@ clrsig interop --agent agents/orders.yaml
 The first records what the agent is now in `agents/orders.baseline.yaml`. The second says what differs: a protocol that stopped answering, a dropped version, a tool, skill or method that is gone or asks for more, and access that became open are failures; additions, new wording and fixed findings are notes. Findings that were there when you recorded are still reported and still count. Record again only when a change is meant: a run never updates the file by itself. A server that lists different things to different callers looks changed when the token is another.
 
 An agent file names which variables are sent and where: read one you did not write before you run it.
+
+## Calls
+
+```yaml
+calls:
+  - protocol: mcp
+    tool: find
+    input: { id: "1" }
+    contains: shipped
+  - protocol: mcp
+    tool: find
+    input: {}
+    expect: refused
+```
+
+<!-- not run: example.com is a placeholder -->
+```bash
+clrsig interop --agent agents/orders.yaml --calls
+```
+
+`--calls` makes the calls in the agent file and no other, and checks the MCP endpoint only. A call really runs the tool. Wrong input is also sent to a tool marked read-only, or a call with `wrongInput: true`. `--show-reply` puts the replies in the report; a reply may hold data you do not want kept.
 
 ## Examples
 

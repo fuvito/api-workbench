@@ -65,6 +65,7 @@ func (r *run) offer(s *server) {
 	if r.opts.Call != nil {
 		r.call(s, tools, ok)
 	}
+	r.calls(s, tools, ok)
 	for _, kind := range []struct {
 		step, key string
 		into      *[]string

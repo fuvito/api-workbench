@@ -458,6 +458,19 @@ Part of the five protocol checks. The made-up token `clearsignal-invalid-token` 
 | CS-SEC-008 | Identity not checked | The token is not a JWT, or the made-up token could not be tried. | an opaque token | caught | note | `TestYourToken` |
 | CS-SEC-009 | Open without a credential (gRPC) | Reflection or health answers anyone; methods are not tried. | health answers SERVING | caught | note | `TestWhoGetsIn` |
 
+## Agent Interoperability: Invocation and Execution
+
+Only the calls you name are made, MCP only for now, and only when you run them. Wrong input is sent only to a tool marked `readOnlyHint` or ticked as safe. **Not checked:** whether an answer is right beyond what you expect, timing, retries and cancellation.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-CALL-001 | A call did not end as expected | Expected to succeed and failed, or expected to be refused and succeeded. | `expect: refused` answered with a result | caught | failure | `TestNamedCalls` |
+| CS-CALL-002 | The reply does not fit its schema | The result breaks the tool's `outputSchema`. | `total` is text | caught | failure | `TestNamedCalls` |
+| CS-CALL-003 | The reply lacks the expected text | What you said it must contain is not there. | `contains: shipped` | caught | failure | `TestNamedCalls` |
+| CS-CALL-004 | Wrong input is accepted | A required field left out, or a wrong type, was answered. | no `id`, and a result | caught | failure | `TestNamedCalls` |
+| CS-CALL-005 | Wrong input is refused badly | A server fault, no answer, or a message that does not name the field. | HTTP 500, or "bad request" | caught | warning | `TestNamedCalls` |
+| CS-CALL-006 | Wrong input was not tried | The tool is not marked read-only, or there is nothing to break. | no `readOnlyHint` | caught | note | `TestNamedCalls` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

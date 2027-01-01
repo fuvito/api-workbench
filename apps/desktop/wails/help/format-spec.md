@@ -589,7 +589,9 @@ Paths are relative to the folder of the file. Unknown keys are errors; `x-` keys
 
 ### Agent baseline
 
-`<name>.baseline.yaml` beside the agent file, written only on request (`--write-baseline`, or **Save as baseline**). It has `schemaVersion: "1"` and `protocols`: for each, `name`, `answers`, `versions`, `access` (`open` or `protected`), `tools` (`name`, `arguments`, a required one ending in `*`, `description`), `skills`, `methods`, `findings` and `inputs` (for each tool or REST operation, the type of each field it takes, a required one ending in `*`; an `enum` is written as `string enum(a|b)`). A baseline without `inputs` still loads; types are then not compared. It has no times and no replies, so it changes only when the agent does. Do not edit it by hand: record it again.
+`<name>.baseline.yaml` beside the agent file, written only on request (`--write-baseline`, or **Save as baseline**). It has `schemaVersion: "1"` and `protocols`: for each, `name`, `answers`, `versions`, `access` (`open` or `protected`), `tools` (`name`, `arguments`, a required one ending in `*`, `description`), `skills`, `methods`, `findings` and `inputs` (for each tool or REST operation, the type of each field it takes, a required one ending in `*`; an `enum` is written as `string enum(a|b)`). A baseline without `inputs` still loads; types are then not compared.
+
+`calls` in an agent file lists the calls to make, at most 50, run only when asked (**Run calls**, or `--calls`): `protocol` (`mcp`), `tool`, `input` (the arguments, a map), `expect` (`success`, the default, or `refused`), `contains` (text the reply must have) and `wrongInput` (`true`: wrong input may be sent although the tool is not marked read-only). Do not put secrets into `input`. It has no times and no replies, so it changes only when the agent does. Do not edit it by hand: record it again.
 
 ---
 

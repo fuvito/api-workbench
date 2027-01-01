@@ -204,6 +204,11 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 			}
 		}
 	}
+	for _, c := range r.Calls {
+		if c.Reply != "" {
+			fmt.Fprintf(&b, "\nReply of %s:\n  %s\n", c.Tool, c.Reply)
+		}
+	}
 	if r.Call != nil && r.Call.Reply != "" {
 		fmt.Fprintf(&b, "\nReply of %s:\n  %s\n", interop.Clean(r.Call.Method), r.Call.Reply)
 	}

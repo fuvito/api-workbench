@@ -50,6 +50,8 @@ type Report struct {
 	Steps []Step `json:"steps"`
 	// Versions are the protocol versions found, for protocols that have them.
 	Versions *Versions `json:"versions,omitempty"`
+	// Calls are the calls the user named, with what came of them.
+	Calls []CallResult `json:"calls,omitempty"`
 	// Shapes are the data its tools or operations take and give, as their schemas say.
 	Shapes []Shape `json:"shapes,omitempty"`
 	// Claims are what the target says it can do, against what answers.

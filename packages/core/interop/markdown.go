@@ -71,6 +71,11 @@ func (r *Report) Markdown() string {
 		list("Prompts", r.Offer.Prompts)
 		list("Skills", r.Offer.Skills)
 	}
+	for _, c := range r.Calls {
+		if c.Reply != "" {
+			fmt.Fprintf(&b, "\n## Reply of %s\n\n```json\n%s\n```\n", Clean(c.Tool), strings.ReplaceAll(c.Reply, "```", "` ` `"))
+		}
+	}
 	if r.Call != nil && r.Call.Reply != "" {
 		fmt.Fprintf(&b, "\n## Reply of %s\n\n```json\n%s\n```\n", Clean(r.Call.Method), strings.ReplaceAll(r.Call.Reply, "```", "` ` `"))
 	}

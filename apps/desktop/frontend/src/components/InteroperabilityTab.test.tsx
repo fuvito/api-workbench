@@ -10,7 +10,7 @@ const bridge = vi.hoisted(() => ({
   checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
   checkRest: vi.fn(), cancelRest: vi.fn(), pickRestFiles: vi.fn(), exportRestReport: vi.fn(),
   checkWs: vi.fn(), cancelWs: vi.fn(), pickWsFiles: vi.fn(), exportWsReport: vi.fn(),
-  checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), exportMcpToolList: vi.fn(),
+  checkMcp: vi.fn(), cancelMcp: vi.fn(), pickMcpFiles: vi.fn(), exportMcpReport: vi.fn(), loadAgentCalls: vi.fn(), runAgentCalls: vi.fn(), saveAgentCalls: vi.fn(), exportMcpToolList: vi.fn(),
 }))
 vi.mock('@/lib/bridge', () => bridge)
 
@@ -295,7 +295,7 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkOverview).toHaveBeenCalledTimes(2)
     expect(bridge.checkOverview.mock.calls[1]).toEqual(bridge.checkOverview.mock.calls[0])
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear' })[0])
-    expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(4)
   })
 
   it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {
@@ -319,5 +319,30 @@ describe('InteroperabilityTab', () => {
     await vi.waitFor(() => expect(ws.getByRole('button', { name: 'Send message' })).toBeEnabled())
     fireEvent.click(ws.getByRole('button', { name: 'Send message' }))
     await vi.waitFor(() => expect(bridge.checkWs).toHaveBeenLastCalledWith(expect.objectContaining({ message: 'hello' })))
+  })
+
+  it('Invocation: makes only the calls listed, when asked, and shows what came of them', async () => {
+    bridge.listSavedAgents.mockResolvedValue({ workspace: true, agents: [{ path: '/w/agents/a.yaml', name: 'Orders' }] })
+    bridge.loadAgentCalls.mockResolvedValue({ address: 'https://x.test/mcp', calls: [] })
+    const listed = { ...report, target: 'https://x.test/mcp', protocol: 'mcp', steps: [], offer: { tools: [{ name: 'find' }], resources: [], prompts: [] },
+      shapes: [{ name: 'find', direction: 'input', fields: [{ name: 'id', type: 'integer', required: true }, { name: 'note', type: 'string' }] }] }
+    bridge.runAgentCalls.mockResolvedValue({ calls: [], report: listed })
+    render(<InteroperabilityTab part="invocation" />)
+    fireEvent.change(await screen.findByLabelText('Agent', { selector: 'select' }, { timeout: 5000 }), { target: { value: '/w/agents/a.yaml' } })
+    expect(await screen.findByText('https://x.test/mcp')).toBeInTheDocument()
+    expect(bridge.runAgentCalls).not.toHaveBeenCalled()
+    const page = within(screen.getByTestId('invocation-page'))
+    fireEvent.click(page.getByRole('button', { name: 'List tools' }))
+    fireEvent.change(await page.findByLabelText('Tool'), { target: { value: 'find' } })
+    fireEvent.click(page.getByRole('button', { name: 'Add call' }))
+    expect(page.getByLabelText('Input (JSON)')).toHaveValue('{"id":0}')
+
+    bridge.runAgentCalls.mockResolvedValue({ calls: [], report: { ...listed, calls: [{ tool: 'find', expect: 'success', status: 'failed', reply: 'oops',
+      steps: [{ name: 'Calls', status: 'failed', detail: 'find: without id was accepted', checkId: 'CS-CALL-004', durationMs: 0 }] }] } })
+    fireEvent.click(page.getByRole('button', { name: 'Run calls' }))
+    expect(await page.findByText('find: without id was accepted')).toBeInTheDocument()
+    expect(bridge.runAgentCalls).toHaveBeenLastCalledWith('/w/agents/a.yaml', '', [{ tool: 'find', input: '{"id":0}', expect: 'success', contains: '', wrongInput: false }])
+    fireEvent.change(page.getByLabelText('Expect'), { target: { value: 'refused' } })
+    expect(page.queryByText('find: without id was accepted')).not.toBeInTheDocument()
   })
 })

@@ -11,7 +11,7 @@ import (
 )
 
 var (
-	reID     = regexp.MustCompile(`^CS-(RESP|REQ|RUN|PROBE|NC|SPEC|AGENT|GRPC|MCP|A2A|DISC|SCHEMA|SEC|REST|WS|INTEROP)-\d{3}$`)
+	reID     = regexp.MustCompile(`^CS-(RESP|REQ|RUN|PROBE|NC|SPEC|AGENT|GRPC|MCP|A2A|CALL|DISC|SCHEMA|SEC|REST|WS|INTEROP)-\d{3}$`)
 	reDocRow = regexp.MustCompile(`(?m)^\| (CS-[A-Z0-9]+-\d{3}) \|`)
 )
 

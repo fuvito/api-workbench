@@ -670,6 +670,11 @@
         "default": ""
       },
       {
+        "name": "calls",
+        "type": "bool",
+        "default": "false"
+      },
+      {
         "name": "expect-protocol",
         "type": "stringArray",
         "default": "[]"
@@ -700,6 +705,11 @@
         "shorthand": "o",
         "type": "string",
         "default": ""
+      },
+      {
+        "name": "show-reply",
+        "type": "bool",
+        "default": "false"
       },
       {
         "name": "spec",

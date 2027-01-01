@@ -3,7 +3,7 @@ import { Download, HelpCircle, Loader2 } from 'lucide-react'
 import { Verdict } from '@/components/Verdict'
 import { Chosen, InteropResult } from './InteropParts'
 import { cancelOverview, checkOverview, exportOverviewReport, pickOverviewFiles, pickSpecFile, saveContentToFile } from '@/lib/bridge'
-import type { OverviewCheck as Check, OverviewInput, OverviewReport } from '@/lib/bridge'
+import type { InteropReport, OverviewCheck as Check, OverviewInput, OverviewReport } from '@/lib/bridge'
 import type { InteropPart } from './InteroperabilitySidebarPanel'
 import { OverviewMatrix } from './OverviewMatrix'
 import { SavedAgentPicker, HeaderVariables, Changes } from './SavedAgents'
@@ -84,9 +84,9 @@ function openWith(input: OverviewInput): OpenWith {
   }
 }
 
-type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string; onReport?: (report: OverviewReport, again: Again) => void }
+type Props = { onOpen: (part: InteropPart, with_: OpenWith) => void; workspacePath?: string; onReport?: (report: OverviewReport, again: Again) => void; calls?: InteropReport }
 
-export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
+export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props) {
   const [input, setInput] = useState<OverviewInput>(EMPTY)
   // what the report on screen was made from, so that Open does not take later edits
   const [sent, setSent] = useState<OverviewInput>(EMPTY)
@@ -272,7 +272,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath }: Props) {
               </div>
             </div>
             <Changes report={report} canRecord={saved} onError={setError} />
-            <OverviewMatrix checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
+            <OverviewMatrix calls={calls} checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
             {report.findings.length > 0 && (
               <ul aria-label="Findings" className={cardCls}>
                 {report.findings.map((f, i) => (

@@ -177,3 +177,12 @@ test('Identity & Security shows who got in, after a run', async ({ page }) => {
   await side.getByRole('button', { name: /Identity & Security/ }).click()
   await expect(page.getByRole('region', { name: 'MCP identity' })).toBeVisible()
 })
+
+test('Invocation & Execution runs the calls of a saved agent', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  await page.getByTestId('sidebar-interop').getByRole('button', { name: /Invocation & Execution/ }).click()
+  await page.getByRole('combobox', { name: 'Agent', exact: true }).selectOption({ label: 'Orders agent' })
+  await page.getByRole('button', { name: 'Run calls' }).click()
+  await expect(page.getByText('find: answered, as expected')).toBeVisible()
+})

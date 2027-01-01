@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/grpccheck"
@@ -21,7 +22,7 @@ func interopCmd() *cobra.Command {
 	var out interopOutput
 	var headerFlags, headerEnv, expect []string
 	var spec, agent string
-	var writeBaseline bool
+	var writeBaseline, calls, showReply bool
 	var timeout time.Duration
 
 	cmd := &cobra.Command{
@@ -35,6 +36,9 @@ method is called.
 A protocol that does not answer is listed and not counted, unless --expect-protocol names it.
 Any web server answers HTTP, so REST is counted when a spec is found, when JSON is all that answers,
 or when it is expected. Headers go to REST, MCP, WebSocket and A2A, and to gRPC only when gRPC is expected or the address is host:port.
+
+--calls makes the calls listed in the agent file, and no other. It checks the MCP endpoint at the
+address, not the other protocols. A call can change data: list only what you mean to run.
 
 --agent runs a saved agent: a file with the address, what must answer and the names of the
 variables that hold its headers, never their values. --write-baseline records what was found beside
@@ -61,6 +65,15 @@ Exit codes:
 			}
 			if timeout <= 0 {
 				return fmt.Errorf("--timeout must be more than 0")
+			}
+			if calls {
+				if agent == "" || writeBaseline {
+					return fmt.Errorf("--calls goes with --agent, and without --write-baseline")
+				}
+				return runCalls(cmd, out, failOn, agent, &timeout, showReply)
+			}
+			if showReply {
+				return fmt.Errorf("--show-reply goes with --calls")
 			}
 			var opts overview.Options
 			if agent != "" {
@@ -138,6 +151,8 @@ Exit codes:
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	cmd.Flags().StringVar(&agent, "agent", "", "run the saved agent of this file")
 	cmd.Flags().BoolVar(&writeBaseline, "write-baseline", false, "record what was found, to compare later runs with")
+	cmd.Flags().BoolVar(&calls, "calls", false, "make the calls of the saved agent, and check their MCP server only")
+	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the replies of --calls in the report")
 	return cmd
 }
 
@@ -253,4 +268,35 @@ func writeOverviewText(w io.Writer, r *overview.Report) error {
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// runCalls makes the calls of a saved agent.
+func runCalls(cmd *cobra.Command, out interopOutput, failOn checks.Severity, path string, timeout *time.Duration, showReply bool) error {
+	f, err := agentfile.Load(path)
+	if err != nil {
+		return fmt.Errorf("--agent: %w", err)
+	}
+	if len(f.Calls) == 0 {
+		return fmt.Errorf("--calls: %s lists no call", path)
+	}
+	agent, err := agentOptions(cmd, path, timeout)
+	if err != nil {
+		return fmt.Errorf("--agent: %w", err)
+	}
+	wait := startBusy("clrsig interop")
+	report, err := mcpcheck.Run(cmd.Context(), mcpcheck.Options{
+		URL: agent.Address, Headers: agent.Headers, TLS: agent.TLS, Timeout: *timeout, Calls: f.Calls,
+		Doing: func(what string) { wait.set(fmt.Sprintf("%s (each step up to %s)", what, *timeout)) },
+	})
+	wait.stop()
+	if err != nil {
+		return err
+	}
+	// a reply may hold data that must not be kept
+	if !showReply {
+		for i := range report.Calls {
+			report.Calls[i].Reply = ""
+		}
+	}
+	return out.write(cmd, report, failOn)
 }

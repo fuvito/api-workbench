@@ -1,4 +1,4 @@
-import type { InteropStatus, OverviewCheck } from '@/lib/bridge'
+import type { InteropReport, InteropStatus, OverviewCheck } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
@@ -14,6 +14,7 @@ const ROWS = [
   { label: 'Safety', steps: ['Origin', 'Errors', 'Disclosure', 'Interface', 'Signature'] },
   { label: 'Claims hold', steps: [] },
   { label: 'Data can be exchanged', steps: ['Schemas'] },
+  { label: 'Calls work', steps: ['Calls'] },
   { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Tool arguments', 'Skill details', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills', 'OpenAPI', 'Subprotocol'] },
   { label: 'Health', steps: ['Health', 'Ping', 'Close'] },
   { label: 'Matches what you gave', steps: ['Tools vs saved list', 'Contract', 'Server vs contract'] },
@@ -32,7 +33,13 @@ const CELL: Record<InteropStatus, Cell> = {
 const ORDER: InteropStatus[] = ['failed', 'warning', 'passed', 'not-checked', 'not-applicable']
 const NONE: Cell = { word: '—', color: mutedCls }
 
-function cell(check: OverviewCheck | undefined, row: typeof ROWS[number]): Cell {
+function cell(check: OverviewCheck | undefined, row: typeof ROWS[number], calls?: InteropReport): Cell {
+  // calls are made on their own page; they count here when they went to the same address
+  if (row.label === 'Calls work') {
+    const of = check?.report && calls?.target === check.report.target && calls.protocol === 'mcp' && check.name === 'MCP' ? calls.calls : undefined
+    const worst = ORDER.find(status => of?.some(c => c.status === status))
+    return worst ? CELL[worst] : NONE
+  }
   if (row.label === 'Versions') {
     const spoken = check?.report?.versions?.spoken
     return spoken?.length ? { word: spoken.join(', '), color: 'font-mono' } : NONE
@@ -56,9 +63,9 @@ function cell(check: OverviewCheck | undefined, row: typeof ROWS[number]): Cell 
   return worst ? CELL[worst] : NONE
 }
 
-type Props = { checks: OverviewCheck[]; onOpen: (name: string) => void }
+type Props = { checks: OverviewCheck[]; onOpen: (name: string) => void; calls?: InteropReport }
 
-export function OverviewMatrix({ checks, onOpen }: Props) {
+export function OverviewMatrix({ checks, onOpen, calls }: Props) {
   const protocols = PROTOCOLS.map(name => ({ name, check: checks.find(c => c.name === name) }))
   const readiness = checks.find(c => c.name === 'Agent readiness')
   const open = (name: string) => <button type="button" className={smallButtonCls} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>Open</button>
@@ -76,7 +83,7 @@ export function OverviewMatrix({ checks, onOpen }: Props) {
             <tr key={row.label} className="border-t border-[var(--color-border)]">
               <th scope="row" className="py-1.5 pr-4 font-normal">{row.label}</th>
               {protocols.map(p => {
-                const c = cell(p.check, row)
+                const c = cell(p.check, row, calls)
                 return <td key={p.name} className={cn('py-1.5 pr-4', c.color)}>{c.word}</td>
               })}
             </tr>

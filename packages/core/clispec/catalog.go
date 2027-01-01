@@ -359,6 +359,14 @@ var catalog = []Command{
 				Label: "Record what is found", Help: "With a saved agent: later runs say what changed.", Group: GroupAdvanced,
 			},
 			{
+				Name: "calls", Kind: KindBool, Default: "false", Deferred: true,
+				Label: "Make the saved calls", Help: "With a saved agent: runs the calls in its file, which can change data.", Group: GroupAdvanced,
+			},
+			{
+				Name: "show-reply", Kind: KindBool, Default: "false", Deferred: true,
+				Label: "Show replies", Help: "With the saved calls: put what came back in the report.", Group: GroupAdvanced,
+			},
+			{
 				Name: "header-env", Kind: KindString, Repeatable: true, Deferred: true,
 				Label: "Header from a variable", Help: "name=VARIABLE, repeatable: the whole value is read from that environment variable.", Example: "Authorization=AGENT_TOKEN", Group: GroupAdvanced,
 			},

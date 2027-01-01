@@ -257,6 +257,13 @@ var all = []Check{
 	{"CS-SEC-008", "Identity not checked", Note, AreaInterop},
 	{"CS-SEC-009", "Open without a credential (gRPC)", Note, AreaInterop},
 
+	{"CS-CALL-001", "A call did not end as expected", Failure, AreaInterop},
+	{"CS-CALL-002", "The reply does not fit its schema", Failure, AreaInterop},
+	{"CS-CALL-003", "The reply lacks the expected text", Failure, AreaInterop},
+	{"CS-CALL-004", "Wrong input is accepted", Failure, AreaInterop},
+	{"CS-CALL-005", "Wrong input is refused badly", Warning, AreaInterop},
+	{"CS-CALL-006", "Wrong input was not tried", Note, AreaInterop},
+
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},
 	{"CS-NC-003", "Binary or schema-less media type", Note, AreaNotChecked},
