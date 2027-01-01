@@ -275,7 +275,8 @@ Supporting a protocol does not mean that everything in it is tested. **Yes** mea
 | Sessions, tasks, ping and close | n/a | Yes: sessions | Yes: ping and close | No | Partly: cancelling |
 | A broken message | No | Yes | Yes | Partly: reflection or health | Yes |
 | A repeated call | Yes, when you ask | Yes, when you ask | No | Yes, when you ask | Yes, when you ask |
-| Load, rate limits, failover | No | No | No | No | No |
+| A limit answer says when to try again | Yes, if one arrives | Yes, if one arrives | Yes, if one arrives | No | Yes, if one arrives |
+| Load, provoking limits, failover | No | No | No | No | No |
 | Tracing, logs, correlation | No | No | No | No | No |
 | Several agents working together | No | No | No | No | No |
 
@@ -520,6 +521,7 @@ Part of the MCP, A2A, WebSocket and gRPC checks. Nothing is called: an MCP sessi
 | CS-LIFE-011 | A cancelled task completes after all | The cancel is accepted and the task later reports completed. | `canceled`, then `completed` | caught | failure | `TestCancel` |
 | CS-LIFE-012 | A finished task is cancelled without an error | A completed task accepts the cancel. | a result for a done task | caught | warning | `TestCancel` |
 | CS-LIFE-013 | Cancel not tried on a running task | The agent answered with a message, or finished first. | quick reply | caught | note | `TestCancel` |
+| CS-LIFE-014 | A rate limit answer does not say when to try again | HTTP 429 without `Retry-After`, when one happens to arrive. A limit is never provoked. Not for gRPC. | The agent answers 429 with no `Retry-After` | caught | warning | `TestALimitAnswerIsReportedWhenOneArrives` |
 
 ## 3. Known gaps: what we do not catch
 

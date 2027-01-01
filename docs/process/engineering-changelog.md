@@ -3274,3 +3274,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Behaviour change:** a type change such as `int32` to `int64` no longer fails a run; `--fail-on warning` still does.
 - **Guarded by:** `TestATypeChangeThatStillReadsIsAWarning`, `TestScopeLineNamesWhatWasSentAndNeverAValue`, `TestEveryInteropReportSaysItsScope`, a Vitest case.
 - **Not done:** the coverage table is written by hand, so it can fall behind the checks; a renamed message type is still a failure; the caller against provider check (IOP-107) is not started.
+
+## 2027-01-01: Agent Interoperability, the concept review decided (IOP-135)
+
+- **What:** `CS-LIFE-014` warns when a 429 that arrives during a REST, MCP, WebSocket or A2A check has no `Retry-After`; with the header the step passes and says other results may come from the limit. The user guide says what the area evaluates. A roadmap of the gaps, and an enterprise note for trust and policy.
+- **Why:** the owner took the suggestion on each objection in [the review](../reports/check-2027-01-01.md).
+- **Guarded by:** `TestALimitAnswerIsReportedWhenOneArrives`.
+- **Not done:** gRPC limit answers are not looked at; nothing provokes a limit; a limit during named calls alone is not reported in the calls report.

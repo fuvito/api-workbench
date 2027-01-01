@@ -105,6 +105,11 @@ func RunCalls(ctx context.Context, opts Options, calls []agentfile.Call) (*inter
 	for _, s := range seccheck.Token(r.Headers, time.Now()) {
 		r.Add(s, time.Now())
 	}
+	if t, ok := r.client.Transport.(*reach.Transport); ok {
+		if step, limited := t.Limits.Step(); limited {
+			r.Add(step, time.Now())
+		}
+	}
 	r.Report.Words = r.words()
 	r.Report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "")
 	return r.Report, ctx.Err()

@@ -73,6 +73,7 @@ type run struct {
 	*httpcheck.Run
 	opts    Options
 	client  *http.Client
+	limits  lifecheck.Limits
 	refused bool
 }
 
@@ -114,6 +115,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	r.SkipTheRest("CS-WS-016", names...)
 	for _, s := range seccheck.Token(r.Headers, time.Now()) {
 		r.Add(s, time.Now())
+	}
+	if step, ok := r.limits.Step(); ok {
+		r.Add(step, time.Now())
 	}
 	r.Report.Words = r.words()
 	r.Report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Options.Headers)), opts.Options.TLS.ClientCertFile != "")
@@ -182,6 +186,7 @@ func (r *run) dial(headers http.Header, origin string) (handshake, error) {
 	if err != nil {
 		return fail(err)
 	}
+	r.limits.Note(res)
 	h := handshake{status: res.StatusCode, header: res.Header}
 	body, ok := res.Body.(io.ReadWriteCloser)
 	if res.StatusCode != http.StatusSwitchingProtocols || !ok {

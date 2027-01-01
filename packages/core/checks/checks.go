@@ -278,6 +278,7 @@ var all = []Check{
 	{"CS-LIFE-011", "A cancelled task completes after all", Failure, AreaInterop},
 	{"CS-LIFE-012", "A finished task is cancelled without an error", Warning, AreaInterop},
 	{"CS-LIFE-013", "Cancel not tried on a running task", Note, AreaInterop},
+	{"CS-LIFE-014", "A rate limit answer does not say when to try again", Warning, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},

@@ -229,6 +229,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		r.add(s, time.Now())
 	}
 	r.skipTheRest()
+	if step, ok := transport.Limits.Step(); ok {
+		r.add(step, time.Now())
+	}
 	r.report.Words = r.words()
 	r.report.Scope = interop.ScopeLine(started, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "", r.report.Versions.VersionScope())
 	return r.report, ctx.Err()

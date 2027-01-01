@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 )
 
 // Transport shows the client certificate only to the scheme and host the user gave. An agent can
@@ -13,6 +15,8 @@ import (
 type Transport struct {
 	own, others *http.Transport
 	origin      string
+	// Limits is what the given host said when it limited the caller.
+	Limits lifecheck.Limits
 }
 
 // NewTransport is base for the host of given, and base without the certificate for every other.
@@ -36,7 +40,9 @@ func origin(u *url.URL) string {
 // RoundTrip implements http.RoundTripper.
 func (t *Transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if origin(req.URL) == t.origin {
-		return t.own.RoundTrip(req)
+		res, err := t.own.RoundTrip(req)
+		t.Limits.Note(res)
+		return res, err
 	}
 	return t.others.RoundTrip(req)
 }

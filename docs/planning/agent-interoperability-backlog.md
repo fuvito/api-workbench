@@ -85,7 +85,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 
 ## From the concept review (2027-01-01)
 
-[Review](../reports/check-2027-01-01.md) of the owner's [concept and roadmap](../product/2027-01-01-agent-interoperability-concept-and-roadmap.md). Proposed order: 126, 127, 128, 129, 130, then 107. 126 to 130 done 2027-01-01. The objections in the review are to be discussed (owner, 2027-01-01).
+[Review](../reports/check-2027-01-01.md) of the owner's [concept and roadmap](../product/2027-01-01-agent-interoperability-concept-and-roadmap.md). Proposed order: 126, 127, 128, 129, 130, then 107. 126 to 130 done 2027-01-01. The owner took the suggestion on each objection (2027-01-01). Order: IOP-100 and IOP-116 before IOP-107; multi-agent workflow tests are left out and decided with IOP-108. [Gaps and order](../product/2027-01-01-agent-interoperability-roadmap.md).
 
 | Done | ID | Item | Size |
 |---|---|---|---|
@@ -98,6 +98,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 | ☐ | IOP-132 | Later: verify the signature of an A2A agent card. | M |
 | ☐ | IOP-133 | Later: send a trace context header and report whether it comes back; it cannot show what happens inside. | S |
 | ☐ | IOP-134 | Later, each needing a proposal: authorization checks (scopes, another caller's data) with two identities the user supplies. | L |
+| ☑ | IOP-135 | Say whether a rate limit answer that happens to arrive tells the caller when to try again (`CS-LIFE-014`); never provoke one (2027-01-01). | S |
 
 ## Decisions
 

@@ -1098,6 +1098,8 @@ clrsig validate scenarios
 
 **What interoperability covers.** Agent Interoperability is the ability of independent agents and agent-enabled systems to discover one another, establish compatible communication, exchange and interpret information, invoke capabilities, coordinate work, and complete interactions correctly, securely and reliably within agreed technical and policy boundaries. Speaking the same protocol is only the start. Clear Signal tests part of this, and says which part. **A check that passed proves its own statement, under the conditions of the report, and nothing more.**
 
+Agent Interoperability in Clear Signal evaluates an agent through protocol, contract, capability, security and behaviour checks. It helps an engineering team find out whether agents can discover one another, communicate, exchange compatible information and invoke capabilities, and it says what was not tested.
+
 | Domain | Today |
 |---|---|
 | Protocol | Tested for REST, MCP, WebSocket, gRPC and A2A, not every mode of each |
@@ -1109,7 +1111,7 @@ clrsig validate scenarios
 | Invocation and execution | Tested for the calls you name |
 | Lifecycle and state | Partly: sessions, tasks, ping and close, broken messages |
 | Workflows of several agents | Not tested |
-| Reliability and resilience | A small part: repeated calls, time limits, broken messages |
+| Reliability and resilience | A small part: repeated calls, time limits, broken messages, and whether a limit answer that arrives says when to try again |
 | Observability and diagnostics | Not tested |
 | Trust, policy and governance | Not tested |
 

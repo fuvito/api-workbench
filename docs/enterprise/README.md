@@ -13,6 +13,7 @@ Notes for the **commercial, enterprise edition** of Clear Signal. They live apar
 | File | What it is |
 |---|---|
 | [`2026-11-21-enterprise-notes.md`](2026-11-21-enterprise-notes.md) | First notes: how teams that own only some endpoints would use Clear Signal, what an enterprise layer would add, and what the open-source core already offers |
+| [`2027-01-01-agent-trust-and-policy-checks.md`](2027-01-01-agent-trust-and-policy-checks.md) | Trust, policy and governance between agents |
 
 ## Rules for this folder
 
