@@ -165,3 +165,15 @@ test('Schema & Data shows what the tools take, after a run', async ({ page }) =>
   await data.getByText('takes 1 field(s)').click()
   await expect(data.getByRole('row', { name: /createdAt string/ })).toBeVisible()
 })
+
+test('Identity & Security shows who got in, after a run', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const side = page.getByTestId('sidebar-interop')
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://x.test/mcp')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  await expect(area.getByTestId('overview-verdict')).toBeVisible()
+  await side.getByRole('button', { name: /Identity & Security/ }).click()
+  await expect(page.getByRole('region', { name: 'MCP identity' })).toBeVisible()
+})

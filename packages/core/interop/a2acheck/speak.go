@@ -217,14 +217,12 @@ func (r *run) speak(c *agentCard, e endpoint) bool {
 			Why: "The agent refused the request, so whether it speaks A2A could not be checked.", Fix: "Give a credential it accepts with --header-env, for example Authorization=TOKEN_VARIABLE."}, started)
 		if len(headers) == 0 {
 			r.signIn(c, a, time.Now())
+			r.invented(c, e)
 		}
 		return false
 	}
 
-	found := a.rpc && a.code == taskNotFound
-	if e.binding == bindingHTTP {
-		found = a.status == http.StatusNotFound && bytes.Contains(a.body, []byte("TASK_NOT_FOUND"))
-	}
+	found := answersTheProbe(e, a)
 	// an answer in the protocol's form that says the wrong thing is still an answer
 	inForm := a.rpc && a.code != -32601
 	if e.binding == bindingHTTP {
@@ -248,6 +246,14 @@ func (r *run) speak(c *agentCard, e endpoint) bool {
 	return true
 }
 
+// answersTheProbe says that the task asked for was said to be missing, as the binding says it.
+func answersTheProbe(e endpoint, a reply) bool {
+	if e.binding == bindingHTTP {
+		return a.status == http.StatusNotFound && bytes.Contains(a.body, []byte("TASK_NOT_FOUND"))
+	}
+	return a.rpc && a.code == taskNotFound
+}
+
 func (r *run) access(c *agentCard, e endpoint, sent bool) {
 	started := time.Now()
 	if sent {
@@ -259,6 +265,10 @@ func (r *run) access(c *agentCard, e endpoint, sent bool) {
 		}
 		if refused(a) {
 			r.signIn(c, a, started)
+			// the headers go only to the host they were given for
+			if e.same {
+				r.invented(c, e)
+			}
 			return
 		}
 	}

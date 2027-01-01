@@ -18,6 +18,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 	"github.com/fuvito/api-workbench/packages/core/redact"
 )
 
@@ -111,6 +112,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		names = append(names, StepSend)
 	}
 	r.SkipTheRest("CS-WS-016", names...)
+	for _, s := range seccheck.Token(r.Headers, time.Now()) {
+		r.Add(s, time.Now())
+	}
 	r.Report.Words = r.words()
 	return r.Report, ctx.Err()
 }
@@ -219,6 +223,9 @@ func (r *run) endpoint() {
 		r.refused = true
 		r.Add(interop.Step{Name: StepAccess, Status: interop.Failed, CheckID: "CS-WS-011", Detail: fmt.Sprintf("the opening request is refused with %d", h.status),
 			Why: "Without access nothing else can be checked.", Fix: "Give the credential with --header-env, or check what it is allowed to do."}, started)
+		if len(r.Headers) == 0 {
+			r.invented()
+		}
 		return
 	case h.socket == nil:
 		r.Add(interop.Step{Name: StepOpen, Status: interop.Failed, CheckID: "CS-WS-004", Detail: fmt.Sprintf("answered HTTP %d and did not switch to WebSocket", h.status),
@@ -260,6 +267,22 @@ func (r *run) access() {
 		return
 	}
 	r.Add(interop.Step{Name: StepAccess, Status: interop.Passed, CheckID: "CS-WS-008", Detail: fmt.Sprintf("without a credential it is refused with %d", h.status)}, started)
+	r.invented()
+}
+
+// invented opens with a token that cannot be valid.
+func (r *run) invented() {
+	started := time.Now()
+	r.Doing("trying a made-up token")
+	h, err := r.dial(seccheck.Fake(r.Headers), "")
+	if h.socket != nil {
+		h.socket.close()
+	}
+	if err != nil && h.socket == nil {
+		r.Add(seccheck.Unknown(err.Error()), started)
+		return
+	}
+	r.Add(seccheck.Invented(h.socket != nil), started)
 }
 
 func (r *run) origin() {

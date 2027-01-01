@@ -1,6 +1,6 @@
 # Agent Interoperability: Identity and Security (IOP-122)
 
-**Status:** Proposed 2026-12-31. Nothing is built.
+**Status:** Built 2026-12-31 on the feature branch.
 
 ## 1. Summary
 
@@ -65,3 +65,4 @@ User guide, What We Check, engineering changelog.
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | "next": write the Identity and Security proposal | Owner |
+| 2026-12-31 | "Yes" to building it with the three recommendations | Owner |

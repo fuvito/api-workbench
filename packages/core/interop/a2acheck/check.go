@@ -173,6 +173,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	if r.report.Call != nil {
 		r.report.NotCovered[0] = "whether the reply is right, and following a task to its end"
 	}
+	r.token()
 	r.skipTheRest()
 	r.report.Words = r.words()
 	return r.report, ctx.Err()

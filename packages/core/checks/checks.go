@@ -247,6 +247,16 @@ var all = []Check{
 	{"CS-SCHEMA-007", "Neither plain text nor JSON", Note, AreaInterop},
 	{"CS-SCHEMA-008", "Schema not read to its end", Note, AreaInterop},
 
+	{"CS-SEC-001", "A made-up token is accepted", Failure, AreaInterop},
+	{"CS-SEC-002", "The sign-in information cannot be used", Warning, AreaInterop},
+	{"CS-SEC-003", "No PKCE with S256", Warning, AreaInterop},
+	{"CS-SEC-004", "A scheme the card does not define", Warning, AreaInterop},
+	{"CS-SEC-005", "Your token is not signed", Failure, AreaInterop},
+	{"CS-SEC-006", "Your token has expired", Failure, AreaInterop},
+	{"CS-SEC-007", "Your token is weak", Note, AreaInterop},
+	{"CS-SEC-008", "Identity not checked", Note, AreaInterop},
+	{"CS-SEC-009", "Open without a credential (gRPC)", Note, AreaInterop},
+
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},
 	{"CS-NC-003", "Binary or schema-less media type", Note, AreaNotChecked},

@@ -169,3 +169,21 @@ func TestASpecUnderThePathIsFound(t *testing.T) {
 		t.Errorf("%+v", r.Steps)
 	}
 }
+
+func TestAMadeUpToken(t *testing.T) {
+	for _, careless := range []bool{true, false} {
+		url := server(t, func(w http.ResponseWriter, r *http.Request) {
+			got := r.Header.Get("Authorization")
+			if got == "" || (!careless && got != "Bearer right-token") {
+				w.Header().Set("WWW-Authenticate", "Bearer")
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			good(w, r)
+		})
+		r := check(t, restcheck.Options{Address: url, Headers: map[string]string{"Authorization": "Bearer right-token"}})
+		if strings.Contains(ids(r), "CS-SEC-001") != careless {
+			t.Errorf("careless %v: %+v", careless, r.Steps)
+		}
+	}
+}

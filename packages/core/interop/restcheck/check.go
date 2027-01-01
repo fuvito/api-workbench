@@ -19,6 +19,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 	"github.com/fuvito/api-workbench/packages/core/openapi"
 )
 
@@ -88,6 +89,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		r.endpoint()
 	}
 	r.SkipTheRest("CS-REST-016", StepHTTP, StepAccess, StepErrors, StepDisclosure, StepSpec)
+	for _, s := range seccheck.Token(r.Headers, time.Now()) {
+		r.Add(s, time.Now())
+	}
 	r.Report.Words = r.words()
 	return r.Report, ctx.Err()
 }
@@ -198,6 +202,7 @@ func (r *run) access(a answer) {
 	if !given && denied(a.status) {
 		r.refused = true
 	}
+	r.identity(bare)
 }
 
 // errors asks for a path that does not exist, under the address.

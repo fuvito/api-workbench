@@ -12,6 +12,7 @@ import type { OpenWith } from './OverviewCheck'
 import type { InteropPart } from './InteroperabilitySidebarPanel'
 import type { InteropReport, OverviewReport } from '@/lib/bridge'
 import { SchemaPage } from './SchemaPage'
+import { SecurityPage } from './SecurityPage'
 import { PageHeader } from './PageHeader'
 import { cn } from '@/lib/utils'
 import { badgeCls } from '@/lib/styles'
@@ -20,8 +21,10 @@ import { badgeCls } from '@/lib/styles'
 const SCREENS = [['rest', 'REST'], ['mcp', 'MCP'], ['ws', 'WebSocket'], ['grpc', 'gRPC'], ['a2a', 'A2A']] as const
 type ScreenId = (typeof SCREENS)[number][0]
 
+const NAMES: (keyof Found)[] = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A']
+
 // the pages that show what the last checks found
-const PAGES = [['discovery', 'What an agent claims, and whether it holds', DiscoveryPage], ['schema', 'Whether data can be exchanged with an agent', SchemaPage]] as const
+const PAGES = [['discovery', 'What an agent claims, and whether it holds', DiscoveryPage], ['schema', 'Whether data can be exchanged with an agent', SchemaPage], ['security', 'Who gets in, and how', SecurityPage]] as const
 
 type Props = { part: InteropPart; onPart?: (part: InteropPart) => void; workspacePath?: string; request?: AgentReadinessRequest | null }
 
@@ -33,19 +36,19 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
   const [start, setStart] = useState<{ rest?: OpenWith; ws?: OpenWith; grpc?: OpenWith; mcp?: OpenWith; a2a?: OpenWith; readiness?: AgentReadinessRequest }>({})
   const [found, setFound] = useState<Found>({})
   // how to run again what found it; Overview's one check stands for both protocols
-  const [agains, setAgains] = useState<{ overview?: Again; REST?: Again; MCP?: Again; A2A?: Again }>({})
+  const [agains, setAgains] = useState<Partial<Record<keyof Found | 'overview', Again>>>({})
   const [running, setRunning] = useState<Again[]>([])
   const [againError, setAgainError] = useState('')
   // Overview checks everything, so its answer replaces all that was known
   function overviewFound(report: OverviewReport, again: Again) {
     const of = (name: string) => report.checks.find(c => c.name === name && c.result === 'answers')?.report
-    setFound({ REST: of('REST'), MCP: of('MCP'), A2A: of('A2A') })
+    setFound(Object.fromEntries(NAMES.map(name => [name, of(name)])))
     setAgains({ overview: again })
     setAgainError('')
   }
   function protocolFound(id: ScreenId, report: InteropReport, again?: Again) {
     // only these say what an agent offers or what data it exchanges
-    const name = ({ rest: 'REST', mcp: 'MCP', a2a: 'A2A' } as const)[id as 'rest' | 'mcp' | 'a2a']
+    const name = ({ rest: 'REST', mcp: 'MCP', ws: 'WebSocket', grpc: 'gRPC', a2a: 'A2A' } as const)[id as 'rest' | 'mcp' | 'ws' | 'grpc' | 'a2a']
     if (!name) return
     setFound(prev => ({ ...prev, [name]: report }))
     setAgains(prev => ({ ...prev, [name]: again }))
@@ -62,8 +65,8 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
   }
   async function runAgain() {
     // a protocol checked on its own since Overview ran has its own way; Overview covers the others
-    const own = (['REST', 'MCP', 'A2A'] as const).flatMap(name => (found[name] && agains[name] ? [{ name, again: agains[name] as Again }] : []))
-    const overview = agains.overview && (['REST', 'MCP', 'A2A'] as const).some(name => found[name] && !agains[name]) ? agains.overview : undefined
+    const own = NAMES.flatMap(name => (found[name] && agains[name] ? [{ name, again: agains[name] as Again }] : []))
+    const overview = agains.overview && NAMES.some(name => found[name] && !agains[name]) ? agains.overview : undefined
     setRunning([...(overview ? [overview] : []), ...own.map(o => o.again)])
     setAgainError('')
     try {
@@ -73,7 +76,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
         else if (out.report) {
           const report = out.report as OverviewReport
           const of = (name: string) => report.checks.find(c => c.name === name && c.result === 'answers')?.report
-          setFound(prev => ({ REST: agains.REST ? prev.REST : of('REST'), MCP: agains.MCP ? prev.MCP : of('MCP'), A2A: agains.A2A ? prev.A2A : of('A2A') }))
+          setFound(prev => Object.fromEntries(NAMES.map(name => [name, agains[name] ? prev[name] : of(name)])))
         }
       }
       for (const { name, again } of own) {
@@ -91,7 +94,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
     if (to === 'readiness') {
       // only chosen, not read: the screen reads when its button is pressed
       setStart(prev => ({ ...prev, readiness: { id: (prev.readiness?.id ?? 0) + 1, specPath: with_.spec, select: true } }))
-    } else if (to !== 'overview' && to !== 'discovery' && to !== 'schema') {
+    } else if (to !== 'overview' && to !== 'discovery' && to !== 'schema' && to !== 'security') {
       setStart(prev => ({ ...prev, [to]: with_ }))
     }
     onPart?.(to)

@@ -442,6 +442,22 @@ Part of the MCP check (tool schemas), the REST check (the operations of the Open
 | CS-SCHEMA-007 | Neither plain text nor JSON | An A2A skill that takes or gives only other media types. | `audio/wav` only | caught | note | `TestMediaTypesFewHandle` |
 | CS-SCHEMA-008 | Schema not read to its end | Too deep or too large. | A spec over 8 MB | caught | note | `TestWhatStandsInTheWay` |
 
+## Agent Interoperability: Identity and Security
+
+Part of the five protocol checks. The made-up token `clearsignal-invalid-token` is sent only to a server that refuses a caller without a credential. Your own token is read on your computer and nothing it says is written out. **Not checked:** signatures of tokens and agent cards, what one identity may do compared with another, and signing in with OAuth. This is not a security scan.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-SEC-001 | A made-up token is accepted | Anyone who sends any token gets in. | `Bearer clearsignal-invalid-token` answers 200 | caught | failure | `TestAMadeUpToken` |
+| CS-SEC-002 | The sign-in information cannot be used | The published metadata is missing, names another resource or no usable authorization server. | `resource_metadata` answers 404 | caught | warning | `TestSignInInformation` |
+| CS-SEC-003 | No PKCE with S256 | Agents that sign in a user require it. | `code_challenge_methods_supported` absent | caught | warning | `TestSignInInformation` |
+| CS-SEC-004 | A scheme the card does not define | An A2A caller cannot tell what to send. | `securityRequirements` names `oauth`, no such scheme | caught | warning | `TestAnUndefinedScheme` |
+| CS-SEC-005 | Your token is not signed | Anyone can write one. | `"alg": "none"` | caught | failure | `TestYourToken` |
+| CS-SEC-006 | Your token has expired | Every call with it should be refused. | `exp` in the past | caught | failure | `TestYourToken` |
+| CS-SEC-007 | Your token is weak | No expiry, a life over a day, or no audience. | no `aud` | caught | note | `TestYourToken` |
+| CS-SEC-008 | Identity not checked | The token is not a JWT, or the made-up token could not be tried. | an opaque token | caught | note | `TestYourToken` |
+| CS-SEC-009 | Open without a credential (gRPC) | Reflection or health answers anyone; methods are not tried. | health answers SERVING | caught | note | `TestWhoGetsIn` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

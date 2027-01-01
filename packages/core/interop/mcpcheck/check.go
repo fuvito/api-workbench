@@ -21,6 +21,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
+	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 )
 
 // Verdicts of a report.
@@ -211,6 +212,9 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	}
 	if r.report.Call != nil {
 		r.report.NotCovered[0] = "the other tools, whether the reply is right, reading a resource and getting a prompt"
+	}
+	for _, s := range seccheck.Token(r.headers, time.Now()) {
+		r.add(s, time.Now())
 	}
 	r.skipTheRest()
 	r.report.Words = r.words()
@@ -477,8 +481,10 @@ func (r *run) access(s *server) {
 		r.add(interop.Step{Name: StepAccess, Status: interop.NotChecked, CheckID: "CS-MCP-011", Detail: "without the headers: " + err.Error()}, started)
 	case a.status == http.StatusUnauthorized && strings.Contains(a.header.Get("WWW-Authenticate"), "resource_metadata"):
 		r.add(interop.Step{Name: StepAccess, Status: interop.Passed, Detail: "without the headers it answers 401 and says where to sign in"}, started)
+		r.identity(a, s.modern)
 	case a.status == http.StatusUnauthorized || a.status == http.StatusForbidden:
 		r.add(signIn(a), started)
+		r.identity(a, s.modern)
 	default:
 		r.add(interop.Step{Name: StepAccess, Status: interop.Passed, CheckID: "CS-MCP-012", Detail: "it also answers without the headers given: " + a.what()}, started)
 	}
@@ -511,6 +517,8 @@ func (r *run) refused(a answer, started time.Time) bool {
 		} else {
 			r.add(signIn(a), time.Now())
 		}
+		// the generation is not known yet, so the older opening request is tried
+		r.identity(a, false)
 	}
 	return true
 }

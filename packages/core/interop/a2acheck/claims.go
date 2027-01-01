@@ -161,6 +161,7 @@ func (r *run) usable(c *agentCard) {
 		}
 	}
 	r.mediaTypes(c)
+	r.schemes(c)
 	if len(bare) > 0 {
 		r.add(interop.Step{Name: StepUsable, Status: interop.Passed, CheckID: "CS-DISC-004",
 			Detail: fmt.Sprintf("without examples or tags (%d): %s", len(bare), strings.Join(bare, ", "))}, time.Now())

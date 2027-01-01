@@ -48,6 +48,7 @@ const (
 	// StepCompare compares the two; there is one step for each difference.
 	StepCompare = "Server vs contract"
 	StepCall    = "Call"
+	StepAccess  = "Access"
 )
 
 const (
@@ -122,6 +123,10 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		r.doing("asking whether it speaks gRPC")
 		r.probe(cfg.Clone())
 	}
+	if r.report.Verdict == Answers {
+		r.doing("asking who gets in")
+		r.identity(cfg.Clone())
+	}
 	r.doing("reading what it offers")
 	known := r.contract(cfg.Clone())
 	if r.report.Verdict == Answers {
@@ -135,6 +140,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	if r.report.Call != nil {
 		r.report.NotCovered[slices.Index(r.report.NotCovered, "calling a method")] = "whether the reply is right (only that it fits the contract), and the other methods"
 	}
+	r.token()
 	r.skipTheRest()
 	r.report.Words = words(r.report)
 	return r.report, ctx.Err()

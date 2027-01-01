@@ -7,7 +7,7 @@ import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 export type Again = { run: () => Promise<{ report?: unknown; error?: string }>; cancel: () => Promise<void> }
 
 /** The last report of each protocol that says what an agent offers */
-export type Found = { REST?: InteropReport; MCP?: InteropReport; A2A?: InteropReport }
+export type Found = { REST?: InteropReport; MCP?: InteropReport; WebSocket?: InteropReport; gRPC?: InteropReport; A2A?: InteropReport }
 
 const NAMES: Record<string, string> = {
   tools: 'Tools', resources: 'Resources', prompts: 'Prompts',

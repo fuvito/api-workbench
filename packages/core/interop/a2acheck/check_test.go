@@ -312,8 +312,8 @@ func TestACredentialIsUsedAndNeverWritten(t *testing.T) {
 	if out := written(t, r); strings.Contains(out, "secret-token") || !strings.Contains(r.Call.Reply, "you sent Bearer ***") {
 		t.Error(out)
 	}
-	// the probe, the same without the headers, and the message
-	if fmt.Sprint(a.seen) != fmt.Sprint([]string{token, "", token}) {
+	// the probe, the same without the headers and with a made-up token, and the message
+	if fmt.Sprint(a.seen) != fmt.Sprint([]string{token, "", "Bearer clearsignal-invalid-token", token}) {
 		t.Errorf("%q", a.seen)
 	}
 }
@@ -437,6 +437,20 @@ func TestMediaTypesFewHandle(t *testing.T) {
 	r := check(t, a2acheck.Options{Address: s.URL})
 	for _, st := range r.Steps {
 		if st.CheckID == "CS-SCHEMA-007" && strings.Contains(st.Detail, "(1): Listen") {
+			return
+		}
+	}
+	t.Errorf("%+v", r.Steps)
+}
+
+func TestAnUndefinedScheme(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = io.WriteString(w, `{"name":"a","securityRequirements":[{"schemes":{"oauth":{"list":[]}}}],"securitySchemes":{"bearer":{}}}`)
+	}))
+	t.Cleanup(s.Close)
+	r := check(t, a2acheck.Options{Address: s.URL})
+	for _, st := range r.Steps {
+		if st.CheckID == "CS-SEC-004" && strings.HasSuffix(st.Detail, ": oauth") {
 			return
 		}
 	}

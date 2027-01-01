@@ -47,6 +47,7 @@ const SANDBOX = [
   { name: 'Test agent (careless, your computer)', url: 'http://127.0.0.1:50073', about: 'Accepts any web page and answers any method.', expect: 'two warnings' },
   { name: 'Test agent (false claims, your computer)', url: 'http://127.0.0.1:50074', about: 'Claims resources it does not have, and has prompts it does not declare.', expect: 'the Claims table shows both' },
   { name: 'Test agent (faulty schemas, your computer)', url: 'http://127.0.0.1:50075', about: 'Tool schemas that contradict themselves and leave a date open.', expect: 'Schema & Data lists what is wrong' },
+  { name: 'Test agent (accepts any token, your computer)', url: 'http://127.0.0.1:50076', about: 'Asks for a token and never checks it. Give Authorization with any bearer token.', expect: 'a made-up token is accepted' },
 ]
 
 export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport, again: Again) => void }) {
