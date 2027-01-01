@@ -108,6 +108,7 @@ Choose **Calls**, protocol **MCP**, **List tools**, then **Add call**:
 - [ ] `find_order`, input `{"id": "1"}`, **Reply contains** `shipped`: passes, and wrong input is refused.
 - [ ] `find_sloppy`, input `{"id": "1"}`: the reply does not fit its schema, and wrong input is accepted.
 - [ ] Tick **Send it again** on `find_order`: it says both were answered and no field was compared.
+- [ ] Then give `nothing_like_it` as **Field that must stay the same**: the call reads **Not checked**, never **Passed**.
 - [ ] **Save calls**, choose another agent and back: the calls are still there.
 - [ ] Change an input without saving and choose another agent: it asks, and **Stay** keeps your change.
 - [ ] Overview has the row **Calls work** for the same address.

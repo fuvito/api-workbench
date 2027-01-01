@@ -32,13 +32,15 @@ const CELL: Record<InteropStatus, Cell> = {
 }
 // the worst of a cell's steps is what it shows
 const ORDER: InteropStatus[] = ['failed', 'warning', 'passed', 'not-checked', 'not-applicable']
+// for calls, one that was not checked outweighs the ones that passed
+const CALL_ORDER: InteropStatus[] = ['failed', 'warning', 'not-checked', 'passed']
 const NONE: Cell = { word: '—', color: mutedCls }
 
 function cell(name: string, check: OverviewCheck | undefined, row: typeof ROWS[number], target: string, calls?: InteropReport): Cell {
   // calls are made on their own page; they count here when they went to the same address
   if (row.label === 'Calls work') {
     const of = calls?.target === target ? calls?.calls?.filter(c => c.protocol === name.toLowerCase()) : undefined
-    const worst = ORDER.find(status => of?.some(c => c.status === status))
+    const worst = CALL_ORDER.find(status => of?.some(c => c.status === status))
     return worst ? CELL[worst] : NONE
   }
   if (row.label === 'Versions') {

@@ -240,6 +240,7 @@ func (r *run) reply(want protoreflect.MessageDescriptor, data []byte, started ti
 	}
 	if r.opts.Call.ShowReply {
 		text, err := protojson.MarshalOptions{}.Marshal(reply)
+		r.report.Call.Full = interop.Plain(text)
 		if err != nil {
 			r.report.Call.Reply = "(it cannot be written as JSON)"
 		} else {

@@ -117,7 +117,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 			out.Calls[i], steps[i] = c.Result, c.Result.Steps
 		}
 	}
-	failed, warned := 0, 0
+	failed, warned, unchecked := 0, 0, 0
 	for i, c := range out.Calls {
 		out.Steps = append(out.Steps, steps[i]...)
 		switch c.Status {
@@ -125,9 +125,15 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 			failed++
 		case interop.Warned:
 			warned++
+		case interop.NotChecked:
+			unchecked++
 		}
 	}
 	out.Verdict = "called"
-	out.Words = fmt.Sprintf("%d call(s): %d passed, %d with warnings, %d failed", len(out.Calls), len(out.Calls)-failed-warned, warned, failed)
+	out.Words = fmt.Sprintf("%d call(s): %d passed, %d with warnings, %d failed", len(out.Calls), len(out.Calls)-failed-warned-unchecked, warned, failed)
+	if unchecked > 0 {
+		out.Words += fmt.Sprintf(", %d not checked", unchecked)
+		out.CouldNotCheck = true
+	}
 	return out, ctx.Err()
 }

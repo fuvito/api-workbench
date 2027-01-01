@@ -3,6 +3,7 @@ package invoke_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -17,6 +18,7 @@ import (
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/reflection"
 
+	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
 	"github.com/fuvito/api-workbench/packages/core/interop/invoke"
@@ -169,5 +171,71 @@ func TestACallThatCannotBeMadeSaysWhy(t *testing.T) {
 	r := run(t, "http://127.0.0.1:1/x", agentfile.Call{Protocol: "mcp", Tool: "find"})
 	if got := summary(r); got != "mcp failed CS-CALL-001" || !strings.Contains(r.Calls[0].Steps[0].Detail, "not called") {
 		t.Errorf("%s %+v", got, r.Calls)
+	}
+}
+
+func TestACheckThatCouldNotBeMadeIsNotAPass(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = io.WriteString(w, `{"total":1}`) }))
+	t.Cleanup(s.Close)
+	r := run(t, s.URL, agentfile.Call{Protocol: "rest", Operation: "GET /orders", Again: true, Same: "order_id"})
+	if r.Calls[0].Status != interop.NotChecked || !r.Fails(checks.Failure) || !strings.Contains(r.Words, "0 passed, 0 with warnings, 0 failed, 1 not checked") {
+		t.Errorf("%s: %s", summary(r), r.Words)
+	}
+}
+
+func TestAServerThatBreaksHasNotRefused(t *testing.T) {
+	mcp := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var m struct {
+			ID     json.RawMessage `json:"id"`
+			Method string          `json:"method"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&m)
+		w.Header().Set("Content-Type", "application/json")
+		reply := func(body string) { _, _ = fmt.Fprintf(w, `{"jsonrpc":"2.0","id":%s,%s}`, m.ID, body) }
+		switch m.Method {
+		case "server/discover":
+			reply(`"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{}}}`)
+		case "tools/list":
+			reply(`"result":{"tools":[{"name":"find","inputSchema":{"type":"object"}}]}`)
+		case "tools/call":
+			w.WriteHeader(http.StatusInternalServerError)
+			reply(`"error":{"code":-32603,"message":"internal error"}`)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			reply(`"error":{"code":-32601,"message":"no"}`)
+		}
+	}))
+	t.Cleanup(mcp.Close)
+	r := run(t, mcp.URL, agentfile.Call{Protocol: "mcp", Tool: "find", Expect: "refused"})
+	if r.Calls[0].Status != interop.Failed {
+		t.Errorf("mcp: %s %+v", summary(r), r.Calls[0].Steps)
+	}
+}
+
+func TestA2ARepliesAreJudgedWholeAndFaultsAreNotRefusals(t *testing.T) {
+	var base string
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			_, _ = io.WriteString(w, `{"name":"a","supportedInterfaces":[{"url":"`+base+`/rpc","protocolBinding":"JSONRPC","protocolVersion":"1.0"}]}`)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		reply := func(text string) { _, _ = io.WriteString(w, `{"jsonrpc":"2.0","id":1,`+text+`}`) }
+		switch {
+		case strings.Contains(string(body), `"GetTask"`):
+			reply(`"error":{"code":-32001,"message":"task not found"}`)
+		case strings.Contains(string(body), `"crash"`):
+			reply(`"error":{"code":-32603,"message":"internal error"}`)
+		default:
+			reply(`"result":{"message":{"parts":[{"text":"` + strings.Repeat("a ", 3000) + `the-needle"}]}}`)
+		}
+	}))
+	t.Cleanup(s.Close)
+	base = s.URL
+	r := run(t, base,
+		agentfile.Call{Protocol: "a2a", Input: map[string]any{"text": "long"}, Contains: "the-needle"},
+		agentfile.Call{Protocol: "a2a", Input: map[string]any{"text": "crash"}, Expect: "refused"})
+	if r.Calls[0].Status != interop.Passed || r.Calls[1].Status != interop.Failed {
+		t.Errorf("%s", summary(r))
 	}
 }

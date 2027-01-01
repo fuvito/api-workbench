@@ -46,7 +46,9 @@ func (c *CallRecorder) Add(status Status, id, detail, why, fix string) {
 	c.started = time.Now()
 	c.Result.Steps = append(c.Result.Steps, step)
 	c.report.Steps = append(c.report.Steps, step)
-	if status == Failed || (status == Warned && c.Result.Status != Failed) {
+	// a check that was asked for and could not be made is not a pass
+	switch {
+	case status == Failed, status == Warned && c.Result.Status != Failed, status == NotChecked && c.Result.Status == Passed:
 		c.Result.Status = status
 	}
 }

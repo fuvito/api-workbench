@@ -75,7 +75,7 @@ func TestSendAgain(t *testing.T) {
 		post("/refuses", "", true),
 	)
 	want := "rest passed CS-CALL-006; rest failed CS-LIFE-008 CS-CALL-006; rest failed CS-LIFE-008 CS-CALL-006; " +
-		"rest passed CS-LIFE-009 CS-CALL-006; rest passed CS-LIFE-009 CS-CALL-006; rest failed CS-LIFE-007 CS-CALL-006; rest passed CS-CALL-006"
+		"rest passed CS-LIFE-009 CS-CALL-006; rest not-checked CS-LIFE-009 CS-CALL-006; rest failed CS-LIFE-007 CS-CALL-006; rest passed CS-CALL-006"
 	if got := summary(r); got != want {
 		t.Errorf("%s\n%+v", got, r.Steps)
 	}

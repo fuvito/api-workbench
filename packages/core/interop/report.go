@@ -4,6 +4,8 @@
 package interop
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"unicode"
@@ -100,6 +102,8 @@ type Call struct {
 	Status string `json:"status"`
 	// Reply is the reply as JSON with credentials masked, only when it was asked for.
 	Reply string `json:"reply,omitempty"`
+	// Full is the whole reply, to judge what was expected of it. It is never written out.
+	Full string `json:"-"`
 }
 
 // Summary is the verdict as a sentence.
@@ -127,6 +131,24 @@ func (r *Report) Fails(failOn checks.Severity) bool {
 		}
 	}
 	return false
+}
+
+// Plain writes JSON one way, however the target spaced or escaped it, so that text is found in it.
+// What is not JSON is given as it is.
+func Plain(data []byte) string {
+	var value any
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if decoder.Decode(&value) != nil {
+		return string(data)
+	}
+	var out bytes.Buffer
+	encoder := json.NewEncoder(&out)
+	encoder.SetEscapeHTML(false)
+	if encoder.Encode(value) != nil {
+		return string(data)
+	}
+	return strings.TrimSpace(out.String())
 }
 
 // maxText is the longest piece of the target's own text a report quotes.

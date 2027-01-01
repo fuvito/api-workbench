@@ -53,7 +53,8 @@ func (r *run) one(cfg *tls.Config, known []protoreflect.ServiceDescriptor, wante
 	}
 	c.Result.Reply = call.Reply
 	answered := call.Status == "OK"
-	refused := !answered && !slices.Contains([]string{"UNAVAILABLE", "DEADLINE_EXCEEDED", "UNIMPLEMENTED"}, call.Status)
+	// UNIMPLEMENTED is a method that is not there, which refuses nothing
+	refused := !answered && !fault(call.Status) && call.Status != "UNIMPLEMENTED"
 	if c.Refusal(refused, said) {
 		return
 	}
@@ -66,9 +67,9 @@ func (r *run) one(cfg *tls.Config, known []protoreflect.ServiceDescriptor, wante
 			c.Add(step.Status, "CS-CALL-002", strings.TrimPrefix(step.Detail, "OK, but "), step.Why, step.Fix)
 		}
 	}
-	c.Lacks(call.Reply, wanted.Contains)
+	c.Lacks(call.Full, wanted.Contains)
 	if wanted.Again {
-		c.Repeated(call.Reply, r.again(cfg, known, wanted.Operation, data), wanted.Same)
+		c.Repeated(call.Full, r.again(cfg, known, wanted.Operation, data), wanted.Same)
 	}
 	c.Answered()
 	c.NotTried("gRPC messages are typed, and a field left out is a default value")
@@ -96,6 +97,10 @@ func (r *run) again(cfg *tls.Config, known []protoreflect.ServiceDescriptor, met
 	if call == nil {
 		return interop.Second{Fault: true, Said: said}
 	}
-	fault := slices.Contains([]string{"INTERNAL", "UNKNOWN", "UNAVAILABLE", "DEADLINE_EXCEEDED", "DATA_LOSS"}, call.Status)
-	return interop.Second{Answered: call.Status == "OK", Fault: fault, Said: said, Reply: call.Reply}
+	return interop.Second{Answered: call.Status == "OK", Fault: fault(call.Status), Said: said, Reply: call.Full}
+}
+
+// fault says that the status is a failure of the server, not its decision.
+func fault(status string) bool {
+	return slices.Contains([]string{"INTERNAL", "UNKNOWN", "UNAVAILABLE", "DEADLINE_EXCEEDED", "DATA_LOSS"}, status)
 }

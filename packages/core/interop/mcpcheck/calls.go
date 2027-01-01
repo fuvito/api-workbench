@@ -55,7 +55,7 @@ func (r *run) one(s *server, tools []ToolDef, complete bool, wanted agentfile.Ca
 	if said == "" {
 		said = o.status
 	}
-	if c.Refusal(o.status == "tool error" || o.code != 0, said) {
+	if c.Refusal((o.status == "tool error" || o.code != 0) && !o.failed(), said) {
 		return
 	}
 	if o.status != "ok" {

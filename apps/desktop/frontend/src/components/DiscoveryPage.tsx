@@ -34,6 +34,9 @@ export type LastProps = {
   onClear: () => void
 }
 
+// a tool call, a method call or a message that was made to get this report
+const sent = (report: InteropReport) => report.steps.some(s => ['Call', 'Send', 'Calls'].includes(s.name) && s.status !== 'not-checked')
+
 // What the pages that only show results have in common: what to do when there is nothing, and the
 // way to run the checks again.
 export function LastChecks({ protocols, empty, found, running, error, onOverview, onAgain, onCancel, onClear, children }: LastProps & {
@@ -52,7 +55,11 @@ export function LastChecks({ protocols, empty, found, running, error, onOverview
   }
   return (
     <div className="flex flex-col gap-4">
-      <p className={mutedCls}>From your last checks. No tool was run and no message was sent to find this out.</p>
+      <p className={mutedCls}>
+        {reports.some(r => sent(r.report))
+          ? 'From your last checks. They include a call or a message you sent; this page sends nothing itself.'
+          : 'From your last checks. No tool was run and no message was sent to find this out.'}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={smallButtonCls} disabled={running} onClick={onAgain}>{running ? 'Running…' : 'Run again'}</button>
         {running

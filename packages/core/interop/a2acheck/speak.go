@@ -25,7 +25,9 @@ const (
 	// taskNotFound is the JSON-RPC code of both generations.
 	taskNotFound = -32001
 	maxReply     = 4000
-	maxBody      = 8 << 20
+	// internalError is JSON-RPC's word for a fault of the server
+	internalError = -32603
+	maxBody       = 8 << 20
 )
 
 // SendRequest is the one message the user chose to send.
@@ -356,7 +358,11 @@ func (r *run) send(c *agentCard, e endpoint) {
 		failed("CS-A2A-022", "not sent", err.Error(), "The message could not be delivered.", "Check that the agent is running.")
 		return
 	case a.rpc && a.code != 0, a.status >= 300:
-		failed("CS-A2A-023", fmt.Sprintf("HTTP %d", a.status), a.what()+" "+string(a.body), "The agent refused the message.", "Read the error; check the credential and what the agent accepts.")
+		status := fmt.Sprintf("HTTP %d", a.status)
+		if a.rpc && a.code == internalError {
+			status = "internal error"
+		}
+		failed("CS-A2A-023", status, a.what()+" "+string(a.body), "The agent refused the message.", "Read the error; check the credential and what the agent accepts.")
 		return
 	}
 
@@ -383,6 +389,7 @@ func (r *run) send(c *agentCard, e endpoint) {
 		failed("CS-A2A-023", "no result", "the reply is neither a task nor a message: "+a.what(), "A client gets no result.", "Answer with a task or a message.")
 		return
 	}
+	r.report.Call.Full = interop.Plain(payload)
 	if r.opts.Send.ShowReply {
 		r.report.Call.Reply = interop.CleanLong(r.hide(redact.Excerpt(string(payload), maxReply)))
 	}

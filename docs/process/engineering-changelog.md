@@ -3234,3 +3234,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `TestProtocolScreensReadHeadersFromVariables`, `TestTheClientCertificateStaysWithTheHostGiven`, unit and browser tests.
 - **Behaviour change:** an A2A or sign-in host other than the given one gets no client certificate, so one that requires it now refuses.
 - **Not done:** A-05 to A-09, A-11, A-14 to A-24, A-26 and A-27 of the same report.
+
+## 2027-01-01: Agent Interoperability check, call results (A-05 to A-07, A-15)
+
+- **What:** a check that was asked for and could not be made leaves the call **Not checked**, counted on its own, and fails a pipeline; a server fault (MCP `-32603` or 5xx, gRPC `INTERNAL`, `UNKNOWN` or `DATA_LOSS`, A2A `-32603` or 5xx) is not a refusal; A2A and gRPC replies are judged whole and cut only for showing; the result pages say when a call or message was sent.
+- **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): calls read as passed when nothing was compared or the server crashed, and long replies failed.
+- **Guarded by:** `TestACheckThatCouldNotBeMadeIsNotAPass`, `TestAServerThatBreaksHasNotRefused`, `TestA2ARepliesAreJudgedWholeAndFaultsAreNotRefusals`, `TestAFaultIsNotARefusal`, `TestALongReplyIsJudgedWhole`, unit and browser tests.
+- **Behaviour change:** `--calls` now exits 1 for such calls; calls that passed on a crash now fail.
+- **Not done:** A-08, A-09, A-11, A-14, A-16 to A-24, A-26 and A-27 of the same report.

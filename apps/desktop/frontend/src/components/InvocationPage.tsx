@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import * as bridge from '@/lib/bridge'
-import type { AgentCall, CallProtocol, InteropReport, SavedAgent } from '@/lib/bridge'
+import type { AgentCall, CallProtocol, InteropReport, InteropStatus, SavedAgent } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { primaryButtonCls } from '@/lib/styles'
 import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
 
 const EMPTY_VALUE: Record<string, unknown> = { string: '', integer: 0, number: 0, boolean: false, object: {}, array: [] }
+
+// 'not-applicable' does not come for a call
+const OUTCOME: Record<InteropStatus, [string, string]> = {
+  passed: ['Passed', 'text-emerald-400'], failed: ['Failed', 'text-red-400'], warning: ['Warning', 'text-amber-400'],
+  'not-checked': ['Not checked', 'text-amber-400'], 'not-applicable': ['Not checked', 'text-amber-400'],
+}
 
 const PROTOCOLS: [CallProtocol, string, string][] = [['mcp', 'MCP', 'tool'], ['rest', 'REST', 'operation'], ['grpc', 'gRPC', 'method'], ['a2a', 'A2A', 'message']]
 
@@ -217,7 +223,7 @@ function Call({ number, call, result, onChange, onRemove }: CallProps) {
     <section aria-label={`Call ${number}`} className={cardCls}>
       <div className="flex items-center gap-3">
         <h3 className="font-semibold">{number}. {PROTOCOLS.find(p => p[0] === call.protocol)?.[1]} <span className="font-mono">{call.name || 'message'}</span></h3>
-        {result && <span className={result.status === 'failed' ? 'text-red-400' : result.status === 'warning' ? 'text-amber-400' : 'text-emerald-400'}>{result.status === 'failed' ? 'Failed' : result.status === 'warning' ? 'Warning' : 'Passed'}</span>}
+        {result && <span className={OUTCOME[result.status][1]}>{OUTCOME[result.status][0]}</span>}
         <button type="button" className={cn(smallButtonCls, 'ml-auto')} onClick={onRemove}>Remove</button>
       </div>
       {call.protocol === 'rest' && !reads(call) && (

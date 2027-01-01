@@ -239,3 +239,15 @@ test('Invocation & Execution asks before it drops unsaved calls', async ({ page 
   await expect(page.getByRole('alertdialog')).toBeHidden()
   await expect(page.getByLabel('Input (JSON)')).toHaveValue('{"id":"1"}')
 })
+
+test('a call whose check could not be made reads Not checked', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  await page.getByTestId('sidebar-interop').getByRole('button', { name: /Invocation & Execution/ }).click()
+  await page.getByRole('combobox', { name: 'Agent', exact: true }).selectOption({ label: 'Orders agent' })
+  await page.getByLabel(/^Send it again/).check()
+  await page.getByLabel('Field that must stay the same (optional)').fill('order_id')
+  await page.getByRole('button', { name: 'Run calls' }).click()
+  await expect(page.getByRole('region', { name: 'Call 1' })).toContainText('Not checked')
+  await expect(page.getByRole('region', { name: 'Call 1' })).not.toContainText('Passed')
+})

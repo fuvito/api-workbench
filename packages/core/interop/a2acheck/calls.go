@@ -102,10 +102,10 @@ func (r *run) one(card *agentCard, e endpoint, wanted agentfile.Call) {
 	}
 	switch {
 	case got.answered():
-		c.Lacks(got.reply, wanted.Contains)
+		c.Lacks(got.full, wanted.Contains)
 		if wanted.Again {
 			second := r.attempt(card, e, text)
-			c.Repeated(got.reply, interop.Second{Answered: second.answered(), Fault: second.fault(), Said: second.said, Reply: second.reply}, wanted.Same)
+			c.Repeated(got.full, interop.Second{Answered: second.answered(), Fault: second.fault(), Said: second.said, Reply: second.full}, wanted.Same)
 		}
 		c.Answered()
 		c.NotTried("a message is free text")
@@ -117,16 +117,17 @@ func (r *run) one(card *agentCard, e endpoint, wanted agentfile.Call) {
 }
 
 // attempted is what one send of a message came to; without a status nothing was sent.
-type attempted struct{ status, reply, said, checkID, fix string }
+// full is the whole reply, to be judged; reply is what is shown of it.
+type attempted struct{ status, reply, full, said, checkID, fix string }
 
 func (a attempted) answered() bool { return a.status == "message" || a.status == "completed" }
 
 func (a attempted) refused() bool {
-	return a.status == "failed" || a.status == "rejected" || (a.checkID == "CS-A2A-023" && a.status != "no result")
+	return a.status == "failed" || a.status == "rejected" || (a.checkID == "CS-A2A-023" && !a.fault())
 }
 
 func (a attempted) fault() bool {
-	return a.checkID == "CS-A2A-022" || a.checkID == "CS-A2A-025" || a.status == "no result" || strings.HasPrefix(a.status, "HTTP 5") || a.status == ""
+	return a.checkID == "CS-A2A-022" || a.checkID == "CS-A2A-025" || a.status == "no result" || a.status == "internal error" || strings.HasPrefix(a.status, "HTTP 5") || a.status == ""
 }
 
 // attempt sends the message once, follows a task still at work, and takes the message's own step
@@ -145,12 +146,13 @@ func (r *run) attempt(card *agentCard, e endpoint, text string) attempted {
 	if call == nil {
 		return out
 	}
-	out.status, out.reply = call.Status, call.Reply
+	out.status, out.reply, out.full = call.Status, call.Reply, call.Full
 	if !r.atOnce && (out.status == "working" || out.status == "submitted") && r.task != "" {
 		r.doing("following the task")
 		if now, payload := r.follow(card, e); now != "" {
 			out.status, out.said = now, "the task is "+now
 			out.reply = interop.CleanLong(r.hide(redact.Excerpt(string(payload), maxReply)))
+			out.full = interop.Plain(payload)
 		}
 	}
 	return out

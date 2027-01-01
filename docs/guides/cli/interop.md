@@ -118,5 +118,5 @@ The first two are public demo servers that are not ours; do not send them real t
 | Code | Meaning |
 |---|---|
 | 0 | No finding at or above `--fail-on`. |
-| 1 | A finding, or it could not be checked. |
+| 1 | A finding, or it could not be checked; with `--calls`, also a check you asked for that could not be made. |
 | 2 | Nothing could be tried: the command, a file or a variable was wrong. |
