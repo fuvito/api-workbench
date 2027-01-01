@@ -19,6 +19,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 )
 
@@ -210,6 +211,7 @@ func (r *run) agent() {
 		r.send(c, chosen)
 	}
 	r.calls(c, chosen)
+	r.lifecycle(c, chosen)
 }
 
 // hide masks the credentials in text from the agent, which may repeat them.
@@ -234,7 +236,7 @@ func (r *run) skipTheRest() {
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	names := []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepCard, StepContents, StepSkills, StepSignature, StepInterface, StepA2A, StepAccess}
+	names := []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepCard, StepContents, StepSkills, StepSignature, StepInterface, StepA2A, StepAccess, lifecheck.StepName}
 	if r.opts.Send != nil {
 		names = append(names, StepSend)
 	}

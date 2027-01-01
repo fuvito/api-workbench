@@ -472,6 +472,19 @@ Only the calls you name are made, and only when you run them: MCP tools, REST op
 | CS-CALL-006 | Wrong input was not tried | The tool is not marked read-only, or there is nothing to break. | no `readOnlyHint` | caught | note | `TestNamedCalls` |
 | CS-CALL-007 | A task is still running | An A2A task did not end in the time given, or waits for something. | state `working` | caught | warning | `TestA2AMessages` |
 
+## Agent Interoperability: Lifecycle and Resilience
+
+Part of the MCP, A2A, WebSocket and gRPC checks. Nothing is called: an MCP session is tried after it is over, A2A is asked to cancel a task that does not exist, and one message nobody can read is sent, followed by a normal request. Ping and close of a WebSocket are in its own table (CS-WS-012, CS-WS-013). **Not checked:** whether the agent really stops working on a cancelled request, REST, load and rate limits, streaming and push notifications.
+
+| ID | Title | What it means | Example | State | Severity | Evidence |
+|---|---|---|---|---|---|---|
+| CS-LIFE-001 | A made-up session ID is served | An MCP server that gives session IDs accepts one it never gave. | `Mcp-Session-Id: anything` answers | caught | failure | `TestLifecycle` |
+| CS-LIFE-002 | A closed session is still served | The client ended the session and it still works. | result after `DELETE` | caught | failure | `TestLifecycle` |
+| CS-LIFE-003 | Cancelling a missing task is not refused as such | A2A should answer "task not found". | a result for `CancelTask` of nothing | caught | warning | `TestLifecycle` |
+| CS-LIFE-004 | A broken message is not clearly refused | A server error, silence, or acceptance of what cannot be read. | half a JSON object answers 200 | caught | warning | `TestLifecycle` |
+| CS-LIFE-005 | No answer after a broken message | A normal request fails after the broken one. | HTTP 500 from then on | caught | failure | `TestLifecycle` |
+| CS-LIFE-006 | Lifecycle not checked | The agent does not have the feature, or the question could not be asked. | no session ID given | caught | note | `TestLifecycle` |
+
 ## 3. Known gaps: what we do not catch
 
 | ID | Title | What is missed | Why | Evidence |

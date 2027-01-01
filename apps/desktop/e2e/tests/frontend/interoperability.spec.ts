@@ -178,6 +178,21 @@ test('Identity & Security shows who got in, after a run', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'MCP identity' })).toBeVisible()
 })
 
+test('Lifecycle & Resilience says what to run, then shows what was found', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const side = page.getByTestId('sidebar-interop')
+  await side.getByRole('button', { name: /Lifecycle & Resilience/ }).click()
+  await expect(page.getByText('how it handles sessions, tasks and broken messages')).toBeVisible()
+  await side.getByRole('button', { name: /Overview/ }).click()
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://x.test/mcp')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  await expect(area.getByTestId('overview-verdict')).toBeVisible()
+  await side.getByRole('button', { name: /Lifecycle & Resilience/ }).click()
+  await expect(page.getByRole('region', { name: 'MCP lifecycle' })).toBeVisible()
+})
+
 test('Invocation & Execution runs the calls of a saved agent', async ({ page }) => {
   await gotoApp(page)
   await openTool(page, 'Agent Interoperability')

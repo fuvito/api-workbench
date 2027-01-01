@@ -18,6 +18,7 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 	"github.com/fuvito/api-workbench/packages/core/redact"
 )
@@ -107,7 +108,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 		}
 		r.endpoint()
 	}
-	names := []string{StepOpen, StepAccess, StepOrigin, StepPing, StepClose}
+	names := []string{StepOpen, StepAccess, StepOrigin, StepPing, StepClose, lifecheck.StepName}
 	if opts.Send != nil {
 		names = append(names, StepSend)
 	}
@@ -245,6 +246,7 @@ func (r *run) endpoint() {
 	r.origin()
 	r.subprotocol(h)
 	r.talk(s)
+	r.broken()
 }
 
 func (r *run) access() {

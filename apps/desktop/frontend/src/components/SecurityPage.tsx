@@ -30,9 +30,13 @@ const WORDS: Record<InteropStep['status'], [string, string]> = {
 }
 
 function Identity({ protocol, report }: { protocol: string; report: InteropReport }) {
-  const steps = report.steps.filter(s => STEPS.includes(s.name))
+  return <Findings label={`${protocol} identity`} protocol={protocol} steps={report.steps.filter(s => STEPS.includes(s.name))} />
+}
+
+// The steps of one protocol that a page is about.
+export function Findings({ label, protocol, steps }: { label: string; protocol: string; steps: InteropStep[] }) {
   return (
-    <section aria-label={`${protocol} identity`} className={cardCls}>
+    <section aria-label={label} className={cardCls}>
       <h3 className="font-semibold">{protocol}</h3>
       {steps.length === 0 ? <p className={mutedCls}>The check stopped before this could be looked at.</p> : (
         <table className="text-left">

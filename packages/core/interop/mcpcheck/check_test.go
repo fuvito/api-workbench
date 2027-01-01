@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -26,6 +27,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/checks"
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/mcpcheck"
 )
 
@@ -34,6 +36,11 @@ type fake struct {
 	legacy, sse, token, anyOrigin, noSignInHint, wrongErrors bool
 	version                                                  string
 	deleted                                                  atomic.Int32
+	// faults of the lifecycle
+	anySession, keepsSessions, noClosing, takesBroken, dies bool
+	opened                                                  atomic.Int32
+	sessions                                                sync.Map
+	broken                                                  atomic.Bool
 }
 
 func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -49,7 +56,14 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == http.MethodDelete {
+		if f.noClosing {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
 		f.deleted.Add(1)
+		if !f.keepsSessions {
+			f.sessions.Delete(r.Header.Get("Mcp-Session-Id"))
+		}
 		return
 	}
 	if r.Method != http.MethodPost {
@@ -61,7 +75,25 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Method string          `json:"method"`
 	}
 	body, _ := io.ReadAll(r.Body)
-	_ = json.Unmarshal(body, &req)
+	if f.dies && f.broken.Load() {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	if json.Unmarshal(body, &req) != nil {
+		f.broken.Store(true)
+		if f.takesBroken {
+			w.WriteHeader(http.StatusAccepted)
+			return
+		}
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if f.legacy && req.Method != "initialize" && req.Method != "server/discover" && !f.anySession {
+		if _, ok := f.sessions.Load(r.Header.Get("Mcp-Session-Id")); !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+	}
 	if req.ID == nil {
 		w.WriteHeader(http.StatusAccepted)
 		return
@@ -87,10 +119,14 @@ func (f *fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(200, "result", map[string]any{"resultType": "complete", "supportedVersions": []string{"2026-07-28"},
 			"_meta": map[string]any{"io.modelcontextprotocol/serverInfo": map[string]any{"name": "fake", "version": "2"}}})
 	case f.legacy && req.Method == "initialize":
-		w.Header().Set("Mcp-Session-Id", "session-abc")
+		id := fmt.Sprintf("session-%d", f.opened.Add(1))
+		f.sessions.Store(id, true)
+		w.Header().Set("Mcp-Session-Id", id)
 		reply(200, "result", map[string]any{"protocolVersion": version, "serverInfo": map[string]any{"name": "old"}})
 	case f.legacy && req.Method == "server/discover":
 		reply(400, "error", map[string]any{"code": -32600, "message": "no session"})
+	case req.Method == "ping":
+		reply(200, "result", map[string]any{})
 	case f.wrongErrors:
 		reply(200, "result", map[string]any{})
 	default:
@@ -604,5 +640,30 @@ func TestWhatIsNotDeclaredIsFound(t *testing.T) {
 	}
 	if s := step(t, r, mcpcheck.StepArguments); s.CheckID != "CS-DISC-003" || !strings.Contains(s.Detail, "find.id") || strings.Contains(s.Detail, "find.by") {
 		t.Errorf("%+v", s)
+	}
+}
+
+func TestLifecycle(t *testing.T) {
+	for name, c := range map[string]struct {
+		f    *fake
+		want string
+	}{
+		"new":              {&fake{}, "CS-LIFE-006"},
+		"old":              {&fake{legacy: true}, ""},
+		"any session":      {&fake{legacy: true, anySession: true}, "CS-LIFE-001 CS-LIFE-002"},
+		"keeps sessions":   {&fake{legacy: true, keepsSessions: true}, "CS-LIFE-002"},
+		"no closing":       {&fake{legacy: true, noClosing: true}, "CS-LIFE-006"},
+		"takes broken":     {&fake{takesBroken: true}, "CS-LIFE-004 CS-LIFE-006"},
+		"dies when broken": {&fake{dies: true}, "CS-LIFE-005 CS-LIFE-006"},
+	} {
+		var got []string
+		for _, s := range check(t, mcpcheck.Options{URL: serve(t, c.f)}).Steps {
+			if s.Name == lifecheck.StepName && s.CheckID != "" {
+				got = append(got, s.CheckID)
+			}
+		}
+		if strings.Join(got, " ") != c.want {
+			t.Errorf("%s: %v, want %q", name, got, c.want)
+		}
 	}
 }

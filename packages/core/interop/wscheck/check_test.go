@@ -13,13 +13,14 @@ import (
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/httpcheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/wscheck"
 )
 
 const token = "Bearer test-token-value"
 
 type fault struct {
-	token, anyOrigin, noPong, badAccept bool
+	token, anyOrigin, noPong, badAccept, anyFrame bool
 }
 
 // echo is a small WebSocket server: it answers pings and closes, and says a message back.
@@ -56,6 +57,12 @@ func echo(t *testing.T, f fault) string {
 				return
 			}
 			switch {
+			case op == 0x3:
+				// a frame of no defined type ends the connection
+				if f.anyFrame {
+					continue
+				}
+				return
 			case op == 0x9 && f.noPong:
 				continue
 			case op == 0x9:
@@ -155,5 +162,25 @@ func TestACredentialIsUsedAndNeverWritten(t *testing.T) {
 	r := check(t, o)
 	if !strings.Contains(ids(r), "CS-WS-008") || r.Call == nil || strings.Contains(r.Markdown(), "test-token-value") {
 		t.Errorf("%s\n%s", ids(r), r.Markdown())
+	}
+}
+
+func TestLifecycle(t *testing.T) {
+	for name, c := range map[string]struct {
+		f    fault
+		want string
+	}{
+		"ends on a broken frame": {fault{}, ""},
+		"passes it over":         {fault{anyFrame: true}, "CS-LIFE-004"},
+	} {
+		var got []string
+		for _, s := range check(t, wscheck.Options{Options: at(echo(t, c.f))}).Steps {
+			if s.Name == lifecheck.StepName && s.CheckID != "" {
+				got = append(got, s.CheckID)
+			}
+		}
+		if strings.Join(got, " ") != c.want {
+			t.Errorf("%s: %v, want %q", name, got, c.want)
+		}
 	}
 }

@@ -1,6 +1,6 @@
 # Agent Interoperability: Lifecycle and Resilience (IOP-124)
 
-**Status:** Proposed 2026-12-31. Not built.
+**Status:** Agreed 2026-12-31. Step 1 (the probes that call nothing) built on the feature branch.
 
 ## 1. Summary
 
@@ -32,10 +32,11 @@ These run with the protocol's own check, as the Identity and Security probes do.
 |---|---|---|
 | A made-up session ID is served instead of refused (404) | MCP, where the server gives session IDs | failure |
 | A session the client closed is still served | MCP, where the server allows closing | failure |
-| A made-up task ID does not get "task not found" | A2A | warning |
+| Cancelling a made-up task does not get "task not found" | A2A | warning |
 | A broken message gets a server error or no reply, instead of a clear refusal | MCP, A2A, WebSocket, JSON-RPC errors | warning |
 | The agent does not answer a normal request after the broken one | MCP, A2A, WebSocket, gRPC | failure |
-| A ping or a close is not answered | WebSocket | warning |
+
+Ping and close of a WebSocket are already checked (`CS-WS-012`, `CS-WS-013`) and are shown with these. The WebSocket broken message is a frame of an undefined type, which the standard says ends the connection.
 
 A protocol version or server without the feature gets a note, not a pass.
 
@@ -98,3 +99,5 @@ User guide, What We Check, format spec, engineering changelog.
 | Date | Decision | Who |
 |---|---|---|
 | 2026-12-31 | "Will do that later continue": try a real agent later, carry on | Owner |
+| 2026-12-31 | "Yes": build the checks as proposed, starting with step 1 | Owner |
+| 2026-12-31 | A2A asks to cancel a made-up task: asking for one is already `CS-A2A-015` | Claude |

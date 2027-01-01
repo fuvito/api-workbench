@@ -3194,3 +3194,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 **2026-12-31, Agent Interoperability: Invocation and Execution, MCP (IOP-123).** A saved agent can list `calls` (format-spec), run from a new page or `clrsig interop --agent … --calls`; each is judged against what was expected, the output schema and expected text, and wrong input is tried on read-only or ticked tools (CS-CALL-001 to 006). Overview has the row "Calls work". Guarded by the mcpcheck, agentfile, Wails service and screen tests. Behaviour change: this is the first feature that calls several tools; it calls only the ones listed, and only when asked. Not done: REST, gRPC and A2A; a run through Overview still calls nothing.
 
 **2026-12-31, Invocation and Execution: REST, gRPC and A2A (IOP-123).** `interop/invoke` runs a saved agent's calls through each protocol's check, judged alike (interop.CallRecorder). REST paths go under the spec's first server path on the agent's host; a method other than GET or HEAD needs `changesData` and, on the command line, `--allow-writes`. A2A tasks still at work are polled; CS-CALL-007 says when one does not end. Wrong input is not sent to gRPC or A2A, and the report says why. Guarded by the invoke tests and the screen tests. Not done: streaming methods beyond what a single call does, files or non-JSON bodies, request headers per call.
+
+## 2026-12-31: Lifecycle and Resilience, the probes that call nothing (IOP-124)
+
+- **What:** the MCP, A2A, WebSocket and gRPC checks now try sessions that are made up or closed (MCP), cancelling a task that does not exist (A2A) and one message nobody can read followed by a normal request. New **Lifecycle & Resilience** page and Overview row **Lifecycle**. `CS-LIFE-001` to `006`.
+- **Why:** the sixth validation area; an agent can pass a single request and still fail at what comes after it.
+- **Guarded by:** `TestLifecycle` in `mcpcheck`, `a2acheck`, `grpccheck` and `wscheck`, unit and browser tests, sandbox agents `mcpsessions`, `a2aloose`, `wsloose`.
+- **Behaviour change:** each check sends a few more requests; a server may log the broken message as an attack. A check stopped early lists Lifecycle as not checked.
+- **Not done:** sending a call twice and cancelling a running task (the proposal's steps 2 and 3); nothing tried against a real agent.

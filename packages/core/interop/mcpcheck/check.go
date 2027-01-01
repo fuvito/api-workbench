@@ -21,6 +21,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 )
@@ -376,6 +377,7 @@ func (r *run) speak() {
 	r.origin(found)
 	r.versions(found)
 	r.offer(found)
+	r.lifecycle(found)
 	r.end(found)
 }
 
@@ -415,20 +417,23 @@ func (r *run) legacyHeaders(s *server) http.Header {
 }
 
 // end closes the session an initialize opened; a server may refuse, which is allowed.
-func (r *run) end(s *server) {
+func (r *run) end(s *server) (int, error) {
 	if s.session == "" {
-		return
+		return 0, nil
 	}
 	ctx, cancel := r.context()
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, r.url.String(), nil)
 	if err != nil {
-		return
+		return 0, err
 	}
 	req.Header = r.legacyHeaders(s)
-	if res, err := r.client.Do(req); err == nil {
-		_ = res.Body.Close()
+	res, err := r.client.Do(req)
+	if err != nil {
+		return 0, err
 	}
+	_ = res.Body.Close()
+	return res.StatusCode, nil
 }
 
 // errors asks for a method no server has.
@@ -601,7 +606,7 @@ func (r *run) skipTheRest() {
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	names := []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepMCP, StepErrors, StepAccess, StepOrigin, StepTools, StepResources, StepPrompts, StepDefinitions}
+	names := []string{reach.StepDNS, reach.StepTCP, reach.StepTLS, StepMCP, StepErrors, StepAccess, StepOrigin, StepTools, StepResources, StepPrompts, StepDefinitions, lifecheck.StepName}
 	if r.opts.Expect != nil {
 		names = append(names, StepCompare)
 	}

@@ -15,6 +15,7 @@ const ROWS = [
   { label: 'Claims hold', steps: [] },
   { label: 'Data can be exchanged', steps: ['Schemas'] },
   { label: 'Calls work', steps: ['Calls'] },
+  { label: 'Lifecycle', steps: ['Lifecycle'] },
   { label: 'What it offers', steps: ['Tools', 'Tool definitions', 'Tool arguments', 'Skill details', 'Resources', 'Prompts', 'Reflection', 'Agent card', 'Card contents', 'Skills', 'OpenAPI', 'Subprotocol'] },
   { label: 'Health', steps: ['Health', 'Ping', 'Close'] },
   { label: 'Matches what you gave', steps: ['Tools vs saved list', 'Contract', 'Server vs contract'] },

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import { panelTitleCls, panelHeadingCls } from '@/lib/styles'
 
-export type InteropPart = 'overview' | 'rest' | 'mcp' | 'ws' | 'grpc' | 'a2a' | 'discovery' | 'schema' | 'security' | 'invocation' | 'readiness'
+export type InteropPart = 'overview' | 'rest' | 'mcp' | 'ws' | 'grpc' | 'a2a' | 'discovery' | 'schema' | 'security' | 'invocation' | 'lifecycle' | 'readiness'
 
 type Props = {
   selected: InteropPart
@@ -42,6 +42,7 @@ export function InteroperabilitySidebarPanel({ selected, onSelect }: Props) {
         {entry('schema', 'Schema & Data', 'Whether data can be exchanged', 'pl-3')}
         {entry('security', 'Identity & Security', 'Who gets in, and how', 'pl-3')}
         {entry('invocation', 'Invocation & Execution', 'Whether calls work', 'pl-3')}
+        {entry('lifecycle', 'Lifecycle & Resilience', 'Sessions, tasks and broken messages', 'pl-3')}
         {entry('readiness', 'Agent readiness', 'Check an OpenAPI spec; nothing is sent to the API', 'pl-3')}
       </div>
     </div>

@@ -17,6 +17,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/a2acheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 )
 
 const token = "Bearer secret-token-value"
@@ -24,6 +25,8 @@ const token = "Bearer secret-token-value"
 // agent is a small A2A agent, correct unless something is switched on.
 type agent struct {
 	old, rest, protected, open, silent, wrongErrors, bareCard, oldPath bool
+	// faults of the lifecycle
+	takesBroken, cancelsAnything, dies, broken bool
 	// elsewhere is the interface URL the card names instead of this agent's own.
 	elsewhere string
 	// state is the state of the task a message gets; a message reply when empty.
@@ -87,7 +90,21 @@ func (a *agent) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Method string `json:"method"`
 	}
-	_ = json.Unmarshal(body, &req)
+	if a.dies && a.broken {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	if len(body) > 0 && json.Unmarshal(body, &req) != nil {
+		a.broken = true
+		if !a.takesBroken {
+			w.WriteHeader(http.StatusBadRequest)
+		}
+		return
+	}
+	if a.cancelsAnything && (req.Method == "CancelTask" || strings.HasSuffix(r.URL.Path, ":cancel")) {
+		_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": 1, "result": map[string]any{}})
+		return
+	}
 	version := r.Header.Get("A2A-Version")
 	if (a.old && version != "") || (!a.old && version != "1.0") {
 		w.WriteHeader(http.StatusBadRequest)
@@ -312,8 +329,8 @@ func TestACredentialIsUsedAndNeverWritten(t *testing.T) {
 	if out := written(t, r); strings.Contains(out, "secret-token") || !strings.Contains(r.Call.Reply, "you sent Bearer ***") {
 		t.Error(out)
 	}
-	// the probe, the same without the headers and with a made-up token, and the message
-	if fmt.Sprint(a.seen) != fmt.Sprint([]string{token, "", "Bearer clearsignal-invalid-token", token}) {
+	// the probe, the same without the headers and with a made-up token, the message, and the three of the lifecycle
+	if fmt.Sprint(a.seen) != fmt.Sprint([]string{token, "", "Bearer clearsignal-invalid-token", token, token, token, token}) {
 		t.Errorf("%q", a.seen)
 	}
 }
@@ -455,4 +472,30 @@ func TestAnUndefinedScheme(t *testing.T) {
 		}
 	}
 	t.Errorf("%+v", r.Steps)
+}
+
+func TestLifecycle(t *testing.T) {
+	for name, c := range map[string]struct {
+		a    *agent
+		want string
+	}{
+		"as it should":     {&agent{}, ""},
+		"over HTTP":        {&agent{rest: true}, ""},
+		"cancels anything": {&agent{cancelsAnything: true}, "CS-LIFE-003"},
+		"takes broken":     {&agent{takesBroken: true}, "CS-LIFE-004"},
+		"dies when broken": {&agent{dies: true}, "CS-LIFE-005"},
+	} {
+		var got []string
+		for _, s := range check(t, a2acheck.Options{Address: serve(t, c.a)}).Steps {
+			if s.Name == lifecheck.StepName && s.CheckID != "" {
+				got = append(got, s.CheckID)
+			}
+		}
+		if strings.Join(got, " ") != c.want {
+			t.Errorf("%s: %v, want %q", name, got, c.want)
+		}
+		if c.a.sent != 0 {
+			t.Errorf("%s: a message was sent", name)
+		}
+	}
 }

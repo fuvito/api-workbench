@@ -27,6 +27,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/executor"
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/agentfile"
+	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 )
 
@@ -138,6 +139,7 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	if r.report.Verdict == Answers {
 		r.doing("asking for its health")
 		r.health(cfg.Clone(), known)
+		r.lifecycle(cfg.Clone())
 	}
 	if r.report.Verdict == Answers {
 		r.calls(cfg.Clone(), known)
@@ -437,7 +439,7 @@ func (r *run) skipTheRest() {
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection, StepHealth}
+	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection, StepHealth, lifecheck.StepName}
 	if r.opts.Contract != nil {
 		names = append(names, StepCompare)
 	}

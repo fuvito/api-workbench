@@ -13,6 +13,7 @@ import type { InteropPart } from './InteroperabilitySidebarPanel'
 import type { InteropReport, OverviewReport } from '@/lib/bridge'
 import { SchemaPage } from './SchemaPage'
 import { SecurityPage } from './SecurityPage'
+import { LifecyclePage } from './LifecyclePage'
 import { InvocationPage } from './InvocationPage'
 import { PageHeader } from './PageHeader'
 import { cn } from '@/lib/utils'
@@ -25,7 +26,7 @@ type ScreenId = (typeof SCREENS)[number][0]
 const NAMES: (keyof Found)[] = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A']
 
 // the pages that show what the last checks found
-const PAGES = [['discovery', 'What an agent claims, and whether it holds', DiscoveryPage], ['schema', 'Whether data can be exchanged with an agent', SchemaPage], ['security', 'Who gets in, and how', SecurityPage]] as const
+const PAGES = [['discovery', 'What an agent claims, and whether it holds', DiscoveryPage], ['schema', 'Whether data can be exchanged with an agent', SchemaPage], ['security', 'Who gets in, and how', SecurityPage], ['lifecycle', 'Sessions, tasks and broken messages', LifecyclePage]] as const
 
 type Props = { part: InteropPart; onPart?: (part: InteropPart) => void; workspacePath?: string; request?: AgentReadinessRequest | null }
 
@@ -96,7 +97,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
     if (to === 'readiness') {
       // only chosen, not read: the screen reads when its button is pressed
       setStart(prev => ({ ...prev, readiness: { id: (prev.readiness?.id ?? 0) + 1, specPath: with_.spec, select: true } }))
-    } else if (to !== 'overview' && to !== 'discovery' && to !== 'schema' && to !== 'security' && to !== 'invocation') {
+    } else if (to !== 'overview' && to !== 'discovery' && to !== 'schema' && to !== 'security' && to !== 'invocation' && to !== 'lifecycle') {
       setStart(prev => ({ ...prev, [to]: with_ }))
     }
     onPart?.(to)

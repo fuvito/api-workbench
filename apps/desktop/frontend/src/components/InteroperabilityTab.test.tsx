@@ -259,7 +259,7 @@ describe('InteroperabilityTab', () => {
   it('Discovery & Capability: says when there is nothing, and shows what the last run found', async () => {
     const onPart = vi.fn()
     const mcp = { ...report, target: 'https://x.test/mcp', protocol: 'mcp',
-      steps: [{ name: 'Tool arguments', status: 'warning', detail: 'without a type or a description (1): find.id', checkId: 'CS-DISC-003', fix: 'Say what it is.', durationMs: 0 }, { name: 'Identity', status: 'failed', detail: 'a made-up token is accepted', checkId: 'CS-SEC-001', durationMs: 0 }],
+      steps: [{ name: 'Tool arguments', status: 'warning', detail: 'without a type or a description (1): find.id', checkId: 'CS-DISC-003', fix: 'Say what it is.', durationMs: 0 }, { name: 'Identity', status: 'failed', detail: 'a made-up token is accepted', checkId: 'CS-SEC-001', durationMs: 0 }, { name: 'Lifecycle', status: 'failed', detail: 'a closed session is still served', checkId: 'CS-LIFE-002', durationMs: 0 }],
       offer: { tools: [{ name: 'find', description: 'Finds.' }], resources: [], prompts: [] },
       claims: [{ capability: 'tools', claimed: true, answers: 'yes' }, { capability: 'prompts', claimed: false, answers: 'yes' }],
       shapes: [{ name: 'find', direction: 'input', fields: [{ name: 'createdAt', type: 'string', required: true }] }] }
@@ -288,6 +288,8 @@ describe('InteroperabilityTab', () => {
     expect(data.getByRole('row', { name: /createdAt string yes/ })).toBeInTheDocument()
     rerender(<InteroperabilityTab part="security" onPart={onPart} />)
     expect(within(screen.getByRole('region', { name: 'MCP identity' })).getByRole('row', { name: /Identity Failed a made-up token is accepted.*CS-SEC-001/ })).toBeInTheDocument()
+    rerender(<InteroperabilityTab part="lifecycle" onPart={onPart} />)
+    expect(within(screen.getByRole('region', { name: 'MCP lifecycle' })).getByRole('row', { name: /Lifecycle Failed a closed session is still served.*CS-LIFE-002/ })).toBeInTheDocument()
     rerender(<InteroperabilityTab part="discovery" onPart={onPart} />)
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Run again' })[0])
@@ -295,7 +297,7 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkOverview).toHaveBeenCalledTimes(2)
     expect(bridge.checkOverview.mock.calls[1]).toEqual(bridge.checkOverview.mock.calls[0])
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear' })[0])
-    expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(4)
+    expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(5)
   })
 
   it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {

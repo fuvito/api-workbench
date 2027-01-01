@@ -264,6 +264,12 @@ var all = []Check{
 	{"CS-CALL-005", "Wrong input is refused badly", Warning, AreaInterop},
 	{"CS-CALL-006", "Wrong input was not tried", Note, AreaInterop},
 	{"CS-CALL-007", "A task is still running", Warning, AreaInterop},
+	{"CS-LIFE-001", "A made-up session ID is served", Failure, AreaInterop},
+	{"CS-LIFE-002", "A closed session is still served", Failure, AreaInterop},
+	{"CS-LIFE-003", "Cancelling a missing task is not refused as such", Warning, AreaInterop},
+	{"CS-LIFE-004", "A broken message is not clearly refused", Warning, AreaInterop},
+	{"CS-LIFE-005", "No answer after a broken message", Failure, AreaInterop},
+	{"CS-LIFE-006", "Lifecycle not checked", Note, AreaInterop},
 
 	{"CS-NC-001", "Path not in the spec", Note, AreaNotChecked},
 	{"CS-NC-002", "No response content declared", Note, AreaNotChecked},
