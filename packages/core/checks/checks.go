@@ -198,6 +198,7 @@ var all = []Check{
 	{"CS-A2A-024", "Task ended without success", Failure, AreaInterop},
 	{"CS-A2A-025", "No reply before the deadline", Failure, AreaInterop},
 	{"CS-A2A-026", "Task not finished", Warning, AreaInterop},
+	{"CS-A2A-027", "Extended agent card given without a credential", Warning, AreaInterop},
 
 	{"CS-DISC-001", "A claimed capability is not there", Failure, AreaInterop},
 	{"CS-DISC-002", "Answers to what it does not declare", Note, AreaInterop},

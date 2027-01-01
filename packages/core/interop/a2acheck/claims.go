@@ -117,6 +117,9 @@ func (r *run) claims(c *agentCard, e endpoint) {
 				switch answer := said(e, a); {
 				case slices.Contains(p.holds, answer):
 					claim.Answers = interop.ClaimHolds
+					if p.name == "extendedAgentCard" {
+						r.extendedCardAccess(c, e, headers, method, p)
+					}
 				case slices.Contains(p.fails, answer):
 					claim.Answers, claim.Detail = interop.ClaimFails, "answered "+answer
 					false_ = append(false_, p.name)
@@ -130,6 +133,23 @@ func (r *run) claims(c *agentCard, e endpoint) {
 			Detail: fmt.Sprintf("the card claims %s, and the agent answers that it has no such thing", strings.Join(false_, ", ")),
 			Why:    "Another agent will rely on what the card says.", Fix: "Offer what the card claims, or take the claim out of the card."}, time.Now())
 	}
+}
+
+// extendedCardAccess asks whether the card for signed-in callers is also given to one with no
+// credential, which the specification forbids. headers are those the card was just given for.
+func (r *run) extendedCardAccess(c *agentCard, e endpoint, headers http.Header, method string, p claimProbe) {
+	// the connection to the given host presents the certificate, so nothing there can be asked without it
+	if e.same && r.opts.TLS.ClientCertFile != "" {
+		return
+	}
+	if len(headers) > 0 {
+		a, err := r.ask(c, e, http.Header{}, method, map[string]any{}, p.verb, p.path)
+		if err != nil || refused(a) || !slices.Contains(p.holds, said(e, a)) {
+			return
+		}
+	}
+	r.add(interop.Step{Name: StepAccess, Status: interop.Warned, CheckID: "CS-A2A-027", Detail: "the extended agent card is given to a caller with no credential",
+		Why: "It is meant for signed-in callers, and can name skills and addresses that are not public.", Fix: "Require authentication for the extended agent card, as the A2A specification says."}, time.Now())
 }
 
 // usable looks for what another agent needs to choose a skill and to call it.

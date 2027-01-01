@@ -309,7 +309,9 @@ func state(s string) string {
 func messageID() string {
 	b := make([]byte, 16)
 	_, _ = rand.Read(b)
-	return hex.EncodeToString(b)
+	// written as a UUID, which the masking of credentials leaves readable
+	h := hex.EncodeToString(b)
+	return h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]
 }
 
 func (r *run) send(c *agentCard, e endpoint) {

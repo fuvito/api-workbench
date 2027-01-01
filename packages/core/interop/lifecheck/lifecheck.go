@@ -21,7 +21,11 @@ const MadeUpSession = "clearsignal-made-up-session"
 // Refusal judges the answer to a broken message: a client error, or an error in the protocol's
 // form with any status, says clearly that it was not accepted.
 func Refusal(status int, body []byte, err error) interop.Step {
-	step := interop.Step{Name: StepName, Status: interop.Passed, Detail: fmt.Sprintf("a broken message is refused with %d", status)}
+	said := fmt.Sprintf("a broken message is refused with %d", status)
+	if status < 400 {
+		said = fmt.Sprintf("a broken message is answered with an error (HTTP %d)", status)
+	}
+	step := interop.Step{Name: StepName, Status: interop.Passed, Detail: said}
 	if err == nil && ((status >= 400 && status < 500) || bytes.Contains(body, []byte(`"error"`))) {
 		return step
 	}

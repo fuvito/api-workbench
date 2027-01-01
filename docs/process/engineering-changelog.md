@@ -3281,3 +3281,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Why:** the owner took the suggestion on each objection in [the review](../reports/check-2027-01-01.md).
 - **Guarded by:** `TestALimitAnswerIsReportedWhenOneArrives`.
 - **Not done:** gRPC limit answers are not looked at; nothing provokes a limit; a limit during named calls alone is not reported in the calls report.
+
+## 2027-01-01: A2A extended card without a credential (IOP-136, IOP-137)
+
+- **What:** `CS-A2A-027` warns when the extended agent card is given to a caller with no credential. A broken message refused inside a successful HTTP answer is described as such, and the message ID `clrsig` sends is a UUID, so a shown reply no longer masks it.
+- **Why:** the first run against the official A2A sample (a2a-sdk 1.1.0) showed all three.
+- **Behaviour change:** an agent that serves the card openly now has a warning; `--fail-on warning` fails on it.
+- **Guarded by:** `TestTheExtendedCardIsNotForEveryone`.
+- **Not done:** not asked where a client certificate is presented; who among signed-in callers may read the card is authorization, which is not tested (IOP-134).

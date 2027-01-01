@@ -33,6 +33,8 @@ type agent struct {
 	// state is the state of the task a message gets; a message reply when empty.
 	state string
 	delay time.Duration
+	// extended claims a card for signed-in callers; extendedOpen gives it to anyone
+	extended, extendedOpen bool
 	// seen are the Authorization headers of the calls, sent the messages.
 	seen []string
 	sent int
@@ -43,7 +45,7 @@ func (a *agent) card(base string) map[string]any {
 	if a.elsewhere != "" {
 		url = a.elsewhere
 	}
-	c := map[string]any{"name": "Orders agent", "description": "Finds orders.", "version": "1", "capabilities": map[string]any{},
+	c := map[string]any{"name": "Orders agent", "description": "Finds orders.", "version": "1", "capabilities": map[string]any{"extendedAgentCard": a.extended},
 		"defaultInputModes": []string{"text/plain"}, "defaultOutputModes": []string{"text/plain"},
 		"skills": []any{map[string]any{"id": "find", "name": "Find order", "description": "Finds one order.", "tags": []string{}}}}
 	binding := "JSONRPC"
@@ -109,6 +111,14 @@ func (a *agent) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	version := r.Header.Get("A2A-Version")
 	if (a.old && version != "") || (!a.old && version != "1.0") {
 		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	if a.extended && req.Method == "GetExtendedAgentCard" {
+		if !a.extendedOpen && r.Header.Get("Authorization") != token {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": 1, "result": a.card("http://" + r.Host)})
 		return
 	}
 	sends := req.Method == "SendMessage" || req.Method == "message/send" || strings.HasSuffix(r.URL.Path, "/message:send")
@@ -512,5 +522,26 @@ func TestACardWithNothingToSpeakFails(t *testing.T) {
 	}
 	if !r.CouldNotCheck || !r.Fails(checks.Failure) || !strings.HasPrefix(r.Words, "could not check") {
 		t.Errorf("%v %q", r.CouldNotCheck, r.Words)
+	}
+}
+
+func TestTheExtendedCardIsNotForEveryone(t *testing.T) {
+	signedIn := map[string]string{"Authorization": token}
+	for name, c := range map[string]struct {
+		open    bool
+		headers map[string]string
+		warns   bool
+	}{
+		"open, asked with no header":    {true, nil, true},
+		"open, asked with a header":     {true, signedIn, true},
+		"guarded, asked with a header":  {false, signedIn, false},
+		"guarded, asked with no header": {false, nil, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := check(t, a2acheck.Options{Address: serve(t, &agent{extended: true, extendedOpen: c.open}), Headers: c.headers})
+			if got := strings.Contains(written(t, r), "CS-A2A-027"); got != c.warns {
+				t.Errorf("warned %v: %+v %+v", got, r.Claims, r.Steps)
+			}
+		})
 	}
 }
