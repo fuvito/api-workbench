@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { Check, Copy, Download, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Check, Copy, Download, Loader2, X } from 'lucide-react'
 import { Verdict } from '@/components/Verdict'
-import type { InteropReport, InteropStatus } from '@/lib/bridge'
+import { onInteropDoing } from '@/lib/bridge'
+import type { InteropKind, InteropReport, InteropStatus, InteropStep } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
-import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+import { cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+import { isNote, NOTE } from '@/lib/interopSteps'
 
 const STATUS: Record<InteropStatus, { word: string; color: string }> = {
   passed: { word: 'Passed', color: 'text-emerald-400' },
@@ -12,6 +14,30 @@ const STATUS: Record<InteropStatus, { word: string; color: string }> = {
   'not-checked': { word: 'Not checked', color: mutedCls },
   'not-applicable': { word: 'Does not apply', color: mutedCls },
 }
+
+// What the check is waiting for; shown only while one runs, so each run starts empty.
+export function Checking({ kind }: { kind: InteropKind }) {
+  const [what, setWhat] = useState('')
+  useEffect(() => onInteropDoing(kind, setWhat), [kind])
+  return (
+    <p aria-live="polite" className={cn('flex items-center gap-2', mutedCls)}>
+      <Loader2 size={13} className="animate-spin" aria-hidden /> {what ? `Checking: ${what}` : 'Checking…'}
+    </p>
+  )
+}
+
+export function TokenField({ value, onChange }: { value: string; onChange: (token: string) => void }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="flex flex-wrap items-center gap-2"><span className="w-40">Token (optional)</span>
+        <input type="password" autoComplete="off" className={cn(fieldCls, 'w-96 max-w-full font-mono')} value={value} onChange={e => onChange(e.target.value)} />
+      </label>
+      <p className={mutedCls}>Sent as a Bearer token to this address only. Not saved and not written into a report.</p>
+    </div>
+  )
+}
+
+const shownAs = (s: InteropStep) => (isNote(s) ? NOTE : STATUS[s.status])
 
 const fileName = (path: string) => path.split(/[\\/]/).pop() ?? path
 
@@ -88,12 +114,13 @@ export function InteropResult({ testId, report, onDownload, actions, children }:
         {report.steps.map((s, i) => (
           <li key={i} className="flex flex-col gap-1">
             <div className="flex flex-wrap items-baseline gap-2">
-              <span className={cn('w-28 shrink-0 font-medium', STATUS[s.status].color)}>{STATUS[s.status].word}</span>
+              <span className={cn('w-28 shrink-0 font-medium', shownAs(s).color)}>{shownAs(s).word}</span>
               <span className="w-32 shrink-0">{s.name}</span>
               <span className="flex-1 min-w-[12rem] break-words">{s.detail}</span>
               {s.checkId && <span className={cn('font-mono', mutedCls)}>{s.checkId}</span>}
             </div>
-            {s.why && <p className={cn('pl-[7.5rem]', mutedCls)}>Why: {s.why} Fix: {s.fix}</p>}
+            {s.why && <p className={cn('pl-[7.5rem]', mutedCls)}>Why: {s.why}</p>}
+            {s.fix && <p className={cn('pl-[7.5rem]', mutedCls)}>Fix: {s.fix}</p>}
           </li>
         ))}
       </ul>

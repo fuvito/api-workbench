@@ -49,7 +49,10 @@ type A2aOutput struct {
 	Error  string          `json:"error,omitempty"`
 }
 
-func (s *A2aService) setContext(ctx context.Context) { s.ctx = ctx }
+func (s *A2aService) setContext(ctx context.Context) {
+	s.ctx = ctx
+	s.runs.emit = progress(ctx, "a2a")
+}
 
 // PickA2aFiles lets the user choose a PEM file. No paths and no error means the user cancelled.
 func (s *A2aService) PickA2aFiles() GrpcPickOutput { return s.runs.choose(s.pick()) }
@@ -96,19 +99,20 @@ func (s *A2aService) options(in A2aInput) (a2acheck.Options, error) {
 func (s *A2aService) CheckA2a(in A2aInput) A2aOutput {
 	ctx, done, err := s.runs.start(s.ctx)
 	if err != nil {
-		return A2aOutput{Error: err.Error()}
+		return A2aOutput{Error: appText(err.Error())}
 	}
 	defer done()
 	opts, err := s.options(in)
 	if err != nil {
-		return A2aOutput{Error: err.Error()}
+		return A2aOutput{Error: appText(err.Error())}
 	}
+	opts.Doing = s.runs.doing
 	report, err := a2acheck.Run(ctx, opts)
 	if ctx.Err() != nil {
 		return A2aOutput{Error: "the check was cancelled"}
 	}
 	if err != nil {
-		return A2aOutput{Error: err.Error()}
+		return A2aOutput{Error: appText(err.Error())}
 	}
 	s.runs.keep(report)
 	return A2aOutput{Report: report}

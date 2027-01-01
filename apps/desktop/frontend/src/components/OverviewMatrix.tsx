@@ -1,6 +1,7 @@
 import type { InteropReport, InteropStatus, OverviewCheck } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+import { isNote, NOTE } from '@/lib/interopSteps'
 
 const PROTOCOLS = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A']
 
@@ -36,7 +37,7 @@ const ORDER: InteropStatus[] = ['failed', 'warning', 'passed', 'not-checked', 'n
 const CALL_ORDER: InteropStatus[] = ['failed', 'warning', 'not-checked', 'passed']
 const NONE: Cell = { word: '—', color: mutedCls }
 
-function cell(name: string, check: OverviewCheck | undefined, row: typeof ROWS[number], target: string, calls?: InteropReport): Cell {
+function cell(name: string, check: OverviewCheck, row: typeof ROWS[number], target: string, calls?: InteropReport): Cell {
   // calls are made on their own page; they count here when they went to the same address
   if (row.label === 'Calls work') {
     const of = calls?.target === target ? calls?.calls?.filter(c => c.protocol === name.toLowerCase()) : undefined
@@ -44,66 +45,72 @@ function cell(name: string, check: OverviewCheck | undefined, row: typeof ROWS[n
     return worst ? CELL[worst] : NONE
   }
   if (row.label === 'Versions') {
-    const spoken = check?.report?.versions?.spoken
+    const spoken = check.report?.versions?.spoken
     return spoken?.length ? { word: spoken.join(', '), color: 'font-mono' } : NONE
   }
-  if (!check?.report) return row.label === 'Speaks the protocol' ? { word: 'Not tried', color: mutedCls } : NONE
+  if (!check.report) return NONE
   if (row.label === 'Claims hold') {
-    const claimed = check?.report?.claims?.filter(c => c.claimed) ?? []
+    const claimed = check.report.claims?.filter(c => c.claimed) ?? []
     if (claimed.length === 0) return NONE
     if (claimed.some(c => c.answers === 'no')) return CELL.failed
     return claimed.some(c => c.answers === 'not-checked') ? CELL['not-checked'] : CELL.passed
   }
   const reaching = row.label === 'Reach the host' || row.label === 'Encryption'
-  // a protocol that was not expected and is not there is not a failure of anything
   // a protocol that refused access may still have shown how it treats a made-up token
   if (check.result === 'could-not-check' && row.steps.includes('Identity')) {
     const seen = check.report.steps.filter(s => s.name === 'Identity').map(s => s.status)
     const worst = ORDER.find(status => seen.includes(status))
     return worst ? CELL[worst] : NONE
   }
-  if (!reaching && (check.result === 'not-found' || check.result === 'could-not-check')) {
-    if (row.label !== 'Speaks the protocol') return NONE
-    return { word: check.result === 'not-found' ? 'Not found' : 'Access refused', color: check.result === 'not-found' ? mutedCls : 'text-amber-400' }
+  if (!reaching && check.result === 'could-not-check') {
+    return row.label === 'Speaks the protocol' ? { word: 'Access refused', color: 'text-amber-400' } : NONE
   }
   if (row.label === 'Speaks the protocol' && check.result === 'missing') return CELL.failed
   if (row.label === 'Speaks the protocol' && check.result === 'not-spoken') return { word: 'Could not check', color: 'text-amber-400' }
-  const statuses = check.report.steps.filter(s => row.steps.includes(s.name)).map(s => s.status)
-  const worst = ORDER.find(status => statuses.includes(status))
+  const steps = check.report.steps.filter(s => row.steps.includes(s.name))
+  const worst = ORDER.find(status => steps.some(s => s.status === status))
+  if (worst === 'passed' && steps.some(isNote)) return NOTE
   return worst ? CELL[worst] : NONE
 }
 
 type Props = { checks: OverviewCheck[]; target: string; onOpen: (name: string) => void; calls?: InteropReport }
 
 export function OverviewMatrix({ checks, target, onOpen, calls }: Props) {
-  const protocols = PROTOCOLS.map(name => ({ name, check: checks.find(c => c.name === name) }))
+  const of = PROTOCOLS.map(name => ({ name, check: checks.find(c => c.name === name) }))
+  // a column for what is there, or was expected; the others are named in one line
+  const protocols = of.flatMap(p => (p.check && p.check.result !== 'not-found' ? [{ name: p.name, check: p.check }] : []))
+  const notFound = of.filter(p => p.check?.result === 'not-found').map(p => p.name)
+  const notTried = of.filter(p => !p.check).map(p => p.name)
+  const rows = ROWS.map(row => ({ label: row.label, cells: protocols.map(p => ({ name: p.name, ...cell(p.name, p.check, row, target, calls) })) }))
+    .filter(row => row.cells.some(c => c.word !== NONE.word))
   const readiness = checks.find(c => c.name === 'Agent readiness')
-  const open = (name: string) => <button type="button" className={smallButtonCls} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>Open</button>
+  const open = (name: string, words = 'Open') => <button key={name} type="button" className={smallButtonCls} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>{words}</button>
   return (
-    <div className={cn(cardCls, 'overflow-x-auto')}>
-      <table aria-label="Checks" className="w-full max-w-4xl text-left">
-        <thead>
-          <tr>
-            <th scope="col" className="py-1 pr-4 font-medium"><span className="sr-only">Question</span></th>
-            {protocols.map(p => <th key={p.name} scope="col" className="py-1 pr-4 font-semibold">{p.name}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {ROWS.map(row => (
-            <tr key={row.label} className="border-t border-[var(--color-border)]">
-              <th scope="row" className="py-1.5 pr-4 font-normal">{row.label}</th>
-              {protocols.map(p => {
-                const c = cell(p.name, p.check, row, target, calls)
-                return <td key={p.name} className={cn('py-1.5 pr-4', c.color)}>{c.word}</td>
-              })}
+    <div className={cn(cardCls, 'px-2 overflow-x-auto')}>
+      {protocols.length > 0 && (
+        <table aria-label="Checks" className="w-full max-w-4xl text-left">
+          <thead>
+            <tr>
+              <th scope="col" className="py-1 pr-1.5 font-medium"><span className="sr-only">Question</span></th>
+              {protocols.map(p => <th key={p.name} scope="col" className="py-1 pr-1.5 font-semibold">{p.name}</th>)}
             </tr>
-          ))}
-          <tr className="border-t border-[var(--color-border)]">
-            <th scope="row" className="py-1.5 pr-4 font-normal"><span className="sr-only">Open the check</span></th>
-            {protocols.map(p => <td key={p.name} className="py-1.5 pr-4">{p.check && open(p.name)}</td>)}
-          </tr>
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map(row => (
+              <tr key={row.label} className="border-t border-[var(--color-border)] align-top">
+                <th scope="row" className="py-1.5 pr-1.5 font-normal">{row.label}</th>
+                {row.cells.map(c => <td key={c.name} className={cn('py-1.5 pr-1.5', c.color)}>{c.word}</td>)}
+              </tr>
+            ))}
+            <tr className="border-t border-[var(--color-border)]">
+              <th scope="row" className="py-1.5 pr-1.5 font-normal"><span className="sr-only">Open the check</span></th>
+              {protocols.map(p => <td key={p.name} className="py-1.5 pr-1.5">{open(p.name)}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      )}
+      {notFound.length > 0 && <p className="flex flex-wrap items-center gap-2"><span className={mutedCls}>Not found:</span> {notFound.map(name => open(name, name))}</p>}
+      {notTried.length > 0 && <p className={mutedCls}>Not tried: {notTried.join(', ')}.</p>}
       {readiness && (
         <p className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
           <span className="font-semibold">Agent readiness</span>

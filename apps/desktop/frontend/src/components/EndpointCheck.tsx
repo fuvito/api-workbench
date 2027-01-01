@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, InteropResult } from './InteropParts'
+import { HelpCircle, Plus, X } from 'lucide-react'
+import { Checking, Chosen, InteropResult, TokenField } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { TryServers } from './TryServers'
 import { HeaderVariables } from './SavedAgents'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import type { Again } from './DiscoveryPage'
-import { bearer, cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+import { cardCls, fieldCls, mutedCls, smallButtonCls, withToken } from '@/lib/interopStyles'
 import {
   cancelRest, cancelWs, checkRest, checkWs, exportRestReport, exportWsReport, pickRestFiles, pickWsFiles, saveContentToFile,
 } from '@/lib/bridge'
@@ -58,6 +58,7 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(false)
+  const [token, setToken] = useState('')
   const resultRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -69,7 +70,8 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
     const typed = start.address.includes('://') ? start.address : ''
     const address = kind === 'ws' ? typed.replace(/^http/i, 'ws') : typed.replace(/^ws/i, 'http')
     setInput({ ...EMPTY, address, caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
-      timeoutSeconds: start.timeoutSeconds, headers: start.token ? [{ name: 'Authorization', value: bearer(start.token) }] : [], headerVars: start.headerVars })
+      timeoutSeconds: start.timeoutSeconds, headers: [], headerVars: start.headerVars })
+    setToken(start.token)
     setReport(null)
     setError('')
   }, [start, kind])
@@ -80,10 +82,11 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
     setError('')
     setReport(null)
     setRunning(true)
+    const filled = { ...input, headers: withToken(input.headers, token) }
     try {
       // a message is sent only by its own button
-      const quiet = { ...input, message: '', showReply: false }
-      const out = await check(send ? input : quiet)
+      const quiet = { ...filled, message: '', showReply: false }
+      const out = await check(send ? filled : quiet)
       if (out.error) setError(out.error)
       else if (out.report) {
         setReport(out.report)
@@ -154,7 +157,8 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
               expect: a.expect,
               command: `clrsig ${about.command} check ${a.url}${a.token ? ` --header "Authorization=${a.token}"` : ''}`,
               fill: () => {
-                setInput({ ...EMPTY, address: a.url, message: kind === 'ws' ? 'hello' : '', showReply: kind === 'ws', headers: a.token ? [{ name: 'Authorization', value: a.token }] : [] })
+                setInput({ ...EMPTY, address: a.url, message: kind === 'ws' ? 'hello' : '', showReply: kind === 'ws', headers: [] })
+                setToken(a.token ?? '')
                 setReport(null)
                 setError('')
               },
@@ -183,8 +187,9 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
               <input className={cn(fieldCls, 'w-64 font-mono')} value={input.subprotocol} onChange={e => set({ subprotocol: e.target.value })} />
             </label>
           )}
+          <TokenField value={token} onChange={setToken} />
           <details>
-            <summary className="cursor-pointer w-fit">Headers, such as a token</summary>
+            <summary className="cursor-pointer w-fit">Other headers</summary>
             <div className="mt-2 flex flex-col gap-2">
               <p className={mutedCls}>Sent only to the host above. Not saved and not written into a report. A token is usually <span className="font-mono">Authorization</span> with <span className="font-mono">Bearer …</span></p>
               {input.headers.map((h, i) => (
@@ -211,7 +216,7 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
         <div className="flex gap-2">
           <button type="submit" className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')} disabled={!ready}>Check</button>
           {running && <button type="button" className={smallButtonCls} onClick={() => void cancel()}>Cancel</button>}
-          {running && <p className={cn('flex items-center gap-2', mutedCls)}><Loader2 size={13} className="animate-spin" aria-hidden /> Checking…</p>}
+          {running && <Checking kind={kind} />}
         </div>
 
         {kind === 'ws' && (

@@ -5,7 +5,7 @@ import { InteroperabilitySidebarPanel } from './InteroperabilitySidebarPanel'
 
 const bridge = vi.hoisted(() => ({
   getConformContext: vi.fn(), getAgentReadiness: vi.fn(), exportAgentReadiness: vi.fn(), pickSpecFile: vi.fn(), saveContentToFile: vi.fn(),
-  checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
+  onInteropDoing: vi.fn(), checkGrpc: vi.fn(), cancelGrpc: vi.fn(), pickGrpcFiles: vi.fn(), exportGrpcReport: vi.fn(),
   listSavedAgents: vi.fn(), loadSavedAgent: vi.fn(), saveAgent: vi.fn(), saveAgentBaseline: vi.fn(),
   checkOverview: vi.fn(), cancelOverview: vi.fn(), pickOverviewFiles: vi.fn(), exportOverviewReport: vi.fn(),
   checkRest: vi.fn(), cancelRest: vi.fn(), pickRestFiles: vi.fn(), exportRestReport: vi.fn(),
@@ -202,11 +202,15 @@ describe('InteroperabilityTab', () => {
     const result = within(await screen.findByTestId('overview-result'))
     expect(result.getByText('Needs attention')).toBeInTheDocument()
     expect(result.getByText('CS-MCP-015')).toBeInTheDocument()
-    // worst step per cell; a protocol nobody expected is "Not found", never "Failed"
+    // worst step per cell; only what is there has a column, and the others are named in one line
     const row = (name: string) => within(result.getByRole('row', { name: new RegExp(`^${name}`) })).getAllByRole('cell').map(c => c.textContent)
-    expect(row('Speaks the protocol')).toEqual(['Not tried', 'Passed', 'Not tried', 'Not found', 'Passed'])
-    expect(row('Versions')).toEqual(['—', '—', '—', '—', '0.3.0'])
-    expect(row('Safety')).toEqual(['—', 'Warning', '—', '—', '—'])
+    expect(row('Speaks the protocol')).toEqual(['Passed', 'Passed'])
+    expect(row('Versions')).toEqual(['—', '0.3.0'])
+    expect(row('Safety')).toEqual(['Warning', '—'])
+    expect(result.getByText('Not found:').parentElement).toHaveTextContent('Not found: gRPC')
+    expect(result.getByText(/^Not tried:/)).toHaveTextContent('Not tried: REST, WebSocket.')
+    // what is wrong stands before the table
+    expect(result.getByRole('list', { name: 'Findings' }).compareDocumentPosition(result.getByRole('table', { name: 'Checks' }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
 
     fireEvent.click(result.getByRole('button', { name: 'Open gRPC' }))
     expect(onPart).toHaveBeenLastCalledWith('grpc')
@@ -214,7 +218,7 @@ describe('InteroperabilityTab', () => {
     fireEvent.click(result.getByRole('button', { name: 'Open MCP' }))
     const mcp = within(screen.getByTestId('mcp-check'))
     expect(mcp.getByLabelText('Address')).toHaveValue('https://x.test/mcp')
-    expect(mcp.getByLabelText('Header value 1')).toHaveValue('Bearer abc')
+    expect(mcp.getByLabelText('Token (optional)')).toHaveValue('abc')
     expect(bridge.checkMcp).not.toHaveBeenCalled()
     expect(bridge.checkGrpc).not.toHaveBeenCalled()
   })
@@ -286,7 +290,7 @@ describe('InteroperabilityTab', () => {
     const all = within(screen.getByTestId('overview-check'))
     fireEvent.change(all.getByLabelText('Address'), { target: { value: 'https://x.test' } })
     fireEvent.click(all.getByRole('button', { name: 'Run all checks' }))
-    expect(await all.findByRole('row', { name: /Claims hold — Passed — — Failed/ })).toBeInTheDocument()
+    expect(await all.findByRole('row', { name: /Claims hold Passed Failed/ })).toBeInTheDocument()
 
     rerender(<InteroperabilityTab part="discovery" onPart={onPart} />)
     const table = within(screen.getByRole('table', { name: 'Capabilities' }))
@@ -330,6 +334,33 @@ describe('InteroperabilityTab', () => {
     expect(bridge.checkGrpc.mock.calls[1]).toEqual(bridge.checkGrpc.mock.calls[0])
     expect(bridge.checkOverview).not.toHaveBeenCalled()
   }, 20_000)
+
+  it('a typed token goes as a bearer token, in place of an Authorization header', async () => {
+    bridge.checkMcp.mockResolvedValue({ report: { ...report, protocol: 'mcp' }, toolListRead: false })
+    render(<InteroperabilityTab part="mcp" />)
+    const mcp = within(screen.getByTestId('mcp-check'))
+    fireEvent.change(mcp.getByLabelText('Address'), { target: { value: 'https://x.test/mcp' } })
+    fireEvent.click(mcp.getByRole('button', { name: 'Add header' }))
+    fireEvent.change(mcp.getByLabelText('Header name 1'), { target: { value: 'authorization' } })
+    fireEvent.change(mcp.getByLabelText('Header value 1'), { target: { value: 'Bearer old' } })
+    fireEvent.change(mcp.getByLabelText('Token (optional)'), { target: { value: 'abc' } })
+    fireEvent.click(mcp.getByRole('button', { name: 'Check' }))
+    await screen.findByTestId('mcp-result')
+    expect(bridge.checkMcp).toHaveBeenLastCalledWith(expect.objectContaining({ headers: [{ name: 'Authorization', value: 'Bearer abc' }] }))
+  }, 20_000)
+
+  it('says what a running check is waiting for', async () => {
+    let tell = (_: string) => {}
+    bridge.onInteropDoing.mockImplementation((_: string, cb: (what: string) => void) => { tell = cb; return () => {} })
+    bridge.checkGrpc.mockReturnValue(new Promise(() => {}))
+    render(<InteroperabilityTab part="grpc" />)
+    type('Address', 'localhost:50051')
+    fireEvent.click(shown().getByRole('button', { name: 'Check' }))
+    expect(shown().getByText('Checking…')).toBeInTheDocument()
+    act(() => tell('asking who gets in'))
+    expect(shown().getByText('Checking: asking who gets in')).toBeInTheDocument()
+    expect(bridge.onInteropDoing).toHaveBeenCalledWith('grpc', expect.any(Function))
+  })
 
   it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {
     bridge.checkRest.mockResolvedValue({ report: { ...report, protocol: 'rest' } })

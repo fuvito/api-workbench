@@ -1,3 +1,4 @@
+import { EventsOn } from '@wailsjs/runtime/runtime'
 import {
   CheckOverview as WailsCheck, CancelOverview as WailsCancel, PickOverviewFiles as WailsPick, ExportOverviewReport as WailsExport,
   ListSavedAgents as WailsListSavedAgents, LoadSavedAgent as WailsLoadSavedAgent, SaveAgent as WailsSaveAgent, SaveAgentBaseline as WailsSaveAgentBaseline,
@@ -163,4 +164,17 @@ export async function listAgentOperations(path: string, token: string, protocol:
 
 export async function runAgentCalls(path: string, token: string, calls: AgentCall[]): Promise<AgentCallsOutput> {
   return (await WailsRunAgentCalls(path, token, calls as never)) as unknown as AgentCallsOutput
+}
+
+export type InteropKind = 'overview' | 'rest' | 'mcp' | 'ws' | 'grpc' | 'a2a'
+
+// Calls cb with what a running check is waiting for ("interop:doing:<kind>"). Returns the function
+// that stops listening. Outside the desktop app (tests, the browser mock) it does nothing.
+export function onInteropDoing(kind: InteropKind, cb: (what: string) => void): () => void {
+  try {
+    const off = EventsOn(`interop:doing:${kind}`, cb) as unknown
+    return typeof off === 'function' ? (off as () => void) : () => {}
+  } catch {
+    return () => {}
+  }
 }

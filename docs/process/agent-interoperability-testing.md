@@ -29,6 +29,9 @@ wails dev
 
 - [ ] **Address** `http://127.0.0.1:50070/mcp`, then **Run all checks**. A verdict, findings and a table with one column per protocol appear. MCP answers.
 - [ ] The page says no tool and no method is called.
+- [ ] The findings are above the table. The table has columns only for what is there; the rest is named after **Not found** or **Not tried**.
+- [ ] While it runs, the line beside **Cancel** says what is being waited for.
+- [ ] The side panel shows **Agent readiness** without scrolling, and each page title is the entry you clicked.
 - [ ] The info (help) content on the page makes sense to you.
 - [ ] Under **Saved agents** give a **Name**, then **Save agent**. It appears in the **Saved agent** list.
 - [ ] **Save as baseline**, then run again: "Nothing changed."

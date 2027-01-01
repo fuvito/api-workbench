@@ -62,7 +62,10 @@ type McpOutput struct {
 	Error        string `json:"error,omitempty"`
 }
 
-func (s *McpService) setContext(ctx context.Context) { s.ctx = ctx }
+func (s *McpService) setContext(ctx context.Context) {
+	s.ctx = ctx
+	s.runs.emit = progress(ctx, "mcp")
+}
 
 // PickMcpFiles lets the user choose a file. kind is toollist or pem. No paths and no error means
 // the user cancelled.
@@ -122,23 +125,24 @@ func (s *McpService) options(in McpInput) (mcpcheck.Options, error) {
 func (s *McpService) CheckMcp(in McpInput) McpOutput {
 	ctx, done, err := s.runs.start(s.ctx)
 	if err != nil {
-		return McpOutput{Error: err.Error()}
+		return McpOutput{Error: appText(err.Error())}
 	}
 	defer done()
 	s.setTools(nil)
 
 	opts, err := s.options(in)
 	if err != nil {
-		return McpOutput{Error: err.Error()}
+		return McpOutput{Error: appText(err.Error())}
 	}
 	var tools []mcpcheck.ToolDef
 	opts.Listed = func(list []mcpcheck.ToolDef) { tools = append([]mcpcheck.ToolDef{}, list...) }
+	opts.Doing = s.runs.doing
 	report, err := mcpcheck.Run(ctx, opts)
 	if ctx.Err() != nil {
 		return McpOutput{Error: "the check was cancelled"}
 	}
 	if err != nil {
-		return McpOutput{Error: err.Error()}
+		return McpOutput{Error: appText(err.Error())}
 	}
 	s.runs.keep(report)
 	s.setTools(tools)

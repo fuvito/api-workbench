@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, InteropResult } from './InteropParts'
+import { HelpCircle, Plus, X } from 'lucide-react'
+import { Checking, Chosen, InteropResult, TokenField } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import { TryServers } from './TryServers'
 import { HeaderVariables } from './SavedAgents'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
 import type { Again } from './DiscoveryPage'
-import { bearer, cardCls, fieldCls, mutedCls, smallButtonCls } from '@/lib/interopStyles'
+import { cardCls, fieldCls, mutedCls, smallButtonCls, withToken } from '@/lib/interopStyles'
 import { cancelA2a, checkA2a, exportA2aReport, pickA2aFiles, saveContentToFile } from '@/lib/bridge'
 import type { A2aInput, InteropReport, McpHeaderIO } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
@@ -33,6 +33,7 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(false)
+  const [token, setToken] = useState('')
   const resultRef = useRef<HTMLDivElement>(null)
   // the form is taller than the window: without this a finished check looks like nothing happened
   useEffect(() => {
@@ -42,7 +43,8 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
   useEffect(() => {
     if (!start) return
     setInput({ ...EMPTY, address: start.address.includes('://') ? start.address : '', caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
-      timeoutSeconds: start.timeoutSeconds, headers: start.token ? [{ name: 'Authorization', value: bearer(start.token) }] : [], headerVars: start.headerVars })
+      timeoutSeconds: start.timeoutSeconds, headers: [], headerVars: start.headerVars })
+    setToken(start.token)
     setReport(null)
     setError('')
   }, [start])
@@ -53,13 +55,14 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
     setError('')
     setReport(null)
     setRunning(true)
+    const filled = { ...input, headers: withToken(input.headers, token) }
     try {
       // a message is sent only by its own button
-      const out = await checkA2a(send ? input : { ...input, message: '', showReply: false, allowHost: false })
+      const out = await checkA2a(send ? filled : { ...filled, message: '', showReply: false, allowHost: false })
       if (out.error) setError(out.error)
       else if (out.report) {
         setReport(out.report)
-        const quiet = { ...input, message: '', showReply: false, allowHost: false }
+        const quiet = { ...filled, message: '', showReply: false, allowHost: false }
         const again = async () => {
           const next = await checkA2a(quiet)
           // what this screen shows, and downloads, is then the new run
@@ -127,7 +130,8 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
               expect: a.expect,
               command: `clrsig a2a check ${a.url}${a.token ? ` --header "Authorization=${a.token}"` : ''} --send "hello" --show-reply`,
               fill: () => {
-                setInput({ ...EMPTY, address: a.url, message: 'hello', showReply: true, headers: a.token ? [{ name: 'Authorization', value: a.token }] : [] })
+                setInput({ ...EMPTY, address: a.url, message: 'hello', showReply: true, headers: [] })
+                setToken(a.token ?? '')
                 setReport(null)
                 setError('')
               },
@@ -151,8 +155,9 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
             </label>
           </div>
           <p className={mutedCls}>The agent’s host, or the address of its card.</p>
+          <TokenField value={token} onChange={setToken} />
           <details>
-            <summary className="cursor-pointer w-fit">Headers, such as a token</summary>
+            <summary className="cursor-pointer w-fit">Other headers</summary>
             <div className="mt-2 flex flex-col gap-2">
               <p className={mutedCls}>Sent only to the host above, not to another host its card names. Not saved and not written into a report. A token is usually <span className="font-mono">Authorization</span> with <span className="font-mono">Bearer …</span></p>
               {input.headers.map((h, i) => (
@@ -179,7 +184,7 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
         <div className="flex gap-2">
           <button type="submit" className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')} disabled={!ready}>Check</button>
           {running && <button type="button" className={smallButtonCls} onClick={() => void cancelA2a()}>Cancel</button>}
-          {running && <p className={cn('flex items-center gap-2', mutedCls)}><Loader2 size={13} className="animate-spin" aria-hidden /> Checking…</p>}
+          {running && <Checking kind="a2a" />}
         </div>
 
         <section aria-label="Send a message" className={cardCls}>

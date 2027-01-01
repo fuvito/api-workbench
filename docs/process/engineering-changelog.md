@@ -3251,3 +3251,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `TestOlderReflectionSaysWhoGetsIn`, `TestNothingToAskWhoGetsIn`, `TestWithoutTLS`, a unit test and a browser test of Run again.
 - **Behaviour change:** MCP, gRPC and A2A over an unencrypted connection to another computer now warn; REST and WebSocket no longer warn on this computer. A run failing on warnings may change either way.
 - **Not done:** A-16 to A-24, A-26 and A-27 of the same report.
+
+## 2027-01-01: Agent Interoperability check, the screens (A-16 to A-24)
+
+- **What:** findings stand above the Overview table, which has columns and rows only for what is there; a passed step with a finding reads **Note**; a running check says what it waits for (`interop:doing:<kind>`); the app words the checks' advice for its screens (`interop_words.go`); the side panel has a **Results** group and page titles match its entries; Why and Fix are separate lines; every protocol screen has a **Token** field; five protocol columns fit 900 x 600.
+- **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): problems were below the fold, notes looked like good news, long waits looked like a hang, and the app named command-line flags.
+- **Guarded by:** `TestTheAppGivesNoCommandLineAdvice`, `TestAReportIsPutInTheWordsOfTheApp`, unit tests, and browser tests at 1280 x 800 and 900 x 600.
+- **Behaviour change:** the CLI's advice for an A2A interface on another host now names `clrsig a2a check --allow-host`. In the app a typed token replaces a typed Authorization header.
+- **Not done:** A-26 and A-27 of the same report. The progress line was not watched in the native app.

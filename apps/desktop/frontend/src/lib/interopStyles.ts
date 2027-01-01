@@ -12,3 +12,7 @@ export const argFlags = (json: string) => Object.entries(JSON.parse(json) as Rec
 
 // A token as a header's value.
 export const bearer = (token: string) => (/^bearer /i.test(token.trim()) ? token.trim() : `Bearer ${token.trim()}`)
+
+// The headers to send: a typed token stands in for an Authorization header.
+export const withToken = <H extends { name: string; value: string }>(headers: H[], token: string, name = 'Authorization') =>
+  token.trim() ? [{ name, value: bearer(token) }, ...headers.filter(h => h.name.trim().toLowerCase() !== 'authorization')] : headers

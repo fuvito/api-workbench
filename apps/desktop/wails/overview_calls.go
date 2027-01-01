@@ -160,7 +160,7 @@ func (s *OverviewService) ListAgentOperations(path, token, protocol string) Agen
 func (s *OverviewService) invoke(path, token string, send func(context.Context, invoke.Options) (*interop.Report, error)) AgentCallsOutput {
 	out := AgentCallsOutput{Calls: []AgentCallIO{}}
 	fail := func(err error) AgentCallsOutput {
-		out.Error = redact.Credentials(err.Error())
+		out.Error = appText(redact.Credentials(err.Error()))
 		return out
 	}
 	loaded := s.LoadSavedAgent(path)
@@ -184,6 +184,7 @@ func (s *OverviewService) invoke(path, token string, send func(context.Context, 
 	if err != nil {
 		return fail(err)
 	}
+	appReport(report)
 	out.Address, out.Report = opts.Address, report
 	return out
 }

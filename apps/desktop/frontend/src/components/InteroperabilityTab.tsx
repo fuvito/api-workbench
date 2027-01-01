@@ -29,7 +29,7 @@ const reportOf = (report: OverviewReport, name: string) =>
   report.checks.find(c => c.name === name && c.result !== 'not-found')?.report
 
 // the pages that show what the last checks found
-const PAGES = [['discovery', 'What an agent claims, and whether it holds', DiscoveryPage], ['schema', 'Whether data can be exchanged with an agent', SchemaPage], ['security', 'Who gets in, and how', SecurityPage], ['lifecycle', 'Sessions, tasks and broken messages', LifecyclePage]] as const
+const PAGES = [['discovery', 'Discovery & Capability', DiscoveryPage], ['schema', 'Schema & Data', SchemaPage], ['security', 'Identity & Security', SecurityPage], ['lifecycle', 'Lifecycle & Resilience', LifecyclePage]] as const
 
 type Props = { part: InteropPart; onPart?: (part: InteropPart) => void; workspacePath?: string; request?: AgentReadinessRequest | null }
 
@@ -109,7 +109,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
     <div data-testid="interoperability-page" className="flex flex-col h-full w-full overflow-hidden bg-[var(--color-background)]">
       <div className={cn('flex-1 min-h-0 flex-col', part === 'overview' ? 'flex' : 'hidden')}>
         <div className="shrink-0 px-8 pt-6 pb-2">
-          <PageHeader purpose="Agent Interoperability" title={<>Run every check on one agent <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
+          <PageHeader purpose="Agent Interoperability" title={<>Overview <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
         </div>
         <div className="relative flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs"><OverviewCheck calls={called} onReport={overviewFound} onOpen={open} workspacePath={workspacePath} /></div>
       </div>
@@ -117,7 +117,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
       {SCREENS.map(([id, name]) => (
         <div key={id} className={cn('flex-1 min-h-0 flex-col', part === id ? 'flex' : 'hidden')}>
           <div className="shrink-0 px-8 pt-6 pb-2">
-            <PageHeader purpose="Protocols" title={<>Check how an agent speaks {name} <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
+            <PageHeader purpose="Protocols" title={<>{name} <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
           </div>
           <div className="relative flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs">{screen(id)}</div>
         </div>
@@ -141,7 +141,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
 
       <div className={cn('flex-1 min-h-0 flex-col', part === 'invocation' ? 'flex' : 'hidden')}>
         <div className="shrink-0 px-8 pt-6 pb-2">
-          <PageHeader purpose="Agent Interoperability" title={<>Whether calls work <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
+          <PageHeader purpose="Agent Interoperability" title={<>Invocation & Execution <span className={badgeCls('neutral') + ' align-middle tracking-normal'}>experimental</span></>} />
         </div>
         <div className="relative flex-1 min-h-0 overflow-y-auto px-8 py-4 text-xs">
           <InvocationPage active={part === 'invocation'} onOverview={() => onPart?.('overview')} onResult={setCalled} />

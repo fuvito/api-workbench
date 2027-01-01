@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, HelpCircle, Loader2 } from 'lucide-react'
+import { Download, HelpCircle } from 'lucide-react'
 import { Verdict } from '@/components/Verdict'
-import { Chosen, InteropResult } from './InteropParts'
+import { Checking, Chosen, InteropResult } from './InteropParts'
 import { cancelOverview, checkOverview, exportOverviewReport, pickOverviewFiles, pickSpecFile, saveContentToFile } from '@/lib/bridge'
 import type { InteropReport, OverviewCheck as Check, OverviewInput, OverviewReport } from '@/lib/bridge'
 import type { InteropPart } from './InteroperabilitySidebarPanel'
@@ -260,7 +260,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props)
         <div className="flex gap-2 items-center">
           <button type="submit" className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')} disabled={!ready}>Run all checks</button>
           {running && <button type="button" className={smallButtonCls} onClick={() => void cancelOverview()}>Cancel</button>}
-          {running ? <p className={cn('flex items-center gap-2', mutedCls)}><Loader2 size={13} className="animate-spin" aria-hidden /> Checking…</p>
+          {running ? <Checking kind="overview" />
             : <p className={mutedCls}>No tool and no method is called.</p>}
         </div>
       </form>
@@ -278,7 +278,6 @@ export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props)
               </div>
             </div>
             <Changes report={report} canRecord={saved} onError={setError} />
-            <OverviewMatrix calls={calls} target={report.target} checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
             {report.findings.length > 0 && (
               <ul aria-label="Findings" className={cardCls}>
                 {report.findings.map((f, i) => (
@@ -289,6 +288,7 @@ export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props)
                 ))}
               </ul>
             )}
+            <OverviewMatrix calls={calls} target={report.target} checks={report.checks} onOpen={name => onOpen(PART[name], openWith(sent))} />
             <p className={mutedCls}>Not covered: {report.notCovered.join('; ')}.</p>
           </section>
           {report.checks.map(c => <FullReport key={c.name} check={c} />)}

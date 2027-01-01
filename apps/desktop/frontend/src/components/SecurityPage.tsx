@@ -3,6 +3,7 @@ import type { Found, LastProps } from './DiscoveryPage'
 import type { InteropReport, InteropStep } from '@/lib/bridge'
 import { cn } from '@/lib/utils'
 import { cardCls, mutedCls } from '@/lib/interopStyles'
+import { isNote, NOTE } from '@/lib/interopSteps'
 
 const PROTOCOLS: (keyof Found)[] = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A']
 const STEPS = ['TLS', 'Access', 'Identity', 'Origin']
@@ -45,7 +46,7 @@ export function Findings({ label, protocol, steps }: { label: string; protocol: 
             {steps.map((s, i) => (
               <tr key={i} className="border-t border-[var(--color-border)] align-top">
                 <th scope="row" className="pr-6 py-1 font-normal whitespace-nowrap">{s.name === 'TLS' ? 'Encryption' : s.name}</th>
-                <td className={cn('pr-6 py-1 whitespace-nowrap', WORDS[s.status][1])}>{WORDS[s.status][0]}</td>
+                <td className={cn('pr-6 py-1 whitespace-nowrap', isNote(s) ? NOTE.color : WORDS[s.status][1])}>{isNote(s) ? NOTE.word : WORDS[s.status][0]}</td>
                 <td className="py-1 break-words">
                   {s.detail} {s.checkId && <span className={cn('font-mono', mutedCls)}>{s.checkId}</span>}
                   {s.fix && (s.status === 'failed' || s.status === 'warning') && <p className={mutedCls}>Fix: {s.fix}</p>}

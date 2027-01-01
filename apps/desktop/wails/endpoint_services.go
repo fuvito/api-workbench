@@ -45,8 +45,6 @@ type endpointService struct {
 	runs interopRuns
 }
 
-func (s *endpointService) setContext(ctx context.Context) { s.ctx = ctx }
-
 func (s *endpointService) dialog() ([]string, error) {
 	p, err := runtime.OpenFileDialog(s.ctx, runtime.OpenDialogOptions{Title: "Choose a PEM file"})
 	return []string{p}, err
@@ -84,22 +82,28 @@ func (s *endpointService) options(in EndpointInput) (httpcheck.Options, error) {
 func (s *endpointService) check(in EndpointInput, run func(context.Context, httpcheck.Options) (*interop.Report, error)) EndpointOutput {
 	ctx, done, err := s.runs.start(s.ctx)
 	if err != nil {
-		return EndpointOutput{Error: err.Error()}
+		return EndpointOutput{Error: appText(err.Error())}
 	}
 	defer done()
 	opts, err := s.options(in)
 	if err != nil {
-		return EndpointOutput{Error: err.Error()}
+		return EndpointOutput{Error: appText(err.Error())}
 	}
+	opts.Doing = s.runs.doing
 	report, err := run(ctx, opts)
 	if ctx.Err() != nil {
 		return EndpointOutput{Error: "the check was cancelled"}
 	}
 	if err != nil {
-		return EndpointOutput{Error: err.Error()}
+		return EndpointOutput{Error: appText(err.Error())}
 	}
 	s.runs.keep(report)
 	return EndpointOutput{Report: report}
+}
+
+func (s *RestService) setContext(ctx context.Context) {
+	s.ctx = ctx
+	s.runs.emit = progress(ctx, "rest")
 }
 
 // RestService backs Agent Interoperability, Protocols, REST. A thin wrapper over restcheck.
@@ -124,6 +128,11 @@ func (s *RestService) CancelRest() { s.runs.stop() }
 
 // ExportRestReport renders the report on screen, the same as clrsig rest check --format.
 func (s *RestService) ExportRestReport(format string) RunReportIO { return s.runs.export(format) }
+
+func (s *WsService) setContext(ctx context.Context) {
+	s.ctx = ctx
+	s.runs.emit = progress(ctx, "ws")
+}
 
 // WsService backs Agent Interoperability, Protocols, WebSocket. A thin wrapper over wscheck.
 type WsService struct{ endpointService }

@@ -71,7 +71,10 @@ type OverviewOutput struct {
 	Saved bool `json:"saved,omitempty"`
 }
 
-func (s *OverviewService) setContext(ctx context.Context) { s.ctx = ctx }
+func (s *OverviewService) setContext(ctx context.Context) {
+	s.ctx = ctx
+	s.runs.emit = progress(ctx, "overview")
+}
 
 // PickOverviewFiles lets the user choose files. kind is proto, toollist or pem.
 func (s *OverviewService) PickOverviewFiles(kind string) GrpcPickOutput {
@@ -168,25 +171,30 @@ func (s *OverviewService) options(ctx context.Context, in OverviewInput) (overvi
 func (s *OverviewService) CheckOverview(in OverviewInput) OverviewOutput {
 	ctx, done, err := s.runs.start(s.ctx)
 	if err != nil {
-		return OverviewOutput{Error: err.Error()}
+		return OverviewOutput{Error: appText(err.Error())}
 	}
 	defer done()
 	s.keep(nil)
 
 	opts, err := s.options(ctx, in)
 	if err != nil {
-		return OverviewOutput{Error: redact.Credentials(err.Error())}
+		return OverviewOutput{Error: appText(redact.Credentials(err.Error()))}
 	}
+	opts.Doing = s.runs.doing
 	report, err := overview.Run(ctx, opts)
 	if ctx.Err() != nil {
 		return OverviewOutput{Error: "the check was cancelled"}
 	}
 	if err != nil {
-		return OverviewOutput{Error: redact.Credentials(err.Error())}
+		return OverviewOutput{Error: appText(redact.Credentials(err.Error()))}
 	}
 	agent, err := s.compare(in, report)
 	if err != nil {
-		return OverviewOutput{Error: redact.Credentials(err.Error())}
+		return OverviewOutput{Error: appText(redact.Credentials(err.Error()))}
+	}
+	appOverview(report)
+	for i := range report.Changes {
+		report.Changes[i].Text = appText(report.Changes[i].Text)
 	}
 	s.keep(report)
 	s.mu.Lock()

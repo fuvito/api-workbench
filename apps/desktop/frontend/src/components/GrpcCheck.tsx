@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, InteropResult } from './InteropParts'
+import { HelpCircle, Plus, X } from 'lucide-react'
+import { Checking, Chosen, InteropResult, TokenField } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
 import type { Again } from './DiscoveryPage'
-import { bearer } from '@/lib/interopStyles'
+import { withToken } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
 import { HeaderVariables } from './SavedAgents'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
@@ -39,6 +39,7 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(false)
+  const [token, setToken] = useState('')
 
   const resultRef = useRef<HTMLDivElement>(null)
   const methodRef = useRef<HTMLInputElement>(null)
@@ -50,7 +51,8 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
   useEffect(() => {
     if (!start) return
     setInput({ ...EMPTY, address: start.grpcAddress, plaintext: start.plaintext, caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
-      protos: start.protos, timeoutSeconds: start.timeoutSeconds, metadata: start.token ? [{ name: 'authorization', value: bearer(start.token) }] : [], headerVars: start.headerVars })
+      protos: start.protos, timeoutSeconds: start.timeoutSeconds, metadata: [], headerVars: start.headerVars })
+    setToken(start.token)
     setReport(null)
     setError('')
   }, [start])
@@ -59,6 +61,7 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
 
   function fillExample(method: string, data: string) {
     setInput({ ...EMPTY, address: EXAMPLE_ADDRESS, method, data, showReply: true })
+    setToken('')
     setReport(null)
     setError('')
   }
@@ -67,10 +70,11 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
     setError('')
     setReport(null)
     setRunning(true)
+    const filled = { ...input, metadata: withToken(input.metadata, token, 'authorization') }
     try {
       // a method is sent only by its own button
-      const quiet = { ...input, method: '', data: '', showReply: false }
-      const out = await checkGrpc(call ? input : quiet)
+      const quiet = { ...filled, method: '', data: '', showReply: false }
+      const out = await checkGrpc(call ? filled : quiet)
       if (out.error) setError(out.error)
       else if (out.report) {
         setReport(out.report)
@@ -158,7 +162,8 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
               expect: a.expect,
               command: `clrsig grpc ${a.address} --plaintext${a.token ? ` --metadata "authorization=${a.token}"` : ''} --call ${ECHO} --arg text=hello --show-reply`,
               fill: () => {
-                setInput({ ...EMPTY, address: a.address, plaintext: true, method: ECHO, data: '{"text": "hello"}', showReply: true, metadata: a.token ? [{ name: 'authorization', value: a.token }] : [] })
+                setInput({ ...EMPTY, address: a.address, plaintext: true, method: ECHO, data: '{"text": "hello"}', showReply: true, metadata: [] })
+                setToken(a.token ?? '')
                 setReport(null)
                 setError('')
               },
@@ -192,8 +197,9 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
               </div>
             </details>
           )}
+          <TokenField value={token} onChange={setToken} />
           <details>
-            <summary className="cursor-pointer w-fit">Metadata, such as a token</summary>
+            <summary className="cursor-pointer w-fit">Other metadata</summary>
             <div className="mt-2 flex flex-col gap-2">
               <p className={muted}>Sent to the server’s reflection and with a call. It is not saved and not written into a report.</p>
               {input.metadata.map((m, i) => (
@@ -220,7 +226,7 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
         <div className="flex gap-2">
           <button type="submit" className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')} disabled={!ready}>Check</button>
           {running && <button type="button" className={button} onClick={() => void cancelGrpc()}>Cancel</button>}
-          {running && <p className={cn('flex items-center gap-2', muted)}><Loader2 size={13} className="animate-spin" aria-hidden /> Checking…</p>}
+          {running && <Checking kind="grpc" />}
         </div>
 
         <section aria-label="Call a method" className={card}>

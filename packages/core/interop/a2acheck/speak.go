@@ -322,7 +322,7 @@ func (r *run) send(c *agentCard, e endpoint) {
 	}
 	if !e.same && !r.opts.AllowOtherHost {
 		failed("CS-A2A-022", "not sent", "the interface is on another host than the one you gave; nothing was sent",
-			"A message goes only where you said.", "Check the address in the card, then add --allow-host.")
+			"A message goes only where you said.", "Check the address in the card, then send it with clrsig a2a check --allow-host.")
 		return
 	}
 	id := r.messageID

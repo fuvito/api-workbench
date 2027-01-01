@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, HelpCircle, Loader2, Plus, X } from 'lucide-react'
-import { Chosen, InteropResult } from './InteropParts'
+import { Download, HelpCircle, Plus, X } from 'lucide-react'
+import { Checking, Chosen, InteropResult, TokenField } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
-import { bearer } from '@/lib/interopStyles'
+import { withToken } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
 import { HeaderVariables } from './SavedAgents'
 import { SANDBOX_NOTE, SANDBOX_TOKEN } from '@/lib/sandbox'
@@ -48,7 +48,7 @@ const SANDBOX = [
   { name: 'Test agent (careless, your computer)', url: 'http://127.0.0.1:50073', about: 'Accepts any web page and answers any method.', expect: 'two warnings' },
   { name: 'Test agent (false claims, your computer)', url: 'http://127.0.0.1:50074', about: 'Claims resources it does not have, and has prompts it does not declare.', expect: 'the Claims table shows both' },
   { name: 'Test agent (faulty schemas, your computer)', url: 'http://127.0.0.1:50075', about: 'Tool schemas that contradict themselves and leave a date open.', expect: 'Schema & Data lists what is wrong' },
-  { name: 'Test agent (accepts any token, your computer)', url: 'http://127.0.0.1:50076', about: 'Asks for a token and never checks it. Give Authorization with any bearer token.', expect: 'a made-up token is accepted' },
+  { name: 'Test agent (accepts any token, your computer)', url: 'http://127.0.0.1:50076', about: 'Asks for a token and never checks it. Give any token.', expect: 'a made-up token is accepted' },
   { name: 'Test agent (tools to call, your computer)', url: 'http://127.0.0.1:50077/mcp', about: 'For Invocation & Execution: save it as an agent, then add calls to find_order, find_sloppy and cancel_order.', expect: 'find_sloppy fails' },
 ]
 
@@ -59,6 +59,7 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
   const [help, setHelp] = useState(false)
+  const [token, setToken] = useState('')
   const resultRef = useRef<HTMLDivElement>(null)
   const toolRef = useRef<HTMLInputElement>(null)
   // the form is taller than the window: without this a finished check looks like nothing happened
@@ -69,7 +70,8 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
   useEffect(() => {
     if (!start) return
     setInput({ ...EMPTY, url: start.address.includes('://') ? start.address : '', caFile: start.caFile, clientCertFile: start.clientCertFile, clientKeyFile: start.clientKeyFile,
-      expectFile: start.expectFile, timeoutSeconds: start.timeoutSeconds, headers: start.token ? [{ name: 'Authorization', value: bearer(start.token) }] : [], headerVars: start.headerVars })
+      expectFile: start.expectFile, timeoutSeconds: start.timeoutSeconds, headers: [], headerVars: start.headerVars })
+    setToken(start.token)
     setReport(null)
     setError('')
   }, [start])
@@ -78,6 +80,7 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
 
   function fillExample(url: string, tool: string, args: string) {
     setInput({ ...EMPTY, url, tool, arguments: args, showReply: true })
+    setToken('')
     setReport(null)
     setError('')
   }
@@ -86,14 +89,15 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
     setError('')
     setReport(null)
     setRunning(true)
+    const filled = { ...input, headers: withToken(input.headers, token) }
     try {
       // a tool is sent only by its own button
-      const out = await checkMcp(call ? input : { ...input, tool: '', arguments: '', showReply: false })
+      const out = await checkMcp(call ? filled : { ...filled, tool: '', arguments: '', showReply: false })
       if (out.error) setError(out.error)
       else if (out.report) {
         setListRead(out.toolListRead)
         setReport(out.report)
-        const quiet = { ...input, tool: '', arguments: '', showReply: false }
+        const quiet = { ...filled, tool: '', arguments: '', showReply: false }
         const again = async () => {
           const next = await checkMcp(quiet)
           // what this screen shows, and downloads, is then the new run
@@ -171,7 +175,8 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
               expect: a.expect,
               command: `clrsig mcp check ${a.url}/mcp${a.token ? ` --header "Authorization=${a.token}"` : ''}`,
               fill: () => {
-                setInput({ ...EMPTY, url: `${a.url}/mcp`, headers: a.token ? [{ name: 'Authorization', value: a.token }] : [] })
+                setInput({ ...EMPTY, url: `${a.url}/mcp`, headers: [] })
+                setToken(a.token ?? '')
                 setReport(null)
                 setError('')
               },
@@ -194,8 +199,9 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
               <input type="number" min={1} max={600} className={cn(fieldCls, 'w-20')} value={input.timeoutSeconds} onChange={e => set({ timeoutSeconds: Number(e.target.value) })} />
             </label>
           </div>
+          <TokenField value={token} onChange={setToken} />
           <details>
-            <summary className="cursor-pointer w-fit">Headers, such as a token</summary>
+            <summary className="cursor-pointer w-fit">Other headers</summary>
             <div className="mt-2 flex flex-col gap-2">
               <p className={mutedCls}>Sent only to the address above. Not saved and not written into a report. A token is usually <span className="font-mono">Authorization</span> with <span className="font-mono">Bearer …</span></p>
               {input.headers.map((h, i) => (
@@ -228,7 +234,7 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
         <div className="flex gap-2">
           <button type="submit" className={cn(primaryButtonCls, 'px-4 py-1.5 text-xs')} disabled={!ready}>Check</button>
           {running && <button type="button" className={smallButtonCls} onClick={() => void cancelMcp()}>Cancel</button>}
-          {running && <p className={cn('flex items-center gap-2', mutedCls)}><Loader2 size={13} className="animate-spin" aria-hidden /> Checking…</p>}
+          {running && <Checking kind="mcp" />}
         </div>
 
         <section aria-label="Call a tool" className={cardCls}>

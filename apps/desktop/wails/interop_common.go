@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+
 	"github.com/fuvito/api-workbench/packages/core/interop"
 )
 
@@ -20,6 +22,20 @@ type interopRuns struct {
 	// outside the workspace.
 	picked map[string]bool
 	last   *interop.Report
+	// emit tells the screen what the check is waiting for; nil outside the app.
+	emit func(what string)
+}
+
+// doing is what a check is given to say what it is about to wait for.
+func (r *interopRuns) doing(what string) {
+	if r.emit != nil {
+		r.emit(what)
+	}
+}
+
+// progress sends what a check is waiting for to the screen of one kind, as "interop:doing:<kind>".
+func progress(ctx context.Context, kind string) func(string) {
+	return func(what string) { runtime.EventsEmit(ctx, "interop:doing:"+kind, what) }
 }
 
 // start begins a check; done ends it. It fails while another is running.
@@ -49,6 +65,7 @@ func (r *interopRuns) stop() {
 }
 
 func (r *interopRuns) keep(report *interop.Report) {
+	appReport(report)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.last = report

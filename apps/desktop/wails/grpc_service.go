@@ -67,7 +67,10 @@ type GrpcPickOutput struct {
 	Error string   `json:"error,omitempty"`
 }
 
-func (s *GrpcService) setContext(ctx context.Context) { s.ctx = ctx }
+func (s *GrpcService) setContext(ctx context.Context) {
+	s.ctx = ctx
+	s.runs.emit = progress(ctx, "grpc")
+}
 
 // PickGrpcFiles lets the user choose files or a folder. kind is proto, folder, descriptor or pem.
 // No paths and no error means the user cancelled.
@@ -141,20 +144,21 @@ func (s *GrpcService) options(ctx context.Context, in GrpcInput) (grpccheck.Opti
 func (s *GrpcService) CheckGrpc(in GrpcInput) GrpcOutput {
 	ctx, done, err := s.runs.start(s.ctx)
 	if err != nil {
-		return GrpcOutput{Error: err.Error()}
+		return GrpcOutput{Error: appText(err.Error())}
 	}
 	defer done()
 
 	opts, err := s.options(ctx, in)
 	if err != nil {
-		return GrpcOutput{Error: err.Error()}
+		return GrpcOutput{Error: appText(err.Error())}
 	}
+	opts.Doing = s.runs.doing
 	report, err := grpccheck.Run(ctx, opts)
 	if ctx.Err() != nil {
 		return GrpcOutput{Error: "the check was cancelled"}
 	}
 	if err != nil {
-		return GrpcOutput{Error: err.Error()}
+		return GrpcOutput{Error: appText(err.Error())}
 	}
 	s.runs.keep(report)
 	return GrpcOutput{Report: report}

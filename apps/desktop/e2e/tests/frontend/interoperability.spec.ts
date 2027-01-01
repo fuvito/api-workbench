@@ -280,3 +280,38 @@ test('Run again repeats a gRPC check and shows the new run on its screen', async
   await side.getByRole('button', { name: /^gRPC/ }).click()
   await expect(area.getByTestId('grpc-result')).toContainText(/answer number 2/i)
 })
+
+test('every screen is in the side panel at 1280 x 800, and its title is the entry clicked', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  const side = page.getByTestId('sidebar-interop')
+  await expect(side.getByRole('button', { name: /^Agent readiness/ })).toBeInViewport({ ratio: 1 })
+  await expect(side.getByRole('region', { name: 'Results' }).getByRole('button')).toHaveCount(4)
+  for (const name of ['Overview', 'REST', 'Identity & Security', 'Invocation & Execution', 'Agent readiness']) {
+    await side.getByRole('button', { name: new RegExp(`^${name}`) }).click()
+    await expect(page.getByRole('heading', { level: 1, name: new RegExp(`^${name}`) }).filter({ visible: true })).toBeVisible()
+  }
+})
+
+test('five protocols fit a 900 x 600 window, with the findings above the table', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 600 })
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  await page.evaluate(() => {
+    type Output = { report: { checks: { name: string }[] } }
+    const service = (window as unknown as { go: { main: { OverviewService: { CheckOverview: (input: unknown) => Promise<Output> } } } }).go.main.OverviewService
+    const answer = service.CheckOverview
+    service.CheckOverview = async input => {
+      const out = await answer(input)
+      out.report.checks = ['REST', 'MCP', 'WebSocket', 'gRPC', 'A2A'].map(name => ({ ...out.report.checks[0], name }))
+      return out
+    }
+  })
+  const area = page.getByTestId('overview-check')
+  await area.getByLabel('Address').fill('https://agent.example.com/mcp')
+  await area.getByRole('button', { name: 'Run all checks' }).click()
+  const table = area.getByRole('table', { name: 'Checks' })
+  await expect(table.getByRole('columnheader', { name: 'A2A' })).toBeVisible()
+  expect(await table.evaluate(t => t.parentElement!.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0)
+})
