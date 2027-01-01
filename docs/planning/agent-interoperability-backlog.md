@@ -63,7 +63,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 | ☑ | IOP-104 | REST as a protocol under Protocols. Owner, 2026-12-31: do not forget it. [Proposal](../enhancements/2026-12-31-agent-interoperability-rest-websocket.md), built 2026-12-31 on the branch. |
 | ☑ | IOP-105 | WebSocket (owner, 2026-12-31: do not forget it), JSON-RPC, GraphQL and other protocols are not built. WebSocket: [Proposal](../enhancements/2026-12-31-agent-interoperability-rest-websocket.md), built 2026-12-31 on the branch. |
 | ☐ | IOP-106 | gRPC streaming and comparing contract versions. |
-| ☐ | IOP-107 | Comparing agents (not decided). |
+| ☐ | IOP-107 | Check a caller against a provider: what one needs against what the other offers (concept review 2027-01-01; proposal first). |
 | ☐ | IOP-108 | Decide: stay in this project or become its own application (after gRPC and one of MCP or A2A). |
 | ☑ | IOP-109 | A main page for Agent Interoperability: the owner gives the agent's information once, every check runs together, and the result is a collection of reports that opens with a summary and a verdict from evaluating the results (owner, 2026-12-30: later). [Proposal](../enhancements/2026-12-31-agent-interoperability-overview.md) agreed and built 2026-12-31 (`clrsig interop` and the Overview screen). |
 | ☑ | IOP-110 | When a server offers the standard gRPC health service (`grpc.health.v1.Health`), ask it with `Check` and report the answer; today it is only listed. Found on grpcb.in, 2026-12-30. Built 2026-12-31. |
@@ -82,6 +82,22 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 | ☑ | IOP-123 | Invocation and Execution. [Proposal](../enhancements/2026-12-31-agent-interoperability-invocation.md) agreed 2026-12-31. MCP, REST, gRPC and A2A built. |
 | ☑ | IOP-124 | Lifecycle and Resilience. [Proposal](../enhancements/2026-12-31-agent-interoperability-lifecycle.md) agreed and built 2026-12-31. |
 | ☐ | IOP-125 | A finding that names many fields is hard to read: on Petstore the Schemas note (`CS-SCHEMA-006`) lists 42 identifiers on one line. Name a few and count the rest, or group by field. Found in the first trial, 2026-12-31. |
+
+## From the concept review (2027-01-01)
+
+[Review](../reports/check-2027-01-01.md) of the owner's [concept and roadmap](../product/2027-01-01-agent-interoperability-concept-and-roadmap.md). Proposed order: 126, 127, 128, 129, 130, then 107. Waiting for the owner's go.
+
+| Done | ID | Item | Size |
+|---|---|---|---|
+| ☐ | IOP-126 | What We Check says of `CS-INTEROP-002` that MCP, A2A and gRPC were tried; it is all five protocols. | S |
+| ☐ | IOP-127 | gRPC contract comparison: a type change that still reads on the wire (such as `int32` to `int64`) is a warning that says what still changes, not the failure it is today; test each group of types. Correct What We Check and book chapter 10. | S |
+| ☐ | IOP-128 | The definition, the twelve domains and a coverage table for each protocol (tested, not tested, not applicable) in the user guide and What We Check. Authorization is shown as not tested. | S |
+| ☐ | IOP-129 | Book: chapter on the twelve domains and the testing layers, examples where shape agrees and meaning does not, workflow, resilience, observability and trust as not covered, single-agent or pair labelled, and no claim that every question applies to every protocol. | M |
+| ☐ | IOP-130 | A scope line at the top of every report: address, protocols, versions, with or without a credential, time. | S |
+| ☐ | IOP-131 | Later: capability negotiation and fallback, once a real agent shows what to look at. | M |
+| ☐ | IOP-132 | Later: verify the signature of an A2A agent card. | M |
+| ☐ | IOP-133 | Later: send a trace context header and report whether it comes back; it cannot show what happens inside. | S |
+| ☐ | IOP-134 | Later, each needing a proposal: authorization checks (scopes, another caller's data) with two identities the user supplies. | L |
 
 ## Decisions
 

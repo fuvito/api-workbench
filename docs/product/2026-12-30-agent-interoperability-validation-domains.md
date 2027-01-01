@@ -2,6 +2,8 @@
 
 **Saved for future reference, 2026-12-30.** Given by the owner. It is a direction, not a plan of work: what is being built now is in the [backlog](../planning/agent-interoperability-backlog.md) and the [proposal](../enhancements/2026-12-30-agent-interoperability-grpc.md).
 
+A wider model of twelve domains followed on [2027-01-01](2027-01-01-agent-interoperability-concept-and-roadmap.md).
+
 The text below is kept as given; only its layout is adapted. One name has changed since: the protocol level is called **Protocols** in the product, where this text says "Protocol Contract Validation".
 
 ---
