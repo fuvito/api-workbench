@@ -8,7 +8,6 @@ import (
 	"google.golang.org/grpc/codes"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/metadata"
-	v1 "google.golang.org/grpc/reflection/grpc_reflection_v1"
 	"google.golang.org/grpc/status"
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
@@ -28,13 +27,7 @@ func (r *run) identity(cfg *tls.Config) {
 		call func(context.Context) error
 	}{
 		{"reflection", func(ctx context.Context) error {
-			stream, err := v1.NewServerReflectionClient(conn).ServerReflectionInfo(ctx)
-			if err != nil {
-				return err
-			}
-			// Send reports only that the stream ended; Recv says why
-			_ = stream.Send(&v1.ServerReflectionRequest{MessageRequest: &v1.ServerReflectionRequest_ListServices{}})
-			_, err = stream.Recv()
+			_, err := listServices(ctx, conn)
 			return err
 		}},
 		{"health", func(ctx context.Context) error {

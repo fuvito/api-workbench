@@ -39,6 +39,12 @@ type Target struct {
 	Add func(interop.Step, time.Time)
 }
 
+// Loopback says whether a host name or address is this computer's own.
+func Loopback(host string) bool {
+	ip := net.ParseIP(host)
+	return strings.EqualFold(host, "localhost") || (ip != nil && ip.IsLoopback())
+}
+
 // Resolve looks the host name up.
 func (t Target) Resolve() bool {
 	started := time.Now()
@@ -91,7 +97,13 @@ func (t Target) Handshake(cfg *tls.Config) (tls.ConnectionState, bool) {
 	started := time.Now()
 	var none tls.ConnectionState
 	if cfg == nil {
-		t.Add(interop.Step{Name: StepTLS, Status: interop.NotApplicable, CheckID: t.Prefix + "-007", Detail: t.PlaintextDetail}, started)
+		step := interop.Step{Name: StepTLS, Status: interop.NotApplicable, CheckID: t.Prefix + "-007", Detail: t.PlaintextDetail}
+		// what stays on this computer cannot be read on the way
+		if !Loopback(t.Host) {
+			step.Status = interop.Warned
+			step.Why, step.Fix = "A credential or data sent this way can be read and changed on the way.", "Offer it over TLS."
+		}
+		t.Add(step, started)
 		return none, true
 	}
 	ctx, cancel := context.WithTimeout(t.Ctx, t.Timeout)

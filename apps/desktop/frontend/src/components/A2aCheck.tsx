@@ -60,7 +60,13 @@ export function A2aCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
       else if (out.report) {
         setReport(out.report)
         const quiet = { ...input, message: '', showReply: false, allowHost: false }
-        onReport?.(out.report, { run: () => checkA2a(quiet), cancel: cancelA2a })
+        const again = async () => {
+          const next = await checkA2a(quiet)
+          // what this screen shows, and downloads, is then the new run
+          if (next.report) { setReport(next.report) }
+          return next
+        }
+        onReport?.(out.report, { run: again, cancel: cancelA2a })
       }
     } catch (e) {
       setError(String(e))

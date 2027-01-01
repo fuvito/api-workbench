@@ -94,7 +94,13 @@ export function McpCheck({ start, onReport }: { start?: OpenWith; onReport?: (re
         setListRead(out.toolListRead)
         setReport(out.report)
         const quiet = { ...input, tool: '', arguments: '', showReply: false }
-        onReport?.(out.report, { run: () => checkMcp(quiet), cancel: cancelMcp })
+        const again = async () => {
+          const next = await checkMcp(quiet)
+          // what this screen shows, and downloads, is then the new run
+          if (next.report) { setListRead(next.toolListRead); setReport(next.report) }
+          return next
+        }
+        onReport?.(out.report, { run: again, cancel: cancelMcp })
       }
     } catch (e) {
       setError(String(e))

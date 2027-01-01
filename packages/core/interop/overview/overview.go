@@ -322,13 +322,14 @@ func judge(name string, sub *interop.Report, answers, expected, refused bool) Ch
 }
 
 // counts says whether a step of a check is part of the summary. A protocol that refused access says
-// one thing only, what was seen about who gets in; the refusal itself is the result.
+// only what was seen about who gets in and that the way there can be read; the refusal itself is the
+// result.
 func counts(result string, s interop.Step) bool {
 	switch result {
 	case NotFound:
 		return false
 	case Refused:
-		return s.Name == seccheck.StepIdentity
+		return s.Name == seccheck.StepIdentity || (s.Name == reach.StepTLS && s.Status == interop.Warned)
 	}
 	return true
 }

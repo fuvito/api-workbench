@@ -251,3 +251,32 @@ test('a call whose check could not be made reads Not checked', async ({ page }) 
   await expect(page.getByRole('region', { name: 'Call 1' })).toContainText('Not checked')
   await expect(page.getByRole('region', { name: 'Call 1' })).not.toContainText('Passed')
 })
+
+test('Run again repeats a gRPC check and shows the new run on its screen', async ({ page }) => {
+  await gotoApp(page)
+  await openTool(page, 'Agent Interoperability')
+  // each check answers with its own number, so an old result on screen would show
+  await page.evaluate(() => {
+    const app = (window as unknown as { go: { main: { GrpcService: { CheckGrpc: (input: unknown) => Promise<{ report: { verdictText: string } }> } } } }).go.main.GrpcService
+    const answer = app.CheckGrpc
+    let run = 0
+    app.CheckGrpc = async input => {
+      const out = await answer(input)
+      out.report.verdictText = `answer number ${++run}`
+      return out
+    }
+  })
+  const side = page.getByTestId('sidebar-interop')
+  await side.getByRole('button', { name: /^gRPC/ }).click()
+  const area = page.getByTestId('grpc-check')
+  await area.getByLabel('Address').fill('localhost:50051')
+  await area.getByRole('button', { name: 'Check', exact: true }).click()
+  await expect(area.getByTestId('grpc-result')).toContainText(/answer number 1/i)
+
+  await side.getByRole('button', { name: /Identity & Security/ }).click()
+  await page.getByRole('button', { name: 'Run again' }).click()
+  await expect(page.getByRole('button', { name: 'Run again' })).toBeEnabled()
+
+  await side.getByRole('button', { name: /^gRPC/ }).click()
+  await expect(area.getByTestId('grpc-result')).toContainText(/answer number 2/i)
+})

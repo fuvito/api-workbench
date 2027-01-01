@@ -312,6 +312,25 @@ describe('InteroperabilityTab', () => {
     expect(screen.getAllByRole('button', { name: 'Go to Overview' })).toHaveLength(5)
   }, 20_000)
 
+  it('Run again repeats a gRPC check, and its screen shows the new run', async () => {
+    const step = (detail: string) => ({ report: { ...report, steps: [{ name: 'gRPC', status: 'passed' as const, detail, durationMs: 1 }] } })
+    bridge.checkGrpc.mockResolvedValueOnce(step('the first answer')).mockResolvedValue(step('the second answer'))
+    const { rerender } = render(<InteroperabilityTab part="grpc" />)
+    const grpc = within(screen.getByTestId('grpc-check'))
+    fireEvent.change(grpc.getByLabelText('Address'), { target: { value: 'agent.example.com:443' } })
+    fireEvent.click(grpc.getByRole('button', { name: 'Check' }))
+    await grpc.findByText(/the first answer/)
+    rerender(<InteroperabilityTab part="schema" />)
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Run again' })[0])
+
+    expect(await grpc.findByText(/the second answer/)).toBeInTheDocument()
+    expect(grpc.queryByText(/the first answer/)).not.toBeInTheDocument()
+    expect(bridge.checkGrpc).toHaveBeenCalledTimes(2)
+    expect(bridge.checkGrpc.mock.calls[1]).toEqual(bridge.checkGrpc.mock.calls[0])
+    expect(bridge.checkOverview).not.toHaveBeenCalled()
+  }, 20_000)
+
   it('REST and WebSocket: a filled test agent is checked, and a message goes only by its button', async () => {
     bridge.checkRest.mockResolvedValue({ report: { ...report, protocol: 'rest' } })
     bridge.checkWs.mockResolvedValue({ report: { ...report, protocol: 'websocket' } })

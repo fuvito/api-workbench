@@ -68,7 +68,7 @@ func TestGRPCCommandFailsOnAClosedPortAndWritesJSON(t *testing.T) {
 		Verdict string
 		Steps   []struct{ CheckID, Status string }
 	}
-	if err := json.Unmarshal(data, &report); err != nil || report.Verdict != "failed" || len(report.Steps) != 9 {
+	if err := json.Unmarshal(data, &report); err != nil || report.Verdict != "failed" || len(report.Steps) != 10 {
 		t.Fatalf("%v: %s", err, data)
 	}
 }

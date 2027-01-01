@@ -116,7 +116,13 @@ export function OverviewCheck({ onOpen, onReport, workspacePath, calls }: Props)
       else if (out.report) {
         setSent(asked)
         setReport(out.report)
-        onReport?.(out.report, { run: () => checkOverview(asked), cancel: cancelOverview })
+        const again = async () => {
+          const next = await checkOverview(asked)
+          // what this page shows, downloads and saves as a baseline is then the new run
+          if (next.report) { setReport(next.report); setSaved(!!next.saved) }
+          return next
+        }
+        onReport?.(out.report, { run: again, cancel: cancelOverview })
         setSaved(!!out.saved)
       }
     } catch (e) {

@@ -102,10 +102,6 @@ func Run(ctx context.Context, opts Options) (*interop.Report, error) {
 	r.client = &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 	if r.Reach("CS-WS", "use a ws:// address") {
-		if !r.Report.Encrypted {
-			last := &r.Report.Steps[len(r.Report.Steps)-1]
-			last.Status, last.Why, last.Fix = interop.Warned, "A credential or a message sent this way can be read on the way.", "Offer the endpoint over wss."
-		}
 		r.endpoint()
 	}
 	names := []string{StepOpen, StepAccess, StepOrigin, StepPing, StepClose, lifecheck.StepName}

@@ -281,7 +281,7 @@ Experimental. This is the Protocols part, for gRPC: can the address be reached, 
 | CS-GRPC-004 | HTTP/2 not offered | The server does not speak HTTP/2, which gRPC needs: over TLS it did not agree on `h2`, without TLS it answered in another protocol. A server that ends the TLS handshake instead is reported as CS-GRPC-003. | A web server limited to HTTP/1.1 | caught | failure | `TestServerWithoutHTTP2`, `TestPlainHTTP1ServerIsNotGRPC` |
 | CS-GRPC-005 | Does not answer as gRPC | A call to a method that cannot exist was not answered with a gRPC content type and status. | A web server answering `404`; a port that stays silent | caught | failure | `TestHTTP2WebServerIsNotGRPC`, `TestSilentServerTimesOut` |
 | CS-GRPC-006 | Certificate that expires within 30 days | The server's certificate is verified but close to its end. | Valid for two more days | caught | warning | `TestCertificateThatExpiresSoonWarns` |
-| CS-GRPC-007 | Connection not encrypted | `--plaintext` was used: the traffic can be read and changed on the way. | `--plaintext` | caught | note | `TestPlaintextGRPCServerAnswers` |
+| CS-GRPC-007 | Connection not encrypted | Without TLS (`--plaintext`) to another computer: the traffic can be read and changed on the way. To an address on your own computer it is not applicable. | `--plaintext` | caught | warning | `TestPlaintextGRPCServerAnswers`, `TestWithoutTLS` |
 | CS-GRPC-008 | Not checked: an earlier step gave nothing to go on | The step did not run or could not be told, so nothing is known about it. It has not passed. | TCP and later steps after a name that does not resolve | caught | note | `TestUnknownHostName` |
 | CS-GRPC-009 | Not checked: no server reflection | The server did not describe itself: it does not offer reflection (which is allowed), refused, or sent descriptions that do not fit together. The line says which. | A server without reflection | caught | note | `TestNoReflectionIsNotAFailure` |
 | CS-GRPC-010 | Not checked: no contract | No file was given and the server did not describe itself, so services, methods and messages are unknown. | No `--proto` against a server without reflection | caught | note | `TestNoReflectionIsNotAFailure` |
@@ -309,7 +309,7 @@ Experimental. This is the Protocols part, for MCP over Streamable HTTP: can the 
 | CS-MCP-004 | Does not answer as MCP | Neither `server/discover` nor `initialize` was answered as MCP, or nothing came back in time. A redirect is reported and not followed. | A web server answering `404` | caught | failure | `TestNotMCP` |
 | CS-MCP-005 | Old HTTP+SSE transport | The server uses the deprecated HTTP+SSE transport of `2024-11-05`, which is not spoken here. | A `GET` that answers with an `endpoint` event | caught | failure | `TestNotMCP` |
 | CS-MCP-006 | Certificate that expires within 30 days | The server's certificate is verified but close to its end. The same rule as for gRPC. | Valid for two more days | caught | warning | `TestCertificateThatExpiresSoonWarns` |
-| CS-MCP-007 | Connection not encrypted | An `http://` address: the traffic can be read and changed on the way. | `http://localhost:3000/mcp` | caught | note | `TestBothGenerationsAnswer` |
+| CS-MCP-007 | Connection not encrypted | An `http://` address to another computer: the traffic can be read and changed on the way. To an address on your own computer it is not applicable. | `http://localhost:3000/mcp` | caught | warning | `TestBothGenerationsAnswer`, `TestWithoutTLS` |
 | CS-MCP-008 | The newest version is refused | The server speaks the new form but refuses a `2026-07-28` request and names no older version. | Error `-32022` without a usable list | caught | failure | `TestNewestVersionRefused` |
 | CS-MCP-009 | Unknown protocol version | `initialize` was answered with a version that was never published. | `1999-01-01` | caught | warning | `TestFaultsAreFound` |
 | CS-MCP-010 | Missing method not refused as such | A method that does not exist was not refused with `-32601` (and `404` on a new server). | An empty result for any method | caught | warning | `TestFaultsAreFound` |
@@ -347,7 +347,7 @@ Experimental. This is the Protocols part, for A2A (Agent2Agent) 1.0 and 0.3, ove
 | CS-A2A-004 | No agent card | No card at `/.well-known/agent-card.json` (or the older `agent.json`), or nothing came back in time. A redirect is reported and not followed. | A web server answering `404` | caught | failure | `TestNoCard` |
 | CS-A2A-005 | Agent card cannot be read | What is served is not a JSON object of at most 1 MB. | An HTML page | caught | failure | `TestNoCard` |
 | CS-A2A-006 | Certificate that expires within 30 days | The certificate is verified but close to its end. The same rule as for gRPC. | Valid for two more days | caught | warning | `TestReachFailures` |
-| CS-A2A-007 | Connection not encrypted | An `http://` address: the traffic can be read and changed on the way. | `http://localhost:9000` | caught | note | `TestBothGenerationsAndBindingsAnswer` |
+| CS-A2A-007 | Connection not encrypted | An `http://` address to another computer: the traffic can be read and changed on the way. To an address on your own computer it is not applicable. | `http://localhost:9000` | caught | warning | `TestBothGenerationsAndBindingsAnswer`, `TestWithoutTLS` |
 | CS-A2A-008 | Required card fields missing | The card lacks a field its generation requires. | No `description` | caught | failure | `TestFaultsAreFound` |
 | CS-A2A-009 | Card only at the old path | The card is at `agent.json`, not `agent-card.json`. | An agent from before 0.3 | caught | warning | `TestFaultsAreFound` |
 | CS-A2A-010 | Skills missing or undescribed | The card names no skill, or a skill has no description. | `"skills": []` | caught | warning | `TestFaultsAreFound` |
@@ -391,7 +391,7 @@ Part of the MCP and A2A checks: are an agent's claims true, and enough to act on
 | CS-REST-003 | TLS failed | The certificate cannot be verified. | Unknown issuer | caught | failure | `TestAGoodEndpoint` |
 | CS-REST-004 | No HTTP answer | The port is open and no HTTP answer comes. | Another protocol | caught | failure | `TestNothingThere` |
 | CS-REST-006 | Certificate expires soon | Within 30 days. | Five days left | caught | warning | `TestAGoodEndpoint` |
-| CS-REST-007 | Connection not encrypted | Plain HTTP. | `http://` | caught | warning | `TestAGoodEndpoint` |
+| CS-REST-007 | Connection not encrypted | Plain HTTP to another computer: the traffic can be read and changed on the way. To an address on your own computer it is not applicable. | `http://` | caught | warning | `TestAGoodEndpoint`, `TestWithoutTLS` |
 | CS-REST-008 | Refuses a caller without a credential | It asks who is calling. | `401` with `WWW-Authenticate` | caught | note | `TestACredentialIsUsedAndNeverWritten` |
 | CS-REST-009 | Answers without a credential | Anyone who can reach it gets the answer. | `200` with no header | caught | note | `TestAGoodEndpoint` |
 | CS-REST-010 | 401 without WWW-Authenticate | A caller cannot learn how to sign in. | A bare `401` | caught | warning | `TestWhatIsWrongWithAnEndpoint` |
@@ -416,7 +416,7 @@ Part of the MCP and A2A checks: are an agent's claims true, and enough to act on
 | CS-WS-004 | Did not switch to WebSocket | The opening request gets an ordinary answer. | `404` on the path | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
 | CS-WS-005 | Opening handshake answered wrongly | A standard client drops the connection. | Wrong `Sec-WebSocket-Accept` | caught | failure | `TestWhatIsWrongWithAnEndpoint` |
 | CS-WS-006 | Certificate expires soon | Within 30 days. | Five days left | caught | warning | `TestAGoodEndpoint` |
-| CS-WS-007 | Connection not encrypted | `ws`, not `wss`. | `ws://` | caught | warning | `TestAGoodEndpoint` |
+| CS-WS-007 | Connection not encrypted | `ws`, not `wss` to another computer: the traffic can be read and changed on the way. To an address on your own computer it is not applicable. | `ws://` | caught | warning | `TestAGoodEndpoint`, `TestWithoutTLS` |
 | CS-WS-008 | Refuses a caller without a credential | It asks who is calling. | `401` | caught | note | `TestACredentialIsUsedAndNeverWritten` |
 | CS-WS-009 | Opens without a credential | Anyone who can reach it can use it. | No header needed | caught | note | `TestAGoodEndpoint` |
 | CS-WS-010 | A foreign web page is accepted | A page in a browser could use it. | Any `Origin` accepted | caught | warning | `TestWhatIsWrongWithAnEndpoint` |

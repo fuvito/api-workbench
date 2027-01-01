@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"net/url"
 	"slices"
@@ -16,6 +15,7 @@ import (
 	"time"
 
 	"github.com/fuvito/api-workbench/packages/core/interop"
+	"github.com/fuvito/api-workbench/packages/core/interop/reach"
 )
 
 // StepIdentity is the name of the steps.
@@ -148,14 +148,14 @@ func MetadataURL(header string) string {
 // header of the caller's. An address without HTTPS is read only when the server checked is on this
 // computer.
 func SignIn(ctx context.Context, client *http.Client, timeout time.Duration, metadata string, target *url.URL) []interop.Step {
-	local := loopback(target.Hostname())
+	local := reach.Loopback(target.Hostname())
 	unusable := func(detail string) interop.Step {
 		return interop.Step{Name: StepIdentity, Status: interop.Warned, CheckID: "CS-SEC-002", Detail: "the sign-in information cannot be used: " + detail,
 			Why: "Another agent cannot find out how to get a token.", Fix: "Publish the metadata as RFC 9728 and RFC 8414 say."}
 	}
 	get := func(address string) (map[string]any, string) {
 		u, err := url.Parse(address)
-		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && (u.Scheme != "http" || !local || !loopback(u.Hostname()))) {
+		if err != nil || u.Hostname() == "" || (u.Scheme != "https" && (u.Scheme != "http" || !local || !reach.Loopback(u.Hostname()))) {
 			return nil, fmt.Sprintf("%q is not an https address", interop.Clean(address))
 		}
 		ctx, cancel := context.WithTimeout(ctx, timeout)
@@ -222,9 +222,4 @@ func SignIn(ctx context.Context, client *http.Client, timeout time.Duration, met
 		out = []interop.Step{{Name: StepIdentity, Status: interop.Passed, Detail: "the published sign-in information can be used"}}
 	}
 	return out
-}
-
-func loopback(host string) bool {
-	ip := net.ParseIP(host)
-	return host == "localhost" || (ip != nil && ip.IsLoopback())
 }

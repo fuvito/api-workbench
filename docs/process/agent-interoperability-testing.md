@@ -57,7 +57,7 @@ Each has a help panel (**Try it on a test agent** or **server**) with the same a
 | REST | `http://127.0.0.1:50091/api` | warnings |
 | MCP | `http://127.0.0.1:50070/mcp` | answers, version `2026-07-28` |
 | MCP | `http://127.0.0.1:50071/mcp` | answers, older version |
-| WebSocket | `ws://127.0.0.1:50095` | answers; only "not encrypted" warns |
+| WebSocket | `ws://127.0.0.1:50095` | answers, no warnings (it is on your computer) |
 | WebSocket | `ws://127.0.0.1:50096` | foreign web page accepted, no pong |
 | gRPC | `127.0.0.1:50051`, tick **No TLS (plaintext)** | services listed |
 | A2A | `http://127.0.0.1:50080` | answers, agent card read |
@@ -73,6 +73,7 @@ Each has a help panel (**Try it on a test agent** or **server**) with the same a
 - [ ] Before running anything for MCP or A2A, the page says there is nothing yet and offers **Go to Overview**.
 - [ ] Check `http://127.0.0.1:50074/mcp` on the MCP page, then open this page: tools hold, resources do not, prompts answer although not declared.
 - [ ] **Run again** and **Clear** work, and the page scrolls.
+- [ ] Check `127.0.0.1:50060` on the gRPC page with its token: Access and a made-up token are listed (it has only the older reflection). Press **Run again** on **Identity & Security**: the gRPC page shows the new run.
 
 ## 4. Schema & Data
 

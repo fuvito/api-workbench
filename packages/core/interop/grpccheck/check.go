@@ -439,7 +439,7 @@ func (r *run) skipTheRest() {
 	for _, s := range r.report.Steps {
 		ran[s.Name] = true
 	}
-	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepReflection, StepHealth, lifecheck.StepName}
+	names := []string{StepDNS, StepTCP, StepTLS, StepHTTP2, StepGRPC, StepAccess, StepReflection, StepHealth, lifecheck.StepName}
 	if r.opts.Contract != nil {
 		names = append(names, StepCompare)
 	}
@@ -450,6 +450,9 @@ func (r *run) skipTheRest() {
 		reason := "the check stopped at a failure"
 		if name == StepCompare && r.report.Verdict == Answers {
 			reason = "the server gave no description to compare with"
+		}
+		if name == StepAccess && r.report.Verdict == Answers {
+			reason = "neither its reflection nor its health answered, so who gets in is not known"
 		}
 		if !ran[name] {
 			r.report.Steps = append(r.report.Steps, interop.Step{

@@ -3242,3 +3242,12 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Guarded by:** `TestACheckThatCouldNotBeMadeIsNotAPass`, `TestAServerThatBreaksHasNotRefused`, `TestA2ARepliesAreJudgedWholeAndFaultsAreNotRefusals`, `TestAFaultIsNotARefusal`, `TestALongReplyIsJudgedWhole`, unit and browser tests.
 - **Behaviour change:** `--calls` now exits 1 for such calls; calls that passed on a crash now fail.
 - **Not done:** A-08, A-09, A-11, A-14, A-16 to A-24, A-26 and A-27 of the same report.
+
+
+## 2027-01-01: Agent Interoperability check, other wrong results (A-08, A-09, A-11, A-14)
+
+- **What:** gRPC Access, the made-up token and Lifecycle fall back to the older reflection, and Access is listed as **Not checked** when nothing could be asked; a connection without TLS is a warning for all five protocols, except to this computer; **Run again** also works for gRPC, and refreshes the screen that made each result.
+- **Why:** [the check of 2026-12-31](../reports/check-2026-12-31.md): two checks were silently missing, plain HTTP warned on two protocols of five, and screens showed an older run than the one saved or downloaded.
+- **Guarded by:** `TestOlderReflectionSaysWhoGetsIn`, `TestNothingToAskWhoGetsIn`, `TestWithoutTLS`, a unit test and a browser test of Run again.
+- **Behaviour change:** MCP, gRPC and A2A over an unencrypted connection to another computer now warn; REST and WebSocket no longer warn on this computer. A run failing on warnings may change either way.
+- **Not done:** A-16 to A-24, A-26 and A-27 of the same report.

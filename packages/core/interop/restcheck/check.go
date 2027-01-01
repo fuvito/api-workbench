@@ -96,10 +96,6 @@ func RunCalls(ctx context.Context, opts Options, calls []agentfile.Call) (*inter
 	r.client = &http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 	if r.Reach("CS-REST", "use an http:// address") {
-		if !r.Report.Encrypted {
-			last := &r.Report.Steps[len(r.Report.Steps)-1]
-			last.Status, last.Why, last.Fix = interop.Warned, "A credential or data sent this way can be read on the way.", "Offer the endpoint over https."
-		}
 		r.endpoint()
 		r.calls(calls)
 	}

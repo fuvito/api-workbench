@@ -8,7 +8,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
-	v1 "google.golang.org/grpc/reflection/grpc_reflection_v1"
 	"google.golang.org/grpc/status"
 
 	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
@@ -43,15 +42,11 @@ func (r *run) lifecycle(cfg *tls.Config) {
 		_, err := healthpb.NewHealthClient(conn).Check(ctx, &healthpb.HealthCheckRequest{})
 		return err
 	}
-	list := func() error {
+	reflection := ""
+	list := func() (err error) {
 		ctx, cancel := deadline()
 		defer cancel()
-		stream, err := v1.NewServerReflectionClient(conn).ServerReflectionInfo(ctx)
-		if err != nil {
-			return err
-		}
-		_ = stream.Send(&v1.ServerReflectionRequest{MessageRequest: &v1.ServerReflectionRequest_ListServices{}})
-		_, err = stream.Recv()
+		reflection, err = listServices(ctx, conn)
 		return err
 	}
 	ask, send := health, func() {
@@ -64,7 +59,7 @@ func (r *run) lifecycle(cfg *tls.Config) {
 			ctx, cancel := deadline()
 			defer cancel()
 			stream, err := conn.NewStream(ctx, &grpc.StreamDesc{ClientStreams: true, ServerStreams: true},
-				v1.ServerReflection_ServerReflectionInfo_FullMethodName, grpc.ForceCodec(raw{}))
+				reflection, grpc.ForceCodec(raw{}))
 			if err == nil {
 				_ = stream.SendMsg(broken)
 				_ = stream.RecvMsg(nil)

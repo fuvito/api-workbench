@@ -6,6 +6,8 @@ Runs every Agent Interoperability check that applies to one agent and gives one 
 
 When a gRPC server lists the standard health service (`grpc.health.v1.Health`), the check asks it whether the server is serving. It is the one method called without being named.
 
+For every protocol, a connection without TLS is a warning (`CS-…-007`) unless the address is on your own computer.
+
 ## What runs
 
 | Address | REST and MCP | WebSocket | gRPC | A2A |

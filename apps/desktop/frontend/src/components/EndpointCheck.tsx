@@ -87,7 +87,13 @@ export function EndpointCheck({ kind, start, onReport }: Props) {
       if (out.error) setError(out.error)
       else if (out.report) {
         setReport(out.report)
-        onReport?.(out.report, { run: () => check(quiet), cancel })
+        const again = async () => {
+          const next = await check(quiet)
+          // what this screen shows, and downloads, is then the new run
+          if (next.report) setReport(next.report)
+          return next
+        }
+        onReport?.(out.report, { run: again, cancel })
       }
     } catch (e) {
       setError(String(e))

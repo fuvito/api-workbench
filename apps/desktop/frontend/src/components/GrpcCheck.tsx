@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HelpCircle, Loader2, Plus, X } from 'lucide-react'
 import { Chosen, InteropResult } from './InteropParts'
 import type { OpenWith } from './OverviewCheck'
+import type { Again } from './DiscoveryPage'
 import { bearer } from '@/lib/interopStyles'
 import { TryServers } from './TryServers'
 import { HeaderVariables } from './SavedAgents'
@@ -32,7 +33,7 @@ const SANDBOX = [
 ]
 const ECHO = 'sandbox.echo.v1.EchoAgent/Echo'
 
-export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport) => void }) {
+export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (report: InteropReport, again: Again) => void }) {
   const [input, setInput] = useState<GrpcInput>(EMPTY)
   const [report, setReport] = useState<InteropReport | null>(null)
   const [error, setError] = useState('')
@@ -68,11 +69,17 @@ export function GrpcCheck({ start, onReport }: { start?: OpenWith; onReport?: (r
     setRunning(true)
     try {
       // a method is sent only by its own button
-      const out = await checkGrpc(call ? input : { ...input, method: '', data: '', showReply: false })
+      const quiet = { ...input, method: '', data: '', showReply: false }
+      const out = await checkGrpc(call ? input : quiet)
       if (out.error) setError(out.error)
       else if (out.report) {
         setReport(out.report)
-        onReport?.(out.report)
+        const again = async () => {
+          const next = await checkGrpc(quiet)
+          if (next.report) setReport(next.report)
+          return next
+        }
+        onReport?.(out.report, { run: again, cancel: cancelGrpc })
       }
     } catch (e) {
       setError(String(e))

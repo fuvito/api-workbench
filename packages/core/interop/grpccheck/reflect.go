@@ -95,6 +95,26 @@ func (r *run) reflectServer(cfg *tls.Config) (*reflected, error) {
 	})
 }
 
+// listServices asks for the names only, with reflection v1, and v1alpha when there is no v1. It
+// also says which method it asked last.
+func listServices(ctx context.Context, conn *grpc.ClientConn) (string, error) {
+	stream, err := v1.NewServerReflectionClient(conn).ServerReflectionInfo(ctx)
+	if err == nil {
+		// Send reports only that the stream ended; Recv says why
+		_ = stream.Send(&v1.ServerReflectionRequest{MessageRequest: &v1.ServerReflectionRequest_ListServices{}})
+		_, err = stream.Recv()
+	}
+	if status.Code(err) != codes.Unimplemented {
+		return v1.ServerReflection_ServerReflectionInfo_FullMethodName, err
+	}
+	old, err := v1alpha.NewServerReflectionClient(conn).ServerReflectionInfo(ctx)
+	if err == nil {
+		_ = old.Send(&v1alpha.ServerReflectionRequest{MessageRequest: &v1alpha.ServerReflectionRequest_ListServices{}})
+		_, err = old.Recv()
+	}
+	return v1alpha.ServerReflection_ServerReflectionInfo_FullMethodName, err
+}
+
 func recode(from, to proto.Message) error {
 	data, err := proto.Marshal(from)
 	if err != nil {

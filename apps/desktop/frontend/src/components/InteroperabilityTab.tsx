@@ -52,7 +52,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
     setAgains({ overview: again })
     setAgainError('')
   }
-  function protocolFound(id: ScreenId, report: InteropReport, again?: Again) {
+  function protocolFound(id: ScreenId, report: InteropReport, again: Again) {
     // only these say what an agent offers or what data it exchanges
     const name = ({ rest: 'REST', mcp: 'MCP', ws: 'WebSocket', grpc: 'gRPC', a2a: 'A2A' } as const)[id as 'rest' | 'mcp' | 'ws' | 'grpc' | 'a2a']
     if (!name) return
@@ -61,7 +61,7 @@ export function InteroperabilityTab({ part, onPart, workspacePath, request }: Pr
     setAgainError('')
   }
   function screen(id: ScreenId) {
-    const props = { start: start[id], onReport: (r: InteropReport, again?: Again) => protocolFound(id, r, again) }
+    const props = { start: start[id], onReport: (r: InteropReport, again: Again) => protocolFound(id, r, again) }
     switch (id) {
       case 'mcp': return <McpCheck {...props} />
       case 'a2a': return <A2aCheck {...props} />
