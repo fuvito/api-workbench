@@ -84,11 +84,11 @@ export function OverviewMatrix({ checks, target, onOpen, calls }: Props) {
   const rows = ROWS.map(row => ({ label: row.label, cells: protocols.map(p => ({ name: p.name, ...cell(p.name, p.check, row, target, calls) })) }))
     .filter(row => row.cells.some(c => c.word !== NONE.word))
   const readiness = checks.find(c => c.name === 'Agent readiness')
-  const open = (name: string, words = 'Open') => <button key={name} type="button" className={smallButtonCls} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>{words}</button>
+  const open = (name: string, words = 'Open') => <button key={name} type="button" className={cn(smallButtonCls, 'max-lg:px-1.5')} aria-label={`Open ${name}`} onClick={() => onOpen(name)}>{words}</button>
   return (
     <div className={cn(cardCls, 'px-2 overflow-x-auto')}>
       {protocols.length > 0 && (
-        <table aria-label="Checks" className="w-full max-w-4xl text-left">
+        <table aria-label="Checks" className="w-full max-w-4xl text-left max-lg:text-[11px]">
           <thead>
             <tr>
               <th scope="col" className="py-1 pr-1.5 font-medium"><span className="sr-only">Question</span></th>

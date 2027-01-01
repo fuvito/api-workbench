@@ -69,7 +69,7 @@ test.describe('Conformance page', () => {
     await openTool(page, 'Agent Interoperability')
     await page.getByTestId('sidebar-interop').getByRole('button', { name: /Agent readiness/ }).click()
     const report = page.getByTestId('agent-readiness-page')
-    await expect(report.getByRole('heading', { name: /for AI agents/ })).toBeVisible()
+    await expect(report.getByRole('heading', { level: 1, name: /^Agent readiness/ })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Agent Interoperability', exact: true })).toHaveAttribute('aria-current', 'page')
     await report.getByLabel('Spec in this workspace').selectOption('/workspace/specs/shop.yaml')
     // choosing a spec reads nothing: the button does

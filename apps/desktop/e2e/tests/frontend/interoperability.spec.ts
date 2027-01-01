@@ -308,6 +308,8 @@ test('five protocols fit a 900 x 600 window, with the findings above the table',
       return out
     }
   })
+  // the widest of the usual fonts: other systems set the same words wider than this one
+  await page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans", sans-serif !important }' })
   const area = page.getByTestId('overview-check')
   await area.getByLabel('Address').fill('https://agent.example.com/mcp')
   await area.getByRole('button', { name: 'Run all checks' }).click()
