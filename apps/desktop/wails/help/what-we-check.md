@@ -544,6 +544,7 @@ Part of the MCP, A2A, WebSocket and gRPC checks. Nothing is called: an MCP sessi
 | CS-GAP-020 | A spec made of several files | A `$ref` to another file or a web address is refused (`encountered disallowed external reference`); only one document is read. Nothing is checked until the spec is one file. | Reading other files or addresses would make a run depend on more than the file you gave. | no check exists |
 | CS-GAP-021 | APIs that are not HTTP request and response | GraphQL, WebSocket and gRPC are not checked, and an OpenAPI spec is the only description read (3.0 and 3.1; Swagger 2.0 only to build request bodies). | Out of scope for the product. | no check exists |
 | CS-GAP-022 | No APT repository for Linux | The `.deb`, `.tar.gz` and Linux executables are signed with Sigstore (from v0.28.9; check with `cosign verify-blob`), but they are not in an APT repository: `apt upgrade` does not bring a new version, and you download each new `.deb` yourself. | No APT repository is set up. | no check exists |
+| CS-GAP-023 | An A2A extended card served without a credential | `a2a check` reports the claim `extendedAgentCard` as true when the card is given, and does not say that it was given to a caller with no credential, which the A2A specification forbids. Seen on the official Hello World sample (a2a-sdk 1.1.0). | The claim is tried, not who may read the answer (IOP-136). | no check exists |
 
 ## Adding to this list
 

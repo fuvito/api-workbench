@@ -56,7 +56,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 
 | Done | ID | Item |
 |---|---|---|
-| ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. First trial 2026-12-31 on public demo servers, no tokens and no calls: MockMCP, Proceptio (MCP), Petstore (REST) and echo.websocket.org answered; Proceptio answers a broken message with a 500 web page (confirmed with curl); grpcb.in did not accept a connection on 9000 or 9001; no A2A agent and no protected server tried. |
+| ☐ | IOP-100 | Try the tool on a real agent (the owner chooses it) and record what we missed. First trial 2026-12-31 on public demo servers, no tokens and no calls: MockMCP, Proceptio (MCP), Petstore (REST) and echo.websocket.org answered; Proceptio answers a broken message with a 500 web page (confirmed with curl); grpcb.in did not accept a connection on 9000 or 9001; no A2A agent and no protected server tried. 2027-01-01: the official A2A Hello World sample (a2a-sdk 1.1.0, run locally) answered, one message was completed, and it showed IOP-136 and IOP-137. |
 | ☑ | IOP-101 | From one URL, work out which protocols the agent speaks. |
 | ☐ | IOP-102 | MCP checks (GitHub is a candidate real agent). |
 | ☐ | IOP-103 | A2A checks. [Proposal](../enhancements/2026-12-31-agent-interoperability-a2a.md) agreed 2026-12-31; `clrsig a2a check`, the screen and the Overview column built; a real agent still to be tried. Order after it: IOP-117, IOP-116, IOP-106, IOP-118. |
@@ -99,6 +99,8 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 | ☐ | IOP-133 | Later: send a trace context header and report whether it comes back; it cannot show what happens inside. | S |
 | ☐ | IOP-134 | Later, each needing a proposal: authorization checks (scopes, another caller's data) with two identities the user supplies. | L |
 | ☑ | IOP-135 | Say whether a rate limit answer that happens to arrive tells the caller when to try again (`CS-LIFE-014`); never provoke one (2027-01-01). | S |
+| ☐ | IOP-136 | Warn when the extended agent card is given to a caller with no credential: the A2A specification requires authentication (CS-GAP-023, found on the official sample, 2027-01-01). | S |
+| ☐ | IOP-137 | Wording found on the same run: "a broken message is refused with 200" should say it was answered with an error; our own `messageId` is shown as `***` because it looks like a token. | S |
 
 ## Decisions
 
