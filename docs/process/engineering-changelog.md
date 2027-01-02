@@ -3297,3 +3297,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Behaviour change:** such a server now fails (`CS-SEC-001`). One more request is sent where a made-up token is tried.
 - **Guarded by:** `TestEveryMadeUpTokenMustBeRefused`, `TestAServerThatDoesNotVerifyATokenIsCaught` (REST), `TestASavedAgentWithoutABaselineSaysSo`.
 - **Not done:** the forged token is tried end to end for REST only; the other protocols share the same loop. Expiry and audience are not tried.
+
+## 2027-01-01: Overview, what a trial of the real app showed
+
+- **What:** the scope line names a protocol that answered and refused access, not "none answered"; for `host:port`, the advice on a failed TLS step names the `http://` form in place of an option the Overview does not have.
+- **Why:** the Overview was run in the desktop app against the practice agents and a silent server.
+- **Guarded by:** `TestOverviewScopeAndAdviceAreTrue`.
+- **Not done:** the protocols are tried one after another, so a silent web address takes about 50 seconds with the default wait.

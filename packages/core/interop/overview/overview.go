@@ -177,8 +177,13 @@ func scope(at time.Time, checks []Check, opts Options) string {
 			continue
 		}
 		tried = append(tried, c.Name)
-		if c.Result == Answers {
+		switch c.Result {
+		case Answers:
 			answered = append(answered, strings.TrimSpace(c.Name+" "+c.Report.Versions.VersionScope()))
+		case Refused:
+			answered = append(answered, c.Name+" (access refused)")
+		case Unspoken:
+			answered = append(answered, c.Name+" (no interface this check speaks)")
 		}
 	}
 	spoke := "none answered"
@@ -186,6 +191,16 @@ func scope(at time.Time, checks []Check, opts Options) string {
 		spoke = "answered " + strings.Join(answered, " and ")
 	}
 	return interop.ScopeLine(at, slices.Collect(maps.Keys(opts.Headers)), opts.TLS.ClientCertFile != "", "tried "+strings.Join(tried, ", "), spoke)
+}
+
+// plainAdvice replaces the advice of a TLS step that failed for host:port. The command's
+// --plaintext does not exist here, and a server that never answers has no certificate to check.
+func plainAdvice(sub *interop.Report, address string) {
+	for i, s := range sub.Steps {
+		if s.CheckID == "CS-GRPC-003" && s.Status == interop.Failed {
+			sub.Steps[i].Fix = "If the server does not use TLS, give the address as http://" + address + ". If it does, check the certificate. If nothing answers, check the port and the server."
+		}
+	}
 }
 
 // Run checks the address. An error means nothing could be tried.
@@ -255,6 +270,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		sub, err := grpccheck.Run(ctx, grpccheck.Options{Address: t.grpc, Plaintext: t.plaintext, TLS: opts.TLS, Timeout: opts.Timeout, Metadata: metadata, Contract: opts.Contract, Doing: doing("gRPC")})
 		if err != nil {
 			return nil, err
+		}
+		if t.url == "" {
+			plainAdvice(sub, t.grpc)
 		}
 		report.Checks = append(report.Checks, judge("gRPC", sub, sub.Verdict == grpccheck.Answers, slices.Contains(opts.Expect, GRPC), false))
 	}

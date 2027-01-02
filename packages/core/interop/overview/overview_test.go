@@ -248,3 +248,25 @@ func TestACardWithNothingToSpeakCouldNotBeChecked(t *testing.T) {
 		}
 	}
 }
+
+func TestOverviewScopeAndAdviceAreTrue(t *testing.T) {
+	locked := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusUnauthorized) }))
+	t.Cleanup(locked.Close)
+	report, err := overview.Run(context.Background(), overview.Options{Address: locked.URL, Expect: []string{overview.MCP}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(report.Scope, "MCP (access refused)") || strings.Contains(report.Scope, "none answered") {
+		t.Errorf("scope: %s", report.Scope)
+	}
+	plain := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(plain.Close)
+	address := strings.TrimPrefix(plain.URL, "http://")
+	report, err = overview.Run(context.Background(), overview.Options{Address: address})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(report.Findings) == 0 || !strings.Contains(report.Findings[0].Fix, "http://"+address) || strings.Contains(report.Findings[0].Fix, "--plaintext") {
+		t.Errorf("findings: %+v", report.Findings)
+	}
+}
