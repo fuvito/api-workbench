@@ -3311,3 +3311,7 @@ A reader's check of the book found British spelling in reports. Check titles, re
 
 - Behavior change: a script that matches the words "the check was cancelled", or a report line with the old spelling, no longer matches. Check IDs are unchanged.
 - Guarded by: the existing report, error kind and run log tests.
+
+## 2027-01-02: choosing a test server fills in the form
+
+In the "Try it on a test agent" panels of Agent Interoperability, choosing a server changed only the panel's text and buttons; the form stayed as it was until a button was pressed. Choosing now fills the form with that server's first example, through the same code as the button, so what was typed (a token too) is dropped and nothing is sent. Opening the panel changes nothing. Guarded by `InteroperabilityTab.test.tsx` and `interoperability.spec.ts`.
