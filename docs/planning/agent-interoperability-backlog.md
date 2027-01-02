@@ -105,6 +105,7 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 | ☑ | IOP-139 | A saved agent with no baseline says that nothing was compared (book review, 2027-01-01). | S |
 | ☑ | IOP-140 | The help of `--calls` says what it does, and that it does not compare with the baseline (book review, 2027-01-01). | S |
 | ☑ | IOP-141 | Also try a made-up token shaped like a JWT (book review, 2027-01-01). | S |
+| ☐ | IOP-142 | A report of `--calls` names every A2A line only `message`: say which message each line is about (found writing the two-agent chapter, 2027-01-01). | S |
 
 ## Decisions
 
