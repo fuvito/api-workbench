@@ -3319,3 +3319,7 @@ In the "Try it on a test agent" panels of Agent Interoperability, choosing a ser
 ## 2027-01-02: golang.org/x/net 0.64.0 (GO-2026-7052)
 
 The vulnerability scan on `main` failed after the Agent Interoperability merge: `golang.org/x/net` had a known vulnerability, fixed in 0.64.0. Raised in `packages/core`, `apps/cli` and `apps/desktop/wails` (where `golang.org/x/crypto` moves to 0.60.0 with it). No new dependency. The 0.33.0 release has the older version in its desktop module.
+
+## 2027-01-02: Version 0.34.0 prepared
+
+Release notes, user guide, `wails.json` and the Action references name 0.34.0. The first release with Agent Interoperability, marked experimental. The command surface only gains entries since 0.33.0. Not tagged.

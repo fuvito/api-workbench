@@ -3,6 +3,19 @@
 What changed in each release, newest first. The About dialog shows this file (Release notes), and its first
 entry is the version the app reports. One `## <version> — <date>` heading per release, one `- ` line per change.
 
+## 0.34.0 — 2027-01-02
+
+- New, experimental: **Agent Interoperability**. Give it the address of an agent and it finds out how the agent talks, tests it and says what it found. It checks REST, MCP, WebSocket, gRPC and A2A, in the app and with `clrsig interop`, `rest check`, `mcp check`, `ws check`, `grpc` and `a2a check`. Its checks and reports may still change
+- New, experimental: an agent can be saved with a baseline, so a later run says what changed; tools, methods and skills you name can be called and judged against what you expect. **Nothing is called unless you ask**, but some checks send a broken message or a made-up token, which the server may log
+- Changed, in the app: **Agent Readiness** is now under **Agent Interoperability** on the left bar, no longer under **Spec Review**
+- Changed: `clrsig mcp` also serves MCP `2026-07-28`, and answers `initialize` with the version the client asks for
+- Changed, please check: `clrsig mcp` followed by a word it does not know is now an error; it used to be ignored. Look at the setup of an assistant that starts it
+- Changed, please check CI: "cancelled" is now spelled "canceled" in what you read. A script that matches the old words no longer matches
+- New: `clrsig run --name` runs only the scenarios you name
+- New: `clrsig conform --workspace` adds its run to the workspace's Coverage
+- New, in the app: **How to fix** on a Spec Report finding also says what it means for your own code, when you only call the API
+- Fixed: updated `golang.org/x/net` for a known vulnerability (GO-2026-7052)
+
 ## 0.33.0 — 2026-12-28
 
 - Changed, please check CI: Conformance and `clrsig conform` use the spec's own value for a path parameter such as `{id}` when nothing else gives one, for GET and HEAD only, so more operations are checked. A 404 or 410 to it is **not checked**, which fails the run as a missing value always has: give a real value
