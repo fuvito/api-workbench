@@ -19,7 +19,7 @@ func (r *run) lifecycle(c *agentCard, e endpoint) {
 		headers = r.headers
 	}
 	started := time.Now()
-	r.doing("cancelling a task that does not exist")
+	r.doing("canceling a task that does not exist")
 	method := "CancelTask"
 	if c.old {
 		method = "tasks/cancel"
@@ -27,11 +27,11 @@ func (r *run) lifecycle(c *agentCard, e endpoint) {
 	a, err := r.ask(c, e, headers, method, map[string]any{"id": noSuchTask}, http.MethodPost, "/tasks/"+noSuchTask+":cancel")
 	switch {
 	case err != nil:
-		r.add(lifecheck.Unknown("cancelling a task that does not exist: "+err.Error()), started)
+		r.add(lifecheck.Unknown("canceling a task that does not exist: "+err.Error()), started)
 	case answersTheProbe(e, a):
-		r.add(interop.Step{Name: lifecheck.StepName, Status: interop.Passed, Detail: "cancelling a task that does not exist is answered with “task not found”"}, started)
+		r.add(interop.Step{Name: lifecheck.StepName, Status: interop.Passed, Detail: "canceling a task that does not exist is answered with “task not found”"}, started)
 	default:
-		r.add(interop.Step{Name: lifecheck.StepName, Status: interop.Warned, CheckID: "CS-LIFE-003", Detail: "cancelling a task that does not exist was answered with " + a.what(),
+		r.add(interop.Step{Name: lifecheck.StepName, Status: interop.Warned, CheckID: "CS-LIFE-003", Detail: "canceling a task that does not exist was answered with " + a.what(),
 			Why: "A client cannot tell that there is nothing to cancel.", Fix: "Answer with TaskNotFoundError (JSON-RPC -32001, HTTP 404)."}, started)
 	}
 

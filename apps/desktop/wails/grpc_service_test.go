@@ -96,7 +96,7 @@ func TestCancelGrpc(t *testing.T) {
 	s.CancelGrpc()
 	select {
 	case out := <-done:
-		if !strings.Contains(out.Error, "cancelled") {
+		if !strings.Contains(out.Error, "canceled") {
 			t.Errorf("%+v", out)
 		}
 	case <-time.After(5 * time.Second):

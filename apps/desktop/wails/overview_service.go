@@ -183,7 +183,7 @@ func (s *OverviewService) CheckOverview(in OverviewInput) OverviewOutput {
 	opts.Doing = s.runs.doing
 	report, err := overview.Run(ctx, opts)
 	if ctx.Err() != nil {
-		return OverviewOutput{Error: "the check was cancelled"}
+		return OverviewOutput{Error: "the check was canceled"}
 	}
 	if err != nil {
 		return OverviewOutput{Error: appText(redact.Credentials(err.Error()))}

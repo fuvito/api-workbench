@@ -3304,3 +3304,10 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Why:** the Overview was run in the desktop app against the practice agents and a silent server.
 - **Guarded by:** `TestOverviewScopeAndAdviceAreTrue`.
 - **Not done:** the protocols are tried one after another, so a silent web address takes about 50 seconds with the default wait.
+
+## 2027-01-01: US spelling of "canceled" in what a user reads
+
+A reader's check of the book found British spelling in reports. Check titles, report lines, progress and error messages, the response and run log labels, and the help pages now say "canceled" and "canceling". Stored values and protocol words are unchanged: the history column, the `cancelled` JSON field and error kind, `notifications/cancelled`, gRPC `CANCELLED`, and past changelog entries.
+
+- Behavior change: a script that matches the words "the check was cancelled", or a report line with the old spelling, no longer matches. Check IDs are unchanged.
+- Guarded by: the existing report, error kind and run log tests.

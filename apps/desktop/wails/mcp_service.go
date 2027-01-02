@@ -139,7 +139,7 @@ func (s *McpService) CheckMcp(in McpInput) McpOutput {
 	opts.Doing = s.runs.doing
 	report, err := mcpcheck.Run(ctx, opts)
 	if ctx.Err() != nil {
-		return McpOutput{Error: "the check was cancelled"}
+		return McpOutput{Error: "the check was canceled"}
 	}
 	if err != nil {
 		return McpOutput{Error: appText(err.Error())}

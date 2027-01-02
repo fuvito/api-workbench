@@ -231,7 +231,7 @@ function RunRow({ run, onSelectScenario }: { run: ScenarioRunEntry; onSelectScen
           <div className="flex flex-wrap items-center gap-x-2 mt-0.5 pl-5 text-label text-[var(--color-muted-foreground)]">
             <span className="font-medium text-[var(--color-foreground)] truncate" title={run.environment.path}>{runEnvironmentLabel(run.environment)}</span>
             {!!run.fromStep && run.status !== 'not-run' && <span className="text-amber-400">from step {run.fromStep + 1}</span>}
-            {run.cancelled && <span className="text-amber-400">cancelled</span>}
+            {run.cancelled && <span className="text-amber-400">canceled</span>}
           </div>
           {run.status === 'not-run' && (
             <p className="mt-0.5 pl-5 text-label text-amber-400">Not run, nothing was sent: {run.notRunReason}.</p>

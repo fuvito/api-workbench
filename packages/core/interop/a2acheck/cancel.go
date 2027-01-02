@@ -32,7 +32,7 @@ func (r *run) cancelled(card *agentCard, e endpoint, c *interop.CallRecorder, te
 	case "message":
 		c.Add(interop.Passed, "CS-LIFE-013", "answered with a message, so there was no task to cancel", "", "")
 	case "completed", "failed", "rejected", "canceled":
-		c.Add(interop.Passed, "CS-LIFE-013", "the task was "+got.status+" before it could be cancelled", "", "")
+		c.Add(interop.Passed, "CS-LIFE-013", "the task was "+got.status+" before it could be canceled", "", "")
 		r.cancelFinished(card, e, c)
 	default:
 		c.Unsuccessful(got.said)
@@ -49,7 +49,7 @@ func (r *run) cancel(card *agentCard, e endpoint) (a reply, now string, err erro
 	if e.same {
 		headers = r.headers
 	}
-	r.doing("cancelling the task")
+	r.doing("canceling the task")
 	a, err = r.ask(card, e, headers, method, map[string]any{"id": r.task}, http.MethodPost, "/tasks/"+url.PathEscape(r.task)+":cancel")
 	if err != nil {
 		return a, "", err
@@ -70,14 +70,14 @@ func (r *run) cancelRunning(card *agentCard, e endpoint, c *interop.CallRecorder
 	a, now, err := r.cancel(card, e)
 	switch {
 	case err != nil:
-		c.Add(interop.Warned, "CS-LIFE-010", "cancelling the running task: "+err.Error(), why, fix)
+		c.Add(interop.Warned, "CS-LIFE-010", "canceling the running task: "+err.Error(), why, fix)
 		return
 	case !accepted(a):
 		if a.code == taskNotCancelable || strings.Contains(string(a.body), "TASK_NOT_CANCELABLE") {
-			c.Add(interop.Passed, "", "the running task cannot be cancelled, and the agent says so", "", "")
+			c.Add(interop.Passed, "", "the running task cannot be canceled, and the agent says so", "", "")
 			return
 		}
-		c.Add(interop.Warned, "CS-LIFE-010", "cancelling the running task was answered with "+a.what(), why, fix)
+		c.Add(interop.Warned, "CS-LIFE-010", "canceling the running task was answered with "+a.what(), why, fix)
 		return
 	}
 	// what the task is afterwards counts, not what the answer to the cancel claims
@@ -94,9 +94,9 @@ func (r *run) cancelRunning(card *agentCard, e endpoint, c *interop.CallRecorder
 	}
 	switch now {
 	case "canceled":
-		c.Add(interop.Passed, "", "the running task was cancelled and stayed so", "", "")
+		c.Add(interop.Passed, "", "the running task was canceled and stayed so", "", "")
 	case "completed":
-		c.Add(interop.Failed, "CS-LIFE-011", "the task was cancelled and later reports completed", "The caller believes nothing was done.", "Stop the work on cancel, and keep the task cancelled.")
+		c.Add(interop.Failed, "CS-LIFE-011", "the task was canceled and later reports completed", "The caller believes nothing was done.", "Stop the work on cancel, and keep the task canceled.")
 	default:
 		c.Add(interop.Warned, "CS-LIFE-010", "the cancel was accepted, and the task is still "+now, why, fix)
 	}
@@ -106,10 +106,10 @@ func (r *run) cancelFinished(card *agentCard, e endpoint, c *interop.CallRecorde
 	a, _, err := r.cancel(card, e)
 	switch {
 	case err != nil:
-		c.Add(interop.NotChecked, "CS-LIFE-013", "cancelling the finished task: "+err.Error(), "", "")
+		c.Add(interop.NotChecked, "CS-LIFE-013", "canceling the finished task: "+err.Error(), "", "")
 	case accepted(a):
-		c.Add(interop.Warned, "CS-LIFE-012", "a finished task is cancelled without an error", "The caller believes work was stopped that was already done.", "Answer TaskNotCancelableError (JSON-RPC -32002).")
+		c.Add(interop.Warned, "CS-LIFE-012", "a finished task is canceled without an error", "The caller believes work was stopped that was already done.", "Answer TaskNotCancelableError (JSON-RPC -32002).")
 	default:
-		c.Add(interop.Passed, "", "cancelling the finished task is refused", "", "")
+		c.Add(interop.Passed, "", "canceling the finished task is refused", "", "")
 	}
 }

@@ -155,7 +155,7 @@ func (s *GrpcService) CheckGrpc(in GrpcInput) GrpcOutput {
 	opts.Doing = s.runs.doing
 	report, err := grpccheck.Run(ctx, opts)
 	if ctx.Err() != nil {
-		return GrpcOutput{Error: "the check was cancelled"}
+		return GrpcOutput{Error: "the check was canceled"}
 	}
 	if err != nil {
 		return GrpcOutput{Error: appText(err.Error())}

@@ -174,7 +174,7 @@ describe('ScenarioRunLog', () => {
     expect(screen.getByText('Environment not recorded')).toBeInTheDocument()
     expect(screen.getByText('before')).toBeInTheDocument()
     expect(screen.getByText('from step 2')).toBeInTheDocument()
-    expect(screen.getByText('cancelled')).toBeInTheDocument()
+    expect(screen.getByText('canceled')).toBeInTheDocument()
     expect(screen.getByLabelText('Not run')).toBeInTheDocument()
     expect(screen.getByLabelText('Stopped')).toBeInTheDocument()
     expect(screen.getAllByText('2 passed')).toHaveLength(2)

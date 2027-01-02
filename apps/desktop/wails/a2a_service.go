@@ -109,7 +109,7 @@ func (s *A2aService) CheckA2a(in A2aInput) A2aOutput {
 	opts.Doing = s.runs.doing
 	report, err := a2acheck.Run(ctx, opts)
 	if ctx.Err() != nil {
-		return A2aOutput{Error: "the check was cancelled"}
+		return A2aOutput{Error: "the check was canceled"}
 	}
 	if err != nil {
 		return A2aOutput{Error: appText(err.Error())}

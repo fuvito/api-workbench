@@ -69,7 +69,7 @@ describe('ResponseViewer — states', () => {
 
   it.each([
     ['not-sent', 'Not Sent'],
-    ['cancelled', 'Cancelled'],
+    ['cancelled', 'Canceled'],
   ])('does not call a %s request a network error', (errorKind, title) => {
     renderViewer({ response: resp({ error: 'not sent: no value for {{id}}', errorKind, statusCode: 0 }) })
     expect(screen.getByText(title)).toBeInTheDocument()

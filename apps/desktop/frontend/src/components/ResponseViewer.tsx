@@ -250,7 +250,7 @@ export function ResponseViewer({ response, previousResponse, loading, cachedAt, 
         ) : response?.error ? (
           <>
             <span className={cn('text-xs font-semibold', response.errorKind ? 'text-amber-400' : 'text-red-400')}>
-              {response.errorKind === 'not-sent' ? 'Not Sent' : response.errorKind === 'cancelled' ? 'Cancelled' : 'Network Error'}
+              {response.errorKind === 'not-sent' ? 'Not Sent' : response.errorKind === 'cancelled' ? 'Canceled' : 'Network Error'}
             </span>
             {onClear && (
               <button

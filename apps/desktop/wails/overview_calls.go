@@ -179,7 +179,7 @@ func (s *OverviewService) invoke(path, token string, send func(context.Context, 
 	}
 	report, err := send(ctx, invoke.Options{Address: opts.Address, Headers: opts.Headers, TLS: opts.TLS, Timeout: opts.Timeout, Contract: opts.Contract})
 	if ctx.Err() != nil {
-		return fail(fmt.Errorf("the check was cancelled"))
+		return fail(fmt.Errorf("the check was canceled"))
 	}
 	if err != nil {
 		return fail(err)

@@ -92,7 +92,7 @@ func (s *endpointService) check(in EndpointInput, run func(context.Context, http
 	opts.Doing = s.runs.doing
 	report, err := run(ctx, opts)
 	if ctx.Err() != nil {
-		return EndpointOutput{Error: "the check was cancelled"}
+		return EndpointOutput{Error: "the check was canceled"}
 	}
 	if err != nil {
 		return EndpointOutput{Error: appText(err.Error())}
