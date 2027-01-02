@@ -3315,3 +3315,7 @@ A reader's check of the book found British spelling in reports. Check titles, re
 ## 2027-01-02: choosing a test server fills in the form
 
 In the "Try it on a test agent" panels of Agent Interoperability, choosing a server changed only the panel's text and buttons; the form stayed as it was until a button was pressed. Choosing now fills the form with that server's first example, through the same code as the button, so what was typed (a token too) is dropped and nothing is sent. Opening the panel changes nothing. Guarded by `InteroperabilityTab.test.tsx` and `interoperability.spec.ts`.
+
+## 2027-01-02: golang.org/x/net 0.64.0 (GO-2026-7052)
+
+The vulnerability scan on `main` failed after the Agent Interoperability merge: `golang.org/x/net` had a known vulnerability, fixed in 0.64.0. Raised in `packages/core`, `apps/cli` and `apps/desktop/wails` (where `golang.org/x/crypto` moves to 0.60.0 with it). No new dependency. The 0.33.0 release has the older version in its desktop module.
