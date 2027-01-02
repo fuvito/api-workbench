@@ -40,6 +40,13 @@ type Step struct {
 	DurationMS int64  `json:"durationMs"`
 }
 
+// Note says that a step passed with something worth knowing, which is not that all is well. A
+// caller without a credential being refused carries an ID and is simply good. The app applies the
+// same rule (lib/interopSteps.ts).
+func (s Step) Note() bool {
+	return s.Status == Passed && s.CheckID != "" && s.CheckID != "CS-REST-008" && s.CheckID != "CS-WS-008"
+}
+
 // Report is what was found out about one target with one protocol.
 type Report struct {
 	SchemaVersion int    `json:"schemaVersion"`

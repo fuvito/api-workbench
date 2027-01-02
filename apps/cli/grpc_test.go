@@ -150,3 +150,21 @@ func TestEveryInteropReportSaysItsScope(t *testing.T) {
 		}
 	}
 }
+
+func TestASavedAgentWithoutABaselineSaysSo(t *testing.T) {
+	server := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(server.Close)
+	file := filepath.Join(t.TempDir(), "a.yaml")
+	if err := os.WriteFile(file, []byte("schemaVersion: 1\nname: a\naddress: "+server.URL+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := newRootCmd()
+	var out bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&out)
+	cmd.SetArgs([]string{"interop", "--agent", file})
+	_ = cmd.Execute()
+	if got := out.String(); !strings.Contains(got, "none is recorded for this saved agent") || !strings.Contains(got, "[note]") {
+		t.Error(got)
+	}
+}

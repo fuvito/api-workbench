@@ -45,20 +45,22 @@ func (r *run) identity(cfg *tls.Config) {
 		switch code(a.call, nil) {
 		case codes.Unauthenticated, codes.PermissionDenied:
 			r.add(interop.Step{Name: StepAccess, Status: interop.Passed, Detail: "without a credential " + a.name + " is refused"}, started)
-			fake := map[string]string{"authorization": "Bearer " + seccheck.FakeToken}
-			for name := range r.opts.Metadata {
-				if name != "authorization" {
-					fake[name] = seccheck.FakeToken
+			r.add(seccheck.Each(func(token string) interop.Step {
+				fake := map[string]string{"authorization": "Bearer " + token}
+				for name := range r.opts.Metadata {
+					if name != "authorization" {
+						fake[name] = token
+					}
 				}
-			}
-			switch got := code(a.call, fake); got {
-			case codes.OK:
-				r.add(seccheck.Invented(true), started)
-			case codes.Unauthenticated, codes.PermissionDenied:
-				r.add(seccheck.Invented(false), started)
-			default:
-				r.add(seccheck.Unknown("the answer was "+codeName(int(got))), started)
-			}
+				switch got := code(a.call, fake); got {
+				case codes.OK:
+					return seccheck.Invented(true)
+				case codes.Unauthenticated, codes.PermissionDenied:
+					return seccheck.Invented(false)
+				default:
+					return seccheck.Unknown("the answer was " + codeName(int(got)))
+				}
+			}), started)
 			return
 		case codes.OK:
 			open = a.name

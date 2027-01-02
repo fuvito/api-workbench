@@ -24,6 +24,14 @@ const StepIdentity = "Identity"
 // FakeToken cannot be a real token, and says so to whoever reads the server's log.
 const FakeToken = "clearsignal-invalid-token"
 
+// FakeJWT has the form of a signed token and a signature that cannot be valid, for a server that
+// reads a token's claims without verifying it. It expires in 2100, so only the signature and the
+// issuer are wrong.
+const FakeJWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJjbGVhcnNpZ25hbCIsInN1YiI6ImNsZWFyc2lnbmFsLWludmFsaWQiLCJleHAiOjQxMDI0NDQ4MDB9.Y2xlYXJzaWduYWwtaW52YWxpZC1zaWduYXR1cmU"
+
+// Made are the made-up tokens that are tried, one after the other.
+var Made = []string{FakeToken, FakeJWT}
+
 const (
 	maxDocument = 256 << 10
 	maxServers  = 3
@@ -31,13 +39,32 @@ const (
 )
 
 // Fake gives headers that claim an identity and cannot have one: the caller's header names with
-// made-up values, and a made-up bearer token.
-func Fake(given http.Header) http.Header {
+// made-up values, and token as a bearer token. token is one of Made.
+func Fake(given http.Header, token string) http.Header {
 	out := http.Header{}
 	for name := range given {
-		out.Set(name, FakeToken)
+		out.Set(name, token)
 	}
-	out.Set("Authorization", "Bearer "+FakeToken)
+	out.Set("Authorization", "Bearer "+token)
+	return out
+}
+
+// Each tries every made-up token and keeps what says most: an accepted one, or else one that could
+// not be told, so that "refused" is said only when all were.
+func Each(try func(token string) interop.Step) interop.Step {
+	var out interop.Step
+	for i, token := range Made {
+		step := try(token)
+		if step.Status == interop.Failed {
+			if token == FakeJWT {
+				step.Detail += " (shaped like a JWT, with a signature that is not valid)"
+			}
+			return step
+		}
+		if i == 0 || step.Status != interop.Passed {
+			out = step
+		}
+	}
 	return out
 }
 

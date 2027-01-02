@@ -76,6 +76,7 @@ AGENT_TOKEN="Bearer …" clrsig grpc agent.example.com:443 --metadata-env author
 | Mark | Meaning |
 |---|---|
 | `[ OK ]` | The step passed. |
+| `[note]` | It passed with something worth knowing, named by its check ID. Judge it yourself. |
 | `[FAIL]` | It failed; the lines below say why and how to fix it. |
 | `[WARN]` | It passed, with something to act on. |
 | `[ -- ]` | Not checked, or this target has no such step. It has **not** passed. |

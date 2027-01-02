@@ -3289,3 +3289,11 @@ The owner asked for the release. Version, release notes (shortened from the draf
 - **Behaviour change:** an agent that serves the card openly now has a warning; `--fail-on warning` fails on it.
 - **Guarded by:** `TestTheExtendedCardIsNotForEveryone`.
 - **Not done:** not asked where a client certificate is presented; who among signed-in callers may read the card is authorization, which is not tested (IOP-134).
+
+## 2027-01-01: Agent Interoperability, what the book review found in the program (IOP-138 to 141)
+
+- **What:** command line and Markdown print `[note]` for a step that passed with a finding; a saved agent with no baseline says so; the help of `--calls` is corrected; every made-up token check also sends one shaped like a JWT.
+- **Why:** a review of the book found that notes read as approval, that a missing baseline was silent, and that a server which parses tokens without verifying them was not caught.
+- **Behaviour change:** such a server now fails (`CS-SEC-001`). One more request is sent where a made-up token is tried.
+- **Guarded by:** `TestEveryMadeUpTokenMustBeRefused`, `TestAServerThatDoesNotVerifyATokenIsCaught` (REST), `TestASavedAgentWithoutABaselineSaysSo`.
+- **Not done:** the forged token is tried end to end for REST only; the other protocols share the same loop. Expiry and audience are not tried.

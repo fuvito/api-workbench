@@ -23,7 +23,11 @@ func (r *Report) Markdown() string {
 	}
 	b.WriteString("| Step | Result | What was seen | Check |\n|---|---|---|---|\n")
 	for _, s := range r.Steps {
-		fmt.Fprintf(&b, "| %s | %s | %s | %s |\n", cell(s.Name), statusWords[s.Status], cell(s.Detail), s.CheckID)
+		word := statusWords[s.Status]
+		if s.Note() {
+			word = "note"
+		}
+		fmt.Fprintf(&b, "| %s | %s | %s | %s |\n", cell(s.Name), word, cell(s.Detail), s.CheckID)
 	}
 	first := true
 	for _, s := range r.Steps {

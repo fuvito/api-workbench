@@ -39,7 +39,8 @@ Any web server answers HTTP, so REST is counted when a spec is found, when JSON 
 or when it is expected. Headers go to REST, MCP, WebSocket and A2A, and to gRPC only when gRPC is expected or the address is host:port.
 
 --calls makes the calls listed in the agent file, and no other: MCP tools, REST operations, gRPC
-methods and A2A messages. A call can change data: list only what you mean to run. A REST call
+methods and A2A messages. It does not run the other checks or compare with the baseline: run the
+command a second time without it for those. A call can change data: list only what you mean to run. A REST call
 other than GET and HEAD needs changesData: true in the file and --allow-writes.
 
 --agent runs a saved agent: a file with the address, what must answer and the names of the
@@ -118,6 +119,8 @@ Exit codes:
 			}
 			if baseline != nil {
 				overview.Compare(baseline, report)
+			} else if agent != "" && !writeBaseline {
+				overview.NoBaseline(report)
 			}
 			var text strings.Builder
 			switch strings.ToLower(out.format) {
@@ -153,7 +156,7 @@ Exit codes:
 	cmd.Flags().DurationVar(&timeout, "timeout", 10*time.Second, "how long to wait at each step")
 	cmd.Flags().StringVar(&agent, "agent", "", "run the saved agent of this file")
 	cmd.Flags().BoolVar(&writeBaseline, "write-baseline", false, "record what was found, to compare later runs with")
-	cmd.Flags().BoolVar(&calls, "calls", false, "make the calls of the saved agent, and check their MCP server only")
+	cmd.Flags().BoolVar(&calls, "calls", false, "make the calls listed in the saved agent, without the other checks or the baseline")
 	cmd.Flags().BoolVar(&showReply, "show-reply", false, "put the replies of --calls in the report")
 	cmd.Flags().BoolVar(&allowWrites, "allow-writes", false, "let --calls make the REST calls marked changesData")
 	return cmd

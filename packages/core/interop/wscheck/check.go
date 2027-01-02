@@ -281,15 +281,16 @@ func (r *run) access() {
 func (r *run) invented() {
 	started := time.Now()
 	r.Doing("trying a made-up token")
-	h, err := r.dial(seccheck.Fake(r.Headers), "")
-	if h.socket != nil {
-		h.socket.close()
-	}
-	if err != nil && h.socket == nil {
-		r.Add(seccheck.Unknown(err.Error()), started)
-		return
-	}
-	r.Add(seccheck.Tried(h.socket != nil, h.status, fmt.Sprintf("HTTP %d", h.status)), started)
+	r.Add(seccheck.Each(func(token string) interop.Step {
+		h, err := r.dial(seccheck.Fake(r.Headers, token), "")
+		if h.socket != nil {
+			h.socket.close()
+		}
+		if err != nil && h.socket == nil {
+			return seccheck.Unknown(err.Error())
+		}
+		return seccheck.Tried(h.socket != nil, h.status, fmt.Sprintf("HTTP %d", h.status))
+	}), started)
 }
 
 func (r *run) origin() {

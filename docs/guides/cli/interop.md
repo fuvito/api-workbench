@@ -60,7 +60,7 @@ clrsig interop --agent agents/orders.yaml --write-baseline
 clrsig interop --agent agents/orders.yaml
 ```
 
-The first records what the agent is now in `agents/orders.baseline.yaml`. The second says what differs: a protocol that stopped answering, a dropped version, a tool, skill or method that is gone or asks for more, and access that became open are failures; additions, new wording and fixed findings are notes. Findings that were there when you recorded are still reported and still count. Record again only when a change is meant: a run never updates the file by itself. A server that lists different things to different callers looks changed when the token is another.
+A saved agent with no baseline says so under **Not covered**. The first records what the agent is now in `agents/orders.baseline.yaml`. The second says what differs: a protocol that stopped answering, a dropped version, a tool, skill or method that is gone or asks for more, and access that became open are failures; additions, new wording and fixed findings are notes. Findings that were there when you recorded are still reported and still count. Record again only when a change is meant: a run never updates the file by itself. A server that lists different things to different callers looks changed when the token is another.
 
 An agent file names which variables are sent and where: read one you did not write before you run it.
 

@@ -170,7 +170,11 @@ func writeInteropText(w io.Writer, r *interop.Report) error {
 	}
 	b.WriteByte('\n')
 	for _, s := range r.Steps {
-		fmt.Fprintf(&b, "  %s %-18s %s", interopMarks[s.Status], s.Name, s.Detail)
+		mark := interopMarks[s.Status]
+		if s.Note() {
+			mark = "[note]"
+		}
+		fmt.Fprintf(&b, "  %s %-18s %s", mark, s.Name, s.Detail)
 		if s.CheckID != "" {
 			fmt.Fprintf(&b, "  (%s)", s.CheckID)
 		}

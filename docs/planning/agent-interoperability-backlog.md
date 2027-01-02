@@ -101,6 +101,10 @@ All work is on the branch `feature/agent-interoperability`, tested locally, push
 | ☑ | IOP-135 | Say whether a rate limit answer that happens to arrive tells the caller when to try again (`CS-LIFE-014`); never provoke one (2027-01-01). | S |
 | ☑ | IOP-136 | Warn when the extended agent card is given to a caller with no credential: the A2A specification requires authentication (found on the official sample and built as `CS-A2A-027`, 2027-01-01). | S |
 | ☑ | IOP-137 | Wording found on the same run: "a broken message is refused with 200" should say it was answered with an error; our own `messageId` is shown as `***` because it looks like a token. | S |
+| ☑ | IOP-138 | Command line and Markdown mark a note as a note, as the app does (book review, 2027-01-01). | S |
+| ☑ | IOP-139 | A saved agent with no baseline says that nothing was compared (book review, 2027-01-01). | S |
+| ☑ | IOP-140 | The help of `--calls` says what it does, and that it does not compare with the baseline (book review, 2027-01-01). | S |
+| ☑ | IOP-141 | Also try a made-up token shaped like a JWT (book review, 2027-01-01). | S |
 
 ## Decisions
 

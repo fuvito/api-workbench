@@ -118,3 +118,23 @@ func TestOnlyARefusalRefusesAMadeUpToken(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryMadeUpTokenMustBeRefused(t *testing.T) {
+	tried := 0
+	step := seccheck.Each(func(token string) interop.Step {
+		tried++
+		return seccheck.Invented(token == seccheck.FakeJWT)
+	})
+	if tried != 2 || step.CheckID != "CS-SEC-001" || !strings.Contains(step.Detail, "shaped like a JWT") {
+		t.Fatalf("%d %+v", tried, step)
+	}
+	step = seccheck.Each(func(token string) interop.Step {
+		if token == seccheck.FakeJWT {
+			return seccheck.Unknown("HTTP 500")
+		}
+		return seccheck.Invented(false)
+	})
+	if step.Status != interop.NotChecked {
+		t.Errorf("one that could not be told is not a refusal: %+v", step)
+	}
+}

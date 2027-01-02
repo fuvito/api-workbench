@@ -16,20 +16,22 @@ func (r *run) identity(bare answer, forms ...bool) {
 	r.doing("trying a made-up token")
 	ctx, cancel := r.context()
 	defer cancel()
-	fake := *r
-	fake.headers = seccheck.Fake(r.headers)
-	var step interop.Step
-	for _, modern := range forms {
-		got := fake.invented(ctx, modern)
-		// an accepted token settles it; a refusal outweighs a form the server does not know
-		if step.Status != interop.Passed || got.Status == interop.Failed {
-			step = got
+	r.add(seccheck.Each(func(token string) interop.Step {
+		fake := *r
+		fake.headers = seccheck.Fake(r.headers, token)
+		var step interop.Step
+		for _, modern := range forms {
+			got := fake.invented(ctx, modern)
+			// an accepted token settles it; a refusal outweighs a form the server does not know
+			if step.Status != interop.Passed || got.Status == interop.Failed {
+				step = got
+			}
+			if step.Status == interop.Failed {
+				break
+			}
 		}
-		if step.Status == interop.Failed {
-			break
-		}
-	}
-	r.add(step, started)
+		return step
+	}), started)
 	if at := seccheck.MetadataURL(bare.header.Get("WWW-Authenticate")); at != "" {
 		for _, step := range seccheck.SignIn(r.ctx, r.client, r.opts.Timeout, at, r.url) {
 			step.Detail = r.hide(step.Detail)

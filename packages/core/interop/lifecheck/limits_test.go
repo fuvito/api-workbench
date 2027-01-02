@@ -55,3 +55,27 @@ func TestALimitAnswerIsReportedWhenOneArrives(t *testing.T) {
 		}
 	}
 }
+
+// A server that reads a token's form and never verifies it refuses a made-up word and lets a
+// forged JWT in.
+func TestAServerThatDoesNotVerifyATokenIsCaught(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.Count(r.Header.Get("Authorization"), ".") != 2 {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	t.Cleanup(server.Close)
+	report, err := restcheck.Run(context.Background(), httpcheck.Options{Address: server.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range report.Steps {
+		if s.CheckID == "CS-SEC-001" && s.Status == interop.Failed {
+			return
+		}
+	}
+	t.Errorf("%+v", report.Steps)
+}

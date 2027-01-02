@@ -19,6 +19,7 @@ import (
 	"github.com/fuvito/api-workbench/packages/core/interop"
 	"github.com/fuvito/api-workbench/packages/core/interop/a2acheck"
 	"github.com/fuvito/api-workbench/packages/core/interop/lifecheck"
+	"github.com/fuvito/api-workbench/packages/core/interop/seccheck"
 )
 
 const token = "Bearer secret-token-value"
@@ -340,8 +341,8 @@ func TestACredentialIsUsedAndNeverWritten(t *testing.T) {
 	if out := written(t, r); strings.Contains(out, "secret-token") || !strings.Contains(r.Call.Reply, "you sent Bearer ***") {
 		t.Error(out)
 	}
-	// the probe, the same without the headers and with a made-up token, the message, and the three of the lifecycle
-	if fmt.Sprint(a.seen) != fmt.Sprint([]string{token, "", "Bearer clearsignal-invalid-token", token, token, token, token}) {
+	// the probe, the same without the headers and with each made-up token, the message, and the three of the lifecycle
+	if fmt.Sprint(a.seen) != fmt.Sprint([]string{token, "", "Bearer " + seccheck.FakeToken, "Bearer " + seccheck.FakeJWT, token, token, token, token}) {
 		t.Errorf("%q", a.seen)
 	}
 }

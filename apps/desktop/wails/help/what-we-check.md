@@ -479,7 +479,7 @@ Part of the five protocol checks. The made-up token `clearsignal-invalid-token` 
 
 | ID | Title | What it means | Example | State | Severity | Evidence |
 |---|---|---|---|---|---|---|
-| CS-SEC-001 | A made-up token is accepted | Anyone who sends any token gets in. | `Bearer clearsignal-invalid-token` answers 200 | caught | failure | `TestAMadeUpToken` |
+| CS-SEC-001 | A made-up token is accepted | Anyone who sends any token gets in. Two are tried: a plain word, and one shaped like a JWT with a signature that cannot be valid, which catches a server that reads a token without verifying it. Expiry and audience are not tried. | `Bearer clearsignal-invalid-token`, or the made-up JWT, answers 200 | caught | failure | `TestAMadeUpToken` |
 | CS-SEC-002 | The sign-in information cannot be used | The published metadata is missing, names another resource or no usable authorization server. | `resource_metadata` answers 404 | caught | warning | `TestSignInInformation` |
 | CS-SEC-003 | No PKCE with S256 | Agents that sign in a user require it. | `code_challenge_methods_supported` absent | caught | warning | `TestSignInInformation` |
 | CS-SEC-004 | A scheme the card does not define | An A2A caller cannot tell what to send. | `securityRequirements` names `oauth`, no such scheme | caught | warning | `TestAnUndefinedScheme` |

@@ -400,3 +400,9 @@ func split(text string) (string, []string) {
 	}
 	return strings.TrimSpace(before), strings.Split(strings.TrimSuffix(values, ")"), "|")
 }
+
+// NoBaseline says in the report that nothing was compared, so that silence is not read as
+// "nothing changed".
+func NoBaseline(r *Report) {
+	r.NotCovered = append(r.NotCovered, "changes since a baseline: none is recorded for this saved agent")
+}

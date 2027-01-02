@@ -223,6 +223,8 @@ func (s *OverviewService) compare(in OverviewInput, report *overview.Report) (st
 	}
 	if baseline != nil {
 		overview.Compare(baseline, report)
+	} else {
+		overview.NoBaseline(report)
 	}
 	return in.AgentPath, nil
 }

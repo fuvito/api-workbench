@@ -16,12 +16,13 @@ import (
 func (r *run) invented(c *agentCard, e endpoint) {
 	started := time.Now()
 	r.doing("trying a made-up token")
-	a, err := r.probe(c, e, seccheck.Fake(r.headers))
-	if err != nil {
-		r.add(seccheck.Unknown(err.Error()), started)
-		return
-	}
-	r.add(seccheck.Tried(!refused(a) && answersTheProbe(e, a), a.status, a.what()), started)
+	r.add(seccheck.Each(func(token string) interop.Step {
+		a, err := r.probe(c, e, seccheck.Fake(r.headers, token))
+		if err != nil {
+			return seccheck.Unknown(err.Error())
+		}
+		return seccheck.Tried(!refused(a) && answersTheProbe(e, a), a.status, a.what())
+	}), started)
 }
 
 // schemes names the sign-in requirements the card does not define.
